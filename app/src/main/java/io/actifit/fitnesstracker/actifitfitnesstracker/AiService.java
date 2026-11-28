@@ -141,6 +141,8 @@ public class AiService {
                 try {
                     callback.onSuccess(parseWorkoutPlanFromContent(extractJsonFromContentString(text)));
                 } catch (Exception e) {
+                    // not e.getMessage(): Gson's message can quote the plan
+                    Log.w(TAG, "ai/workoutPlan: unreadable plan (" + e.getClass().getSimpleName() + ")");
                     callback.onFailure(app.getString(R.string.ai_failed));
                 }
             }
@@ -245,8 +247,12 @@ public class AiService {
         // Volley delivers on the main thread; OkHttp calls back on its own
         new Handler(Looper.getMainLooper()).post(() -> BadgesApi.refreshToken(app, username(), ok -> {
             if (canceled[0]) return;
-            if (ok) post(path, json, false, currentCall, canceled, callback);
-            else callback.onFailure(app.getString(R.string.ai_login_needed));
+            if (ok) {
+                post(path, json, false, currentCall, canceled, callback);
+                return;
+            }
+            Log.w(TAG, path + ": session refresh failed");
+            callback.onFailure(app.getString(R.string.ai_login_needed));
         }));
     }
 

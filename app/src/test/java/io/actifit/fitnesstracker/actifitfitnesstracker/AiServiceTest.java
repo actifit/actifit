@@ -119,7 +119,7 @@ public class AiServiceTest {
 
     @Test
     public void errorCodeGivesOnlyTheSizeOfANonJsonPage() {
-        assertEquals("not json (16 chars)", AiService.errorCode("error code: 502"+"!"));
+        assertEquals("not json (16 chars)", AiService.errorCode("error code: 502!"));
         assertEquals("not json (0 chars)", AiService.errorCode(null));
     }
 }
