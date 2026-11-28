@@ -3,6 +3,7 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -43,6 +44,7 @@ class NetworkClient {
  * daily limit per account, so every call needs the user's login session.
  */
 public class AiService {
+    private static final String TAG = "AiService";
 
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
 
@@ -78,6 +80,24 @@ public class AiService {
             this.text = text;
             this.error = error;
             this.auth = auth;
+        }
+    }
+
+    /**
+     * What the bot refused with, for the log: its error code, or the kind of page that came back.
+     * Never the body itself, which can hold the user's text.
+     */
+    static String errorCode(String body) {
+        try {
+            JSONObject o = new JSONObject(body);
+            if (o.has("error")) {
+                String e = String.valueOf(o.opt("error")).replaceAll("[^A-Za-z0-9 _.-]", "");
+                return "error=" + (e.length() > 40 ? e.substring(0, 40) : e);
+            }
+            if (o.has("success")) return "success=" + o.optBoolean("success");
+            return "json without error";
+        } catch (Exception e) {
+            return "not json (" + (body == null ? 0 : body.length()) + " chars)";
         }
     }
 
@@ -193,6 +213,7 @@ public class AiService {
             @Override
             public void onFailure(Call call, IOException e) {
                 if (call.isCanceled() || canceled[0]) return;
+                Log.w(TAG, path + ": no reply (" + e.getClass().getSimpleName() + ")");
                 callback.onFailure(app.getString(R.string.ai_network_error));
             }
 
@@ -206,6 +227,7 @@ public class AiService {
                 }
                 if (call.isCanceled() || canceled[0]) return;
                 Reply r = parseReply(response.code(), body, app.getString(R.string.ai_failed));
+                if (r.text == null) Log.w(TAG, path + ": HTTP " + response.code() + " " + errorCode(body));
                 if (r.auth) {
                     if (mayRefresh) refreshThenPost(path, json, currentCall, canceled, callback);
                     else callback.onFailure(app.getString(R.string.ai_login_needed));

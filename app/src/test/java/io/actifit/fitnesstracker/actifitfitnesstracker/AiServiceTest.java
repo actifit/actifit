@@ -107,4 +107,19 @@ public class AiServiceTest {
         assertEquals("knee", AiService.capped("knee", 500));
         assertEquals("", AiService.capped(null, 500));
     }
+
+    @Test
+    public void errorCodeNamesTheBotErrorWithoutTheBody() {
+        assertEquals("error=ai_failed", AiService.errorCode("{\"error\":\"ai_failed\",\"message\":\"my knee hurts\"}"));
+        assertEquals("error=xy", AiService.errorCode("{\"error\":\"<x>\\ny\"}"));
+        assertEquals(46, AiService.errorCode("{\"error\":\"" + new String(new char[90]).replace('\0', 'a') + "\"}").length());
+        assertEquals("success=false", AiService.errorCode("{\"success\":false,\"text\":\"secret\"}"));
+        assertEquals("json without error", AiService.errorCode("{\"text\":\"secret\"}"));
+    }
+
+    @Test
+    public void errorCodeGivesOnlyTheSizeOfANonJsonPage() {
+        assertEquals("not json (16 chars)", AiService.errorCode("error code: 502"+"!"));
+        assertEquals("not json (0 chars)", AiService.errorCode(null));
+    }
 }
