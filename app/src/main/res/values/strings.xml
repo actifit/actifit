@@ -1123,4 +1123,5 @@
     <string name="arena_recording_banner_body">Signed with your posting key · usually a few seconds</string>
     <string name="arena_move_numbered" translatable="false">%1$d. %2$s</string>
     <string name="arena_safety_line" translatable="false">⚠  %1$s</string>
+    <string name="arena_two_lines" translatable="false">%1$s\n%2$s</string>
 </resources>

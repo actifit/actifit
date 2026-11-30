@@ -56,8 +56,10 @@ public class ArenaChallengeActivity extends BaseActivity {
     private boolean checkinFailed = false;  // broadcast rejected or not confirmed in time
     // Bumped to cancel an in-flight confirmation poll (new check-in, destroy).
     private int pollRun = 0;
+    // When the current check-in was started (before signing); 0 = none in flight. Saved
+    // across recreation so a rotation mid check-in resumes confirming.
     private long recordingStartedAt = 0;
-    private int statusSeq = 0;               // newest status request; older answers are dropped    // when the current confirmation poll started
+    private int statusSeq = 0;               // newest status request; older answers are dropped
     private boolean pendingCheckin = false;  // player asked to check in before the challenge loaded
     private static final String STATE_RECORDING_AT = "arena_recording_at";
     private static final String STATE_FAILED = "arena_checkin_failed";
@@ -179,7 +181,8 @@ public class ArenaChallengeActivity extends BaseActivity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        out.putLong(STATE_RECORDING_AT, recording ? recordingStartedAt : 0);
+        // Also while still signing (acting): the broadcast may land after we are gone.
+        out.putLong(STATE_RECORDING_AT, (recording || acting) ? recordingStartedAt : 0);
         out.putBoolean(STATE_FAILED, checkinFailed);
         out.putBoolean(STATE_PENDING_CHECKIN, pendingCheckin);
     }
@@ -747,6 +750,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         final String id = challenge.id;
         acting = true;
         checkinFailed = false;
+        recordingStartedAt = System.currentTimeMillis();   // before signing: the day this check-in is for
         renderAction();
         ArenaApi.checkin(this, arenaQueue, me, id, success -> {
             acting = false;
@@ -759,8 +763,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             }
             recording = true;
             final int run = ++pollRun;
-            final long started = System.currentTimeMillis();
-            recordingStartedAt = started;
+            final long started = recordingStartedAt;
             showRecordingBanner();
             renderRoutine();
             renderAction();
@@ -820,7 +823,7 @@ public class ArenaChallengeActivity extends BaseActivity {
     /** Design M3: an honest "recording" banner while the check-in is being confirmed. */
     private void showRecordingBanner() {
         TextView banner = findViewById(R.id.arena_checkin_banner);
-        banner.setText(getString(R.string.arena_recording_banner_title) + "\n" + getString(R.string.arena_recording_banner_body));
+        banner.setText(getString(R.string.arena_two_lines, getString(R.string.arena_recording_banner_title), getString(R.string.arena_recording_banner_body)));
         banner.setVisibility(View.VISIBLE);
     }
 
@@ -829,7 +832,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         int day = ArenaLogic.dayIndex(challenge.startMs, challenge.endMs, now);
         int streak = ArenaLogic.currentStreak(myCompletedDays(), ArenaLogic.streakClock(challenge.endMs, now));
         TextView banner = findViewById(R.id.arena_checkin_banner);
-        banner.setText(getString(R.string.arena_checkin_recorded, day) + "\n" + getString(R.string.arena_streak_line, streak));
+        banner.setText(getString(R.string.arena_two_lines, getString(R.string.arena_checkin_recorded, day), getString(R.string.arena_streak_line, streak)));
         banner.setVisibility(View.VISIBLE);
         renderRoutine();
         renderAction();

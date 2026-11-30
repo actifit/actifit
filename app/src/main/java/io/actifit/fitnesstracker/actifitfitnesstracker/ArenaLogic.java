@@ -234,7 +234,6 @@ public final class ArenaLogic {
         return cells.size();
     }
 
-    /** Days still to do: the rest of the window, plus today while it is not done. */
     /**
      * A check-in sent at {@code sentMs} is confirmed once the status shows that UTC day
      * (or today). Matching the send day, not only today, keeps a check-in signed seconds
@@ -244,6 +243,7 @@ public final class ArenaLogic {
         return checkedInToday || (completedDays != null && completedDays.contains(utcDay(sentMs)));
     }
 
+    /** Days still to do: the rest of the window, plus today while it is not done. */
     public static int daysLeft(java.util.List<DayCell> cells) {
         int left = 0;
         for (DayCell c : cells) if (c.state == DAY_TODAY || c.state == DAY_FUTURE) left++;
