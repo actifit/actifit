@@ -549,8 +549,7 @@
     <string name="exercises">练习</string>
     <string name="default_workout_frequency_3_days">每周 3 天</string>
     <string name="dialog_message_confirm_workout_generation_part2">AFIT。是否继续并支付？</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT。请获取更多 AFIT。</string>
-    <string name="dialog_message_insufficient_afit_part2">生成锻炼计划需要 AFIT。您当前的余额为</string>
+    <string name="dialog_message_insufficient_afit">生成锻炼计划需要 %1$d AFIT。您当前的余额为 %2$d AFIT。请获取更多 AFIT。</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap 未加载或为空。无法使用本地数据增强练习。</string>
     <string name="error_authentication_token_missing">缺少身份验证令牌。</string>
     <string name="dialog_button_cancel">取消</string>
@@ -592,7 +591,6 @@
     <string name="error_workout_name_required">वर्कआउट नाम आवश्यक है।</string>
     <string name="log_workout_plan_exercises_null_or_empty">锻炼计划的练习列表为空或不存在。</string>
     <string name="success_workout_plan_saved">锻炼计划已保存！</string>
-    <string name="dialog_message_insufficient_afit_part1">您需要</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">显示我的锻炼</string>
     <string name="hc_show_workouts_note">从 Health Connect 读取你的锻炼类型、时长和距离，显示在主页和报告中。你包含的锻炼会随公开报告一起发布。锻炼不计入奖励，奖励以步数为准。</string>

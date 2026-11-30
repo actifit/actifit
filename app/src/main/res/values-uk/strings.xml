@@ -536,8 +536,7 @@
     <string name="exercises">Вправи</string>
     <string name="default_workout_frequency_3_days">3 дні на тиждень</string>
     <string name="dialog_message_confirm_workout_generation_part2">AFIT. Бажаєте продовжити та оплатити?</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT. Будь ласка, поповніть AFIT.</string>
-    <string name="dialog_message_insufficient_afit_part2">AFIT, щоб згенерувати план тренувань. Ваш поточний баланс</string>
+    <string name="dialog_message_insufficient_afit">Вам потрібно %1$d AFIT, щоб згенерувати план тренувань. Ваш поточний баланс %2$d AFIT. Будь ласка, поповніть AFIT.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap не завантажено або він порожній. Неможливо покращити вправи локальними даними.</string>
     <string name="error_authentication_token_missing">Відсутній токен автентифікації.</string>
     <string name="dialog_button_cancel">Скасувати</string>
@@ -579,7 +578,6 @@
     <string name="error_workout_name_required">Потрібна назва тренування.</string>
     <string name="log_workout_plan_exercises_null_or_empty">Список вправ плану є нульовим або порожнім.</string>
     <string name="success_workout_plan_saved">План тренувань збережено!</string>
-    <string name="dialog_message_insufficient_afit_part1">Вам потрібно</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">Показувати мої тренування</string>
     <string name="hc_show_workouts_note">Зчитує тип, тривалість і відстань ваших тренувань із Health Connect, щоб показувати їх на панелі та у звіті. Тренування, які ви додаєте, публікуються разом із вашим публічним звітом. Тренування не зараховуються до винагород; винагороди нараховуються за кроки.</string>

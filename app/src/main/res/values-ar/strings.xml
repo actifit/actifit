@@ -561,8 +561,7 @@
     <string name="exercises">التمارين</string>
     <string name="default_workout_frequency_3_days">3 أيام في الأسبوع</string>
     <string name="dialog_message_confirm_workout_generation_part2">AFIT. هل تريد المتابعة والدفع؟</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT. يرجى الحصول على المزيد من AFIT.</string>
-    <string name="dialog_message_insufficient_afit_part2">AFIT لإنشاء خطة تمرين. رصيدك الحالي هو</string>
+    <string name="dialog_message_insufficient_afit">أنت بحاجة إلى %1$d AFIT لإنشاء خطة تمرين. رصيدك الحالي هو %2$d AFIT. يرجى الحصول على المزيد من AFIT.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap غير محمّل أو فارغ. لا يمكن تحسين التمارين ببيانات محلية.</string>
     <string name="error_authentication_token_missing">رمز المصادقة مفقود.</string>
     <string name="dialog_button_cancel">إلغاء</string>
@@ -604,7 +603,6 @@
     <string name="error_workout_name_required">اسم التمرين مطلوب.</string>
     <string name="log_workout_plan_exercises_null_or_empty">قائمة تمارين الخطة فارغة أو غير موجودة.</string>
     <string name="success_workout_plan_saved">تم حفظ خطة التمرين!</string>
-    <string name="dialog_message_insufficient_afit_part1">أنت بحاجة إلى</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">عرض تماريني</string>
     <string name="hc_show_workouts_note">يقرأ نوع التمرين ومدته ومسافته من Health Connect لعرضها في لوحتك وفي تقريرك. التمارين التي تُضمّنها تُنشر مع تقريرك العام. لا تُحتسب التمارين ضمن المكافآت؛ فالمكافآت تعتمد على الخطوات.</string>

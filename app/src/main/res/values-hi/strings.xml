@@ -550,8 +550,7 @@
     <string name="exercises">व्यायाम</string>
     <string name="default_workout_frequency_3_days">सप्ताह में 3 दिन</string>
     <string name="dialog_message_confirm_workout_generation_part2">AFIT है। क्या आप आगे बढ़कर भुगतान करना चाहते हैं?</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT है। कृपया अधिक AFIT प्राप्त करें।</string>
-    <string name="dialog_message_insufficient_afit_part2">AFIT की आवश्यकता है वर्कआउट योजना बनाने के लिए। आपका वर्तमान बैलेंस</string>
+    <string name="dialog_message_insufficient_afit">वर्कआउट योजना बनाने के लिए आपको %1$d AFIT की आवश्यकता है। आपका वर्तमान बैलेंस %2$d AFIT है। कृपया अधिक AFIT प्राप्त करें।</string>
 	<string name="log_all_exercises_map_not_loaded">allExercisesMap लोड नहीं हुआ या खाली है। स्थानीय डेटा से व्यायाम को बेहतर नहीं किया जा सकता।</string>
     <string name="error_authentication_token_missing">प्रमाणीकरण टोकन अनुपस्थित है।</string>
     <string name="dialog_button_cancel">रद्द करें</string>
@@ -593,7 +592,6 @@
     <string name="error_workout_name_required">वर्कआउट नाम आवश्यक है।</string>
     <string name="log_workout_plan_exercises_null_or_empty">वर्कआउट प्लान की एक्सरसाइज़ सूची null या खाली है।</string>
     <string name="success_workout_plan_saved">वर्कआउट योजना सहेजी गई!</string>
-    <string name="dialog_message_insufficient_afit_part1">आपको</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">मेरे वर्कआउट दिखाएँ</string>
     <string name="hc_show_workouts_note">आपके डैशबोर्ड और रिपोर्ट में दिखाने के लिए Health Connect से आपके वर्कआउट का प्रकार, अवधि और दूरी पढ़ता है। जिन वर्कआउट को आप शामिल करते हैं, वे आपकी सार्वजनिक रिपोर्ट के साथ प्रकाशित होते हैं। वर्कआउट इनाम में नहीं गिने जाते; इनाम कदमों पर आधारित होते हैं।</string>

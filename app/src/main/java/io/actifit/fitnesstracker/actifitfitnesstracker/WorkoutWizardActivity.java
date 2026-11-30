@@ -642,7 +642,7 @@ public class WorkoutWizardActivity extends BaseActivity
     private void showInsufficientFundsDialog(long current) {
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.dialog_title_insufficient_afit))
-                .setMessage(getString(R.string.dialog_message_insufficient_afit_part1) + Constants.MIN_AFIT_PER_WORKOUT + getString(R.string.dialog_message_insufficient_afit_part2) + current + getString(R.string.dialog_message_insufficient_afit_part3))
+                .setMessage(getString(R.string.dialog_message_insufficient_afit, Constants.MIN_AFIT_PER_WORKOUT, current))
                 .setPositiveButton(getString(R.string.dialog_button_ok), (dialog, which) -> dialog.dismiss())
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .show();

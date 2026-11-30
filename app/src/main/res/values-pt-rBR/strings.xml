@@ -550,8 +550,7 @@
     <string name="exercises">Exercícios</string>
     <string name="default_workout_frequency_3_days">3 dias por semana</string>
     <string name="dialog_message_confirm_workout_generation_part2">AFIT. Pretende continuar e pagar?</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT. Adquira mais AFIT.</string>
-    <string name="dialog_message_insufficient_afit_part2">AFIT para gerar um plano de treino. O seu saldo atual é</string>
+    <string name="dialog_message_insufficient_afit">Precisa de %1$d AFIT para gerar um plano de treino. O seu saldo atual é %2$d AFIT. Adquira mais AFIT.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap não foi carregado ou está vazio. Não é possível melhorar exercícios com dados locais.</string>
     <string name="error_authentication_token_missing">Token de autenticação em falta.</string>
     <string name="dialog_button_cancel">Cancelar</string>
@@ -593,7 +592,6 @@
     <string name="error_workout_name_required">É obrigatório o nome do treino.</string>
     <string name="log_workout_plan_exercises_null_or_empty">A lista de exercícios do plano é nula ou está vazia.</string>
     <string name="success_workout_plan_saved">Plano de treino guardado!</string>
-    <string name="dialog_message_insufficient_afit_part1">Precisa de</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">Mostrar meus treinos</string>
     <string name="hc_show_workouts_note">Lê o tipo, a duração e a distância dos seus treinos do Health Connect para mostrá-los no painel e no seu relatório. Os treinos que você incluir são publicados com o seu relatório público. Os treinos não contam para as recompensas; as recompensas são baseadas nos passos.</string>

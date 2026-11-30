@@ -118,9 +118,7 @@
     <string name="dialog_message_confirm_workout_generation_part2"> AFIT. Do you want to proceed and pay?</string>
     <string name="dialog_button_cancel">Cancel</string>
     <string name="dialog_title_insufficient_afit">Insufficient AFIT</string>
-    <string name="dialog_message_insufficient_afit_part1">You need </string>
-    <string name="dialog_message_insufficient_afit_part2"> AFIT to generate a workout plan. Your current balance is </string>
-    <string name="dialog_message_insufficient_afit_part3"> AFIT. Please acquire more AFIT.</string>
+    <string name="dialog_message_insufficient_afit">You need %1$d AFIT to generate a workout plan. Your current balance is %2$d AFIT. Please get more AFIT.</string>
     <string name="dialog_button_ok">OK</string>
     <string name="toast_prefix_error">Error:</string>
 </resources>

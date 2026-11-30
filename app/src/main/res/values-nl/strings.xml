@@ -550,8 +550,7 @@
     <string name="exercises">Oefeningen</string>
     <string name="default_workout_frequency_3_days">3 dagen per week</string>
     <string name="dialog_message_confirm_workout_generation_part2">AFIT. Wil je doorgaan en betalen?</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT. Verkrijg meer AFIT.</string>
-    <string name="dialog_message_insufficient_afit_part2">AFIT om een trainingsplan te genereren. Je huidige saldo is</string>
+    <string name="dialog_message_insufficient_afit">Je hebt %1$d AFIT nodig om een trainingsplan te genereren. Je huidige saldo is %2$d AFIT. Verkrijg meer AFIT.</string>
 	<string name="log_all_exercises_map_not_loaded">allExercisesMap is niet geladen of leeg. Kan oefeningen niet verrijken met lokale data.</string>
     <string name="error_authentication_token_missing">Authenticatietoken ontbreekt.</string>
     <string name="dialog_button_cancel">Annuleren</string>
@@ -593,7 +592,6 @@
     <string name="error_workout_name_required">Naam van de training is vereist.</string>
     <string name="log_workout_plan_exercises_null_or_empty">Lijst met oefeningen van het plan is null of leeg.</string>
     <string name="success_workout_plan_saved">Trainingsplan opgeslagen!</string>
-    <string name="dialog_message_insufficient_afit_part1">Je hebt</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">Mijn workouts tonen</string>
     <string name="hc_show_workouts_note">Leest het type, de duur en de afstand van je workouts uit Health Connect om ze op je dashboard en in je verslag te tonen. Workouts die je opneemt, worden met je openbare verslag gepubliceerd. Workouts tellen niet mee voor beloningen; beloningen zijn gebaseerd op stappen.</string>

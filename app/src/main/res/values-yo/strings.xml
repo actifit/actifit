@@ -550,8 +550,7 @@
     <string name="exercises">Àwọn Ìdárayá</string>
     <string name="default_workout_frequency_3_days">Ọjọ́ mẹ́ta l’ọ̀sẹ̀</string>
     <string name="dialog_message_confirm_workout_generation_part2">AFIT. Ṣe o fẹ̀ bá a lọ kí o san?</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT. Jọ̀wọ́ kó AFIT míì.</string>
-    <string name="dialog_message_insufficient_afit_part2">O nílò AFIT láti ṣẹ̀dá ètò ìdárayá. Ìṣúná rẹ lọ́wọ́lọ́wọ́ ni</string>
+    <string name="dialog_message_insufficient_afit">O nílò %1$d AFIT láti ṣẹ̀dá ètò ìdárayá. Ìṣúná rẹ lọ́wọ́lọ́wọ́ jẹ́ %2$d AFIT. Jọ̀wọ́ kó AFIT míì.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap kò tíì kó wọlé tàbí ó ṣofo. Kò le túbọ̀ ṣe ìmúdára àwọn eré pẹ̀lú data agbègbè.</string>
     <string name="error_authentication_token_missing">Aami ìfọwọsi kò sí.</string>
     <string name="dialog_button_cancel">Fagilé</string>
@@ -593,7 +592,6 @@
     <string name="error_workout_name_required">Orúkọ ìdárayá jẹ́ dandan.</string>
     <string name="log_workout_plan_exercises_null_or_empty">Àtòjọ eré ètò ìdárayá jẹ́ null tàbí ṣofo.</string>
     <string name="success_workout_plan_saved">Ètò ìdárayá ti fipamọ́!</string>
-    <string name="dialog_message_insufficient_afit_part1">O nílò</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">Fi àwọn adaṣe mi hàn</string>
     <string name="hc_show_workouts_note">Ó ń ka irú adaṣe rẹ, ìgbà tí ó gbà àti ijinna rẹ̀ láti Health Connect láti fi wọ́n hàn lórí dashboard rẹ àti nínú ìjábọ̀ rẹ. Àwọn adaṣe tí o fi kún un ni a ó tẹ̀ jáde pẹ̀lú ìjábọ̀ gbangba rẹ. Àwọn adaṣe kò ní kà fún èrè; ìgbésẹ̀ ni èrè dá lé.</string>
