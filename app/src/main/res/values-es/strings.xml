@@ -552,9 +552,8 @@
     <string name="workout_plan_overview">Resumen del Plan de Entrenamiento</string>
     <string name="exercises">Ejercicios</string>
     <string name="default_workout_frequency_3_days">3 días a la semana</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. ¿Quieres continuar y pagar?</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT. Por favor, adquiere más AFIT.</string>
-    <string name="dialog_message_insufficient_afit_part2">AFIT para generar un plan de entrenamiento. Tu saldo actual es</string>
+    <string name="dialog_message_confirm_workout_generation">Generar este plan de entrenamiento personalizado cuesta %1$d AFIT. ¿Quieres continuar y pagar?</string>
+    <string name="dialog_message_insufficient_afit">Necesitas %1$d AFIT para generar un plan de entrenamiento. Tu saldo actual es %2$d AFIT. Por favor, adquiere más AFIT.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap no está cargado o está vacío. No se pueden mejorar los ejercicios con datos locales.</string>
     <string name="error_authentication_token_missing">Falta el token de autenticación.</string>
     <string name="dialog_button_cancel">Cancelar</string>
@@ -571,7 +570,6 @@
     <string name="error_failed_to_fetch_user_balance">Error al obtener el saldo del usuario:</string>
     <string name="error_failed_to_fetch_user_workouts">Error al obtener los entrenamientos del usuario:</string>
     <string name="error_failed_to_save_workout">No se pudo guardar el entrenamiento:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Generar este plan de entrenamiento personalizado cuesta</string>
     <string name="dialog_title_insufficient_afit">AFIT insuficiente</string>
     <string name="error_invalid_response_format">Formato de respuesta no válido del servidor.</string>
     <string name="log_json_exception_payment_broadcast">Excepción JSON después de la difusión del pago:</string>
@@ -596,7 +594,6 @@
     <string name="error_workout_name_required">Se requiere el nombre del entrenamiento.</string>
     <string name="log_workout_plan_exercises_null_or_empty">La lista de ejercicios del plan está vacía o es nula.</string>
     <string name="success_workout_plan_saved">¡Plan de entrenamiento guardado!</string>
-    <string name="dialog_message_insufficient_afit_part1">Necesitas</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">Mostrar mis entrenamientos</string>
     <string name="hc_show_workouts_note">Lee el tipo, la duración y la distancia de tus entrenamientos desde Health Connect para mostrarlos en tu panel y en tu informe. Los entrenamientos que incluyas se publican con tu informe público. Los entrenamientos no cuentan para las recompensas; las recompensas se basan en los pasos.</string>

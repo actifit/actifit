@@ -11,8 +11,8 @@ Users never see the Play Console release name. They only see the codename in the
 | Release | Codename | What it is |
 |---|---|---|
 | v0.16.1 | Endorphin | The runner's-high painkiller |
-| next | Adrenaline | Fight-or-flight energy |
-| | Dopamine | Reward and motivation |
+| v0.17.0 | Adrenaline | Fight-or-flight energy |
+| next | Dopamine | Reward and motivation |
 | | Serotonin | Mood and calm |
 | | Oxytocin | Bonding, the social side of fitness |
 | | Irisin | The hormone muscles release during exercise |

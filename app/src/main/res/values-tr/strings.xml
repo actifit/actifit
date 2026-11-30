@@ -548,9 +548,8 @@
     <string name="workout_plan_overview">Antrenman Planına Genel Bakış</string>
     <string name="exercises">Egzersizler</string>
     <string name="default_workout_frequency_3_days">Haftada 3 gün</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. Devam edip ödeme yapmak istiyor musunuz?</string>
-    <string name="dialog_message_insufficient_afit_part3">AFIT. Lütfen daha fazla AFIT edinin.</string>
-    <string name="dialog_message_insufficient_afit_part2">AFIT antrenman planı oluşturmak için gereklidir. Mevcut bakiyeniz</string>
+    <string name="dialog_message_confirm_workout_generation">Bu özelleştirilmiş antrenman planını oluşturmanın bedeli %1$d AFIT. Devam edip ödeme yapmak istiyor musunuz?</string>
+    <string name="dialog_message_insufficient_afit">Antrenman planı oluşturmak için %1$d AFIT gerekiyor. Mevcut bakiyeniz %2$d AFIT. Lütfen daha fazla AFIT edinin.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap yüklenmedi veya boş. Egzersizler yerel verilerle geliştirilemiyor.</string>
     <string name="error_authentication_token_missing">Kimlik doğrulama belirteci eksik.</string>
     <string name="dialog_button_cancel">İptal</string>
@@ -567,7 +566,6 @@
     <string name="error_failed_to_fetch_user_balance">Kullanıcı bakiyesi alınamadı:</string>
     <string name="error_failed_to_fetch_user_workouts">Kullanıcı antrenmanları alınamadı:</string>
     <string name="error_failed_to_save_workout">Antrenman kaydetme başarısız:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Bu özelleştirilmiş antrenman planını oluşturmanın bedeli</string>
     <string name="dialog_title_insufficient_afit">Yetersiz AFIT</string>
     <string name="error_invalid_response_format">Sunucudan geçersiz yanıt biçimi.</string>
     <string name="log_json_exception_payment_broadcast">Ödeme yayını sonrasında JSON istisnası:</string>
@@ -592,7 +590,6 @@
     <string name="error_workout_name_required">Antrenman adı zorunludur.</string>
     <string name="log_workout_plan_exercises_null_or_empty">Antrenman planı egzersiz listesi null veya boş.</string>
     <string name="success_workout_plan_saved">Antrenman planı kaydedildi!</string>
-    <string name="dialog_message_insufficient_afit_part1">Şuna ihtiyacınız var</string>
     <string name="health_connect_option_lbl">Health Connect</string>
     <string name="hc_show_workouts_lbl">Antrenmanlarımı göster</string>
     <string name="hc_show_workouts_note">Antrenmanlarınızın türünü, süresini ve mesafesini panonuzda ve raporunuzda göstermek için Health Connect\'ten okur. Eklediğiniz antrenmanlar herkese açık raporunuzla birlikte yayınlanır. Antrenmanlar ödüllere sayılmaz; ödüller adımlara dayanır.</string>
