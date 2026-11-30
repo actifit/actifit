@@ -972,5 +972,39 @@
     <string name="tip_below_avg">7 günlük ortalamana ulaşmak için %1$s adım kaldı. Yapabilirsin!</string>
     <string name="tip_generic">10 dakikalık bir yürüyüş yaklaşık 1.000 adım ekler. Bir sonraki yemeğinden sonra dene.</string>
     <string name="ad_reward_claimed_pending">Hediye alındı! AFIT ödülün yolda; tutarı bir bildirimle öğreneceksin.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Rutin</string>
+    <string name="arena_every_2_weeks">2 haftada bir</string>
+    <string name="arena_todays_routine">Bugünün rutini</string>
+    <string name="arena_routine_minutes">≈ %1$d dk</string>
+    <string name="arena_routine_start">Rehberli rutini başlat</string>
+    <string name="arena_routine_move_of">Hareket %1$d/%2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d dk kaldı</string>
+    <string name="arena_routine_back">Geri</string>
+    <string name="arena_routine_next">Sonraki hareket</string>
+    <string name="arena_routine_finish_checkin">Bitir ve bugünü işaretle</string>
+    <string name="arena_routine_finish">Bitir</string>
+    <string name="arena_routine_close">Rutini kapat</string>
+    <string name="arena_routine_prize">%3$d günün %2$d gününü tamamlayan herkese %1$s rozeti.</string>
+    <string name="arena_routine_prize_why">Rutin yarışmaları beyana dayalı check-in\'lerle işler; bu yüzden AFIT değil rozet verir.</string>
+    <string name="arena_routine_fair_play">Katılım ücretsiz. Ödüller rozettir, asla parayla kazanılmaz.</string>
+    <string name="arena_metric_days">Tamamlanan gün</string>
+    <string name="arena_your_progress">İlerlemen</string>
+    <string name="arena_progress_day">Gün %1$d/%2$d</string>
+    <string name="arena_days_done">gün tamam</string>
+    <string name="arena_day_streak">günlük seri</string>
+    <string name="arena_days_left">gün kaldı</string>
+    <string name="arena_days_to_go">gün daha</string>
+    <string name="arena_mark_today_done">Bugünü tamamlandı olarak işaretle</string>
+    <string name="arena_recording">Hive\'a kaydediliyor…</string>
+    <string name="arena_done_today">Bugünlük tamam</string>
+    <string name="arena_status_not_checked">Bugün check-in yok · %1$s saatinde sıfırlanır</string>
+    <string name="arena_status_checked">Bugün tamam · sonraki check-in %1$s (senin saatin)</string>
+    <string name="arena_checkin_failed">Bugünkü check-in kaydedilemedi. Hiçbir şey sayılmadı.</string>
+    <string name="arena_try_again">Tekrar dene</string>
+    <string name="arena_checkin_recorded">Gün %1$d Hive\'a kaydedildi</string>
+    <string name="arena_not_started">Check-in\'ler yarışma başlayınca açılır.</string>
+    <string name="arena_ranked_by_days">tamamlanan güne göre</string>
+    <string name="arena_you_suffix">%1$s (sen)</string>
 </resources>
 

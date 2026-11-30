@@ -40,6 +40,10 @@ public class ArenaChallenge {
         public int resultRank = -1;
         public double rewardAfit = 0;
         public final List<String> earnedBadges = new ArrayList<>();
+        /** score.verified (the materialized score; days completed on a routine challenge). */
+        public double scoreVerified = 0;
+        /** Routine challenges only: UTC days with a check-in; null when the API sent none. */
+        public List<String> completedDays = null;
 
         public boolean isActive() {
             return !"left".equals(state);
@@ -129,6 +133,15 @@ public class ArenaChallenge {
                 Participant p = new Participant();
                 p.entity = str(po, "entity");
                 p.state = str(po, "state");
+                JSONObject score = po.optJSONObject("score");
+                if (score != null) {
+                    p.scoreVerified = score.optDouble("verified", 0);
+                    JSONArray days = score.optJSONArray("completed_days");
+                    if (days != null) {
+                        p.completedDays = new ArrayList<>();
+                        addStrings(days, p.completedDays);
+                    }
+                }
                 JSONObject result = po.optJSONObject("result");
                 if (result != null) {
                     p.resultRank = result.optInt("rank", -1);
@@ -163,6 +176,26 @@ public class ArenaChallenge {
             if (!r.entity.isEmpty()) rows.add(r);
         }
         return rows;
+    }
+
+    public boolean isRoutine() {
+        return ArenaLogic.isRoutine(metric);
+    }
+
+    /** The viewer's live check-in status from `arena/challenges/:id/checkins/:user`. */
+    public static class CheckinStatus {
+        public boolean participant = false;
+        public boolean checkedInToday = false;
+        public final List<String> completedDays = new ArrayList<>();
+    }
+
+    public static CheckinStatus checkinFromJson(JSONObject o) {
+        if (o == null || o.has("error")) return null;
+        CheckinStatus s = new CheckinStatus();
+        s.participant = o.optBoolean("participant", false);
+        s.checkedInToday = o.optBoolean("checked_in_today", false);
+        addStrings(o.optJSONArray("completed_days"), s.completedDays);
+        return s;
     }
 
     public Participant participant(String entity) {

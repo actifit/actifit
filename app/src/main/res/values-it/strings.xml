@@ -973,5 +973,39 @@
     <string name="tip_below_avg">Mancano %1$s passi alla tua media di 7 giorni. Ce la puoi fare!</string>
     <string name="tip_generic">Una camminata di 10 minuti aggiunge circa 1.000 passi. Provala dopo il prossimo pasto.</string>
     <string name="ad_reward_claimed_pending">Regalo riscattato! La tua ricompensa in AFIT è in arrivo e riceverai una notifica con l\'importo.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Routine</string>
+    <string name="arena_every_2_weeks">Ogni 2 settimane</string>
+    <string name="arena_todays_routine">Routine di oggi</string>
+    <string name="arena_routine_minutes">≈ %1$d min</string>
+    <string name="arena_routine_start">Avvia la routine guidata</string>
+    <string name="arena_routine_move_of">Esercizio %1$d di %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d min rimasti</string>
+    <string name="arena_routine_back">Indietro</string>
+    <string name="arena_routine_next">Esercizio successivo</string>
+    <string name="arena_routine_finish_checkin">Termina e segna oggi fatto</string>
+    <string name="arena_routine_finish">Termina</string>
+    <string name="arena_routine_close">Chiudi la routine</string>
+    <string name="arena_routine_prize">Badge %1$s per chi completa %2$d giorni su %3$d.</string>
+    <string name="arena_routine_prize_why">Le sfide routine si basano su check-in sulla parola, quindi danno badge, non AFIT.</string>
+    <string name="arena_routine_fair_play">Partecipazione gratuita. I premi sono badge, mai pay-to-win.</string>
+    <string name="arena_metric_days">Giorni completati</string>
+    <string name="arena_your_progress">I tuoi progressi</string>
+    <string name="arena_progress_day">Giorno %1$d di %2$d</string>
+    <string name="arena_days_done">giorni fatti</string>
+    <string name="arena_day_streak">giorni di serie</string>
+    <string name="arena_days_left">giorni rimasti</string>
+    <string name="arena_days_to_go">giorni ancora</string>
+    <string name="arena_mark_today_done">Segna oggi come fatto</string>
+    <string name="arena_recording">Registrazione su Hive…</string>
+    <string name="arena_done_today">Fatto per oggi</string>
+    <string name="arena_status_not_checked">Nessun check-in oggi · si azzera alle %1$s</string>
+    <string name="arena_status_checked">Fatto oggi · prossimo check-in alle %1$s (ora locale)</string>
+    <string name="arena_checkin_failed">Non siamo riusciti a registrare il check-in di oggi. Non è stato conteggiato nulla.</string>
+    <string name="arena_try_again">Riprova</string>
+    <string name="arena_checkin_recorded">Giorno %1$d registrato su Hive</string>
+    <string name="arena_not_started">I check-in si aprono quando inizia la sfida.</string>
+    <string name="arena_ranked_by_days">per giorni completati</string>
+    <string name="arena_you_suffix">%1$s (tu)</string>
 </resources>
 

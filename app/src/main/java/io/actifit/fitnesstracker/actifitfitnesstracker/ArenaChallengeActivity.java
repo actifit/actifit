@@ -49,6 +49,17 @@ public class ArenaChallengeActivity extends BaseActivity {
     private TextView message, actionStatus;
     private Button actionButton;
 
+    // ---- Routine challenges (#189) ----
+    // Live check-in status for the viewer; null until loaded (the stored score is the fallback).
+    private ArenaChallenge.CheckinStatus checkin;
+    private boolean recording = false;      // check-in broadcast, waiting for the index
+    private boolean checkinFailed = false;  // broadcast rejected or not confirmed in time
+    // Bumped to cancel an in-flight confirmation poll (new check-in, destroy).
+    private int pollRun = 0;
+    private String renderedDay = null;      // UTC day the routine UI was last drawn for
+    private final android.os.Handler poller = new android.os.Handler(android.os.Looper.getMainLooper());
+    private androidx.activity.result.ActivityResultLauncher<Intent> playerLauncher;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -69,6 +80,16 @@ public class ArenaChallengeActivity extends BaseActivity {
         });
         message.setOnClickListener(v -> load());
         actionButton.setOnClickListener(v -> onActionClicked());
+        playerLauncher = registerForActivityResult(
+                new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), result -> {
+                    Intent data = result.getData();
+                    if (result.getResultCode() == RESULT_OK && data != null
+                            && data.getBooleanExtra(ArenaRoutinePlayerActivity.EXTRA_CHECKIN, false)) {
+                        checkIn();
+                    }
+                });
+        findViewById(R.id.arena_routine_start).setOnClickListener(v -> openPlayer(0));
+        findViewById(R.id.arena_progress_leave).setOnClickListener(v -> onLeaveRoutine());
 
         challengeId = getIntent().getStringExtra(EXTRA_CHALLENGE_ID);
         arenaQueue = Volley.newRequestQueue(this);
@@ -120,6 +141,12 @@ public class ArenaChallengeActivity extends BaseActivity {
             if (challenge != null) {
                 if (timeChip == null) timeChip = findViewById(R.id.arena_chip_time);
                 TextView chip = timeChip;
+                // A new UTC day: "done today", the calendar and the action reset (#189).
+                if (challenge.isRoutine() && renderedDay != null
+                        && !renderedDay.equals(ArenaLogic.utcDay(System.currentTimeMillis()))) {
+                    renderRoutine();
+                    renderAction();
+                }
                 // The moment the window closes, drop the Join/Leave button too.
                 if (!endedRendered && ArenaLogic.hasEnded(challenge.endMs, System.currentTimeMillis())) {
                     endedRendered = true;
@@ -138,6 +165,7 @@ public class ArenaChallengeActivity extends BaseActivity {
     protected void onDestroy() {
         clock.removeCallbacks(tickClock);
         actionButton.removeCallbacks(reload);
+        stopPolling();
         if (arenaQueue != null) {
             // A join/leave still in flight is NOT cancelled server-side; its optimistic
             // state was stored before sending, so the next visit still reflects it.
@@ -169,6 +197,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             if (statusRes == R.string.arena_pending_expired) statusRes = 0;
             noteExpiredPending();
             render();
+            if (challenge.isRoutine()) loadCheckinStatus();
         });
         ArenaApi.getStandings(this, arenaQueue, challengeId, (rows, computedAtMs) -> {
             if (gen != loadGeneration) return;
@@ -222,9 +251,9 @@ public class ArenaChallengeActivity extends BaseActivity {
         setText(R.id.arena_fact_ends, ArenaCardAdapter.dateText(this, c.endMs));
 
         setText(R.id.arena_detail_how, ArenaCardAdapter.howItWorksText(this, c));
-        setText(R.id.arena_detail_prizes, ArenaCardAdapter.prizeText(this, c));
+        setText(R.id.arena_detail_prizes, c.isRoutine() ? routinePrizeText(c) : ArenaCardAdapter.prizeText(this, c));
         TextView badges = findViewById(R.id.arena_detail_badges);
-        if (c.offeredBadges.isEmpty()) {
+        if (c.offeredBadges.isEmpty() || c.isRoutine()) {
             badges.setVisibility(View.GONE);
         } else {
             badges.setText(getString(R.string.arena_badge_award) + " " + TextUtils.join(", ", c.offeredBadges));
@@ -232,10 +261,12 @@ public class ArenaChallengeActivity extends BaseActivity {
         }
         // The reminder only helps while there is still something to score.
         TextView note = findViewById(R.id.arena_report_note);
-        note.setVisibility(ArenaLogic.isJoinable(c.state) ? View.VISIBLE : View.GONE);
+        // Step reports don't score a routine challenge, so the step reminder is hidden there.
+        note.setVisibility(ArenaLogic.isJoinable(c.state) && !c.isRoutine() ? View.VISIBLE : View.GONE);
         note.setText(ArenaCardAdapter.isJoined(this, me, c) ? todayText(c) : getString(R.string.arena_report_note));
 
         renderOwnResult();
+        renderRoutine();
         renderAction();
         renderStandings();
     }
@@ -255,6 +286,7 @@ public class ArenaChallengeActivity extends BaseActivity {
 
     private void renderAction() {
         ArenaChallenge c = challenge;
+        if (renderRoutineAction(c)) return;
         boolean loggedIn = me != null && !me.isEmpty();
         ArenaLogic.Membership m = ArenaPendingStore.resolve(this, me, c.id, c.serverJoined);
         boolean joined = m == ArenaLogic.Membership.JOINED || m == ArenaLogic.Membership.PENDING_JOIN;
@@ -295,6 +327,16 @@ public class ArenaChallengeActivity extends BaseActivity {
             startActivity(new Intent(this, LoginActivity.class));
             return;
         }
+        if (challenge.isRoutine() && ArenaCardAdapter.isJoined(this, me, challenge)) {
+            checkIn();
+            return;
+        }
+        joinOrLeave();
+    }
+
+    /** Join when out, leave when in (or joining). */
+    private void joinOrLeave() {
+        if (challenge == null || acting || me == null || me.isEmpty()) return;
         ArenaLogic.Membership m = ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined);
         final boolean leaving = m == ArenaLogic.Membership.JOINED || m == ArenaLogic.Membership.PENDING_JOIN;
         final String id = challenge.id;
@@ -330,6 +372,12 @@ public class ArenaChallengeActivity extends BaseActivity {
         TextView empty = findViewById(R.id.arena_standings_empty);
         TextView updated = findViewById(R.id.arena_standings_updated);
         container.removeAllViews();
+        if (challenge.isRoutine()) {
+            // Ranked from participant scores (days completed), not the step board.
+            findViewById(R.id.arena_my_standing).setVisibility(View.GONE);
+            renderRoutineStandings(container, empty, updated);
+            return;
+        }
         if (standings == null) return;   // still loading
         renderMyStanding();
 
@@ -442,6 +490,348 @@ public class ArenaChallengeActivity extends BaseActivity {
         return row;
     }
 
+    // ---- Routine challenges (Trello #189) -------------------------------------------
+
+    /** "Mobility 14 badge for everyone who completes 10 of 14 days." plus why it isn't AFIT. */
+    private String routinePrizeText(ArenaChallenge c) {
+        String badge = c.offeredBadges.isEmpty() ? getString(R.string.arena_routine_chip)
+                : ArenaLogic.badgeLabel(c.offeredBadges.get(0));
+        int days = ArenaLogic.dayCells(c.startMs, c.endMs, null, System.currentTimeMillis()).size();
+        return getString(R.string.arena_routine_prize, badge, (int) c.threshold, days)
+                + "\n" + getString(R.string.arena_routine_prize_why)
+                + "\n" + getString(R.string.arena_routine_fair_play);
+    }
+
+    /** My check-in days: live status first, the stored participant score as fallback. */
+    private java.util.List<String> myCompletedDays() {
+        if (checkin != null) return checkin.completedDays;
+        ArenaChallenge.Participant p = challenge == null ? null : challenge.participant(me);
+        return p != null && p.completedDays != null ? p.completedDays : new java.util.ArrayList<>();
+    }
+
+    private void loadCheckinStatus() {
+        if (challenge == null || !challenge.isRoutine() || me == null || me.isEmpty()) return;
+        final String id = challenge.id;
+        ArenaApi.getCheckinStatus(this, arenaQueue, id, me, st -> {
+            // a late answer for another challenge (or after leaving) is ignored
+            if (st == null || isFinishing() || isDestroyed() || challenge == null || !id.equals(challenge.id)) return;
+            checkin = st;
+            renderRoutine();
+            renderAction();
+            renderStandings();
+        });
+    }
+
+    private void renderRoutine() {
+        ArenaChallenge c = challenge;
+        View chip = findViewById(R.id.arena_chip_routine);
+        View section = findViewById(R.id.arena_routine_section);
+        View card = findViewById(R.id.arena_progress_card);
+        if (c == null || !c.isRoutine()) {
+            chip.setVisibility(View.GONE);
+            section.setVisibility(View.GONE);
+            card.setVisibility(View.GONE);
+            findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        renderedDay = ArenaLogic.utcDay(now);
+        chip.setVisibility(View.VISIBLE);
+
+        // Today's routine (shown to everyone, joined or not)
+        ArenaRoutine routine = ArenaRoutine.forMetric(c.metric);
+        section.setVisibility(View.VISIBLE);
+        setText(R.id.arena_routine_minutes, getString(R.string.arena_routine_minutes, routine.minutes));
+        LinearLayout moves = findViewById(R.id.arena_routine_moves);
+        moves.removeAllViews();
+        for (int i = 0; i < routine.moves.size(); i++) {
+            ArenaRoutine.Move m = routine.moves.get(i);
+            View row = getLayoutInflater().inflate(R.layout.arena_routine_move_row, moves, false);
+            int res = ArenaRoutinePlayerActivity.artRes(m.key);
+            if (res != 0) ((ImageView) row.findViewById(R.id.arena_move_art)).setImageResource(res);
+            ((TextView) row.findViewById(R.id.arena_move_name)).setText((i + 1) + ". " + m.name);
+            ((TextView) row.findViewById(R.id.arena_move_reps)).setText(m.reps);
+            final int at = i;
+            row.setOnClickListener(v -> openPlayer(at));
+            moves.addView(row);
+        }
+        setText(R.id.arena_routine_safety, "⚠  " + routine.safety);
+
+        // Your progress (joined only)
+        boolean joined = ArenaCardAdapter.isJoined(this, me, c);
+        card.setVisibility(joined ? View.VISIBLE : View.GONE);
+        if (!joined) {
+            findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
+            return;
+        }
+        java.util.List<String> done = myCompletedDays();
+        java.util.List<ArenaLogic.DayCell> cells = ArenaLogic.dayCells(c.startMs, c.endMs, done, now);
+        int dayIdx = ArenaLogic.dayIndex(c.startMs, c.endMs, now);
+        setText(R.id.arena_progress_day, dayIdx > 0 ? getString(R.string.arena_progress_day, dayIdx, cells.size())
+                : getString(R.string.arena_not_started));
+
+        android.widget.GridLayout grid = findViewById(R.id.arena_progress_grid);
+        grid.removeAllViews();
+        float dp = getResources().getDisplayMetrics().density;
+        int gap = Math.round(3 * dp);
+        for (ArenaLogic.DayCell cell : cells) {
+            TextView tv = new TextView(this);
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
+            lp.height = Math.round(40 * dp);
+            lp.setMargins(gap, gap, gap, gap);
+            tv.setLayoutParams(lp);
+            tv.setGravity(android.view.Gravity.CENTER);
+            tv.setTextSize(13);
+            boolean spin = recording && cell.state == ArenaLogic.DAY_TODAY;
+            switch (cell.state) {
+                case ArenaLogic.DAY_DONE:
+                    tv.setBackgroundResource(R.drawable.arena_day_done);
+                    tv.setTextColor(getResources().getColor(R.color.colorWhite));
+                    tv.setText("✓");
+                    break;
+                case ArenaLogic.DAY_TODAY:
+                    tv.setBackgroundResource(R.drawable.arena_day_today);
+                    tv.setTextColor(getResources().getColor(R.color.md_theme_primary));
+                    tv.setTypeface(Typeface.DEFAULT_BOLD);
+                    tv.setText(spin ? "…" : String.valueOf(cell.n));
+                    break;
+                case ArenaLogic.DAY_MISSED:
+                    tv.setBackgroundResource(R.drawable.arena_day_missed);
+                    tv.setTextColor(getResources().getColor(R.color.md_theme_textSecondary));
+                    tv.setText("·");
+                    break;
+                default:
+                    tv.setBackgroundResource(R.drawable.arena_day_future);
+                    tv.setTextColor(getResources().getColor(R.color.md_theme_textSecondary));
+                    tv.setText(String.valueOf(cell.n));
+            }
+            tv.setContentDescription(cell.day);
+            grid.addView(tv);
+        }
+
+        boolean today = ArenaLogic.checkedInToday(done, now);
+        setText(R.id.arena_stat_done, String.valueOf(done.size()));
+        setText(R.id.arena_stat_streak, "🔥 " + ArenaLogic.currentStreak(done, ArenaLogic.streakClock(c.endMs, now)));
+        setText(R.id.arena_stat_left, String.valueOf(ArenaLogic.daysLeft(cells)));
+        setText(R.id.arena_stat_left_label, getString(today ? R.string.arena_days_to_go : R.string.arena_days_left));
+        View leave = findViewById(R.id.arena_progress_leave);
+        boolean live = ArenaLogic.isJoinable(c.state) && !ArenaLogic.hasEnded(c.endMs, now);
+        leave.setVisibility(live ? View.VISIBLE : View.GONE);
+        leave.setEnabled(!acting && !recording);
+        if (!today) findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
+    }
+
+    /**
+     * The sticky action bar for a joined routine challenge (design states B-E). Returns
+     * false for anything else, so the regular Join/Leave bar is drawn instead.
+     */
+    private boolean renderRoutineAction(ArenaChallenge c) {
+        if (c == null || !c.isRoutine() || !ArenaCardAdapter.isJoined(this, me, c)) return false;
+        long now = System.currentTimeMillis();
+        if (!ArenaLogic.checkinOpen(c.state, c.startMs, c.endMs, now)) {
+            // Before the window opens or after it closes: no check-in, just say so.
+            actionButton.setVisibility(View.GONE);
+            actionStatus.setText(ArenaLogic.hasEnded(c.endMs, now) || !ArenaLogic.isJoinable(c.state)
+                    ? getString(R.string.arena_closed) : getString(R.string.arena_not_started));
+            actionStatus.setVisibility(View.VISIBLE);
+            actionBar.setVisibility(View.VISIBLE);
+            return true;
+        }
+        boolean today = ArenaLogic.checkedInToday(myCompletedDays(), now);
+        String reset = resetTimeText(now);
+        actionButton.setVisibility(View.VISIBLE);
+        actionStatus.setVisibility(View.VISIBLE);
+        // A check-in before the join is indexed would be refused (not a participant yet).
+        boolean joinPending = ArenaPendingStore.resolve(this, me, c.id, c.serverJoined)
+                == ArenaLogic.Membership.PENDING_JOIN;
+        if (joinPending && !recording && !today) {
+            actionStatus.setText(R.string.arena_join_pending);
+            actionButton.setText(R.string.arena_mark_today_done);
+            actionButton.setEnabled(false);
+        } else if (recording) {
+            actionStatus.setText(R.string.arena_recording);
+            actionButton.setText(R.string.arena_recording);
+            actionButton.setEnabled(false);
+        } else if (today) {
+            actionStatus.setText(getString(R.string.arena_status_checked, reset));
+            actionButton.setText(R.string.arena_done_today);
+            actionButton.setEnabled(false);
+        } else if (checkinFailed) {
+            actionStatus.setText(R.string.arena_checkin_failed);
+            actionButton.setText(R.string.arena_try_again);
+            actionButton.setEnabled(!acting);
+        } else {
+            actionStatus.setText(getString(R.string.arena_status_not_checked, reset));
+            actionButton.setText(acting ? getString(R.string.arena_working) : getString(R.string.arena_mark_today_done));
+            actionButton.setEnabled(!acting);
+        }
+        actionBar.setVisibility(View.VISIBLE);
+        return true;
+    }
+
+    /** The next 00:00 UTC in the viewer's local time, e.g. "02:00". */
+    private String resetTimeText(long now) {
+        long next = (Math.floorDiv(now, 86400000L) + 1) * 86400000L;
+        return android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(next));
+    }
+
+    private void openPlayer(int start) {
+        if (challenge == null || !challenge.isRoutine()) return;
+        long now = System.currentTimeMillis();
+        boolean canCheckIn = ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined)
+                == ArenaLogic.Membership.JOINED
+                && ArenaLogic.checkinOpen(challenge.state, challenge.startMs, challenge.endMs, now)
+                && !ArenaLogic.checkedInToday(myCompletedDays(), now) && !recording && !acting;
+        playerLauncher.launch(ArenaRoutinePlayerActivity.intent(this, challenge.metric, start, canCheckIn));
+    }
+
+    private void onLeaveRoutine() {
+        if (acting || recording) return;
+        joinOrLeave();
+    }
+
+    /**
+     * Sign + broadcast today's `checkin` op, then poll the status route until the tailer
+     * has indexed it (checked_in_today) or we give up after about a minute. A repeat on the
+     * same UTC day is a no-op on the backend, so "Try again" is always safe. Not stored in
+     * ArenaPendingStore (see ArenaApi.checkin).
+     */
+    private void checkIn() {
+        if (challenge == null || acting || recording) return;
+        if (me == null || me.isEmpty()) {
+            startActivity(new Intent(this, LoginActivity.class));
+            return;
+        }
+        if (!ArenaLogic.checkinOpen(challenge.state, challenge.startMs, challenge.endMs, System.currentTimeMillis())) return;
+        if (ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined)
+                == ArenaLogic.Membership.PENDING_JOIN) return;   // not a participant on chain yet
+        final String id = challenge.id;
+        acting = true;
+        checkinFailed = false;
+        renderAction();
+        ArenaApi.checkin(this, arenaQueue, me, id, success -> {
+            acting = false;
+            if (isFinishing() || isDestroyed()) return;
+            if (!success) {
+                checkinFailed = true;
+                renderRoutine();
+                renderAction();
+                return;
+            }
+            recording = true;
+            final int run = ++pollRun;
+            final long started = System.currentTimeMillis();
+            renderRoutine();
+            renderAction();
+            poller.postDelayed(() -> pollCheckin(id, run, started), ArenaLogic.CHECKIN_POLL_MS);
+        });
+    }
+
+    private void pollCheckin(String id, int run, long started) {
+        if (run != pollRun || isFinishing() || isDestroyed()) return;
+        ArenaApi.getCheckinStatus(this, arenaQueue, id, me, st -> {
+            // cancelled (destroyed / a newer check-in) while the request was in flight
+            if (run != pollRun || isFinishing() || isDestroyed()) return;
+            if (st != null && st.checkedInToday && challenge != null && id.equals(challenge.id)) {
+                checkin = st;
+                recording = false;
+                pollRun++;
+                showRecordedBanner();
+                load();   // refresh participants (standings); my row already uses live status
+                return;
+            }
+            if (System.currentTimeMillis() - started >= ArenaLogic.CHECKIN_POLL_LIMIT_MS) {
+                recording = false;
+                checkinFailed = true;
+                pollRun++;
+                renderRoutine();
+                renderAction();
+                return;
+            }
+            poller.postDelayed(() -> pollCheckin(id, run, started), ArenaLogic.CHECKIN_POLL_MS);
+        });
+    }
+
+    private void stopPolling() {
+        pollRun++;
+        poller.removeCallbacksAndMessages(null);
+    }
+
+    private void showRecordedBanner() {
+        long now = System.currentTimeMillis();
+        int day = ArenaLogic.dayIndex(challenge.startMs, challenge.endMs, now);
+        int streak = ArenaLogic.currentStreak(myCompletedDays(), ArenaLogic.streakClock(challenge.endMs, now));
+        TextView banner = findViewById(R.id.arena_checkin_banner);
+        banner.setText("✓  " + getString(R.string.arena_checkin_recorded, day) + "\n🔥 " + streak + " "
+                + getString(R.string.arena_day_streak));
+        banner.setVisibility(View.VISIBLE);
+        renderRoutine();
+        renderAction();
+    }
+
+    /** Ranked by days completed; ties share a rank; my row uses the live status. */
+    private void renderRoutineStandings(LinearLayout container, TextView empty, TextView updated) {
+        long now = System.currentTimeMillis();
+        long sClock = ArenaLogic.streakClock(challenge.endMs, now);
+        java.util.List<ArenaChallenge.Participant> active = new java.util.ArrayList<>();
+        for (ArenaChallenge.Participant p : challenge.participants) if (p.isActive()) active.add(p);
+        final java.util.Map<String, java.util.List<String>> daysOf = new java.util.HashMap<>();
+        for (ArenaChallenge.Participant p : active) {
+            boolean mine = p.entity.equals(me) && checkin != null;
+            daysOf.put(p.entity, mine ? checkin.completedDays
+                    : p.completedDays != null ? p.completedDays : java.util.Collections.emptyList());
+        }
+        final java.util.Map<String, Double> scoreOf = new java.util.HashMap<>();
+        for (ArenaChallenge.Participant p : active) {
+            boolean hasDays = (p.entity.equals(me) && checkin != null) || p.completedDays != null;
+            scoreOf.put(p.entity, hasDays ? (double) daysOf.get(p.entity).size() : p.scoreVerified);
+        }
+        java.util.Collections.sort(active, (a, b) -> {
+            int cmp = Double.compare(scoreOf.get(b.entity), scoreOf.get(a.entity));
+            return cmp != 0 ? cmp : a.entity.compareTo(b.entity);
+        });
+        updated.setText(R.string.arena_ranked_by_days);
+        updated.setVisibility(View.VISIBLE);
+        if (active.isEmpty()) {
+            empty.setVisibility(View.VISIBLE);
+            return;
+        }
+        empty.setVisibility(View.GONE);
+        double[] scores = new double[active.size()];
+        for (int i = 0; i < scores.length; i++) scores[i] = scoreOf.get(active.get(i).entity);
+        int[] ranks = ArenaLogic.sharedRanks(scores);
+        boolean mineShown = false;
+        for (int i = 0; i < active.size(); i++) {
+            ArenaChallenge.Participant p = active.get(i);
+            boolean isMe = p.entity.equals(me);
+            if (i >= MAX_STANDING_ROWS && !(isMe && !mineShown)) continue;
+            if (isMe) mineShown = true;
+            View row = getLayoutInflater().inflate(R.layout.arena_routine_standing_row, container, false);
+            TextView rank = row.findViewById(R.id.arena_rrow_rank);
+            rank.setText(String.valueOf(ranks[i]));
+            if (ranks[i] <= 3) rank.setTextColor(getResources().getColor(R.color.md_theme_primary));
+            TextView name = row.findViewById(R.id.arena_rrow_name);
+            name.setText(isMe ? getString(R.string.arena_you_suffix, "@" + p.entity) : "@" + p.entity);
+            if (isMe) {
+                name.setTypeface(name.getTypeface(), Typeface.BOLD);
+                row.setBackgroundResource(R.drawable.profile_stat_tile);
+            }
+            ((TextView) row.findViewById(R.id.arena_rrow_days)).setText(formatNumber(scores[i]));
+            int streak = ArenaLogic.currentStreak(daysOf.get(p.entity), sClock);
+            ((TextView) row.findViewById(R.id.arena_rrow_streak)).setText(streak > 0 ? "🔥 " + streak : "–");
+            final String entity = p.entity;
+            row.setOnClickListener(v -> {
+                Intent in = new Intent(this, ProfileActivity.class);
+                in.putExtra(ProfileActivity.EXTRA_USERNAME, entity);
+                startActivity(in);
+            });
+            container.addView(row);
+        }
+    }
+
     private String durationText(ArenaChallenge c) {
         int[] d = ArenaLogic.duration(c.startMs, c.endMs);
         if (d == null) return "";
@@ -456,6 +846,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             case "activity_count": return getString(R.string.arena_metric_activity);
             case "steps": return getString(R.string.arena_metric_steps);
             case "distance": return getString(R.string.arena_metric_distance);
+            case ArenaLogic.METRIC_ROUTINE: return getString(R.string.arena_metric_days);
             case "goal_hit":
                 // The target moves between instances, so it always comes from the challenge.
                 return c.threshold > 0

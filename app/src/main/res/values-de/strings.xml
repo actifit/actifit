@@ -976,6 +976,40 @@
     <string name="tip_below_avg">Noch %1$s Schritte bis zu deinem 7-Tage-Durchschnitt. Du schaffst das!</string>
     <string name="tip_generic">Ein 10-minütiger Spaziergang bringt etwa 1.000 Schritte. Probier es nach deiner nächsten Mahlzeit.</string>
     <string name="ad_reward_claimed_pending">Geschenk eingelöst! Deine AFIT-Prämie ist unterwegs, und du bekommst eine Benachrichtigung mit dem Betrag.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Routine</string>
+    <string name="arena_every_2_weeks">Alle 2 Wochen</string>
+    <string name="arena_todays_routine">Heutige Routine</string>
+    <string name="arena_routine_minutes">≈ %1$d Min.</string>
+    <string name="arena_routine_start">Geführte Routine starten</string>
+    <string name="arena_routine_move_of">Übung %1$d von %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d Min. übrig</string>
+    <string name="arena_routine_back">Zurück</string>
+    <string name="arena_routine_next">Nächste Übung</string>
+    <string name="arena_routine_finish_checkin">Beenden &amp; heute abhaken</string>
+    <string name="arena_routine_finish">Beenden</string>
+    <string name="arena_routine_close">Routine schließen</string>
+    <string name="arena_routine_prize">%1$s-Abzeichen für alle, die %2$d von %3$d Tagen schaffen.</string>
+    <string name="arena_routine_prize_why">Routine-Challenges beruhen auf Check-ins auf Vertrauensbasis, daher gibt es Abzeichen statt AFIT.</string>
+    <string name="arena_routine_fair_play">Kostenlose Teilnahme. Belohnungen sind Abzeichen, niemals Pay-to-Win.</string>
+    <string name="arena_metric_days">Geschaffte Tage</string>
+    <string name="arena_your_progress">Dein Fortschritt</string>
+    <string name="arena_progress_day">Tag %1$d von %2$d</string>
+    <string name="arena_days_done">Tage geschafft</string>
+    <string name="arena_day_streak">Tage Serie</string>
+    <string name="arena_days_left">Tage übrig</string>
+    <string name="arena_days_to_go">Tage vor dir</string>
+    <string name="arena_mark_today_done">Heute als erledigt markieren</string>
+    <string name="arena_recording">Wird auf Hive gespeichert…</string>
+    <string name="arena_done_today">Für heute erledigt</string>
+    <string name="arena_status_not_checked">Heute noch kein Check-in · Neustart um %1$s</string>
+    <string name="arena_status_checked">Heute erledigt · nächster Check-in ab %1$s (deine Zeit)</string>
+    <string name="arena_checkin_failed">Der heutige Check-in konnte nicht gespeichert werden. Es wurde nichts gezählt.</string>
+    <string name="arena_try_again">Erneut versuchen</string>
+    <string name="arena_checkin_recorded">Tag %1$d auf Hive gespeichert</string>
+    <string name="arena_not_started">Check-ins sind möglich, sobald die Challenge beginnt.</string>
+    <string name="arena_ranked_by_days">nach geschafften Tagen</string>
+    <string name="arena_you_suffix">%1$s (du)</string>
 </resources>
 
 

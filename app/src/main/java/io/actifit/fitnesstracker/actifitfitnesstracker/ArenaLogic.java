@@ -30,6 +30,8 @@ public final class ArenaLogic {
 
     public static final String OP_JOIN = "join";
     public static final String OP_LEAVE = "leave";
+    /** Daily routine check-in (Trello #187/#189). Never stored in ArenaPendingStore. */
+    public static final String OP_CHECKIN = "checkin";
 
     /** Only open/active challenges accept a join or leave; any unknown state is closed. */
     public static boolean isJoinable(String state) {
@@ -155,5 +157,144 @@ public final class ArenaLogic {
     /** Machine enum → readable label ("league_fixture" → "league fixture"). */
     public static String humanize(String s) {
         return s == null ? "" : s.replace('_', ' ');
+    }
+
+    // ---- Routine challenges (Trello #184/#189) -------------------------------------
+    // Scored by self-reported daily check-ins (metric routine_completion), badge-only.
+    // Mirrors actifit-landingpage utils/arenaRoutine.js so web and app agree.
+
+    public static final String METRIC_ROUTINE = "routine_completion";
+    private static final long DAY_MS = 86400000L;
+    private static final int MAX_DAYS = 366;
+
+    /** Check-in confirmation: poll the status route this often, give up after the limit. */
+    public static final long CHECKIN_POLL_MS = 3000L;
+    public static final long CHECKIN_POLL_LIMIT_MS = 60000L;
+
+    public static final int DAY_DONE = 0;
+    public static final int DAY_TODAY = 1;
+    public static final int DAY_MISSED = 2;
+    public static final int DAY_FUTURE = 3;
+
+    /** One calendar cell: 1-based day number, its UTC date and its state. */
+    public static final class DayCell {
+        public final int n;
+        public final String day;
+        public final int state;
+
+        DayCell(int n, String day, int state) {
+            this.n = n;
+            this.day = day;
+            this.state = state;
+        }
+    }
+
+    public static boolean isRoutine(String metric) {
+        return METRIC_ROUTINE.equals(metric);
+    }
+
+    /** UTC date key (YYYY-MM-DD) for an instant. */
+    public static String utcDay(long ms) {
+        return Instant.ofEpochMilli(ms).toString().substring(0, 10);
+    }
+
+    private static long dayStart(long ms) {
+        return Math.floorDiv(ms, DAY_MS) * DAY_MS;
+    }
+
+    /**
+     * One cell per UTC day of the window: done / today / missed / future. A completed today
+     * is done. Empty for a missing or inverted window; capped at a year of days.
+     */
+    public static java.util.List<DayCell> dayCells(long startMs, long endMs, java.util.Collection<String> done, long nowMs) {
+        java.util.List<DayCell> out = new java.util.ArrayList<>();
+        if (startMs < 0 || endMs < 0 || endMs <= startMs) return out;
+        java.util.Set<String> set = done == null ? java.util.Collections.emptySet() : new java.util.HashSet<>(done);
+        String today = utcDay(nowMs);
+        int n = 1;
+        for (long t = dayStart(startMs); t < endMs && n <= MAX_DAYS; t += DAY_MS, n++) {
+            String day = utcDay(t);
+            int state;
+            if (set.contains(day)) state = DAY_DONE;
+            else if (day.equals(today)) state = DAY_TODAY;
+            else if (day.compareTo(today) < 0) state = DAY_MISSED;
+            else state = DAY_FUTURE;
+            out.add(new DayCell(n, day, state));
+        }
+        return out;
+    }
+
+    /** 1-based index of today in the window; 0 before it starts; the last day after it ends. */
+    public static int dayIndex(long startMs, long endMs, long nowMs) {
+        java.util.List<DayCell> cells = dayCells(startMs, endMs, null, nowMs);
+        if (cells.isEmpty()) return 0;
+        String today = utcDay(nowMs);
+        if (today.compareTo(cells.get(0).day) < 0) return 0;
+        for (DayCell c : cells) if (c.day.equals(today)) return c.n;
+        return cells.size();
+    }
+
+    /** Days still to do: the rest of the window, plus today while it is not done. */
+    public static int daysLeft(java.util.List<DayCell> cells) {
+        int left = 0;
+        for (DayCell c : cells) if (c.state == DAY_TODAY || c.state == DAY_FUTURE) left++;
+        return left;
+    }
+
+    /** Derived from the day list, never from a stored flag, so it resets at 00:00 UTC. */
+    public static boolean checkedInToday(java.util.Collection<String> done, long nowMs) {
+        return done != null && done.contains(utcDay(nowMs));
+    }
+
+    /**
+     * Consecutive completed days ending today, or ending yesterday while today is still
+     * open (the streak is alive until the day ends).
+     */
+    public static int currentStreak(java.util.Collection<String> done, long nowMs) {
+        if (done == null || done.isEmpty()) return 0;
+        java.util.Set<String> set = new java.util.HashSet<>(done);
+        long t = dayStart(nowMs);
+        if (!set.contains(utcDay(t))) t -= DAY_MS;
+        int n = 0;
+        while (set.contains(utcDay(t))) {
+            n++;
+            t -= DAY_MS;
+        }
+        return n;
+    }
+
+    /** Streaks are measured at min(now, window end) so finished challenges keep them. */
+    public static long streakClock(long endMs, long nowMs) {
+        return endMs >= 0 ? Math.min(nowMs, endMs - 1) : nowMs;
+    }
+
+    /**
+     * Competition ranks where ties share a rank (1, 1, 3), in input order.
+     * O(n log n): one sort, then a lookup per score.
+     */
+    public static int[] sharedRanks(double[] scores) {
+        int n = scores == null ? 0 : scores.length;
+        int[] out = new int[n];
+        if (n == 0) return out;
+        double[] sorted = scores.clone();
+        java.util.Arrays.sort(sorted);
+        java.util.Map<Double, Integer> rankOf = new java.util.HashMap<>();
+        for (int i = n - 1, rank = 1; i >= 0; i--, rank++) {
+            if (!rankOf.containsKey(sorted[i])) rankOf.put(sorted[i], rank);
+        }
+        for (int i = 0; i < n; i++) out[i] = rankOf.get(scores[i]);
+        return out;
+    }
+
+    /** Check-ins count only inside the window of a live (open/active) challenge. */
+    public static boolean checkinOpen(String state, long startMs, long endMs, long nowMs) {
+        return isJoinable(state) && startMs >= 0 && endMs > startMs && nowMs >= startMs && nowMs < endMs;
+    }
+
+    /** "mobility_14d" → "Mobility 14". */
+    public static String badgeLabel(String badge) {
+        if (badge == null) return "";
+        String s = badge.replaceAll("_?(\\d+)d$", " $1").replace('_', ' ').trim();
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 }

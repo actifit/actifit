@@ -83,6 +83,23 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/arena_chip_routine"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/spacing_sm"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
+                            android:text="@string/arena_routine_chip"
+                            android:textAllCaps="true"
+                            android:textColor="@color/md_theme_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:background="@drawable/arena_chip_bg"
+                            android:visibility="gone" />
+
+                        <TextView
                             android:id="@+id/arena_chip_recurrence"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -158,6 +175,159 @@
                     android:textStyle="bold"
                     android:background="@drawable/arena_chip_joined_bg"
                     android:visibility="gone" />
+
+                <!-- Routine challenges (#189): confirmation banner after a check-in -->
+                <TextView
+                    android:id="@+id/arena_checkin_banner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_md"
+                    android:layout_marginEnd="@dimen/spacing_md"
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:padding="@dimen/spacing_md"
+                    android:textColor="@color/colorWhite"
+                    android:textSize="@dimen/text_subtitle"
+                    android:textStyle="bold"
+                    android:accessibilityLiveRegion="polite"
+                    android:background="@drawable/arena_banner_success"
+                    android:visibility="gone" />
+
+                <!-- Routine challenges (#189): Your progress (joined only) -->
+                <LinearLayout
+                    android:id="@+id/arena_progress_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_md"
+                    android:layout_marginEnd="@dimen/spacing_md"
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:padding="@dimen/spacing_md"
+                    android:orientation="vertical"
+                    android:background="@drawable/profile_stat_tile"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/arena_your_progress"
+                            android:textColor="@color/md_theme_onSurface"
+                            android:textSize="@dimen/text_title"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/arena_progress_day"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/md_theme_textSecondary"
+                            android:textSize="@dimen/text_body"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <GridLayout
+                        android:id="@+id/arena_progress_grid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:columnCount="7"
+                        android:useDefaultMargins="false" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            android:padding="10dp"
+                            android:orientation="vertical"
+                            android:background="@drawable/arena_stat_tile">
+                            <TextView
+                                android:id="@+id/arena_stat_done"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/md_theme_onSurface"
+                                android:textSize="@dimen/text_title"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/arena_days_done"
+                                android:textColor="@color/md_theme_textSecondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            android:padding="10dp"
+                            android:orientation="vertical"
+                            android:background="@drawable/arena_stat_tile">
+                            <TextView
+                                android:id="@+id/arena_stat_streak"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/md_theme_onSurface"
+                                android:textSize="@dimen/text_title"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/arena_day_streak"
+                                android:textColor="@color/md_theme_textSecondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:padding="10dp"
+                            android:orientation="vertical"
+                            android:background="@drawable/arena_stat_tile">
+                            <TextView
+                                android:id="@+id/arena_stat_left"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/md_theme_onSurface"
+                                android:textSize="@dimen/text_title"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:id="@+id/arena_stat_left_label"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/arena_days_left"
+                                android:textColor="@color/md_theme_textSecondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/arena_progress_leave"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:minHeight="48dp"
+                        android:gravity="center"
+                        android:paddingStart="@dimen/spacing_sm"
+                        android:paddingEnd="@dimen/spacing_sm"
+                        android:text="@string/arena_leave"
+                        android:textColor="@color/md_theme_textSecondary"
+                        android:textSize="@dimen/text_body"
+                        android:background="?attr/selectableItemBackground" />
+                </LinearLayout>
 
                 <!-- Key facts -->
                 <LinearLayout
@@ -315,6 +485,70 @@
                     android:textColor="@color/md_theme_primary"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
+
+                <!-- Routine challenges (#189): Today's routine -->
+                <LinearLayout
+                    android:id="@+id/arena_routine_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/spacing_md"
+                    android:paddingEnd="@dimen/spacing_md"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="@dimen/spacing_lg"
+                        android:paddingBottom="@dimen/spacing_sm"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/arena_todays_routine"
+                            android:textColor="@color/md_theme_onSurface"
+                            android:textSize="@dimen/text_subtitle"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/arena_routine_minutes"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/md_theme_textSecondary"
+                            android:textSize="@dimen/text_body"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/arena_routine_moves"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/arena_routine_safety"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:padding="12dp"
+                        android:textDirection="ltr"
+                        android:textColor="@color/md_theme_onSurface"
+                        android:textSize="@dimen/text_body"
+                        android:background="@drawable/arena_safety_bg" />
+
+                    <Button
+                        android:id="@+id/arena_routine_start"
+                        style="@style/AppTheme.ActifitButton.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:minHeight="48dp"
+                        android:text="@string/arena_routine_start"
+                        android:textColor="@color/md_theme_primary" />
+                </LinearLayout>
 
                 <!-- Prizes -->
                 <TextView

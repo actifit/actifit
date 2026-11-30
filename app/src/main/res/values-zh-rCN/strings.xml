@@ -958,6 +958,40 @@
     <string name="tip_below_avg">还差 %1$s 步就达到你的 7 天平均。你可以的！</string>
     <string name="tip_generic">散步 10 分钟大约能增加 1,000 步。下一餐后试试吧。</string>
     <string name="ad_reward_claimed_pending">礼物已领取！你的 AFIT 奖励正在发放，金额将通过通知告诉你。</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">日常练习</string>
+    <string name="arena_every_2_weeks">每 2 周</string>
+    <string name="arena_todays_routine">今日练习</string>
+    <string name="arena_routine_minutes">约 %1$d 分钟</string>
+    <string name="arena_routine_start">开始引导练习</string>
+    <string name="arena_routine_move_of">第 %1$d 个动作,共 %2$d 个</string>
+    <string name="arena_routine_min_left">剩余约 %1$d 分钟</string>
+    <string name="arena_routine_back">上一步</string>
+    <string name="arena_routine_next">下一个动作</string>
+    <string name="arena_routine_finish_checkin">完成并打卡今天</string>
+    <string name="arena_routine_finish">完成</string>
+    <string name="arena_routine_close">关闭练习</string>
+    <string name="arena_routine_prize">在 %3$d 天中完成 %2$d 天的每个人都将获得 %1$s 徽章。</string>
+    <string name="arena_routine_prize_why">日常练习挑战基于自觉打卡,因此奖励徽章,而非 AFIT。</string>
+    <string name="arena_routine_fair_play">免费参加。奖励是徽章,绝不靠付费取胜。</string>
+    <string name="arena_metric_days">已完成天数</string>
+    <string name="arena_your_progress">你的进度</string>
+    <string name="arena_progress_day">第 %1$d 天,共 %2$d 天</string>
+    <string name="arena_days_done">已完成天数</string>
+    <string name="arena_day_streak">天连续</string>
+    <string name="arena_days_left">剩余天数</string>
+    <string name="arena_days_to_go">还剩天数</string>
+    <string name="arena_mark_today_done">标记今天已完成</string>
+    <string name="arena_recording">正在记录到 Hive…</string>
+    <string name="arena_done_today">今日已完成</string>
+    <string name="arena_status_not_checked">今天尚未打卡 · %1$s 重置</string>
+    <string name="arena_status_checked">今天已完成 · 下次打卡 %1$s(你的时间)</string>
+    <string name="arena_checkin_failed">未能记录今天的打卡,未计入任何内容。</string>
+    <string name="arena_try_again">重试</string>
+    <string name="arena_checkin_recorded">第 %1$d 天已记录到 Hive</string>
+    <string name="arena_not_started">挑战开始后即可打卡。</string>
+    <string name="arena_ranked_by_days">按完成天数</string>
+    <string name="arena_you_suffix">%1$s(你)</string>
 </resources>
 
 

@@ -999,6 +999,40 @@
     <string name="tip_below_avg">%1$s خطوة إضافية للوصول إلى متوسطك لآخر 7 أيام. يمكنك ذلك!</string>
     <string name="tip_generic">المشي لمدة 10 دقائق يضيف نحو 1,000 خطوة. جرّبه بعد وجبتك القادمة.</string>
     <string name="ad_reward_claimed_pending">تم استلام الهدية! مكافأة AFIT في طريقها إليك، وستصلك إشعار بالمبلغ.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">روتين</string>
+    <string name="arena_every_2_weeks">كل أسبوعين</string>
+    <string name="arena_todays_routine">روتين اليوم</string>
+    <string name="arena_routine_minutes">≈ %1$d دقائق</string>
+    <string name="arena_routine_start">ابدأ الروتين الموجَّه</string>
+    <string name="arena_routine_move_of">التمرين %1$d من %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d دقائق متبقية</string>
+    <string name="arena_routine_back">رجوع</string>
+    <string name="arena_routine_next">التمرين التالي</string>
+    <string name="arena_routine_finish_checkin">إنهاء وتسجيل اليوم</string>
+    <string name="arena_routine_finish">إنهاء</string>
+    <string name="arena_routine_close">إغلاق الروتين</string>
+    <string name="arena_routine_prize">شارة %1$s لكل من يُكمل %2$d من %3$d يومًا.</string>
+    <string name="arena_routine_prize_why">تعتمد تحديات الروتين على تسجيل ذاتي قائم على الثقة، لذا تمنح شارات وليس AFIT.</string>
+    <string name="arena_routine_fair_play">المشاركة مجانية. المكافآت شارات، ولا مكان للدفع من أجل الفوز.</string>
+    <string name="arena_metric_days">الأيام المُنجزة</string>
+    <string name="arena_your_progress">تقدّمك</string>
+    <string name="arena_progress_day">اليوم %1$d من %2$d</string>
+    <string name="arena_days_done">أيام مُنجزة</string>
+    <string name="arena_day_streak">أيام متتالية</string>
+    <string name="arena_days_left">أيام متبقية</string>
+    <string name="arena_days_to_go">أيام قادمة</string>
+    <string name="arena_mark_today_done">سجّل اليوم كمُنجز</string>
+    <string name="arena_recording">جارٍ التسجيل على Hive…</string>
+    <string name="arena_done_today">تم لهذا اليوم</string>
+    <string name="arena_status_not_checked">لم تسجّل اليوم بعد · يُعاد الضبط عند %1$s</string>
+    <string name="arena_status_checked">تم اليوم · التسجيل التالي عند %1$s (بتوقيتك)</string>
+    <string name="arena_checkin_failed">تعذّر تسجيل يومك. لم يُحتسب أي شيء.</string>
+    <string name="arena_try_again">حاول مجددًا</string>
+    <string name="arena_checkin_recorded">تم تسجيل اليوم %1$d على Hive</string>
+    <string name="arena_not_started">يفتح التسجيل عند بدء التحدي.</string>
+    <string name="arena_ranked_by_days">حسب الأيام المُنجزة</string>
+    <string name="arena_you_suffix">%1$s (أنت)</string>
 </resources>
 
 
