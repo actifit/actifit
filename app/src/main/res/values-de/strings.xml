@@ -1010,6 +1010,13 @@
     <string name="arena_not_started">Check-ins sind möglich, sobald die Challenge beginnt.</string>
     <string name="arena_ranked_by_days">nach geschafften Tagen</string>
     <string name="arena_you_suffix">%1$s (du)</string>
+    <string name="arena_streak_line">🔥 Serie: %1$d Tage</string>
+    <string name="arena_day_cd_done">Tag %1$d, erledigt</string>
+    <string name="arena_day_cd_missed">Tag %1$d, verpasst</string>
+    <string name="arena_day_cd_today">Tag %1$d, heute, noch offen</string>
+    <string name="arena_day_cd_future">Tag %1$d, kommt noch</string>
+    <string name="arena_recording_banner_title">Dein Check-in wird auf Hive gespeichert…</string>
+    <string name="arena_recording_banner_body">Mit deinem Posting-Key signiert · dauert meist nur Sekunden</string>
 </resources>
 
 

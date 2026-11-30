@@ -992,6 +992,13 @@
     <string name="arena_not_started">挑战开始后即可打卡。</string>
     <string name="arena_ranked_by_days">按完成天数</string>
     <string name="arena_you_suffix">%1$s(你)</string>
+    <string name="arena_streak_line">🔥 连续 %1$d 天</string>
+    <string name="arena_day_cd_done">第 %1$d 天，已完成</string>
+    <string name="arena_day_cd_missed">第 %1$d 天，已错过</string>
+    <string name="arena_day_cd_today">第 %1$d 天，今天，尚未完成</string>
+    <string name="arena_day_cd_future">第 %1$d 天，未开始</string>
+    <string name="arena_recording_banner_title">正在将你的打卡记录到 Hive…</string>
+    <string name="arena_recording_banner_body">已用你的发帖密钥签名 · 通常只需几秒</string>
 </resources>
 
 

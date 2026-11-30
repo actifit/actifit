@@ -1007,5 +1007,12 @@
     <string name="arena_not_started">I check-in si aprono quando inizia la sfida.</string>
     <string name="arena_ranked_by_days">per giorni completati</string>
     <string name="arena_you_suffix">%1$s (tu)</string>
+    <string name="arena_streak_line">🔥 Serie di %1$d giorni</string>
+    <string name="arena_day_cd_done">Giorno %1$d, fatto</string>
+    <string name="arena_day_cd_missed">Giorno %1$d, saltato</string>
+    <string name="arena_day_cd_today">Giorno %1$d, oggi, non ancora fatto</string>
+    <string name="arena_day_cd_future">Giorno %1$d, in arrivo</string>
+    <string name="arena_recording_banner_title">Registrazione del check-in su Hive…</string>
+    <string name="arena_recording_banner_body">Firmato con la tua posting key · di solito pochi secondi</string>
 </resources>
 

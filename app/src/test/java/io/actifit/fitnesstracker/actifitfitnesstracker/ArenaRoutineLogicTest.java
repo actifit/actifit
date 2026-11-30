@@ -159,7 +159,37 @@ public class ArenaRoutineLogicTest {
 
     @Test
     public void utcDayIsTheIsoDate() {
-        assertEquals("2026-12-05", ArenaLogic.utcDay(at("2026-12-05T23:59:59Z")));
-        assertEquals("2026-12-06", ArenaLogic.utcDay(at("2026-12-06T00:00:00Z")));
+        // review: must hold whatever the device timezone is, not just on a UTC machine
+        java.util.TimeZone saved = java.util.TimeZone.getDefault();
+        try {
+            for (String tz : new String[] {"Asia/Beirut", "America/Los_Angeles", "Pacific/Kiritimati", "UTC"}) {
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(tz));
+                assertEquals(tz, "2026-12-05", ArenaLogic.utcDay(at("2026-12-05T23:59:59Z")));
+                assertEquals(tz, "2026-12-06", ArenaLogic.utcDay(at("2026-12-06T00:00:00Z")));
+                assertEquals(tz, 1, ArenaLogic.dayIndex(START, END, at("2026-12-01T00:30:00Z")));
+            }
+        } finally {
+            java.util.TimeZone.setDefault(saved);
+        }
+    }
+
+    @Test
+    public void midDayWindowCountsEveryUtcDayItTouches() {
+        // review: a window 12-01T18:00 .. 12-15T18:00 touches 15 UTC days; the last day
+        // still has 1 day left (matches the backend's days_remaining)
+        long s = at("2026-12-01T18:00:00Z"), e = at("2026-12-15T18:00:00Z");
+        List<ArenaLogic.DayCell> cells = ArenaLogic.dayCells(s, e, null, at("2026-12-15T10:00:00Z"));
+        assertEquals(15, cells.size());
+        assertEquals("2026-12-15", cells.get(14).day);
+        assertEquals(1, ArenaLogic.daysLeft(cells));
+    }
+
+    @Test
+    public void checkinSentBeforeMidnightConfirmsAfterIt() {
+        long sent = at("2026-12-05T23:59:55Z");
+        assertTrue(ArenaLogic.checkinConfirmed(false, Arrays.asList("2026-12-04", "2026-12-05"), sent));
+        assertFalse(ArenaLogic.checkinConfirmed(false, Arrays.asList("2026-12-04"), sent));
+        assertTrue(ArenaLogic.checkinConfirmed(true, null, sent));
+        assertFalse(ArenaLogic.checkinConfirmed(false, null, sent));
     }
 }

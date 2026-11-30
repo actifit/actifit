@@ -991,6 +991,13 @@
     <string name="arena_not_started">Ìforúkọsílẹ̀ yóò ṣí nígbà tí ìpèníjà bá bẹ̀rẹ̀.</string>
     <string name="arena_ranked_by_days">gẹ́gẹ́ bí ọjọ́ tí a parí</string>
     <string name="arena_you_suffix">%1$s (ìwọ)</string>
+    <string name="arena_streak_line">🔥 Ọjọ́ %1$d léraléra</string>
+    <string name="arena_day_cd_done">Ọjọ́ %1$d, ti parí</string>
+    <string name="arena_day_cd_missed">Ọjọ́ %1$d, kò ṣe é</string>
+    <string name="arena_day_cd_today">Ọjọ́ %1$d, òní, kò tíì ṣe é</string>
+    <string name="arena_day_cd_future">Ọjọ́ %1$d, ń bọ̀</string>
+    <string name="arena_recording_banner_title">A ń ṣàkọsílẹ̀ ìforúkọsílẹ̀ rẹ lórí Hive…</string>
+    <string name="arena_recording_banner_body">A fi kọ́kọ́rọ́ ìfiránṣẹ́ rẹ fọwọ́ sí i · ó máa ń gba ìṣẹ́jú-àáyá díẹ̀</string>
 </resources>
 
 

@@ -1005,6 +1005,13 @@
     <string name="arena_not_started">Check-ins openen zodra de uitdaging begint.</string>
     <string name="arena_ranked_by_days">op voltooide dagen</string>
     <string name="arena_you_suffix">%1$s (jij)</string>
+    <string name="arena_streak_line">🔥 Reeks van %1$d dagen</string>
+    <string name="arena_day_cd_done">Dag %1$d, gedaan</string>
+    <string name="arena_day_cd_missed">Dag %1$d, gemist</string>
+    <string name="arena_day_cd_today">Dag %1$d, vandaag, nog niet gedaan</string>
+    <string name="arena_day_cd_future">Dag %1$d, komt nog</string>
+    <string name="arena_recording_banner_title">Je check-in wordt op Hive vastgelegd…</string>
+    <string name="arena_recording_banner_body">Ondertekend met je posting key · meestal binnen enkele seconden</string>
 </resources>
 
 

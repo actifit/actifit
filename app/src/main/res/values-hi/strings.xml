@@ -1007,6 +1007,13 @@
     <string name="arena_not_started">चैलेंज शुरू होने पर चेक-इन खुलेंगे।</string>
     <string name="arena_ranked_by_days">पूरे किए दिनों के अनुसार</string>
     <string name="arena_you_suffix">%1$s (आप)</string>
+    <string name="arena_streak_line">🔥 %1$d दिन की स्ट्रीक</string>
+    <string name="arena_day_cd_done">दिन %1$d, पूरा</string>
+    <string name="arena_day_cd_missed">दिन %1$d, छूटा</string>
+    <string name="arena_day_cd_today">दिन %1$d, आज, अभी बाकी</string>
+    <string name="arena_day_cd_future">दिन %1$d, आने वाला</string>
+    <string name="arena_recording_banner_title">आपका चेक-इन Hive पर दर्ज हो रहा है…</string>
+    <string name="arena_recording_banner_body">आपकी पोस्टिंग की से साइन किया गया · आमतौर पर कुछ सेकंड</string>
 </resources>
 
 

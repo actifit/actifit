@@ -1114,4 +1114,13 @@
     <string name="arena_not_started">Check-ins open when the challenge starts.</string>
     <string name="arena_ranked_by_days">by days completed</string>
     <string name="arena_you_suffix">%1$s (you)</string>
+    <string name="arena_streak_line">🔥 %1$d day streak</string>
+    <string name="arena_day_cd_done">Day %1$d, done</string>
+    <string name="arena_day_cd_missed">Day %1$d, missed</string>
+    <string name="arena_day_cd_today">Day %1$d, today, not done yet</string>
+    <string name="arena_day_cd_future">Day %1$d, upcoming</string>
+    <string name="arena_recording_banner_title">Recording your check-in on Hive…</string>
+    <string name="arena_recording_banner_body">Signed with your posting key · usually a few seconds</string>
+    <string name="arena_move_numbered" translatable="false">%1$d. %2$s</string>
+    <string name="arena_safety_line" translatable="false">⚠  %1$s</string>
 </resources>

@@ -1006,5 +1006,12 @@
     <string name="arena_not_started">Check-in\'ler yarışma başlayınca açılır.</string>
     <string name="arena_ranked_by_days">tamamlanan güne göre</string>
     <string name="arena_you_suffix">%1$s (sen)</string>
+    <string name="arena_streak_line">🔥 %1$d günlük seri</string>
+    <string name="arena_day_cd_done">%1$d. gün, tamamlandı</string>
+    <string name="arena_day_cd_missed">%1$d. gün, kaçırıldı</string>
+    <string name="arena_day_cd_today">%1$d. gün, bugün, henüz yapılmadı</string>
+    <string name="arena_day_cd_future">%1$d. gün, yaklaşan</string>
+    <string name="arena_recording_banner_title">Check-in\'in Hive\'a kaydediliyor…</string>
+    <string name="arena_recording_banner_body">Gönderi anahtarınla imzalandı · genelde birkaç saniye</string>
 </resources>
 

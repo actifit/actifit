@@ -1033,6 +1033,13 @@
     <string name="arena_not_started">يفتح التسجيل عند بدء التحدي.</string>
     <string name="arena_ranked_by_days">حسب الأيام المُنجزة</string>
     <string name="arena_you_suffix">%1$s (أنت)</string>
+    <string name="arena_streak_line">🔥 سلسلة %1$d أيام</string>
+    <string name="arena_day_cd_done">اليوم %1$d، مُنجز</string>
+    <string name="arena_day_cd_missed">اليوم %1$d، فائت</string>
+    <string name="arena_day_cd_today">اليوم %1$d، اليوم ولم يُنجز بعد</string>
+    <string name="arena_day_cd_future">اليوم %1$d، قادم</string>
+    <string name="arena_recording_banner_title">جارٍ تسجيل يومك على Hive…</string>
+    <string name="arena_recording_banner_body">موقَّع بمفتاح النشر الخاص بك · عادةً خلال ثوانٍ</string>
 </resources>
 
 

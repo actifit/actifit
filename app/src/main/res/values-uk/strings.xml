@@ -1031,6 +1031,13 @@
     <string name="arena_not_started">Відмітки відкриються, коли челендж почнеться.</string>
     <string name="arena_ranked_by_days">за виконаними днями</string>
     <string name="arena_you_suffix">%1$s (ви)</string>
+    <string name="arena_streak_line">🔥 Серія: %1$d дн.</string>
+    <string name="arena_day_cd_done">День %1$d, виконано</string>
+    <string name="arena_day_cd_missed">День %1$d, пропущено</string>
+    <string name="arena_day_cd_today">День %1$d, сьогодні, ще не виконано</string>
+    <string name="arena_day_cd_future">День %1$d, попереду</string>
+    <string name="arena_recording_banner_title">Записуємо вашу відмітку в Hive…</string>
+    <string name="arena_recording_banner_body">Підписано вашим ключем публікації · зазвичай кілька секунд</string>
 </resources>
 
 

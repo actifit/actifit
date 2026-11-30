@@ -1008,6 +1008,13 @@
     <string name="arena_not_started">Los registros se abren cuando empiece el reto.</string>
     <string name="arena_ranked_by_days">por días completados</string>
     <string name="arena_you_suffix">%1$s (tú)</string>
+    <string name="arena_streak_line">🔥 Racha de %1$d días</string>
+    <string name="arena_day_cd_done">Día %1$d, hecho</string>
+    <string name="arena_day_cd_missed">Día %1$d, perdido</string>
+    <string name="arena_day_cd_today">Día %1$d, hoy, aún sin hacer</string>
+    <string name="arena_day_cd_future">Día %1$d, próximo</string>
+    <string name="arena_recording_banner_title">Registrando tu día en Hive…</string>
+    <string name="arena_recording_banner_body">Firmado con tu clave de publicación · suele tardar unos segundos</string>
 </resources>
 
 

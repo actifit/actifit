@@ -56,6 +56,12 @@ public class ArenaChallengeActivity extends BaseActivity {
     private boolean checkinFailed = false;  // broadcast rejected or not confirmed in time
     // Bumped to cancel an in-flight confirmation poll (new check-in, destroy).
     private int pollRun = 0;
+    private long recordingStartedAt = 0;
+    private int statusSeq = 0;               // newest status request; older answers are dropped    // when the current confirmation poll started
+    private boolean pendingCheckin = false;  // player asked to check in before the challenge loaded
+    private static final String STATE_RECORDING_AT = "arena_recording_at";
+    private static final String STATE_FAILED = "arena_checkin_failed";
+    private static final String STATE_PENDING_CHECKIN = "arena_pending_checkin";
     private String renderedDay = null;      // UTC day the routine UI was last drawn for
     private final android.os.Handler poller = new android.os.Handler(android.os.Looper.getMainLooper());
     private androidx.activity.result.ActivityResultLauncher<Intent> playerLauncher;
@@ -91,6 +97,15 @@ public class ArenaChallengeActivity extends BaseActivity {
         findViewById(R.id.arena_routine_start).setOnClickListener(v -> openPlayer(0));
         findViewById(R.id.arena_progress_leave).setOnClickListener(v -> onLeaveRoutine());
 
+        if (savedInstanceState != null) {
+            // Rotation / process recreation mid-check-in: resume confirming instead of
+            // offering the button again (which would sign a second, wasted check-in).
+            recordingStartedAt = savedInstanceState.getLong(STATE_RECORDING_AT, 0);
+            checkinFailed = savedInstanceState.getBoolean(STATE_FAILED, false);
+            pendingCheckin = savedInstanceState.getBoolean(STATE_PENDING_CHECKIN, false);
+            recording = recordingStartedAt > 0
+                    && System.currentTimeMillis() - recordingStartedAt < ArenaLogic.CHECKIN_POLL_LIMIT_MS;
+        }
         challengeId = getIntent().getStringExtra(EXTRA_CHALLENGE_ID);
         arenaQueue = Volley.newRequestQueue(this);
         if (challengeId == null || challengeId.isEmpty()) {
@@ -162,6 +177,14 @@ public class ArenaChallengeActivity extends BaseActivity {
     };
 
     @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putLong(STATE_RECORDING_AT, recording ? recordingStartedAt : 0);
+        out.putBoolean(STATE_FAILED, checkinFailed);
+        out.putBoolean(STATE_PENDING_CHECKIN, pendingCheckin);
+    }
+
+    @Override
     protected void onDestroy() {
         clock.removeCallbacks(tickClock);
         actionButton.removeCallbacks(reload);
@@ -197,7 +220,10 @@ public class ArenaChallengeActivity extends BaseActivity {
             if (statusRes == R.string.arena_pending_expired) statusRes = 0;
             noteExpiredPending();
             render();
-            if (challenge.isRoutine()) loadCheckinStatus();
+            if (challenge.isRoutine()) {
+                loadCheckinStatus();
+                resumeAfterRecreate();
+            }
         });
         ArenaApi.getStandings(this, arenaQueue, challengeId, (rows, computedAtMs) -> {
             if (gen != loadGeneration) return;
@@ -512,9 +538,11 @@ public class ArenaChallengeActivity extends BaseActivity {
     private void loadCheckinStatus() {
         if (challenge == null || !challenge.isRoutine() || me == null || me.isEmpty()) return;
         final String id = challenge.id;
+        final int seq = ++statusSeq;
         ArenaApi.getCheckinStatus(this, arenaQueue, id, me, st -> {
-            // a late answer for another challenge (or after leaving) is ignored
-            if (st == null || isFinishing() || isDestroyed() || challenge == null || !id.equals(challenge.id)) return;
+            // a late answer for another challenge (or after leaving), or one overtaken by a
+            // newer request, is ignored
+            if (st == null || seq != statusSeq || isFinishing() || isDestroyed() || challenge == null || !id.equals(challenge.id)) return;
             checkin = st;
             renderRoutine();
             renderAction();
@@ -549,13 +577,13 @@ public class ArenaChallengeActivity extends BaseActivity {
             View row = getLayoutInflater().inflate(R.layout.arena_routine_move_row, moves, false);
             int res = ArenaRoutinePlayerActivity.artRes(m.key);
             if (res != 0) ((ImageView) row.findViewById(R.id.arena_move_art)).setImageResource(res);
-            ((TextView) row.findViewById(R.id.arena_move_name)).setText((i + 1) + ". " + m.name);
+            ((TextView) row.findViewById(R.id.arena_move_name)).setText(getString(R.string.arena_move_numbered, i + 1, m.name));
             ((TextView) row.findViewById(R.id.arena_move_reps)).setText(m.reps);
             final int at = i;
             row.setOnClickListener(v -> openPlayer(at));
             moves.addView(row);
         }
-        setText(R.id.arena_routine_safety, "⚠  " + routine.safety);
+        setText(R.id.arena_routine_safety, getString(R.string.arena_safety_line, routine.safety));
 
         // Your progress (joined only)
         boolean joined = ArenaCardAdapter.isJoined(this, me, c);
@@ -608,7 +636,14 @@ public class ArenaChallengeActivity extends BaseActivity {
                     tv.setTextColor(getResources().getColor(R.color.md_theme_textSecondary));
                     tv.setText(String.valueOf(cell.n));
             }
-            tv.setContentDescription(cell.day);
+            int cd;
+            switch (cell.state) {
+                case ArenaLogic.DAY_DONE: cd = R.string.arena_day_cd_done; break;
+                case ArenaLogic.DAY_MISSED: cd = R.string.arena_day_cd_missed; break;
+                case ArenaLogic.DAY_TODAY: cd = R.string.arena_day_cd_today; break;
+                default: cd = R.string.arena_day_cd_future;
+            }
+            tv.setContentDescription(getString(cd, cell.n));
             grid.addView(tv);
         }
 
@@ -621,7 +656,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         boolean live = ArenaLogic.isJoinable(c.state) && !ArenaLogic.hasEnded(c.endMs, now);
         leave.setVisibility(live ? View.VISIBLE : View.GONE);
         leave.setEnabled(!acting && !recording);
-        if (!today) findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
+        if (!today && !recording) findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
     }
 
     /**
@@ -700,7 +735,8 @@ public class ArenaChallengeActivity extends BaseActivity {
      * ArenaPendingStore (see ArenaApi.checkin).
      */
     private void checkIn() {
-        if (challenge == null || acting || recording) return;
+        if (challenge == null) { pendingCheckin = true; return; }   // run once the challenge loads
+        if (acting || recording) return;
         if (me == null || me.isEmpty()) {
             startActivity(new Intent(this, LoginActivity.class));
             return;
@@ -724,6 +760,8 @@ public class ArenaChallengeActivity extends BaseActivity {
             recording = true;
             final int run = ++pollRun;
             final long started = System.currentTimeMillis();
+            recordingStartedAt = started;
+            showRecordingBanner();
             renderRoutine();
             renderAction();
             poller.postDelayed(() -> pollCheckin(id, run, started), ArenaLogic.CHECKIN_POLL_MS);
@@ -732,10 +770,12 @@ public class ArenaChallengeActivity extends BaseActivity {
 
     private void pollCheckin(String id, int run, long started) {
         if (run != pollRun || isFinishing() || isDestroyed()) return;
+        ++statusSeq;   // any older status request in flight must not overwrite what this poll finds
         ArenaApi.getCheckinStatus(this, arenaQueue, id, me, st -> {
             // cancelled (destroyed / a newer check-in) while the request was in flight
             if (run != pollRun || isFinishing() || isDestroyed()) return;
-            if (st != null && st.checkedInToday && challenge != null && id.equals(challenge.id)) {
+            if (st != null && ArenaLogic.checkinConfirmed(st.checkedInToday, st.completedDays, started)
+                    && challenge != null && id.equals(challenge.id)) {
                 checkin = st;
                 recording = false;
                 pollRun++;
@@ -747,6 +787,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                 recording = false;
                 checkinFailed = true;
                 pollRun++;
+                findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
                 renderRoutine();
                 renderAction();
                 return;
@@ -755,9 +796,32 @@ public class ArenaChallengeActivity extends BaseActivity {
         });
     }
 
+    /** After a recreate: keep confirming an in-flight check-in, or run the check-in the
+     *  player asked for before the challenge had loaded. Runs once per load. */
+    private void resumeAfterRecreate() {
+        if (recording && pollRun == 0 && recordingStartedAt > 0) {
+            final int run = ++pollRun;
+            final String id = challenge.id;
+            showRecordingBanner();
+            renderRoutine();
+            renderAction();
+            poller.post(() -> pollCheckin(id, run, recordingStartedAt));
+        } else if (pendingCheckin) {
+            pendingCheckin = false;
+            checkIn();
+        }
+    }
+
     private void stopPolling() {
         pollRun++;
         poller.removeCallbacksAndMessages(null);
+    }
+
+    /** Design M3: an honest "recording" banner while the check-in is being confirmed. */
+    private void showRecordingBanner() {
+        TextView banner = findViewById(R.id.arena_checkin_banner);
+        banner.setText(getString(R.string.arena_recording_banner_title) + "\n" + getString(R.string.arena_recording_banner_body));
+        banner.setVisibility(View.VISIBLE);
     }
 
     private void showRecordedBanner() {
@@ -765,8 +829,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         int day = ArenaLogic.dayIndex(challenge.startMs, challenge.endMs, now);
         int streak = ArenaLogic.currentStreak(myCompletedDays(), ArenaLogic.streakClock(challenge.endMs, now));
         TextView banner = findViewById(R.id.arena_checkin_banner);
-        banner.setText("✓  " + getString(R.string.arena_checkin_recorded, day) + "\n🔥 " + streak + " "
-                + getString(R.string.arena_day_streak));
+        banner.setText(getString(R.string.arena_checkin_recorded, day) + "\n" + getString(R.string.arena_streak_line, streak));
         banner.setVisibility(View.VISIBLE);
         renderRoutine();
         renderAction();

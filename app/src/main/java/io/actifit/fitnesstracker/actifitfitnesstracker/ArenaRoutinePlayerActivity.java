@@ -121,7 +121,7 @@ public class ArenaRoutinePlayerActivity extends BaseActivity {
             cues.append("•  ").append(c);
         }
         ((TextView) findViewById(R.id.arena_player_cues)).setText(cues);
-        ((TextView) findViewById(R.id.arena_player_safety)).setText("⚠  " + routine.safety);
+        ((TextView) findViewById(R.id.arena_player_safety)).setText(getString(R.string.arena_safety_line, routine.safety));
 
         Button back = findViewById(R.id.arena_player_back);
         back.setEnabled(index > 0);
