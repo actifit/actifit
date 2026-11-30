@@ -114,8 +114,7 @@
     <string name="log_workout_plan_exercises_null_or_empty" translatable="false">Workout plan exercises list is null or empty.</string>
     <string name="default_workout_frequency_3_days">3 days a week</string>
     <string name="dialog_title_confirm_workout_generation">Confirm Workout Generation</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Generating this custom workout plan costs </string>
-    <string name="dialog_message_confirm_workout_generation_part2"> AFIT. Do you want to proceed and pay?</string>
+    <string name="dialog_message_confirm_workout_generation">Generating this custom workout plan costs %1$d AFIT. Do you want to proceed and pay?</string>
     <string name="dialog_button_cancel">Cancel</string>
     <string name="dialog_title_insufficient_afit">Insufficient AFIT</string>
     <string name="dialog_message_insufficient_afit">You need %1$d AFIT to generate a workout plan. Your current balance is %2$d AFIT. Please get more AFIT.</string>

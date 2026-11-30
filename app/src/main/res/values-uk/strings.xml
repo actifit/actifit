@@ -535,7 +535,7 @@
     <string name="workout_plan_overview">Огляд плану тренування</string>
     <string name="exercises">Вправи</string>
     <string name="default_workout_frequency_3_days">3 дні на тиждень</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. Бажаєте продовжити та оплатити?</string>
+    <string name="dialog_message_confirm_workout_generation">Створення цього індивідуального плану тренувань коштує %1$d AFIT. Бажаєте продовжити та оплатити?</string>
     <string name="dialog_message_insufficient_afit">Вам потрібно %1$d AFIT, щоб згенерувати план тренувань. Ваш поточний баланс %2$d AFIT. Будь ласка, поповніть AFIT.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap не завантажено або він порожній. Неможливо покращити вправи локальними даними.</string>
     <string name="error_authentication_token_missing">Відсутній токен автентифікації.</string>
@@ -553,7 +553,6 @@
     <string name="error_failed_to_fetch_user_balance">Не вдалося отримати баланс користувача:</string>
     <string name="error_failed_to_fetch_user_workouts">Не вдалося отримати тренування користувача:</string>
     <string name="error_failed_to_save_workout">Не вдалося зберегти тренування:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Створення цього індивідуального плану тренувань коштує</string>
     <string name="dialog_title_insufficient_afit">Недостатньо AFIT</string>
     <string name="error_invalid_response_format">Неприпустимий формат відповіді від сервера.</string>
     <string name="log_json_exception_payment_broadcast">Виняток JSON після трансляції платежу:</string>

@@ -553,7 +553,7 @@
     <string name="workout_plan_overview">Überblick Trainingsplan</string>
     <string name="exercises">Übungen</string>
     <string name="default_workout_frequency_3_days">3 Tage pro Woche</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. Möchtest du fortfahren und bezahlen?</string>
+    <string name="dialog_message_confirm_workout_generation">Das Erstellen dieses benutzerdefinierten Trainingsplans kostet %1$d AFIT. Möchtest du fortfahren und bezahlen?</string>
     <string name="dialog_message_insufficient_afit">Du benötigst %1$d AFIT, um einen Trainingsplan zu erstellen. Dein aktuelles Guthaben ist %2$d AFIT. Bitte erwirb mehr AFIT.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap ist nicht geladen oder leer. Übungen können nicht mit lokalen Daten angereichert werden.</string>
     <string name="error_authentication_token_missing">Authentifizierungstoken fehlt.</string>
@@ -571,7 +571,6 @@
     <string name="error_failed_to_fetch_user_balance">Benutzer­guthaben konnte nicht abgerufen werden:</string>
     <string name="error_failed_to_fetch_user_workouts">Benutzerworkouts konnten nicht abgerufen werden:</string>
     <string name="error_failed_to_save_workout">Speichern des Trainings fehlgeschlagen:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Das Erstellen dieses benutzerdefinierten Trainingsplans kostet</string>
     <string name="dialog_title_insufficient_afit">Unzureichendes AFIT</string>
     <string name="error_invalid_response_format">Ungültiges Antwortformat vom Server.</string>
     <string name="log_json_exception_payment_broadcast">JSON-Ausnahme nach Zahlungsübertragung:</string>

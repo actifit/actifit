@@ -549,7 +549,7 @@
     <string name="workout_plan_overview">वर्कआउट प्लान का अवलोकन</string>
     <string name="exercises">व्यायाम</string>
     <string name="default_workout_frequency_3_days">सप्ताह में 3 दिन</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT है। क्या आप आगे बढ़कर भुगतान करना चाहते हैं?</string>
+    <string name="dialog_message_confirm_workout_generation">यह कस्टम वर्कआउट योजना बनाने की लागत %1$d AFIT है। क्या आप आगे बढ़कर भुगतान करना चाहते हैं?</string>
     <string name="dialog_message_insufficient_afit">वर्कआउट योजना बनाने के लिए आपको %1$d AFIT की आवश्यकता है। आपका वर्तमान बैलेंस %2$d AFIT है। कृपया अधिक AFIT प्राप्त करें।</string>
 	<string name="log_all_exercises_map_not_loaded">allExercisesMap लोड नहीं हुआ या खाली है। स्थानीय डेटा से व्यायाम को बेहतर नहीं किया जा सकता।</string>
     <string name="error_authentication_token_missing">प्रमाणीकरण टोकन अनुपस्थित है।</string>
@@ -567,7 +567,6 @@
     <string name="error_failed_to_fetch_user_balance">उपयोगकर्ता बैलेंस लाने में विफल:</string>
     <string name="error_failed_to_fetch_user_workouts">उपयोगकर्ता वर्कआउट लाने में विफल:</string>
     <string name="error_failed_to_save_workout">वर्कआउट सहेजने में विफल:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">यह कस्टम वर्कआउट योजना बनाने की लागत</string>
     <string name="dialog_title_insufficient_afit">पर्याप्त AFIT नहीं</string>
     <string name="error_invalid_response_format">सर्वर से अमान्य प्रतिक्रिया प्रारूप।</string>
     <string name="log_json_exception_payment_broadcast">भुगतान प्रसारण के बाद JSON अपवाद:</string>

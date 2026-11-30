@@ -560,7 +560,7 @@
     <string name="workout_plan_overview">نظرة عامة على خطة التمرين</string>
     <string name="exercises">التمارين</string>
     <string name="default_workout_frequency_3_days">3 أيام في الأسبوع</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. هل تريد المتابعة والدفع؟</string>
+    <string name="dialog_message_confirm_workout_generation">تكلفة إنشاء خطة التمرين المخصصة هذه %1$d AFIT. هل تريد المتابعة والدفع؟</string>
     <string name="dialog_message_insufficient_afit">أنت بحاجة إلى %1$d AFIT لإنشاء خطة تمرين. رصيدك الحالي هو %2$d AFIT. يرجى الحصول على المزيد من AFIT.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap غير محمّل أو فارغ. لا يمكن تحسين التمارين ببيانات محلية.</string>
     <string name="error_authentication_token_missing">رمز المصادقة مفقود.</string>
@@ -578,7 +578,6 @@
     <string name="error_failed_to_fetch_user_balance">فشل في جلب رصيد المستخدم:</string>
     <string name="error_failed_to_fetch_user_workouts">فشل في جلب تمارين المستخدم:</string>
     <string name="error_failed_to_save_workout">فشل حفظ التمرين:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">تكاليف إنشاء خطة التمرين المخصصة هذه</string>
     <string name="dialog_title_insufficient_afit">رصيد AFIT غير كافٍ</string>
     <string name="error_invalid_response_format">تنسيق استجابة غير صالح من الخادم.</string>
     <string name="log_json_exception_payment_broadcast">استثناء JSON بعد بث الدفع:</string>

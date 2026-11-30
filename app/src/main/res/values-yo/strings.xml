@@ -549,7 +549,7 @@
     <string name="workout_plan_overview">Àtúpalẹ̀ Àtòlẹsẹẹsẹ Eré Ìdárayá</string>
     <string name="exercises">Àwọn Ìdárayá</string>
     <string name="default_workout_frequency_3_days">Ọjọ́ mẹ́ta l’ọ̀sẹ̀</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. Ṣe o fẹ̀ bá a lọ kí o san?</string>
+    <string name="dialog_message_confirm_workout_generation">Ìṣèdá ètò ìdárayá aṣọtọ yìí ní owó %1$d AFIT. Ṣe o fẹ̀ bá a lọ kí o san?</string>
     <string name="dialog_message_insufficient_afit">O nílò %1$d AFIT láti ṣẹ̀dá ètò ìdárayá. Ìṣúná rẹ lọ́wọ́lọ́wọ́ jẹ́ %2$d AFIT. Jọ̀wọ́ kó AFIT míì.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap kò tíì kó wọlé tàbí ó ṣofo. Kò le túbọ̀ ṣe ìmúdára àwọn eré pẹ̀lú data agbègbè.</string>
     <string name="error_authentication_token_missing">Aami ìfọwọsi kò sí.</string>
@@ -567,7 +567,6 @@
     <string name="error_failed_to_fetch_user_balance">Kùnà láti gba ìṣúná olùmúlò:</string>
     <string name="error_failed_to_fetch_user_workouts">Kùnà láti gba ìdárayá olùmúlò:</string>
     <string name="error_failed_to_save_workout">Kùnà láti fipamọ́ ìdárayá:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Ìṣèdá ètò ìdárayá aṣọtọ yìí ní owó</string>
     <string name="dialog_title_insufficient_afit">AFIT kò tó</string>
     <string name="error_invalid_response_format">Fọ́ọ̀mù ìdáhùn olupin kò bófin mu.</string>
     <string name="log_json_exception_payment_broadcast">Àìpé JSON lẹ́yìn ìtànkálẹ̀ sisanwó:</string>

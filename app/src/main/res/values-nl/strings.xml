@@ -549,7 +549,7 @@
     <string name="workout_plan_overview">Overzicht Workout Plan</string>
     <string name="exercises">Oefeningen</string>
     <string name="default_workout_frequency_3_days">3 dagen per week</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. Wil je doorgaan en betalen?</string>
+    <string name="dialog_message_confirm_workout_generation">Het genereren van dit aangepaste trainingsplan kost %1$d AFIT. Wil je doorgaan en betalen?</string>
     <string name="dialog_message_insufficient_afit">Je hebt %1$d AFIT nodig om een trainingsplan te genereren. Je huidige saldo is %2$d AFIT. Verkrijg meer AFIT.</string>
 	<string name="log_all_exercises_map_not_loaded">allExercisesMap is niet geladen of leeg. Kan oefeningen niet verrijken met lokale data.</string>
     <string name="error_authentication_token_missing">Authenticatietoken ontbreekt.</string>
@@ -567,7 +567,6 @@
     <string name="error_failed_to_fetch_user_balance">Gebruikerssaldo ophalen mislukt:</string>
     <string name="error_failed_to_fetch_user_workouts">Gebruikerstrainingen ophalen mislukt:</string>
     <string name="error_failed_to_save_workout">Opslaan van training mislukt:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Het genereren van dit aangepaste trainingsplan kost</string>
     <string name="dialog_title_insufficient_afit">Onvoldoende AFIT</string>
     <string name="error_invalid_response_format">Ongeldig responsformaat van de server.</string>
     <string name="log_json_exception_payment_broadcast">JSON-uitzondering na betalingsuitzending:</string>

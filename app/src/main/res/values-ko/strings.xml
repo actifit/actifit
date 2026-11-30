@@ -549,7 +549,7 @@
     <string name="workout_plan_overview">운동 계획 개요</string>
     <string name="exercises">운동</string>
     <string name="default_workout_frequency_3_days">주 3회</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT가 듭니다. 진행하시겠습니까?</string>
+    <string name="dialog_message_confirm_workout_generation">이 맞춤형 운동 계획을 생성하는 데는 %1$d AFIT가 듭니다. 진행하시겠습니까?</string>
     <string name="dialog_message_insufficient_afit">운동 계획을 생성하려면 %1$d AFIT가 필요합니다. 현재 잔액은 %2$d AFIT입니다. AFIT를 더 확보해 주세요.</string>
 	<string name="log_all_exercises_map_not_loaded">allExercisesMap 이 로드되지 않았거나 비어 있습니다. 로컬 데이터로 운동을 보강할 수 없습니다.</string>
     <string name="error_authentication_token_missing">인증 토큰이 없습니다.</string>
@@ -567,7 +567,6 @@
     <string name="error_failed_to_fetch_user_balance">사용자 잔액을 가져오지 못했습니다:</string>
     <string name="error_failed_to_fetch_user_workouts">사용자 운동을 가져오지 못했습니다:</string>
     <string name="error_failed_to_save_workout">운동 저장 실패:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">이 맞춤형 운동 계획을 생성하는 데는 비용이</string>
     <string name="dialog_title_insufficient_afit">AFIT 부족</string>
     <string name="error_invalid_response_format">서버의 응답 형식이 올바르지 않습니다.</string>
     <string name="log_json_exception_payment_broadcast">결제 브로드캐스트 후 JSON 예외:</string>

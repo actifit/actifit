@@ -548,7 +548,7 @@
     <string name="workout_plan_overview">锻炼计划概述</string>
     <string name="exercises">练习</string>
     <string name="default_workout_frequency_3_days">每周 3 天</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT。是否继续并支付？</string>
+    <string name="dialog_message_confirm_workout_generation">生成此自定义锻炼计划需要花费 %1$d AFIT。是否继续并支付？</string>
     <string name="dialog_message_insufficient_afit">生成锻炼计划需要 %1$d AFIT。您当前的余额为 %2$d AFIT。请获取更多 AFIT。</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap 未加载或为空。无法使用本地数据增强练习。</string>
     <string name="error_authentication_token_missing">缺少身份验证令牌。</string>
@@ -566,7 +566,6 @@
     <string name="error_failed_to_fetch_user_balance">获取用户余额失败：</string>
     <string name="error_failed_to_fetch_user_workouts">获取用户锻炼列表失败：</string>
     <string name="error_failed_to_save_workout">保存锻炼失败：</string>
-    <string name="dialog_message_confirm_workout_generation_part1">生成此自定义锻炼计划需要花费</string>
     <string name="dialog_title_insufficient_afit">AFIT 余额不足</string>
     <string name="error_invalid_response_format">服务器返回的响应格式无效。</string>
     <string name="log_json_exception_payment_broadcast">支付广播后出现 JSON 异常：</string>

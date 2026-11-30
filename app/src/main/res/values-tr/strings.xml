@@ -548,7 +548,7 @@
     <string name="workout_plan_overview">Antrenman Planına Genel Bakış</string>
     <string name="exercises">Egzersizler</string>
     <string name="default_workout_frequency_3_days">Haftada 3 gün</string>
-    <string name="dialog_message_confirm_workout_generation_part2">AFIT. Devam edip ödeme yapmak istiyor musunuz?</string>
+    <string name="dialog_message_confirm_workout_generation">Bu özelleştirilmiş antrenman planını oluşturmanın bedeli %1$d AFIT. Devam edip ödeme yapmak istiyor musunuz?</string>
     <string name="dialog_message_insufficient_afit">Antrenman planı oluşturmak için %1$d AFIT gerekiyor. Mevcut bakiyeniz %2$d AFIT. Lütfen daha fazla AFIT edinin.</string>
     <string name="log_all_exercises_map_not_loaded">allExercisesMap yüklenmedi veya boş. Egzersizler yerel verilerle geliştirilemiyor.</string>
     <string name="error_authentication_token_missing">Kimlik doğrulama belirteci eksik.</string>
@@ -566,7 +566,6 @@
     <string name="error_failed_to_fetch_user_balance">Kullanıcı bakiyesi alınamadı:</string>
     <string name="error_failed_to_fetch_user_workouts">Kullanıcı antrenmanları alınamadı:</string>
     <string name="error_failed_to_save_workout">Antrenman kaydetme başarısız:</string>
-    <string name="dialog_message_confirm_workout_generation_part1">Bu özelleştirilmiş antrenman planını oluşturmanın bedeli</string>
     <string name="dialog_title_insufficient_afit">Yetersiz AFIT</string>
     <string name="error_invalid_response_format">Sunucudan geçersiz yanıt biçimi.</string>
     <string name="log_json_exception_payment_broadcast">Ödeme yayını sonrasında JSON istisnası:</string>
