@@ -3881,6 +3881,10 @@ public class MainActivity extends BaseActivity {
         lastShowWorkouts = showWorkouts;
         ArenaHomeCard.refresh(this, resumeUser);
         BadgeHomeNudge.refresh(this, resumeUser);
+        // the spirit animal follows the account: restore it after a reinstall, push an unsaved pick
+        CompanionApi.syncSelf(this, resumeUser, false, () -> {
+            if (!isFinishing() && !isDestroyed()) updateStreakAndHeatmap();
+        });
 
         new Thread(() -> {
 
