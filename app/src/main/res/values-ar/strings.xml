@@ -1116,7 +1116,7 @@
     <string name="badges_desc_explorer">جرّب أنواع نشاط مختلفة: يُحتسب كل نوع عندما تبلغ عنه مرة أخرى في يوم لاحق.</string>
     <string name="badges_desc_contender">انضم إلى تحديات Arena الرسمية أو المجتمعية.</string>
     <string name="badges_desc_podium">أنهِ ضمن الثلاثة الأوائل في تحدٍّ رسمي أو مجتمعي في Arena يضم 5 مُنهين نشطين على الأقل.</string>
-    <string name="badges_desc_champion">افز بتحدٍّ رسمي أو مجتمعي في Arena يضم 5 مُنهين نشطين على الأقل.</string>
+    <string name="badges_desc_champion">فُز بتحدٍّ رسمي أو مجتمعي في Arena يضم 5 مُنهين نشطين على الأقل.</string>
     <string name="badges_desc_big_heart">أرسل مكافآت تقريرك إلى الأعمال الخيرية.</string>
     <string name="badges_desc_endorphin_rush">إصدار محدود: انشر تقارير في 20 يومًا مختلفًا قبل نهاية 2026. يمكن استلامها حتى أسبوع بعد ذلك.</string>
     <plurals name="badges_to_claim">

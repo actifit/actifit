@@ -54,7 +54,7 @@ public final class BadgeHomeNudge {
         final int gen = ++generation;
         // the profile badges and the server-checked ones (wave 1), counted together
         final BadgesApi.Snapshot[] legacy = {null};
-        final int[] wave = {0};
+        final int[] wave = {-1}; // -1: unknown
         final int[] pending = {2};
         BadgesApi.loadWave(act, queue, user, (cat, prog) -> {
             if (prog != null) wave[0] = prog.claimableCount();
@@ -69,13 +69,16 @@ public final class BadgeHomeNudge {
     private static void publish(Activity act, TextView chip, String user, int gen,
                                 BadgesApi.Snapshot snap, int waveCount) {
         if (gen != generation) return;
-        if (snap.claimed == null) {
-            // Without the held list a claimable badge may already be claimed: show nothing,
-            // and don't cache it, so the next resume tries again.
-            if (!act.isFinishing() && !act.isDestroyed()) chip.setVisibility(View.GONE);
+        // Without the held list a profile badge counted claimable may already be claimed, so
+        // only the server-checked count is used then. A partial count is shown but not cached,
+        // so the next resume tries again.
+        boolean legacyOk = snap.claimed != null;
+        int count = (legacyOk ? BadgeLogic.claimable(snap.claimed, snap.eligibility).size() : 0)
+                + Math.max(0, waveCount);
+        if (!legacyOk || waveCount < 0) {
+            if (!act.isFinishing() && !act.isDestroyed()) bind(act, chip, count);
             return;
         }
-        int count = BadgeLogic.claimable(snap.claimed, snap.eligibility).size() + waveCount;
         cachedUser = user;
         cachedCount = count;
         loadedAtMs = System.currentTimeMillis();

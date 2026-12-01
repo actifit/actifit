@@ -63,10 +63,10 @@ public final class BadgeWave {
 
     public static final class Limited {
         public final String id, badge, name, desc, unit, art;
-        public final long target, untilMs, claimUntilMs;
+        public final long target, fromMs, untilMs, claimUntilMs;
 
         Limited(String id, String badge, String name, String desc, String unit, String art,
-                long target, long untilMs, long claimUntilMs) {
+                long target, long fromMs, long untilMs, long claimUntilMs) {
             this.id = id;
             this.badge = badge;
             this.name = name;
@@ -74,6 +74,7 @@ public final class BadgeWave {
             this.unit = unit;
             this.art = art;
             this.target = target;
+            this.fromMs = fromMs;
             this.untilMs = untilMs;
             this.claimUntilMs = claimUntilMs;
         }
@@ -212,12 +213,13 @@ public final class BadgeWave {
             for (int i = 0; lims != null && i < lims.length(); i++) {
                 JSONObject l = lims.optJSONObject(i);
                 if (l == null || l.optString("id").isEmpty() || !isArtPath(l.optString("art"))) continue;
+                long from = parseIso(l.optString("from"));
                 long until = parseIso(l.optString("until"));
                 long claimUntil = parseIso(l.optString("claim_until"));
-                if (until < 0 || claimUntil < 0) continue;
+                if (from < 0 || until < 0 || claimUntil < 0) continue;
                 limited.add(new Limited(l.getString("id"), l.optString("badge", l.getString("id")),
                         l.optString("name"), l.optString("desc"), l.optString("unit"), l.optString("art"),
-                        l.optLong("target"), until, claimUntil));
+                        l.optLong("target"), from, until, claimUntil));
             }
             if (families.isEmpty() && limited.isEmpty()) return null;
             return new Catalog(Collections.unmodifiableList(families), Collections.unmodifiableList(limited));
@@ -286,11 +288,21 @@ public final class BadgeWave {
     }
 
     /**
-     * Whether a limited card is shown: while reports count, and afterwards only until its claim
-     * window closes (claimed or not, so a claimed edition stays visible as "Claimed" until then).
+     * Whether a limited card is shown: from its start while reports count, and afterwards only
+     * until its claim window closes (claimed or not, so a claimed edition stays visible as
+     * "Claimed" until then).
      */
     public static boolean showLimited(Limited l, long nowMs) {
-        return nowMs <= l.claimUntilMs;
+        return nowMs >= l.fromMs && nowMs <= l.claimUntilMs;
+    }
+
+    /** Whether the user holds this wave badge according to their progress. */
+    public static boolean isHeld(Progress p, String badge) {
+        if (p == null || badge == null) return false;
+        for (LimitedProgress l : p.limited.values()) if (badge.equals(l.id)) return l.claimed;
+        String[] t = parseTiered(badge);
+        FamilyProgress f = t == null ? null : p.families.get(t[0]);
+        return f != null && f.claimedLevel >= Integer.parseInt(t[1]);
     }
 
     /** The server's refusal reason mapped to a message; generic for anything unknown. */

@@ -1,6 +1,5 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
@@ -69,8 +68,15 @@ public class BadgeProgressActivity extends BaseActivity {
         super.onDestroy();
     }
 
-    /** Catalog and progress; the error view (tap to retry) if either fails. */
+    /**
+     * Catalog and progress; the error view (tap to retry) if either fails on the first load. A
+     * failed reload keeps the cards on screen. {@code then} runs after a successful load.
+     */
     private void load() {
+        load(null);
+    }
+
+    private void load(Runnable then) {
         final int gen = ++loadGeneration;
         if (progress == null) {
             loading.setVisibility(View.VISIBLE);
@@ -80,6 +86,11 @@ public class BadgeProgressActivity extends BaseActivity {
             if (gen != loadGeneration || isFinishing() || isDestroyed()) return;
             loading.setVisibility(View.GONE);
             if (cat == null || prog == null) {
+                if (progress != null) {
+                    Toast.makeText(this, R.string.badges_load_error, Toast.LENGTH_SHORT).show();
+                    render(); // clear the spinner of a claim that ended
+                    return;
+                }
                 scroll.setVisibility(View.GONE);
                 error.setVisibility(View.VISIBLE);
                 return;
@@ -89,6 +100,7 @@ public class BadgeProgressActivity extends BaseActivity {
             error.setVisibility(View.GONE);
             scroll.setVisibility(View.VISIBLE);
             render();
+            if (then != null) then.run();
         });
     }
 
@@ -132,10 +144,11 @@ public class BadgeProgressActivity extends BaseActivity {
             lp.setMarginEnd(gap);
             thumb.setLayoutParams(lp);
             boolean held = t.level <= fp.claimedLevel;
+            boolean ready = next != null && next.claimable && t.level == next.level;
             loadArt(thumb, t.art, held);
             thumb.setContentDescription(getString(R.string.badge_tile_description,
-                    f.name + " " + BadgeWave.roman(t.level),
-                    getString(held ? R.string.badge_state_claimed : R.string.badge_state_locked)));
+                    f.name + " " + BadgeWave.roman(t.level), getString(held ? R.string.badge_state_claimed
+                            : ready ? R.string.badge_state_claimable : R.string.badge_state_locked)));
             row.addView(thumb);
         }
 
@@ -199,6 +212,7 @@ public class BadgeProgressActivity extends BaseActivity {
         claim.setEnabled(!BadgesApi.isAnyClaiming());
         spinner.setVisibility(thisOne ? View.VISIBLE : View.GONE);
         claim.setOnClickListener(v -> claim(badge, name));
+        claim.setContentDescription(getString(R.string.badge_tile_description, getString(R.string.badges_claim), name));
         // a claim started on another screen: wait for its reply here too
         if (thisOne) await(badge, name);
     }
@@ -213,27 +227,31 @@ public class BadgeProgressActivity extends BaseActivity {
         if (!awaiting.add(badge)) return;
         BadgesApi.claim(this, user, badge, (BadgesApi.ClaimResultCallback) (r, reason) -> {
             awaiting.remove(badge);
-            onClaimed(r, reason, name);
+            onClaimed(r, reason, badge, name);
         });
     }
 
-    private void onClaimed(BadgeLogic.ClaimReply reply, String reason, String name) {
+    private void onClaimed(BadgeLogic.ClaimReply reply, String reason, String badge, String name) {
         if (isFinishing() || isDestroyed()) return;
-        Context ctx = this;
         switch (reply) {
             case SUCCESS:
-                Toast.makeText(ctx, getString(R.string.badges_claim_ok, name), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.badges_claim_ok, name), Toast.LENGTH_LONG).show();
                 break;
             case NOT_ELIGIBLE:
-                Toast.makeText(ctx, BadgeWave.reasonMessage(reason), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, BadgeWave.reasonMessage(reason), Toast.LENGTH_LONG).show();
                 break;
             case AUTH:
-                Toast.makeText(ctx, R.string.badges_login_again, Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.badges_login_again, Toast.LENGTH_LONG).show();
                 break;
             default:
-                Toast.makeText(ctx, R.string.badges_err_generic, Toast.LENGTH_LONG).show();
-                break;
+                // the claim may have been stored before the reply was lost: ask the server first
+                load(() -> {
+                    if (!BadgeWave.isHeld(progress, badge)) {
+                        Toast.makeText(this, R.string.badges_err_generic, Toast.LENGTH_LONG).show();
+                    }
+                });
+                return;
         }
-        load(); // the server's view after the claim (or after a lost reply)
+        load(); // the server's view after the claim
     }
 }

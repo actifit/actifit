@@ -1,5 +1,6 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -83,7 +84,17 @@ public class BadgeWaveTest {
     }
 
     @Test
+    public void heldFollowsTheProgress() {
+        BadgeWave.Progress p = BadgeWave.parseProgress(PROGRESS);
+        assertTrue(BadgeWave.isHeld(p, "explorer_lev_1"));
+        assertFalse(BadgeWave.isHeld(p, "on_fire_lev_1"));
+        assertFalse(BadgeWave.isHeld(p, "endorphin_rush"));
+        assertFalse(BadgeWave.isHeld(null, "explorer_lev_1"));
+    }
+
+    @Test
     public void progressErrorsAreNotProgress() {
+        assertNull("no families", BadgeWave.parseProgress("{\"status\":\"success\"}"));
         assertNull(BadgeWave.parseProgress("{\"status\":\"error\"}"));
         assertNull(BadgeWave.parseProgress("not json"));
     }
@@ -132,6 +143,7 @@ public class BadgeWaveTest {
     @Test
     public void limitedCardStaysUntilItsClaimWindowCloses() {
         BadgeWave.Limited l = BadgeWave.parseCatalog(CATALOG).limited("endorphin_rush");
+        assertFalse("before it starts", BadgeWave.showLimited(l, l.fromMs - 1));
         assertTrue("while reports count", BadgeWave.showLimited(l, l.untilMs - 1));
         assertTrue("claim week", BadgeWave.showLimited(l, l.untilMs + 3 * 86400000L));
         assertFalse("after the claim week", BadgeWave.showLimited(l, l.claimUntilMs + 1));
@@ -186,9 +198,5 @@ public class BadgeWaveTest {
         List<String> out = new ArrayList<>();
         while (m.find()) out.add(m.group(2));
         return out;
-    }
-
-    private static void assertArrayEquals(String[] a, String[] b) {
-        org.junit.Assert.assertArrayEquals(a, b);
     }
 }

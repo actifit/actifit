@@ -558,7 +558,8 @@ public class ProfileActivity extends BaseActivity {
         int count = waveProgress == null ? 0 : waveProgress.claimableCount();
         String text = "🏅  " + getString(R.string.badges_progress_entry);
         if (count > 0) text += "  ·  " + getResources().getQuantityString(R.plurals.badges_to_claim, count, count);
-        entry.setText(text + "  ›");
+        boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        entry.setText(text + (rtl ? "  ‹" : "  ›"));
         entry.setOnClickListener(v -> {
             waveScreenOpened = true;
             startActivity(new android.content.Intent(this, BadgeProgressActivity.class));
