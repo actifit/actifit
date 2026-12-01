@@ -970,6 +970,47 @@
     <string name="tip_below_avg">अपने 7-दिन के औसत तक पहुँचने के लिए %1$s और कदम। आप कर सकते हैं!</string>
     <string name="tip_generic">10 मिनट की सैर से लगभग 1,000 कदम जुड़ते हैं। अगले भोजन के बाद आज़माएँ।</string>
     <string name="ad_reward_claimed_pending">उपहार मिल गया! आपका AFIT इनाम रास्ते में है, और राशि के साथ आपको एक सूचना मिलेगी।</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">रूटीन</string>
+    <string name="arena_every_2_weeks">हर 2 हफ़्ते</string>
+    <string name="arena_todays_routine">आज का रूटीन</string>
+    <string name="arena_routine_minutes">≈ %1$d मिनट</string>
+    <string name="arena_routine_start">गाइडेड रूटीन शुरू करें</string>
+    <string name="arena_routine_move_of">मूव %1$d / %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d मिनट बाकी</string>
+    <string name="arena_routine_back">पीछे</string>
+    <string name="arena_routine_next">अगला मूव</string>
+    <string name="arena_routine_finish_checkin">पूरा करें और आज को दर्ज करें</string>
+    <string name="arena_routine_finish">पूरा करें</string>
+    <string name="arena_routine_close">रूटीन बंद करें</string>
+    <string name="arena_routine_prize">%3$d में से %2$d दिन पूरे करने वाले हर व्यक्ति को %1$s बैज।</string>
+    <string name="arena_routine_prize_why">रूटीन चैलेंज भरोसे पर आधारित चेक-इन हैं, इसलिए इनमें बैज मिलते हैं, AFIT नहीं।</string>
+    <string name="arena_routine_fair_play">भाग लेना मुफ़्त है। इनाम बैज हैं, पैसे देकर जीतना नहीं।</string>
+    <string name="arena_metric_days">पूरे किए दिन</string>
+    <string name="arena_your_progress">आपकी प्रगति</string>
+    <string name="arena_progress_day">दिन %1$d / %2$d</string>
+    <string name="arena_days_done">दिन पूरे</string>
+    <string name="arena_day_streak">दिन की स्ट्रीक</string>
+    <string name="arena_days_left">दिन बाकी</string>
+    <string name="arena_days_to_go">दिन आगे</string>
+    <string name="arena_mark_today_done">आज को पूरा दर्ज करें</string>
+    <string name="arena_recording">Hive पर दर्ज हो रहा है…</string>
+    <string name="arena_done_today">आज के लिए पूरा</string>
+    <string name="arena_status_not_checked">आज चेक-इन नहीं हुआ · %1$s पर रीसेट</string>
+    <string name="arena_status_checked">आज पूरा · अगला चेक-इन %1$s (आपका समय)</string>
+    <string name="arena_checkin_failed">आज का चेक-इन दर्ज नहीं हो सका। कुछ भी नहीं गिना गया।</string>
+    <string name="arena_try_again">फिर कोशिश करें</string>
+    <string name="arena_checkin_recorded">दिन %1$d Hive पर दर्ज हुआ</string>
+    <string name="arena_not_started">चैलेंज शुरू होने पर चेक-इन खुलेंगे।</string>
+    <string name="arena_ranked_by_days">पूरे किए दिनों के अनुसार</string>
+    <string name="arena_you_suffix">%1$s (आप)</string>
+    <string name="arena_streak_line">🔥 %1$d दिन की स्ट्रीक</string>
+    <string name="arena_day_cd_done">दिन %1$d, पूरा</string>
+    <string name="arena_day_cd_missed">दिन %1$d, छूटा</string>
+    <string name="arena_day_cd_today">दिन %1$d, आज, अभी बाकी</string>
+    <string name="arena_day_cd_future">दिन %1$d, आने वाला</string>
+    <string name="arena_recording_banner_title">आपका चेक-इन Hive पर दर्ज हो रहा है…</string>
+    <string name="arena_recording_banner_body">आपकी पोस्टिंग की से साइन किया गया · आमतौर पर कुछ सेकंड</string>
 </resources>
 
 

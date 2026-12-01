@@ -56,6 +56,11 @@ public final class ArenaApi {
         void onResult(List<ArenaChallenge.Badge> badges, int total);
     }
 
+    public interface CheckinCallback {
+        /** @param status null when the request failed or the challenge takes no check-ins */
+        void onResult(ArenaChallenge.CheckinStatus status);
+    }
+
     public interface ActionCallback {
         void onDone(boolean success);
     }
@@ -137,6 +142,30 @@ public final class ArenaApi {
 
     public static void leave(Context ctx, RequestQueue queue, String me, String challengeId, ActionCallback cb) {
         broadcast(ctx, queue, me, ArenaLogic.OP_LEAVE, challengeId, cb);
+    }
+
+    /**
+     * Today's routine check-in. Like join/leave it is a signed on-chain op the tailer
+     * indexes a few seconds later; unlike them it is NOT kept in ArenaPendingStore (one
+     * pending op per user and challenge, and a check-in would overwrite a pending join).
+     * The caller polls {@link #getCheckinStatus} for confirmation.
+     */
+    public static void checkin(Context ctx, RequestQueue queue, String me, String challengeId, ActionCallback cb) {
+        broadcast(ctx, queue, me, ArenaLogic.OP_CHECKIN, challengeId, cb);
+    }
+
+    /** The viewer's check-in status on a routine challenge (no cache). */
+    public static void getCheckinStatus(Context ctx, RequestQueue queue, String id, String user,
+                                        CheckinCallback cb) {
+        if (user == null || user.isEmpty()) {
+            cb.onResult(null);
+            return;
+        }
+        String url = Utils.apiUrl(ctx) + "arena/challenges/" + enc(id) + "/checkins/" + enc(user);
+        JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, url, null,
+                response -> cb.onResult(ArenaChallenge.checkinFromJson(response)),
+                error -> cb.onResult(null));
+        addRead(queue, req);
     }
 
     private static void broadcast(Context ctx, RequestQueue queue, String me, String op,

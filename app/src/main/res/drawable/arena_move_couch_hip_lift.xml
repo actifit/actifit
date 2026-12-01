@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from actifit-landingpage static/img/arena/moves (placeholder line art, #189). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path android:pathData="M10,170 L190,170"
+        android:strokeColor="#FFC2CB"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path android:pathData="M21.0,122.0 H59.0 A7.0,7.0 0 0,1 66.0,129.0 V163.0 A7.0,7.0 0 0,1 59.0,170.0 H21.0 A7.0,7.0 0 0,1 14.0,163.0 V129.0 A7.0,7.0 0 0,1 21.0,122.0 Z"
+        android:fillColor="#F7B8C2" />
+    <path android:pathData="M21.0,78.0 H23.0 A7.0,7.0 0 0,1 30.0,85.0 V119.0 A7.0,7.0 0 0,1 23.0,126.0 H21.0 A7.0,7.0 0 0,1 14.0,119.0 V85.0 A7.0,7.0 0 0,1 21.0,78.0 Z"
+        android:fillColor="#F7B8C2" />
+    <path android:pathData="M100.0 118.0 L138.1 130.2 L142.0 170.0 L152.0 170.0"
+        android:strokeColor="#FF8A99"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M66.0 84.0 L55.6 101.6 L58.0 122.0"
+        android:strokeColor="#FF112D"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M100.0 118.0 L66.0 84.0"
+        android:strokeColor="#FF112D"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M53.5,69.0 a9.5,9.5 0 1,0 19.0,0 a9.5,9.5 0 1,0 -19.0,0 Z"
+        android:fillColor="#FF112D" />
+    <path android:pathData="M100.0 118.0 L137.5 132.0 L150.0 170.0 L160.0 170.0"
+        android:strokeColor="#FF112D"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

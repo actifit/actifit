@@ -994,6 +994,47 @@
     <string name="tip_below_avg">Ще %1$s кроків до вашого 7-денного середнього. У вас вийде!</string>
     <string name="tip_generic">10-хвилинна прогулянка додає близько 1 000 кроків. Спробуйте після наступного прийому їжі.</string>
     <string name="ad_reward_claimed_pending">Подарунок отримано! Ваша винагорода AFIT уже в дорозі, а суму ви побачите в сповіщенні.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Комплекс</string>
+    <string name="arena_every_2_weeks">Кожні 2 тижні</string>
+    <string name="arena_todays_routine">Комплекс на сьогодні</string>
+    <string name="arena_routine_minutes">≈ %1$d хв</string>
+    <string name="arena_routine_start">Почати комплекс із підказками</string>
+    <string name="arena_routine_move_of">Вправа %1$d з %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d хв залишилося</string>
+    <string name="arena_routine_back">Назад</string>
+    <string name="arena_routine_next">Наступна вправа</string>
+    <string name="arena_routine_finish_checkin">Завершити й відмітити сьогодні</string>
+    <string name="arena_routine_finish">Завершити</string>
+    <string name="arena_routine_close">Закрити комплекс</string>
+    <string name="arena_routine_prize">Значок «%1$s» для всіх, хто виконає %2$d з %3$d днів.</string>
+    <string name="arena_routine_prize_why">Челенджі-комплекси базуються на відмітках на чесне слово, тож дають значки, а не AFIT.</string>
+    <string name="arena_routine_fair_play">Участь безкоштовна. Нагороди — значки, жодного pay-to-win.</string>
+    <string name="arena_metric_days">Виконано днів</string>
+    <string name="arena_your_progress">Ваш прогрес</string>
+    <string name="arena_progress_day">День %1$d з %2$d</string>
+    <string name="arena_days_done">днів виконано</string>
+    <string name="arena_day_streak">днів поспіль</string>
+    <string name="arena_days_left">днів залишилося</string>
+    <string name="arena_days_to_go">днів попереду</string>
+    <string name="arena_mark_today_done">Відмітити сьогодні</string>
+    <string name="arena_recording">Запис у Hive…</string>
+    <string name="arena_done_today">На сьогодні готово</string>
+    <string name="arena_status_not_checked">Сьогодні ще немає відмітки · скидання о %1$s</string>
+    <string name="arena_status_checked">Сьогодні виконано · наступна відмітка з %1$s (ваш час)</string>
+    <string name="arena_checkin_failed">Не вдалося записати сьогоднішню відмітку. Нічого не зараховано.</string>
+    <string name="arena_try_again">Спробувати ще</string>
+    <string name="arena_checkin_recorded">День %1$d записано в Hive</string>
+    <string name="arena_not_started">Відмітки відкриються, коли челендж почнеться.</string>
+    <string name="arena_ranked_by_days">за виконаними днями</string>
+    <string name="arena_you_suffix">%1$s (ви)</string>
+    <string name="arena_streak_line">🔥 Серія: %1$d дн.</string>
+    <string name="arena_day_cd_done">День %1$d, виконано</string>
+    <string name="arena_day_cd_missed">День %1$d, пропущено</string>
+    <string name="arena_day_cd_today">День %1$d, сьогодні, ще не виконано</string>
+    <string name="arena_day_cd_future">День %1$d, попереду</string>
+    <string name="arena_recording_banner_title">Записуємо вашу відмітку в Hive…</string>
+    <string name="arena_recording_banner_body">Підписано вашим ключем публікації · зазвичай кілька секунд</string>
 </resources>
 
 

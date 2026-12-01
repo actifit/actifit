@@ -968,6 +968,47 @@
     <string name="tip_below_avg">Nog %1$s stappen tot je 7-daags gemiddelde. Dat lukt je!</string>
     <string name="tip_generic">Een wandeling van 10 minuten levert ongeveer 1.000 stappen op. Probeer er een na je volgende maaltijd.</string>
     <string name="ad_reward_claimed_pending">Cadeau geclaimd! Je AFIT-beloning is onderweg en je krijgt een melding met het bedrag.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Routine</string>
+    <string name="arena_every_2_weeks">Elke 2 weken</string>
+    <string name="arena_todays_routine">Routine van vandaag</string>
+    <string name="arena_routine_minutes">≈ %1$d min</string>
+    <string name="arena_routine_start">Begeleide routine starten</string>
+    <string name="arena_routine_move_of">Oefening %1$d van %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d min over</string>
+    <string name="arena_routine_back">Terug</string>
+    <string name="arena_routine_next">Volgende oefening</string>
+    <string name="arena_routine_finish_checkin">Afronden en vandaag afvinken</string>
+    <string name="arena_routine_finish">Afronden</string>
+    <string name="arena_routine_close">Routine sluiten</string>
+    <string name="arena_routine_prize">Badge %1$s voor iedereen die %2$d van de %3$d dagen voltooit.</string>
+    <string name="arena_routine_prize_why">Routine-uitdagingen werken met check-ins op erewoord, dus ze geven badges, geen AFIT.</string>
+    <string name="arena_routine_fair_play">Gratis deelname. Beloningen zijn badges, nooit pay-to-win.</string>
+    <string name="arena_metric_days">Voltooide dagen</string>
+    <string name="arena_your_progress">Je voortgang</string>
+    <string name="arena_progress_day">Dag %1$d van %2$d</string>
+    <string name="arena_days_done">dagen gedaan</string>
+    <string name="arena_day_streak">dagen reeks</string>
+    <string name="arena_days_left">dagen over</string>
+    <string name="arena_days_to_go">dagen te gaan</string>
+    <string name="arena_mark_today_done">Vandaag afvinken</string>
+    <string name="arena_recording">Vastleggen op Hive…</string>
+    <string name="arena_done_today">Klaar voor vandaag</string>
+    <string name="arena_status_not_checked">Vandaag nog niet ingecheckt · reset om %1$s</string>
+    <string name="arena_status_checked">Vandaag gedaan · volgende check-in om %1$s (jouw tijd)</string>
+    <string name="arena_checkin_failed">We konden de check-in van vandaag niet vastleggen. Er is niets geteld.</string>
+    <string name="arena_try_again">Opnieuw proberen</string>
+    <string name="arena_checkin_recorded">Dag %1$d vastgelegd op Hive</string>
+    <string name="arena_not_started">Check-ins openen zodra de uitdaging begint.</string>
+    <string name="arena_ranked_by_days">op voltooide dagen</string>
+    <string name="arena_you_suffix">%1$s (jij)</string>
+    <string name="arena_streak_line">🔥 Reeks van %1$d dagen</string>
+    <string name="arena_day_cd_done">Dag %1$d, gedaan</string>
+    <string name="arena_day_cd_missed">Dag %1$d, gemist</string>
+    <string name="arena_day_cd_today">Dag %1$d, vandaag, nog niet gedaan</string>
+    <string name="arena_day_cd_future">Dag %1$d, komt nog</string>
+    <string name="arena_recording_banner_title">Je check-in wordt op Hive vastgelegd…</string>
+    <string name="arena_recording_banner_body">Ondertekend met je posting key · meestal binnen enkele seconden</string>
 </resources>
 
 

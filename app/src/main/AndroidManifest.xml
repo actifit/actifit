@@ -190,6 +190,7 @@
     <activity android:name=".FriendsActivity" android:exported="false" />
     <activity android:name=".ArenaActivity" android:exported="false" />
     <activity android:name=".ArenaChallengeActivity" android:exported="false" />
+    <activity android:name=".ArenaRoutinePlayerActivity" android:exported="false" />
     <activity android:name=".NotificationsActivity" />
     <activity android:name=".DailyDetailedActivity" />
     <activity android:name=".HistoryChartActivity" />

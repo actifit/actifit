@@ -82,6 +82,8 @@ public class ArenaCardAdapter extends ArrayAdapter<ArenaChallenge> {
     }
 
     public static String recurrenceText(Context ctx, ArenaChallenge c) {
+        // Seasonal is the engine's 14-day cadence; say it plainly on routine challenges (#189).
+        if (c.isRoutine() && "Seasonal".equals(c.recurrence)) return ctx.getString(R.string.arena_every_2_weeks);
         return orFallback(ctx, c.recurrence, RECURRENCE, c);
     }
 

@@ -954,6 +954,47 @@
     <string name="tip_below_avg">Ìgbésẹ̀ %1$s sí i kí o tó dé ìpíndọ́gba ọjọ́ méje rẹ. O lè ṣe é!</string>
     <string name="tip_generic">Ìrìn ìṣẹ́jú mẹ́wàá ń fi bíi ìgbésẹ̀ 1,000 kún un. Gbìyànjú rẹ̀ lẹ́yìn oúnjẹ rẹ tó kàn.</string>
     <string name="ad_reward_claimed_pending">O ti gba ẹ̀bùn náà! Èrè AFIT rẹ ń bọ̀, ìfitónilétí yóò sì sọ iye rẹ̀ fún ọ.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Ìlànà ojoojúmọ́</string>
+    <string name="arena_every_2_weeks">Ní gbogbo ọ̀sẹ̀ méjì</string>
+    <string name="arena_todays_routine">Ìlànà ti òní</string>
+    <string name="arena_routine_minutes">≈ ìṣẹ́jú %1$d</string>
+    <string name="arena_routine_start">Bẹ̀rẹ̀ ìlànà pẹ̀lú ìtọ́sọ́nà</string>
+    <string name="arena_routine_move_of">Ìṣe %1$d nínú %2$d</string>
+    <string name="arena_routine_min_left">≈ ìṣẹ́jú %1$d ló kù</string>
+    <string name="arena_routine_back">Padà</string>
+    <string name="arena_routine_next">Ìṣe tó kàn</string>
+    <string name="arena_routine_finish_checkin">Parí kí o sì sàmì òní</string>
+    <string name="arena_routine_finish">Parí</string>
+    <string name="arena_routine_close">Pa ìlànà náà dé</string>
+    <string name="arena_routine_prize">Àmì-ẹ̀yẹ %1$s fún gbogbo ẹni tó parí ọjọ́ %2$d nínú %3$d.</string>
+    <string name="arena_routine_prize_why">Ìpèníjà ìlànà dá lórí ìforúkọsílẹ̀ òtítọ́, nítorí náà wọ́n ń fún ni ní àmì-ẹ̀yẹ, kì í ṣe AFIT.</string>
+    <string name="arena_routine_fair_play">Ìkópa jẹ́ ọ̀fẹ́. Èrè jẹ́ àmì-ẹ̀yẹ, a kò lè sanwó láti borí.</string>
+    <string name="arena_metric_days">Ọjọ́ tí a parí</string>
+    <string name="arena_your_progress">Ìlọsíwájú rẹ</string>
+    <string name="arena_progress_day">Ọjọ́ %1$d nínú %2$d</string>
+    <string name="arena_days_done">ọjọ́ tí a parí</string>
+    <string name="arena_day_streak">ọjọ́ léraléra</string>
+    <string name="arena_days_left">ọjọ́ tó kù</string>
+    <string name="arena_days_to_go">ọjọ́ tó ṣì kù</string>
+    <string name="arena_mark_today_done">Sàmì òní pé ó ti parí</string>
+    <string name="arena_recording">À ń kọ ọ́ sórí Hive…</string>
+    <string name="arena_done_today">Ó ti parí fún òní</string>
+    <string name="arena_status_not_checked">O kò tíì forúkọsílẹ̀ lónìí · yóò tún bẹ̀rẹ̀ ní %1$s</string>
+    <string name="arena_status_checked">Ó ti parí lónìí · ìforúkọsílẹ̀ tó kàn ní %1$s (àkókò rẹ)</string>
+    <string name="arena_checkin_failed">A kò lè kọ ìforúkọsílẹ̀ òní sílẹ̀. Kò sí ohun tí a kà.</string>
+    <string name="arena_try_again">Gbìyànjú lẹ́ẹ̀kan sí i</string>
+    <string name="arena_checkin_recorded">A ti kọ ọjọ́ %1$d sórí Hive</string>
+    <string name="arena_not_started">Ìforúkọsílẹ̀ yóò ṣí nígbà tí ìpèníjà bá bẹ̀rẹ̀.</string>
+    <string name="arena_ranked_by_days">gẹ́gẹ́ bí ọjọ́ tí a parí</string>
+    <string name="arena_you_suffix">%1$s (ìwọ)</string>
+    <string name="arena_streak_line">🔥 Ọjọ́ %1$d léraléra</string>
+    <string name="arena_day_cd_done">Ọjọ́ %1$d, ti parí</string>
+    <string name="arena_day_cd_missed">Ọjọ́ %1$d, kò ṣe é</string>
+    <string name="arena_day_cd_today">Ọjọ́ %1$d, òní, kò tíì ṣe é</string>
+    <string name="arena_day_cd_future">Ọjọ́ %1$d, ń bọ̀</string>
+    <string name="arena_recording_banner_title">A ń ṣàkọsílẹ̀ ìforúkọsílẹ̀ rẹ lórí Hive…</string>
+    <string name="arena_recording_banner_body">A fi kọ́kọ́rọ́ ìfiránṣẹ́ rẹ fọwọ́ sí i · ó máa ń gba ìṣẹ́jú-àáyá díẹ̀</string>
 </resources>
 
 

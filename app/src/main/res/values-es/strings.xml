@@ -971,6 +971,47 @@
     <string name="tip_below_avg">Te faltan %1$s pasos para tu promedio de 7 días. ¡Tú puedes!</string>
     <string name="tip_generic">Un paseo de 10 minutos suma unos 1.000 pasos. Prueba uno después de tu próxima comida.</string>
     <string name="ad_reward_claimed_pending">¡Regalo reclamado! Tu recompensa en AFIT está en camino y recibirás una notificación con la cantidad.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Rutina</string>
+    <string name="arena_every_2_weeks">Cada 2 semanas</string>
+    <string name="arena_todays_routine">Rutina de hoy</string>
+    <string name="arena_routine_minutes">≈ %1$d min</string>
+    <string name="arena_routine_start">Empezar rutina guiada</string>
+    <string name="arena_routine_move_of">Ejercicio %1$d de %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d min restantes</string>
+    <string name="arena_routine_back">Atrás</string>
+    <string name="arena_routine_next">Siguiente ejercicio</string>
+    <string name="arena_routine_finish_checkin">Terminar y marcar hoy como hecho</string>
+    <string name="arena_routine_finish">Terminar</string>
+    <string name="arena_routine_close">Cerrar la rutina</string>
+    <string name="arena_routine_prize">Insignia %1$s para todos los que completen %2$d de %3$d días.</string>
+    <string name="arena_routine_prize_why">Los retos de rutina se basan en registros de confianza, así que otorgan insignias, no AFIT.</string>
+    <string name="arena_routine_fair_play">Participación gratuita. Las recompensas son insignias, nunca pagar para ganar.</string>
+    <string name="arena_metric_days">Días completados</string>
+    <string name="arena_your_progress">Tu progreso</string>
+    <string name="arena_progress_day">Día %1$d de %2$d</string>
+    <string name="arena_days_done">días hechos</string>
+    <string name="arena_day_streak">días de racha</string>
+    <string name="arena_days_left">días restantes</string>
+    <string name="arena_days_to_go">días por delante</string>
+    <string name="arena_mark_today_done">Marcar hoy como hecho</string>
+    <string name="arena_recording">Registrando en Hive…</string>
+    <string name="arena_done_today">Hecho por hoy</string>
+    <string name="arena_status_not_checked">Sin registro hoy · se reinicia a las %1$s</string>
+    <string name="arena_status_checked">Hecho hoy · próximo registro a las %1$s (tu hora)</string>
+    <string name="arena_checkin_failed">No pudimos registrar el día de hoy. No se contó nada.</string>
+    <string name="arena_try_again">Reintentar</string>
+    <string name="arena_checkin_recorded">Día %1$d registrado en Hive</string>
+    <string name="arena_not_started">Los registros se abren cuando empiece el reto.</string>
+    <string name="arena_ranked_by_days">por días completados</string>
+    <string name="arena_you_suffix">%1$s (tú)</string>
+    <string name="arena_streak_line">🔥 Racha de %1$d días</string>
+    <string name="arena_day_cd_done">Día %1$d, hecho</string>
+    <string name="arena_day_cd_missed">Día %1$d, perdido</string>
+    <string name="arena_day_cd_today">Día %1$d, hoy, aún sin hacer</string>
+    <string name="arena_day_cd_future">Día %1$d, próximo</string>
+    <string name="arena_recording_banner_title">Registrando tu día en Hive…</string>
+    <string name="arena_recording_banner_body">Firmado con tu clave de publicación · suele tardar unos segundos</string>
 </resources>
 
 

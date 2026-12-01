@@ -1080,4 +1080,48 @@
     <string name="ad_reward_pending_short">Gift claimed! Getting your amount…</string>
     <string name="ad_reward_earned">🎉 You earned %1$s AFIT!</string>
     <string name="ad_reward_claimed_pending">Gift claimed! Your AFIT reward is on its way, and you\'ll get a notification with the amount.</string>
+    <!-- Arena routine challenges (#189) -->
+    <string name="arena_routine_chip">Routine</string>
+    <string name="arena_every_2_weeks">Every 2 weeks</string>
+    <string name="arena_todays_routine">Today\'s routine</string>
+    <string name="arena_routine_minutes">≈ %1$d min</string>
+    <string name="arena_routine_start">Start guided routine</string>
+    <string name="arena_routine_move_of">Move %1$d of %2$d</string>
+    <string name="arena_routine_min_left">≈ %1$d min left</string>
+    <string name="arena_routine_back">Back</string>
+    <string name="arena_routine_next">Next move</string>
+    <string name="arena_routine_finish_checkin">Finish &amp; mark today done</string>
+    <string name="arena_routine_finish">Finish</string>
+    <string name="arena_routine_close">Close the routine</string>
+    <string name="arena_routine_prize">%1$s badge for everyone who completes %2$d of %3$d days.</string>
+    <string name="arena_routine_prize_why">Routine challenges are honor-system check-ins, so they award badges, not AFIT.</string>
+    <string name="arena_routine_fair_play">Free to enter. Rewards are badges, never pay-to-win.</string>
+    <string name="arena_metric_days">Days completed</string>
+    <string name="arena_your_progress">Your progress</string>
+    <string name="arena_progress_day">Day %1$d of %2$d</string>
+    <string name="arena_days_done">days done</string>
+    <string name="arena_day_streak">day streak</string>
+    <string name="arena_days_left">days left</string>
+    <string name="arena_days_to_go">days to go</string>
+    <string name="arena_mark_today_done">Mark today done</string>
+    <string name="arena_recording">Recording on Hive…</string>
+    <string name="arena_done_today">Done for today</string>
+    <string name="arena_status_not_checked">Not checked in today · resets %1$s</string>
+    <string name="arena_status_checked">Checked in today · next check-in %1$s (your time)</string>
+    <string name="arena_checkin_failed">We couldn\'t record today\'s check-in. Nothing was counted.</string>
+    <string name="arena_try_again">Try again</string>
+    <string name="arena_checkin_recorded">Day %1$d recorded on Hive</string>
+    <string name="arena_not_started">Check-ins open when the challenge starts.</string>
+    <string name="arena_ranked_by_days">by days completed</string>
+    <string name="arena_you_suffix">%1$s (you)</string>
+    <string name="arena_streak_line">🔥 %1$d day streak</string>
+    <string name="arena_day_cd_done">Day %1$d, done</string>
+    <string name="arena_day_cd_missed">Day %1$d, missed</string>
+    <string name="arena_day_cd_today">Day %1$d, today, not done yet</string>
+    <string name="arena_day_cd_future">Day %1$d, upcoming</string>
+    <string name="arena_recording_banner_title">Recording your check-in on Hive…</string>
+    <string name="arena_recording_banner_body">Signed with your posting key · usually a few seconds</string>
+    <string name="arena_move_numbered" translatable="false">%1$d. %2$s</string>
+    <string name="arena_safety_line" translatable="false">⚠  %1$s</string>
+    <string name="arena_two_lines" translatable="false">%1$s\n%2$s</string>
 </resources>
