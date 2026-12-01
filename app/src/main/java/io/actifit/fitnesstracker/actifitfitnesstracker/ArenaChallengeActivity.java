@@ -189,6 +189,7 @@ public class ArenaChallengeActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        stopMoveLoops(findViewById(R.id.arena_routine_moves));
         clock.removeCallbacks(tickClock);
         actionButton.removeCallbacks(reload);
         stopPolling();
@@ -199,6 +200,15 @@ public class ArenaChallengeActivity extends BaseActivity {
             arenaQueue.stop();
         }
         super.onDestroy();
+    }
+
+    /** Stop the animated move loops in the routine list (before rebuilding it / on destroy). */
+    private static void stopMoveLoops(android.view.ViewGroup moves) {
+        if (moves == null) return;
+        for (int i = 0; i < moves.getChildCount(); i++) {
+            View art = moves.getChildAt(i).findViewById(R.id.arena_move_art);
+            if (art instanceof ImageView) ArenaMoveArt.stop((ImageView) art);
+        }
     }
 
     private void load() {
@@ -574,12 +584,12 @@ public class ArenaChallengeActivity extends BaseActivity {
         section.setVisibility(View.VISIBLE);
         setText(R.id.arena_routine_minutes, getString(R.string.arena_routine_minutes, routine.minutes));
         LinearLayout moves = findViewById(R.id.arena_routine_moves);
+        stopMoveLoops(moves);
         moves.removeAllViews();
         for (int i = 0; i < routine.moves.size(); i++) {
             ArenaRoutine.Move m = routine.moves.get(i);
             View row = getLayoutInflater().inflate(R.layout.arena_routine_move_row, moves, false);
-            int res = ArenaRoutinePlayerActivity.artRes(m.key);
-            if (res != 0) ((ImageView) row.findViewById(R.id.arena_move_art)).setImageResource(res);
+            ArenaMoveArt.show(row.findViewById(R.id.arena_move_art), m.key);
             ((TextView) row.findViewById(R.id.arena_move_name)).setText(getString(R.string.arena_move_numbered, i + 1, m.name));
             ((TextView) row.findViewById(R.id.arena_move_reps)).setText(m.reps);
             final int at = i;
