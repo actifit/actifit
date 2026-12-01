@@ -108,10 +108,7 @@ public class ArenaRoutinePlayerActivity extends BaseActivity {
             bar.addView(seg);
         }
 
-        ImageView art = findViewById(R.id.arena_player_art);
-        int res = artRes(m.key);
-        if (res != 0) art.setImageResource(res);
-        else art.setImageDrawable(null);
+        ArenaMoveArt.show(findViewById(R.id.arena_player_art), m.key);
         ((TextView) findViewById(R.id.arena_player_focus)).setText(m.focus);
         ((TextView) findViewById(R.id.arena_player_name)).setText(m.name);
         ((TextView) findViewById(R.id.arena_player_reps)).setText(m.reps);

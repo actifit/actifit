@@ -578,8 +578,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         for (int i = 0; i < routine.moves.size(); i++) {
             ArenaRoutine.Move m = routine.moves.get(i);
             View row = getLayoutInflater().inflate(R.layout.arena_routine_move_row, moves, false);
-            int res = ArenaRoutinePlayerActivity.artRes(m.key);
-            if (res != 0) ((ImageView) row.findViewById(R.id.arena_move_art)).setImageResource(res);
+            ArenaMoveArt.show(row.findViewById(R.id.arena_move_art), m.key);
             ((TextView) row.findViewById(R.id.arena_move_name)).setText(getString(R.string.arena_move_numbered, i + 1, m.name));
             ((TextView) row.findViewById(R.id.arena_move_reps)).setText(m.reps);
             final int at = i;
