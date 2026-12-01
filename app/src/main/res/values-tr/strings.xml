@@ -149,7 +149,6 @@
     <string name="tot_activity_string">Toplam Aktivite:</string>
     <string name="min_reward_level_chart">Min Ödül - 5K Aktivite</string>
     <string name="max_reward_level_chart">Max Ödül - 10K Aktivite</string>
-    <string name="dismiss_button">Reddet</string>
     <string name="view_post_button">Gönderiyi Gör</string>
     <string name="share_post_button">Paylaş</string>
     <string name="discord">Discord</string>
@@ -1010,5 +1009,29 @@
     <string name="arena_day_cd_future">%1$d. gün, yaklaşan</string>
     <string name="arena_recording_banner_title">Check-in\'in Hive\'a kaydediliyor…</string>
     <string name="arena_recording_banner_body">Gönderi anahtarınla imzalandı · genelde birkaç saniye</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">Başarılı</string>
+    <string name="dialog_title_error">Hata</string>
+    <string name="dialog_title_confirm">Lütfen onaylayın</string>
+    <string name="dialog_title_notice">Bildirim</string>
+    <string name="post_result_success_title">Actifit Başarılı</string>
+    <string name="post_result_error_title">Actifit Hatası</string>
+    <string name="select_activity_type">Aktivite türünü seçin</string>
+    <string name="route_stop_title">Kayıt durdurulsun mu?</string>
+    <string name="route_stop_message">Bu rota kaydedilip bitirilsin mi?</string>
+    <string name="route_stop_save">Durdur ve kaydet</string>
+    <string name="route_keep_going">Devam et</string>
+    <string name="hc_permission_title">Health Connect İzni</string>
+    <string name="hc_permission_message">Aktivitenizi takip etmek için Actifit\'in Health Connect üzerinden adım verilerinize erişme iznine ihtiyacı var.</string>
+    <string name="hc_permission_request">İzin iste</string>
+    <string name="hc_open_settings">Ayarları aç</string>
+    <string name="hc_open_settings_failed">Health Connect ayarları açılamadı.</string>
+    <string name="hc_not_now">Şimdi değil</string>
+    <string name="hc_features_limited">Health Connect özellikleri sınırlı olacak.</string>
+    <string name="hc_update_needed_title">Health Connect Güncellemesi Gerekli</string>
+    <string name="hc_app_required_title">Health Connect Uygulaması Gerekli</string>
+    <string name="hc_update_needed_message">Health Connect uygulamasının güncellenmesi gerekiyor. Lütfen Play Store\'dan güncelleyin.</string>
+    <string name="hc_app_required_message">Health Connect uygulaması gerekli. Lütfen Play Store\'dan yükleyin.</string>
+    <string name="hc_go_to_play_store">Play Store\'a git</string>
 </resources>
 

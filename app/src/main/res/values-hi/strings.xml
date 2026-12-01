@@ -150,7 +150,6 @@
 	<string name="tot_activity_string">कुल गतिविधि:</string>
 	<string name="min_reward_level_chart">न्यूनतम इनाम - 5K गतिविधि</string>
 	<string name="max_reward_level_chart">अधिकतम इनाम - 10K गतिविधि</string>
-	<string name="dismiss_button">खारिज करें</string>
 	<string name="view_post_button">पोस्ट देखें</string>
 	<string name="share_post_button">साझा करें</string>
 	<string name="discord">डिस्कॉर्ड</string>
@@ -1011,6 +1010,30 @@
     <string name="arena_day_cd_future">दिन %1$d, आने वाला</string>
     <string name="arena_recording_banner_title">आपका चेक-इन Hive पर दर्ज हो रहा है…</string>
     <string name="arena_recording_banner_body">आपकी पोस्टिंग की से साइन किया गया · आमतौर पर कुछ सेकंड</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">सफल</string>
+    <string name="dialog_title_error">त्रुटि</string>
+    <string name="dialog_title_confirm">कृपया पुष्टि करें</string>
+    <string name="dialog_title_notice">सूचना</string>
+    <string name="post_result_success_title">Actifit सफल</string>
+    <string name="post_result_error_title">Actifit त्रुटि</string>
+    <string name="select_activity_type">गतिविधि का प्रकार चुनें</string>
+    <string name="route_stop_title">रिकॉर्डिंग रोकें?</string>
+    <string name="route_stop_message">इस रूट को सहेजकर समाप्त करें?</string>
+    <string name="route_stop_save">रोकें और सहेजें</string>
+    <string name="route_keep_going">जारी रखें</string>
+    <string name="hc_permission_title">Health Connect अनुमति</string>
+    <string name="hc_permission_message">आपकी गतिविधि ट्रैक करने के लिए Actifit को Health Connect के माध्यम से आपके कदमों के डेटा तक पहुँचने की अनुमति चाहिए।</string>
+    <string name="hc_permission_request">अनुमति माँगें</string>
+    <string name="hc_open_settings">सेटिंग्स खोलें</string>
+    <string name="hc_open_settings_failed">Health Connect सेटिंग्स नहीं खुल सकीं।</string>
+    <string name="hc_not_now">अभी नहीं</string>
+    <string name="hc_features_limited">Health Connect की सुविधाएँ सीमित रहेंगी।</string>
+    <string name="hc_update_needed_title">Health Connect अपडेट आवश्यक</string>
+    <string name="hc_app_required_title">Health Connect ऐप आवश्यक</string>
+    <string name="hc_update_needed_message">Health Connect ऐप को अपडेट की ज़रूरत है। कृपया इसे Play Store से अपडेट करें।</string>
+    <string name="hc_app_required_message">Health Connect ऐप आवश्यक है। कृपया इसे Play Store से इंस्टॉल करें।</string>
+    <string name="hc_go_to_play_store">Play Store पर जाएँ</string>
 </resources>
 
 

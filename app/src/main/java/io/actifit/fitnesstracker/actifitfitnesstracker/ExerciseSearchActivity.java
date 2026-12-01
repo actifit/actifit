@@ -350,8 +350,9 @@ public class ExerciseSearchActivity extends BaseActivity
             return;
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        LayoutInflater inflater = this.getLayoutInflater();
+        AlertDialog.Builder builder = ActifitDialog.builder(this);
+        // inflate with the dialog's theme so the buttons get the shared dialog button styles
+        LayoutInflater inflater = LayoutInflater.from(builder.getContext());
         View dialogView = inflater.inflate(R.layout.dialog_save_workout, null);
         builder.setView(dialogView);
 

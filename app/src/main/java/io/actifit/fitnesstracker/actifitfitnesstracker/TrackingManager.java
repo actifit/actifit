@@ -13,7 +13,6 @@ import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.health.connect.client.HealthConnectClient;
 import androidx.health.connect.client.PermissionController;
 import androidx.lifecycle.LifecycleCoroutineScope;
@@ -245,21 +244,21 @@ public class TrackingManager {
 
     private void showPermissionsRationaleDialog() {
         ((Activity) context).runOnUiThread(() -> {
-            new AlertDialog.Builder(activity)
-                    .setTitle("Health Connect Permission")
-                    .setMessage("To track your activity, Actifit needs permission to access your step data via Health Connect.")
-                    .setPositiveButton("Request Permission", (dialog, which) -> requestHealthConnectPermissionsUI())
-                    .setNeutralButton("Open Settings", (dialog, which) -> {
+            ActifitDialog.builder(activity)
+                    .setTitle(R.string.hc_permission_title)
+                    .setMessage(R.string.hc_permission_message)
+                    .setPositiveButton(R.string.hc_permission_request, (dialog, which) -> requestHealthConnectPermissionsUI())
+                    .setNeutralButton(R.string.hc_open_settings, (dialog, which) -> {
                         try {
                             Intent intent = new Intent("androidx.health.connect.client.ACTION_MANAGE_HEALTH_PERMISSIONS");
                             intent.putExtra(Intent.EXTRA_PACKAGE_NAME, activity.getPackageName());
                             hcExternalActivityLauncher.launch(intent);
                         } catch (Exception e) {
-                            Toast.makeText(context, "Could not open Health Connect settings.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(context, R.string.hc_open_settings_failed, Toast.LENGTH_LONG).show();
                         }
                     })
-                    .setNegativeButton("Not Now", (dialog, which) -> {
-                        Toast.makeText(context, "Health Connect features will be limited.", Toast.LENGTH_SHORT).show();
+                    .setNegativeButton(R.string.hc_not_now, (dialog, which) -> {
+                        Toast.makeText(context, R.string.hc_features_limited, Toast.LENGTH_SHORT).show();
                         useDefaultTrackingMethod();
                         healthConnectCheckRunning.set(false);
                     })
@@ -283,14 +282,14 @@ public class TrackingManager {
 
     public void showInstallOrUpdateHealthConnectRationale(boolean needsUpdate) {
         ((Activity) context).runOnUiThread(() -> {
-            new AlertDialog.Builder(activity)
-                    .setTitle(needsUpdate ? "Health Connect Update Needed" : "Health Connect App Required")
+            ActifitDialog.builder(activity)
+                    .setTitle(needsUpdate ? R.string.hc_update_needed_title : R.string.hc_app_required_title)
                     .setMessage(needsUpdate
-                            ? "The Health Connect app requires an update. Please update it from the Play Store."
-                            : "The Health Connect app is necessary. Please install it from the Play Store.")
-                    .setPositiveButton("Go to Play Store", (dialog, which) -> healthConnectManager.installHealthConnect())
-                    .setNegativeButton("Not Now", (dialog, which) -> {
-                        Toast.makeText(context, "Health Connect features will be limited.", Toast.LENGTH_SHORT).show();
+                            ? R.string.hc_update_needed_message
+                            : R.string.hc_app_required_message)
+                    .setPositiveButton(R.string.hc_go_to_play_store, (dialog, which) -> healthConnectManager.installHealthConnect())
+                    .setNegativeButton(R.string.hc_not_now, (dialog, which) -> {
+                        Toast.makeText(context, R.string.hc_features_limited, Toast.LENGTH_SHORT).show();
                         useDefaultTrackingMethod();
                     })
                     .show();

@@ -10,7 +10,6 @@ import android.os.Looper;
 import android.util.Log;
 import android.animation.ObjectAnimator;
 import android.content.res.ColorStateList;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.Animation;
@@ -20,7 +19,6 @@ import android.widget.Toast;
 
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.text.HtmlCompat;
 
 import androidx.annotation.NonNull;
@@ -170,60 +168,6 @@ public class RewardManager {
 
     public RewardedAd getRewardedAd() {
         return rewardedAd;
-    }
-
-    public void showRewardPopup(StepsDBHelper stepsDBHelper) {
-        if (MainActivity.username == null || MainActivity.username.isEmpty()) {
-            Toast.makeText(context, context.getString(R.string.username_missing), Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        AlertDialog.Builder rewardsDialogBuilder = new AlertDialog.Builder(context);
-        final View rewardsLayout = LayoutInflater.from(context).inflate(R.layout.reward_popup_v2, null);
-
-        giftLoader = rewardsLayout.findViewById(R.id.daily_reward_icon);
-        freeRewardButton = rewardsLayout.findViewById(R.id.daily_free_reward);
-        fivekRewardButton = rewardsLayout.findViewById(R.id.daily_5k_reward);
-        sevenkRewardButton = rewardsLayout.findViewById(R.id.daily_7k_reward);
-        tenkRewardButton = rewardsLayout.findViewById(R.id.daily_10k_reward);
-
-        textViewFreeRewardStatus = rewardsLayout.findViewById(R.id.textViewFreeRewardStatus);
-        textView5kRewardStatus = rewardsLayout.findViewById(R.id.textView5kRewardStatus);
-        textView7kRewardStatus = rewardsLayout.findViewById(R.id.textView7kRewardStatus);
-        textView10kRewardStatus = rewardsLayout.findViewById(R.id.textView10kRewardStatus);
-        textViewCurrentSteps = rewardsLayout.findViewById(R.id.textViewCurrentSteps);
-        progress5kReward = rewardsLayout.findViewById(R.id.progress_5k_reward);
-        progress7kReward = rewardsLayout.findViewById(R.id.progress_7k_reward);
-        progress10kReward = rewardsLayout.findViewById(R.id.progress_10k_reward);
-
-        freeRewardButton.setOnClickListener(innerView -> showRewardedVideo(innerView, 1));
-        fivekRewardButton.setOnClickListener(innerView -> showRewardedVideo(innerView, 2));
-        sevenkRewardButton.setOnClickListener(innerView -> showRewardedVideo(innerView, 3));
-        tenkRewardButton.setOnClickListener(innerView -> showRewardedVideo(innerView, 4));
-
-        resetRewardClaimStatus();
-
-        int curStepCount = getCurrentStepCount(stepsDBHelper);
-
-        String stepsLabel = context.getString(R.string.activity_count_lbl);
-        textViewCurrentSteps.setText(stepsLabel + ": " + curStepCount);
-
-        updateRewardButtonAndStatus(freeRewardButton, textViewFreeRewardStatus, dailyRewardClaimed, 0,
-                sharedPreferences.getString("freerewardedValue", ""), scaler, checkMark, curStepCount, null);
-        updateRewardButtonAndStatus(fivekRewardButton, textView5kRewardStatus, fivekRewardClaimed, activityMilestoneOne,
-                sharedPreferences.getString("5krewardedValue", ""), scaler, checkMark, curStepCount, progress5kReward);
-        updateRewardButtonAndStatus(sevenkRewardButton, textView7kRewardStatus, sevenkRewardClaimed, activityMilestoneTwo,
-                sharedPreferences.getString("7krewardedValue", ""), scaler, checkMark, curStepCount, progress7kReward);
-        updateRewardButtonAndStatus(tenkRewardButton, textView10kRewardStatus, tenkRewardClaimed, activityMilestoneThree,
-                sharedPreferences.getString("10krewardedValue", ""), scaler, checkMark, curStepCount, progress10kReward);
-        fillMissingAmounts();
-
-        AlertDialog pointer = rewardsDialogBuilder.setView(rewardsLayout)
-                .setIcon(context.getResources().getDrawable(R.drawable.actifit_logo))
-                .setPositiveButton(context.getString(R.string.close_button), null)
-                .create();
-
-        rewardsDialogBuilder.show();
     }
 
     void resetRewardClaimStatus() {

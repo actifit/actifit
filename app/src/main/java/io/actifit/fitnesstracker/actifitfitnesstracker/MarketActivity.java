@@ -1,6 +1,5 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
-import android.app.ProgressDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -26,7 +25,7 @@ public class MarketActivity extends BaseActivity {
 
     private ListView marketView;
     private ArrayList<SingleProductModel> productList;
-    private ProgressDialog progress;
+    private ActifitProgressDialog progress;
     private ProductAdapter productAdapter;
     private JSONArray consumedProducts;
     private JSONArray nonConsumedProducts;
@@ -191,7 +190,7 @@ public class MarketActivity extends BaseActivity {
         //connect to our products API
         String productsUrl = Utils.apiUrl(this)+getString(R.string.products_link);
 
-        progress = new ProgressDialog(this);
+        progress = new ActifitProgressDialog(this);
 
         progress.setMessage(getString(R.string.loading_products));
         progress.show();

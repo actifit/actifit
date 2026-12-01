@@ -365,7 +365,7 @@ public class ApiManager {
                 msg += !blurtRewards.equals("") ? blurtRewards : "";
                 if (!msg.equals("")) {
                     msg = context.getString(R.string.pending_rewards_header) + "\r\n" + msg + "\r\n" + context.getString(R.string.pending_rewards_note);
-                    pendingRewardsDialogBuilder = new AlertDialog.Builder(context);
+                    pendingRewardsDialogBuilder = ActifitDialog.builder(context);
                     DialogInterface.OnClickListener dialogClickListener = (dialog, which) -> {
                         switch (which) {
                             case DialogInterface.BUTTON_POSITIVE:
@@ -388,7 +388,6 @@ public class ApiManager {
                     };
                     AlertDialog pointer = pendingRewardsDialogBuilder.setMessage(Html.fromHtml(msg))
                             .setTitle(context.getString(R.string.pending_rewards_title))
-                            .setIcon(context.getResources().getDrawable(R.drawable.actifit_logo))
                             .setPositiveButton(context.getString(R.string.my_activity_button), dialogClickListener)
                             .setNegativeButton(context.getString(R.string.close_button), dialogClickListener)
                             .setNeutralButton(context.getString(R.string.do_not_show_again), dialogClickListener)

@@ -4,7 +4,6 @@ import static android.content.Context.MODE_PRIVATE;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -29,7 +28,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
 import com.android.volley.AuthFailureError;
@@ -725,9 +724,9 @@ public class  Utils {
         return slide;
     }
 
-    static void displayNotification(final String notification, final ProgressDialog progress,
+    static void displayNotification(final String notification, final ActifitProgressDialog progress,
                                     final Context context, final Activity currentActivity,
-                                    final Boolean closeScreen){
+                                    final Boolean closeScreen, @StringRes final int titleRes){
         //render result
         currentActivity.runOnUiThread(() -> {
             //hide the progressDialog
@@ -735,14 +734,12 @@ public class  Utils {
                 progress.dismiss();
             }
 
-            AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
-            builder1.setMessage(notification);
-
-            builder1.setCancelable(true);
-
-            builder1.setPositiveButton(
-                    context.getString(R.string.dismiss_button),
-                    (dialog, id) -> {
+            //create and display alert window
+            ActifitDialog.builder(context)
+                    .setTitle(titleRes)
+                    .setMessage(notification)
+                    .setCancelable(true)
+                    .setCloseButton((dialog, id) -> {
                         dialog.cancel();
                         //if we need to close current Activity
                         if (closeScreen) {
@@ -750,10 +747,8 @@ public class  Utils {
                             Log.d(MainActivity.TAG,">>>Finish");
                             currentActivity.finish();
                         }
-                    });
-            //create and display alert window
-            AlertDialog alert11 = builder1.create();
-            builder1.show();
+                    })
+                    .show();
         });
 
     }

@@ -153,7 +153,6 @@
     <string name="tot_activity_string">إجمالي النشاط:</string>
     <string name="min_reward_level_chart">الحد الأدنى للمكافأة - 5 كيلومتر من النشاط</string>
     <string name="max_reward_level_chart">الحد الأقصى للمكافأة - 10 كيلومتر من النشاط</string>
-    <string name="dismiss_button">رفض</string>
     <string name="view_post_button">عرض المنشور</string>
     <string name="share_post_button">مشاركة</string>
     <string name="discord">Discord</string>
@@ -1037,6 +1036,30 @@
     <string name="arena_day_cd_future">اليوم %1$d، قادم</string>
     <string name="arena_recording_banner_title">جارٍ تسجيل يومك على Hive…</string>
     <string name="arena_recording_banner_body">موقَّع بمفتاح النشر الخاص بك · عادةً خلال ثوانٍ</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">تم بنجاح</string>
+    <string name="dialog_title_error">خطأ</string>
+    <string name="dialog_title_confirm">يرجى التأكيد</string>
+    <string name="dialog_title_notice">تنبيه</string>
+    <string name="post_result_success_title">نجاح Actifit</string>
+    <string name="post_result_error_title">خطأ Actifit</string>
+    <string name="select_activity_type">اختر نوع النشاط</string>
+    <string name="route_stop_title">إيقاف التسجيل؟</string>
+    <string name="route_stop_message">حفظ هذا المسار وإنهاؤه؟</string>
+    <string name="route_stop_save">إيقاف وحفظ</string>
+    <string name="route_keep_going">متابعة</string>
+    <string name="hc_permission_title">إذن Health Connect</string>
+    <string name="hc_permission_message">لتتبع نشاطك، يحتاج Actifit إلى إذن للوصول إلى بيانات خطواتك عبر Health Connect.</string>
+    <string name="hc_permission_request">طلب الإذن</string>
+    <string name="hc_open_settings">فتح الإعدادات</string>
+    <string name="hc_open_settings_failed">تعذر فتح إعدادات Health Connect.</string>
+    <string name="hc_not_now">ليس الآن</string>
+    <string name="hc_features_limited">ستكون ميزات Health Connect محدودة.</string>
+    <string name="hc_update_needed_title">يلزم تحديث Health Connect</string>
+    <string name="hc_app_required_title">تطبيق Health Connect مطلوب</string>
+    <string name="hc_update_needed_message">يحتاج تطبيق Health Connect إلى تحديث. يرجى تحديثه من متجر Play.</string>
+    <string name="hc_app_required_message">تطبيق Health Connect ضروري. يرجى تثبيته من متجر Play.</string>
+    <string name="hc_go_to_play_store">الانتقال إلى متجر Play</string>
 </resources>
 
 

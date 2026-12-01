@@ -1,6 +1,5 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnMultiChoiceClickListener;
@@ -62,7 +61,7 @@ public class MultiSelectionSpinner extends androidx.appcompat.widget.AppCompatSp
 
     @Override
     public boolean performClick() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        ActifitDialog.Builder builder = ActifitDialog.builder(getContext());
         builder.setMultiChoiceItems(_items, mSelection, this);
         builder.setPositiveButton( getContext().getString(R.string.ok_button),
                 new DialogInterface.OnClickListener() {
@@ -82,7 +81,8 @@ public class MultiSelectionSpinner extends androidx.appcompat.widget.AppCompatSp
                         }*/
                     }
                 });
-        builder.setNegativeButton( getContext().getString(R.string.clear_button),
+        // "Clear" is a secondary action, not a close: the far left text link
+        builder.setNeutralButton( getContext().getString(R.string.clear_button),
                 new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int id) {
                         setSelection(-1);

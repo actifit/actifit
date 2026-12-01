@@ -75,27 +75,22 @@
 
 
         <com.google.android.material.button.MaterialButton
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Close"
             android:id="@+id/closeButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
             android:padding="12dp"
-            android:text="@string/close_button"
-            android:textColor="@color/text_on_actifit_red"
-            android:textAllCaps="false"
-            android:layout_marginEnd="8dp" />
+            android:text="@string/close_button" />
 
         <com.google.android.material.button.MaterialButton
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Main"
             android:id="@+id/detailsButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
             android:padding="12dp"
-            android:text="@string/details_button"
-            android:textColor="@color/text_on_actifit_red"
-            android:textAllCaps="false" />
+            android:text="@string/details_button" />
 
     </LinearLayout>
 

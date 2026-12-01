@@ -81,10 +81,10 @@ public class UiHelper {
         String msg = context.getString(R.string.device_ignore_battery_optimization);
         msg += context.getString(R.string.device_app_launch);
 
-        AlertDialog.Builder batteryDialogBuilder = new AlertDialog.Builder(context);
+        AlertDialog.Builder batteryDialogBuilder = ActifitDialog.builder(context);
         AlertDialog.OnClickListener dialogClickListener = (dialog, which) -> {
             switch (which) {
-                case AlertDialog.BUTTON_POSITIVE:
+                case AlertDialog.BUTTON_NEGATIVE:
                     break;
                 case AlertDialog.BUTTON_NEUTRAL:
                     SharedPreferences.Editor editor = sharedPreferences.edit();
@@ -96,8 +96,7 @@ public class UiHelper {
 
         AlertDialog pointer = batteryDialogBuilder.setMessage(Html.fromHtml(msg))
                 .setTitle(context.getString(R.string.battery_optimization_setting))
-                .setIcon(context.getResources().getDrawable(R.drawable.actifit_logo))
-                .setPositiveButton(context.getString(R.string.close_button), dialogClickListener)
+                .setNegativeButton(context.getString(R.string.close_button), dialogClickListener)
                 .setNeutralButton(context.getString(R.string.do_not_show_again), dialogClickListener)
                 .create();
         batteryDialogBuilder.show();
@@ -141,74 +140,6 @@ public class UiHelper {
         builder.setExitAnimations(context, android.R.anim.slide_in_left, android.R.anim.slide_out_right);
         CustomTabsIntent customTabsIntent = builder.build();
         customTabsIntent.launchUrl(context, Uri.parse(MainActivity.ACTIFIT_RANK_URL));
-    }
-
-    public void showGadgetsDialog() {
-        AlertDialog.Builder gadgetsDialogBuilder = new AlertDialog.Builder(context);
-        AlertDialog.OnClickListener dialogClickListener = (dialog, which) -> {
-            switch (which) {
-                case AlertDialog.BUTTON_NEUTRAL:
-                    // Navigate to market
-                    break;
-            }
-        };
-
-        String msg = "";
-        msg += context.getString(R.string.active_gadgets_note_2) + "<br />";
-        msg += context.getString(R.string.active_gadgets_note_3) + "<br />";
-
-        AlertDialog gadgetsDialog = gadgetsDialogBuilder.setMessage(Html.fromHtml(msg))
-                .setTitle(context.getString(R.string.gadgets_earning_title))
-                .setIcon(context.getResources().getDrawable(R.drawable.actifit_logo))
-                .setNeutralButton(context.getString(R.string.head_market), dialogClickListener)
-                .setPositiveButton(context.getString(R.string.close_button), dialogClickListener)
-                .create();
-        gadgetsDialogBuilder.show();
-    }
-
-    public void showAfitBuyDialog(java.util.List<String> marketItems, java.util.List<String> marketLinks) {
-        AlertDialog.Builder afitBuyDialogBuilder = new AlertDialog.Builder(context);
-        AlertDialog.OnClickListener dialogClickListener = (dialog, which) -> {};
-
-        CharSequence[] marketBtns = marketItems.toArray(new CharSequence[0]);
-
-        AlertDialog afitBuyDialog = afitBuyDialogBuilder
-                .setTitle(context.getString(R.string.afit_buy_title))
-                .setIcon(context.getResources().getDrawable(R.drawable.actifit_logo))
-                .setPositiveButton(context.getString(R.string.close_button), dialogClickListener)
-                .setItems(marketBtns, (dialog, which) -> {
-                    CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
-                    builder.setToolbarColor(context.getResources().getColor(R.color.actifitRed));
-                    builder.setStartAnimations(context, R.anim.slide_in_right, R.anim.slide_out_left);
-                    builder.setExitAnimations(context, android.R.anim.slide_in_left, android.R.anim.slide_out_right);
-                    CustomTabsIntent customTabsIntent = builder.build();
-                    customTabsIntent.launchUrl(context, Uri.parse(marketLinks.get(which)));
-                })
-                .create();
-        afitBuyDialogBuilder.show();
-    }
-
-    public void showReferFriendDialog(String username, View referLayout, EditText refLink, TextView successfulReferral, int referralCount) {
-        AlertDialog.Builder referDialogBuilder = new AlertDialog.Builder(context);
-        refLink.setText(context.getString(R.string.referrals_format) + username);
-
-        TextView referralDescription = referLayout.findViewById(R.id.referral_description);
-        referralDescription.setText(Html.fromHtml(context.getString(R.string.referrals_details)));
-
-        if (referralCount > 0) {
-            successfulReferral.setTextColor(context.getResources().getColor(R.color.actifitDarkGreen));
-            successfulReferral.setText(Html.fromHtml("&#10003;" + referralCount));
-        }
-
-        TextView copyButton = referLayout.findViewById(R.id.copyButton);
-        TextView shareButton = referLayout.findViewById(R.id.shareButton);
-
-        AlertDialog pointer = referDialogBuilder.setView(referLayout)
-                .setTitle(context.getString(R.string.referrals_note))
-                .setIcon(context.getResources().getDrawable(R.drawable.actifit_logo))
-                .setPositiveButton(context.getString(R.string.close_button), null)
-                .create();
-        referDialogBuilder.show();
     }
 
     public void displayDate(TextView dateTextView) {

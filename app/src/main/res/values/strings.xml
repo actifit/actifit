@@ -174,7 +174,6 @@
     <string name="tot_activity_string">Total Activity:</string>
     <string name="min_reward_level_chart">Min Reward - 5K Activity</string>
     <string name="max_reward_level_chart">Max Reward - 10K Activity</string>
-    <string name="dismiss_button">Dismiss</string>
     <string name="view_post_button">View Post</string>
     <string name="share_post_button">Share</string>
     <string name="discord">Discord</string>
@@ -1124,4 +1123,28 @@
     <string name="arena_move_numbered" translatable="false">%1$d. %2$s</string>
     <string name="arena_safety_line" translatable="false">⚠  %1$s</string>
     <string name="arena_two_lines" translatable="false">%1$s\n%2$s</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">Success</string>
+    <string name="dialog_title_error">Error</string>
+    <string name="dialog_title_confirm">Please confirm</string>
+    <string name="dialog_title_notice">Notice</string>
+    <string name="post_result_success_title">Actifit Success</string>
+    <string name="post_result_error_title">Actifit Error</string>
+    <string name="select_activity_type">Select Activity Type</string>
+    <string name="route_stop_title">Stop Recording?</string>
+    <string name="route_stop_message">Save and finish this route?</string>
+    <string name="route_stop_save">Stop &amp; Save</string>
+    <string name="route_keep_going">Keep Going</string>
+    <string name="hc_permission_title">Health Connect Permission</string>
+    <string name="hc_permission_message">To track your activity, Actifit needs permission to access your step data via Health Connect.</string>
+    <string name="hc_permission_request">Request Permission</string>
+    <string name="hc_open_settings">Open Settings</string>
+    <string name="hc_open_settings_failed">Could not open Health Connect settings.</string>
+    <string name="hc_not_now">Not Now</string>
+    <string name="hc_features_limited">Health Connect features will be limited.</string>
+    <string name="hc_update_needed_title">Health Connect Update Needed</string>
+    <string name="hc_app_required_title">Health Connect App Required</string>
+    <string name="hc_update_needed_message">The Health Connect app requires an update. Please update it from the Play Store.</string>
+    <string name="hc_app_required_message">The Health Connect app is necessary. Please install it from the Play Store.</string>
+    <string name="hc_go_to_play_store">Go to Play Store</string>
 </resources>

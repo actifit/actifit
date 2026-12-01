@@ -150,7 +150,6 @@
 	<string name="tot_activity_string">Atividade Total:</string>
 	<string name="min_reward_level_chart">Recompensa Mínima - 5K Atividade</string>
 	<string name="max_reward_level_chart">Recompensa Máxima - 10K Atividade</string>
-	<string name="dismiss_button">Dispensar</string>
 	<string name="view_post_button">Ver Postagem</string>
 	<string name="share_post_button">Compartilhar</string>
 	<string name="discord">Discord</string>
@@ -1010,6 +1009,30 @@
     <string name="arena_day_cd_future">Dia %1$d, por vir</string>
     <string name="arena_recording_banner_title">A registar o teu dia na Hive…</string>
     <string name="arena_recording_banner_body">Assinado com a tua chave de publicação · normalmente uns segundos</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">Sucesso</string>
+    <string name="dialog_title_error">Erro</string>
+    <string name="dialog_title_confirm">Por favor, confirme</string>
+    <string name="dialog_title_notice">Aviso</string>
+    <string name="post_result_success_title">Sucesso no Actifit</string>
+    <string name="post_result_error_title">Erro no Actifit</string>
+    <string name="select_activity_type">Selecione o tipo de atividade</string>
+    <string name="route_stop_title">Parar a gravação?</string>
+    <string name="route_stop_message">Guardar e terminar este percurso?</string>
+    <string name="route_stop_save">Parar e guardar</string>
+    <string name="route_keep_going">Continuar</string>
+    <string name="hc_permission_title">Permissão do Health Connect</string>
+    <string name="hc_permission_message">Para registar a sua atividade, o Actifit precisa de permissão para aceder aos seus dados de passos através do Health Connect.</string>
+    <string name="hc_permission_request">Pedir permissão</string>
+    <string name="hc_open_settings">Abrir definições</string>
+    <string name="hc_open_settings_failed">Não foi possível abrir as definições do Health Connect.</string>
+    <string name="hc_not_now">Agora não</string>
+    <string name="hc_features_limited">As funcionalidades do Health Connect serão limitadas.</string>
+    <string name="hc_update_needed_title">É necessário atualizar o Health Connect</string>
+    <string name="hc_app_required_title">A app Health Connect é necessária</string>
+    <string name="hc_update_needed_message">A app Health Connect precisa de ser atualizada. Atualize-a na Play Store.</string>
+    <string name="hc_app_required_message">A app Health Connect é necessária. Instale-a a partir da Play Store.</string>
+    <string name="hc_go_to_play_store">Ir para a Play Store</string>
 </resources>
 
 

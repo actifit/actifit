@@ -5,7 +5,6 @@ import static com.google.android.material.internal.ViewUtils.dpToPx;
 import static io.actifit.fitnesstracker.actifitfitnesstracker.Utils.setBackgroundFromThemeAttribute;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -75,7 +74,7 @@ import java.util.Map;
 
 public class WalletActivity extends BaseActivity {
 
-    private ProgressDialog progress;
+    private ActifitProgressDialog progress;
     public static JSONObject hiveChainInfo;
     private JSONObject steemChainInfo;
     private JSONObject blurtChainInfo;
@@ -377,7 +376,7 @@ public class WalletActivity extends BaseActivity {
 
             claimRewards.setOnClickListener(arg0 -> {
 
-                progress = new ProgressDialog(callerContext);
+                progress = new ActifitProgressDialog(callerContext);
                 progress.setMessage(getString(R.string.claiming_rewards));
                 progress.show();
 
@@ -392,20 +391,22 @@ public class WalletActivity extends BaseActivity {
                     claimRewards.clearAnimation();
                     if (result.ok && result.txId == null) {
                         displayNotification(getString(R.string.rewards_nothing_to_claim), null, callerContext,
-                                callerActivity, false);
+                                callerActivity, false, R.string.dialog_title_notice);
                     } else if (result.ok) {
-                        displayNotification(success_notification, null, callerContext, callerActivity, false);
+                        displayNotification(success_notification, null, callerContext, callerActivity, false,
+                                R.string.dialog_title_success);
                         new android.os.Handler().postDelayed(
                                 () -> loadAccountBalance(username, callerActivity, callerContext), 5000);
                     } else {
-                        displayNotification(result.error, null, callerContext, callerActivity, false);
+                        displayNotification(result.error, null, callerContext, callerActivity, false,
+                                R.string.dialog_title_error);
                     }
                 });
 
             });
 
             // prepare pending rewards dialog
-            pendingRewardsDialogBuilder = new AlertDialog.Builder(this);
+            pendingRewardsDialogBuilder = ActifitDialog.builder(this);
             pendingRewardsDialogBuilder.setMessage(getString(R.string.loading));
         }
         // handle activity to fetch balance
@@ -432,7 +433,7 @@ public class WalletActivity extends BaseActivity {
 
             loadPendingRewards.startAnimation(rotate);
 
-            progress = new ProgressDialog(ctx);
+            progress = new ActifitProgressDialog(ctx);
             progress.setMessage(getString(R.string.fetching_pending_rewards));
             progress.show();
 
@@ -577,7 +578,6 @@ public class WalletActivity extends BaseActivity {
                                     // pending rewards exist
                                     pendingRewardsDialog = pendingRewardsDialogBuilder.setMessage(Html.fromHtml(msg))
                                             .setTitle(getString(R.string.pending_rewards_title))
-                                            .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
                                             .setPositiveButton(getString(R.string.my_activity_button),
                                                     dialogClickListener)
                                             .setNegativeButton(getString(R.string.close_button), dialogClickListener)
@@ -882,7 +882,7 @@ public class WalletActivity extends BaseActivity {
             actifitTransactionsError.setVisibility(View.GONE);
 
             // initialize progress dialog
-            progress = new ProgressDialog(callerContext);
+            progress = new ActifitProgressDialog(callerContext);
 
             // Instantiate the RequestQueue.
             RequestQueue queue = Volley.newRequestQueue(callerActivity);
@@ -1084,7 +1084,7 @@ public class WalletActivity extends BaseActivity {
 
         } else {
             displayNotification(getString(R.string.username_missing), null,
-                    callerContext, callerActivity, false);
+                    callerContext, callerActivity, false, R.string.dialog_title_error);
 
         }
     }
@@ -1326,9 +1326,9 @@ public class WalletActivity extends BaseActivity {
         }
     }
 
-    void displayNotification(final String notification, final ProgressDialog progress,
+    void displayNotification(final String notification, final ActifitProgressDialog progress,
             final Context context, final Activity currentActivity,
-            final Boolean closeScreen) {
+            final Boolean closeScreen, final int titleRes) {
         // render result
         currentActivity.runOnUiThread(new Runnable() {
             @Override
@@ -1338,13 +1338,14 @@ public class WalletActivity extends BaseActivity {
                     progress.dismiss();
                 }
 
-                AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
+                AlertDialog.Builder builder1 = ActifitDialog.builder(context);
+                builder1.setTitle(titleRes);
                 builder1.setMessage(notification);
 
                 builder1.setCancelable(true);
 
-                builder1.setPositiveButton(
-                        getString(R.string.dismiss_button),
+                builder1.setNegativeButton(
+                        getString(R.string.close_button),
                         new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface dialog, int id) {
                                 dialog.cancel();

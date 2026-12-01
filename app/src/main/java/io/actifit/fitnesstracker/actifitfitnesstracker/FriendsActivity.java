@@ -12,7 +12,6 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
@@ -352,7 +351,8 @@ public class FriendsActivity extends BaseActivity {
 
     private void onAction(FriendModel m) {
         if (m.type == FriendModel.Type.FRIEND) {
-            new AlertDialog.Builder(this)
+            ActifitDialog.builder(this)
+                    .setTitle(R.string.dialog_title_confirm)
                     .setMessage(getString(R.string.friends_confirm_unfriend, m.username))
                     .setPositiveButton(R.string.friends_action_unfriend, (d, w) -> doAction(m))
                     .setNegativeButton(R.string.close_button, (d, w) -> render())

@@ -26,7 +26,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -107,8 +106,6 @@ public class CommentModalDialogFragment extends DialogFragment {
 
     private void renderCommentContent(View view){
 
-        AlertDialog.Builder replyDialogBuilder = new AlertDialog.Builder(PostAdapter.keyMainContext);
-        //AlertDialog.Builder replyDialogBuilder = new AlertDialog.Builder(mainContext);
         //final View replyModalLayout = LayoutInflater.from(ctx).inflate(R.layout.comment_modal, null);
         TextView author_txt = view.findViewById(R.id.reply_author);
         //MarkedView mdView = view.findViewById(R.id.md_view);
@@ -251,16 +248,6 @@ public class CommentModalDialogFragment extends DialogFragment {
             });
             trxThread.start();
         });
-
-        /*pointer = replyDialogBuilder.setView(view)
-                .setTitle(ctx.getString(R.string.reply))
-                .setIcon(ctx.getResources().getDrawable(R.drawable.actifit_logo))
-                .setPositiveButton(ctx.getString(R.string.reply_action), handleCommentAction)
-                .setNegativeButton(ctx.getString(R.string.cancel_action), null)
-                .create();
-
-
-        replyDialogBuilder.show();*/
 
         //give focus to the edit text area
         replyText.requestFocus();

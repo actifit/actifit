@@ -2,7 +2,6 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -452,7 +451,7 @@ public class WorkoutWizardActivity extends BaseActivity
 
     // MODIFICATION 5: Method to show the delete confirmation dialog
     private void showDeleteConfirmationDialog(final WorkoutPlan workoutToDelete) {
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.dialog_delete_workout_title)
                 .setMessage(getString(R.string.dialog_delete_workout_message, workoutToDelete.getWorkoutName()))
                 .setPositiveButton(R.string.dialog_delete_workout_positive, (dialog, which) -> {
@@ -463,7 +462,6 @@ public class WorkoutWizardActivity extends BaseActivity
                     // User cancelled deletion
                     dialog.dismiss();
                 })
-                .setIcon(android.R.drawable.ic_dialog_alert) // Optional: add an alert icon
                 .show();
     }
 
@@ -622,7 +620,7 @@ public class WorkoutWizardActivity extends BaseActivity
     }
 
     private void showPaymentConfirmationDialog(String workoutName) {
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(getString(R.string.dialog_title_confirm_workout_generation))
                 .setMessage(getString(R.string.dialog_message_confirm_workout_generation, Constants.MIN_AFIT_PER_WORKOUT))
                 .setPositiveButton(getString(R.string.proceed), (dialog, which) -> {
@@ -633,16 +631,14 @@ public class WorkoutWizardActivity extends BaseActivity
                     hideLoading();
                     showGenerateWorkoutAccordion();
                 })
-                .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
                 .show();
     }
 
     private void showInsufficientFundsDialog(long current) {
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(getString(R.string.dialog_title_insufficient_afit))
                 .setMessage(getString(R.string.dialog_message_insufficient_afit, Constants.MIN_AFIT_PER_WORKOUT, current))
-                .setPositiveButton(getString(R.string.dialog_button_ok), (dialog, which) -> dialog.dismiss())
-                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setCloseButton((dialog, which) -> dialog.dismiss())
                 .show();
     }
 

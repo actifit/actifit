@@ -12,7 +12,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
@@ -165,15 +164,15 @@ public class RouteMapActivity extends BaseActivity {
                 stoppedReceiver, new IntentFilter(RouteRecordingService.BROADCAST_RECORDING_STOPPED));
 
         findViewById(R.id.btn_stop_recording).setOnClickListener(v ->
-                new AlertDialog.Builder(this)
-                        .setTitle("Stop Recording?")
-                        .setMessage("Save and finish this route?")
-                        .setPositiveButton("Stop & Save", (d, w) -> {
+                ActifitDialog.builder(this)
+                        .setTitle(R.string.route_stop_title)
+                        .setMessage(R.string.route_stop_message)
+                        .setPositiveButton(R.string.route_stop_save, (d, w) -> {
                             Intent stopIntent = new Intent(this, RouteRecordingService.class);
                             stopIntent.setAction(RouteRecordingService.ACTION_STOP_RECORDING);
                             startService(stopIntent);
                         })
-                        .setNegativeButton("Keep Going", null)
+                        .setNegativeButton(R.string.route_keep_going, null)
                         .show());
     }
 

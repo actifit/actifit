@@ -116,41 +116,33 @@
         android:layout_marginTop="@dimen/spacing_sm">
 
         <com.google.android.material.button.MaterialButton
-            style="@style/AppTheme.ActifitButton"
-            android:id="@+id/close_btn"
-            android:layout_width="100dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:textSize="12sp"
-            android:text="@string/close_button"
-            android:textColor="@color/text_on_actifit_red"
-            android:textAllCaps="false"
-            android:layout_marginEnd="@dimen/spacing_xs"
-            />
-
-        <com.google.android.material.button.MaterialButton
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Tertiary"
             android:id="@+id/voters_list_btn"
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:textSize="12sp"
             android:text="@string/voters_list"
-            android:textColor="@color/text_on_actifit_red"
-            android:textAllCaps="false"
-            android:layout_marginEnd="@dimen/spacing_xs"
             />
 
         <com.google.android.material.button.MaterialButton
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Close"
+            android:id="@+id/close_btn"
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textSize="12sp"
+            android:text="@string/close_button"
+            />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/Actifit.DialogButton.Main"
             android:id="@+id/proceed_vote_btn"
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:textSize="12sp"
             android:layout_gravity="center"
             android:text="@string/vote_action"
-            android:textColor="@color/text_on_actifit_red"
-            android:textAllCaps="false"
             />
 
     </LinearLayout>

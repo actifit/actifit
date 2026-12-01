@@ -516,10 +516,10 @@ public class HealthConnectManager {
         prefs.edit().putBoolean(PREF_MANUAL_NOTE_SHOWN, true)
                 .putBoolean(PREF_MANUAL_NOTE_PENDING, false).apply();
         try {
-            new androidx.appcompat.app.AlertDialog.Builder(activity)
+            ActifitDialog.builder(activity)
                     .setTitle(R.string.hc_manual_steps_note_title)
                     .setMessage(R.string.hc_manual_steps_note_body)
-                    .setPositiveButton(android.R.string.ok, null)
+                    .setCloseButton(null)
                     .show();
         } catch (Exception e) {
             Log.w(TAG, "Could not show manual steps note: " + e.getMessage());

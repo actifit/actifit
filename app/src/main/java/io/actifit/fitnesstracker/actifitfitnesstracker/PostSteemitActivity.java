@@ -8,7 +8,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Instrumentation;
-import android.app.ProgressDialog;
 import java.util.List;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -1108,11 +1107,10 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         // popup display about min chat count requirement
         charInfo.setOnClickListener(view -> {
 
-            AlertDialog.Builder dBuilder = new AlertDialog.Builder(steemit_post_context);
+            AlertDialog.Builder dBuilder = ActifitDialog.builder(steemit_post_context);
             String msg = getString(R.string.min_content_requirement);
             AlertDialog pointer = dBuilder.setMessage(Html.fromHtml(msg))
                     .setTitle(getString(R.string.content_requirement))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
                     .setCancelable(true)
                     .setNegativeButton(getString(R.string.close_button), (dialog, id) -> dialog.dismiss()).create();
 
@@ -1218,7 +1216,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
      * @param notification
      * @param permLink
      */
-    void displayNotification(final String notification, final ProgressDialog progress,
+    void displayNotification(final String notification, final ActifitProgressDialog progress,
                              final Context context, final Activity currentActivity,
                              final String success, final String permLink) {
         // render result
@@ -1236,7 +1234,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
              * spinner.setVisibility(View.GONE);
              */
 
-            final AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
+            final AlertDialog.Builder builder1 = ActifitDialog.builder(context);
             builder1.setMessage(notification);
 
             if (success.equals("success")) {
@@ -1248,7 +1246,8 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                     builder1.setMessage(notification + "\n\n" + getString(R.string.arena_report_counts));
                 }
                 builder1.setIcon(getResources().getDrawable(R.drawable.success_icon));
-                builder1.setTitle("Actifit Success");
+                builder1.setTitle(getString(R.string.post_result_success_title));
+                // tertiary (far left): view the post on the web
                 builder1.setNeutralButton(getString(R.string.view_post_button),
                         (dialog, id) -> {
 
@@ -1281,7 +1280,8 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                             // dialog.cancel();
                         });
 
-                builder1.setNegativeButton(getString(R.string.share_post_button),
+                // main action (right): share the post
+                builder1.setPositiveButton(getString(R.string.share_post_button),
                         (dialog, id) -> {
                             // dialog.cancel();
 
@@ -1305,13 +1305,13 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                         });
             } else {
                 builder1.setIcon(getResources().getDrawable(R.drawable.error_icon));
-                builder1.setTitle("Actifit Error");
+                builder1.setTitle(getString(R.string.post_result_error_title));
             }
 
             builder1.setCancelable(true);
 
-            builder1.setPositiveButton(
-                    getString(R.string.dismiss_button),
+            builder1.setNegativeButton(
+                    getString(R.string.close_button),
                     new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int id) {
                             dialog.cancel();
@@ -1337,7 +1337,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
     }
 
     private class PostSteemitRequest extends AsyncTask<String, Void, Void> {
-        ProgressDialog progress;
+        ActifitProgressDialog progress;
         private final Context context;
         private Activity currentActivity;
 
@@ -1348,7 +1348,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
 
         protected void onPreExecute() {
             // create a new progress dialog to show action is underway
-            progress = new ProgressDialog(this.context);
+            progress = new ActifitProgressDialog(this.context);
             progress.setMessage(getString(R.string.sending_post));
             progress.show();
         }
@@ -1797,7 +1797,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
             if (!lastSyncDate.isEmpty()) {
                 if (parseInt(lastSyncDate) < parseInt(targetDate)) {
                     notification = getString(R.string.need_sync_fitbit_again);
-                    ProgressDialog progress = new ProgressDialog(steemit_post_context);
+                    ActifitProgressDialog progress = new ActifitProgressDialog(steemit_post_context);
                     progress.setMessage(notification);
                     progress.show();
                     displayNotification(notification, progress, steemit_post_context, currentActivity, "", "");
@@ -1902,7 +1902,8 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                 }
             };
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(steemit_post_context);
+            AlertDialog.Builder builder = ActifitDialog.builder(steemit_post_context)
+                    .setTitle(R.string.dialog_title_confirm);
             builder.setMessage(getString(R.string.current_workout_going_charity) + " "
                             + currentCharityDisplayName + " "
                             + getString(R.string.current_workout_settings_based))
@@ -1941,7 +1942,8 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                         + getString(R.string.not_yet)
                         + " " + getString(R.string.for_rewards)
                         + " " + getString(R.string.confirm_proceed);
-                AlertDialog.Builder builder = new AlertDialog.Builder(steemit_post_context);
+                AlertDialog.Builder builder = ActifitDialog.builder(steemit_post_context)
+                        .setTitle(R.string.dialog_title_confirm);
                 builder.setMessage(notfMsg)
                         .setPositiveButton(getString(R.string.yes_button), dialogClickListener)
                         .setNegativeButton(getString(R.string.no_button), dialogClickListener).show();
@@ -2203,7 +2205,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
     private List<ChatMessage> aiChatHistory = new ArrayList<>();
     private boolean aiRequestInFlight = false;
     private void showAiPopup() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        AlertDialog.Builder builder = ActifitDialog.builder(this);
         View dialogView = getLayoutInflater().inflate(R.layout.ai_popup, null);
         builder.setView(dialogView);
 
@@ -2212,7 +2214,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         ProgressBar loadingIndicator = dialogView.findViewById(R.id.ai_loading_indicator);
         RecyclerView chatRecyclerView = dialogView.findViewById(R.id.chat_recycler_view);
         Button btnAccept = dialogView.findViewById(R.id.btn_accept);
-        ImageButton btnClose = dialogView.findViewById(R.id.btn_close);
+        Button btnClose = dialogView.findViewById(R.id.btn_close);
 
         ChatAdapter chatAdapter = new ChatAdapter(aiChatHistory);
         chatRecyclerView.setLayoutManager(new LinearLayoutManager(this));

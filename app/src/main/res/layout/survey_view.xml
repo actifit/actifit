@@ -103,7 +103,7 @@
 
 
         <Button
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Close"
             android:id="@+id/closeButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -112,7 +112,7 @@
             android:text="@string/close_button" />
 
         <Button
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Main"
             android:id="@+id/voteButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

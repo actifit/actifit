@@ -150,7 +150,6 @@
 	<string name="tot_activity_string">총 활동:</string>
 	<string name="min_reward_level_chart">최소 보상 - 5K 활동</string>
 	<string name="max_reward_level_chart">최대 보상 - 10K 활동</string>
-	<string name="dismiss_button">무시</string>
 	<string name="view_post_button">게시물 보기</string>
 	<string name="share_post_button">공유</string>
 	<string name="discord">디스코드</string>
@@ -997,6 +996,30 @@
     <string name="arena_day_cd_future">%1$d일차, 예정</string>
     <string name="arena_recording_banner_title">Hive에 체크인 기록 중…</string>
     <string name="arena_recording_banner_body">포스팅 키로 서명됨 · 보통 몇 초 걸려요</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">성공</string>
+    <string name="dialog_title_error">오류</string>
+    <string name="dialog_title_confirm">확인해 주세요</string>
+    <string name="dialog_title_notice">알림</string>
+    <string name="post_result_success_title">Actifit 성공</string>
+    <string name="post_result_error_title">Actifit 오류</string>
+    <string name="select_activity_type">활동 유형 선택</string>
+    <string name="route_stop_title">기록을 중지할까요?</string>
+    <string name="route_stop_message">이 경로를 저장하고 종료할까요?</string>
+    <string name="route_stop_save">중지 및 저장</string>
+    <string name="route_keep_going">계속하기</string>
+    <string name="hc_permission_title">Health Connect 권한</string>
+    <string name="hc_permission_message">활동을 기록하려면 Actifit이 Health Connect를 통해 걸음 수 데이터에 접근할 수 있는 권한이 필요합니다.</string>
+    <string name="hc_permission_request">권한 요청</string>
+    <string name="hc_open_settings">설정 열기</string>
+    <string name="hc_open_settings_failed">Health Connect 설정을 열 수 없습니다.</string>
+    <string name="hc_not_now">나중에</string>
+    <string name="hc_features_limited">Health Connect 기능이 제한됩니다.</string>
+    <string name="hc_update_needed_title">Health Connect 업데이트 필요</string>
+    <string name="hc_app_required_title">Health Connect 앱 필요</string>
+    <string name="hc_update_needed_message">Health Connect 앱을 업데이트해야 합니다. Play 스토어에서 업데이트해 주세요.</string>
+    <string name="hc_app_required_message">Health Connect 앱이 필요합니다. Play 스토어에서 설치해 주세요.</string>
+    <string name="hc_go_to_play_store">Play 스토어로 이동</string>
 </resources>
 
 

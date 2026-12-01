@@ -1,7 +1,6 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
@@ -83,7 +82,7 @@ public class SignupActivity extends BaseActivity {
     private MaterialButtonToggleGroup currencyToggle;
     private HiveRequests hiveRequests;
     private RequestQueue queue;
-    private ProgressDialog progress;
+    private ActifitProgressDialog progress;
 
     private String generatedMasterPassword = "";
     private boolean isUsernameAvailable = false;
@@ -406,7 +405,7 @@ public class SignupActivity extends BaseActivity {
             showLeaveForNowDialog();
         } else if (paidMemoShown()) {
             // the memo may already have been paid from a wallet: don't drop it without asking
-            new AlertDialog.Builder(this)
+            ActifitDialog.builder(this)
                     .setTitle(R.string.signup_memo_change_title)
                     .setMessage(getString(recoveryState != null
                             ? R.string.signup_leave_paid_memo_message : R.string.signup_leave_unsaved_memo_message,
@@ -432,7 +431,7 @@ public class SignupActivity extends BaseActivity {
     }
 
     private void showLeaveForNowDialog() {
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.signup_recovery_leave_title)
                 .setMessage(R.string.signup_recovery_leave_message)
                 .setPositiveButton(R.string.signup_leave_for_now, (dialog, which) -> {
@@ -656,7 +655,7 @@ public class SignupActivity extends BaseActivity {
      * {@code onClose} (may be null) runs once the dialog is dismissed either way.
      */
     static void showUnreadableSignupDialog(Activity activity, Runnable onClose) {
-        new AlertDialog.Builder(activity)
+        ActifitDialog.builder(activity)
                 .setTitle(R.string.signup_recovery_error_title)
                 .setMessage(R.string.signup_recovery_corrupt_error)
                 .setNegativeButton(R.string.signup_not_now, (d, w) -> {
@@ -888,7 +887,7 @@ public class SignupActivity extends BaseActivity {
         // paid anyway, the signup watcher reports that payment for a refund.
         if (paidMemoShown() && details.promo.isEmpty() && !details.sameMemoAs(quotedDetails)) {
             // the user may already have paid the memo on screen: changing details makes a new one
-            new AlertDialog.Builder(this)
+            ActifitDialog.builder(this)
                     .setTitle(R.string.signup_memo_change_title)
                     .setMessage(getString(R.string.signup_memo_change_message,
                             String.format(Locale.US, "%.3f", requiredCryptoAmount), selectedCurrency, generatedMemo))
@@ -1157,11 +1156,11 @@ public class SignupActivity extends BaseActivity {
 
     private void showUnderpaidDialog() {
         if (!canUpdateUi()) return;
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.signup_underpaid_title)
                 .setMessage(getString(R.string.signup_underpaid_message,
                         String.format(Locale.US, "%.3f", requiredCryptoAmount), selectedCurrency))
-                .setPositiveButton(android.R.string.ok, null)
+                .setCloseButton(null)
                 .show();
     }
 
@@ -1303,7 +1302,7 @@ public class SignupActivity extends BaseActivity {
         if (activityDestroyed || isFinishing() || isDestroyed()) {
             return;
         }
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.signup_account_creation_failed_title)
                 .setMessage("username_taken".equals(failureReason)
                         ? R.string.signup_failed_username_taken : R.string.signup_account_creation_failed_message)
@@ -1319,7 +1318,7 @@ public class SignupActivity extends BaseActivity {
     /** A signup saved by an older app version: its memo is not one the server can match. */
     private void showOlderVersionSignupDialog(String oldMemo, boolean accountStatusUnknown) {
         if (!canUpdateUi()) return;
-        AlertDialog.Builder b = new AlertDialog.Builder(this)
+        AlertDialog.Builder b = ActifitDialog.builder(this)
                 .setTitle(R.string.signup_older_version_title)
                 .setMessage(getString(accountStatusUnknown
                         ? R.string.signup_older_version_unknown_message : R.string.signup_older_version_message, oldMemo))
@@ -1339,7 +1338,7 @@ public class SignupActivity extends BaseActivity {
     /** Start over wipes the only copy of the master password, so it asks first and offers a copy. */
     private void confirmStartOver(Runnable onCancel) {
         if (!canUpdateUi()) return;
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.signup_start_over_title)
                 .setMessage(R.string.signup_start_over_message)
                 .setPositiveButton(R.string.signup_start_over, (dialog, which) -> startOver())
@@ -1347,7 +1346,7 @@ public class SignupActivity extends BaseActivity {
                     copyKeysToClipboard();
                     confirmStartOver(onCancel);
                 })
-                .setNegativeButton(android.R.string.cancel, (dialog, which) -> onCancel.run())
+                .setNegativeButton(R.string.cancel_button, (dialog, which) -> onCancel.run())
                 .setCancelable(false)
                 .show();
     }
@@ -1433,7 +1432,7 @@ public class SignupActivity extends BaseActivity {
     }
 
     private void showSuccessDialog() {
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.signup_title)
                 .setMessage(R.string.signup_success)
                 .setPositiveButton(R.string.login_title, (dialog, which) -> {
@@ -1463,7 +1462,7 @@ public class SignupActivity extends BaseActivity {
     private void showProgress(String message) {
         if (!canUpdateUi()) return;
         if (progress == null) {
-            progress = new ProgressDialog(this);
+            progress = new ActifitProgressDialog(this);
             // Interruptible: the user can dismiss the loader (back button or the button below) to
             // return to the payment screen and re-read the memo / recipient. Cancelling aborts the
             // in-flight check; they can re-run "Check status" at any time.

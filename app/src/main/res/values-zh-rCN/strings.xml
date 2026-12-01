@@ -149,7 +149,6 @@
 <string name="tot_activity_string">总活动量：</string>
 <string name="min_reward_level_chart">最小奖励 - 5K 活动</string>
 <string name="max_reward_level_chart">最大奖励 - 10K 活动</string>
-<string name="dismiss_button">忽略</string>
 <string name="view_post_button">查看帖子</string>
 <string name="share_post_button">分享</string>
 <string name="discord">Discord</string>
@@ -996,6 +995,30 @@
     <string name="arena_day_cd_future">第 %1$d 天，未开始</string>
     <string name="arena_recording_banner_title">正在将你的打卡记录到 Hive…</string>
     <string name="arena_recording_banner_body">已用你的发帖密钥签名 · 通常只需几秒</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">成功</string>
+    <string name="dialog_title_error">错误</string>
+    <string name="dialog_title_confirm">请确认</string>
+    <string name="dialog_title_notice">提示</string>
+    <string name="post_result_success_title">Actifit 成功</string>
+    <string name="post_result_error_title">Actifit 错误</string>
+    <string name="select_activity_type">选择活动类型</string>
+    <string name="route_stop_title">停止记录？</string>
+    <string name="route_stop_message">保存并结束此路线？</string>
+    <string name="route_stop_save">停止并保存</string>
+    <string name="route_keep_going">继续</string>
+    <string name="hc_permission_title">Health Connect 权限</string>
+    <string name="hc_permission_message">为了记录您的活动，Actifit 需要通过 Health Connect 访问您的步数数据的权限。</string>
+    <string name="hc_permission_request">请求权限</string>
+    <string name="hc_open_settings">打开设置</string>
+    <string name="hc_open_settings_failed">无法打开 Health Connect 设置。</string>
+    <string name="hc_not_now">以后再说</string>
+    <string name="hc_features_limited">Health Connect 功能将受限。</string>
+    <string name="hc_update_needed_title">需要更新 Health Connect</string>
+    <string name="hc_app_required_title">需要 Health Connect 应用</string>
+    <string name="hc_update_needed_message">Health Connect 应用需要更新。请从 Play 商店更新。</string>
+    <string name="hc_app_required_message">需要 Health Connect 应用。请从 Play 商店安装。</string>
+    <string name="hc_go_to_play_store">前往 Play 商店</string>
 </resources>
 
 
