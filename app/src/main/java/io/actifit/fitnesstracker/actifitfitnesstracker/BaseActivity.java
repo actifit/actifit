@@ -1,7 +1,6 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import android.animation.ValueAnimator;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -209,7 +208,7 @@ public class BaseActivity extends AppCompatActivity {
         if (btnSocials != null) {
             btnSocials.setOnClickListener(view -> {
                 // Use 'this' for Context and LayoutInflater
-                AlertDialog.Builder socialDialogBuilder = new AlertDialog.Builder(this);
+                ActifitDialog.Builder socialDialogBuilder = ActifitDialog.builder(this);
                 View socialLayout = getLayoutInflater().inflate(R.layout.social_actifit, null);
 
                 socialLayout.findViewById(R.id.facebook_actifit).setOnClickListener(view1 -> {
@@ -264,8 +263,7 @@ public class BaseActivity extends AppCompatActivity {
 
                 socialDialogBuilder.setView(socialLayout)
                         .setTitle(getString(R.string.socials_note))
-                        .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                        .setPositiveButton(getString(R.string.close_button),null).create();
+                        .setCloseButton(null);
 
                 socialDialogBuilder.show();
             });
@@ -345,7 +343,7 @@ public class BaseActivity extends AppCompatActivity {
 
     protected void showMoreMenu() {
         com.google.android.material.bottomsheet.BottomSheetDialog sheet =
-                new com.google.android.material.bottomsheet.BottomSheetDialog(this);
+                new com.google.android.material.bottomsheet.BottomSheetDialog(this, R.style.AppTheme_BottomSheet);
         android.view.View sheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_more_menu, null);
         sheet.setContentView(sheetView);
 
@@ -412,7 +410,7 @@ public class BaseActivity extends AppCompatActivity {
         });
         sheetView.findViewById(R.id.more_item_socials).setOnClickListener(v -> {
             sheet.dismiss();
-            AlertDialog.Builder b = new AlertDialog.Builder(this);
+            ActifitDialog.Builder b = ActifitDialog.builder(this);
             android.view.View socialLayout = getLayoutInflater().inflate(R.layout.social_actifit, null);
             socialLayout.findViewById(R.id.facebook_actifit).setOnClickListener(v2 -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.facebook_actifit)))); } catch (Exception ignored) {} });
             socialLayout.findViewById(R.id.twitter_actifit).setOnClickListener(v2 -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.twitter_actifit)))); } catch (Exception ignored) {} });
@@ -422,8 +420,7 @@ public class BaseActivity extends AppCompatActivity {
             socialLayout.findViewById(R.id.linkedin_actifit).setOnClickListener(v2 -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.linkedin_actifit)))); } catch (Exception ignored) {} });
             socialLayout.findViewById(R.id.youtube_actifit).setOnClickListener(v2 -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.youtube_actifit)))); } catch (Exception ignored) {} });
             b.setView(socialLayout).setTitle(getString(R.string.socials_note))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), null).show();
+                    .setCloseButton(null).show();
         });
         sheetView.findViewById(R.id.more_item_help).setOnClickListener(v -> {
             sheet.dismiss();

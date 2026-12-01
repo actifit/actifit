@@ -150,7 +150,6 @@
 	<string name="tot_activity_string">Totale activiteit:</string>
 	<string name="min_reward_level_chart">Min. Beloning - 5K Activiteit</string>
 	<string name="max_reward_level_chart">Max. Beloning - 10K Activiteit</string>
-	<string name="dismiss_button">Weglaten</string>
 	<string name="view_post_button">Bericht bekijken</string>
 	<string name="share_post_button">Delen</string>
 	<string name="discord">Discord</string>
@@ -1018,6 +1017,30 @@
     <string name="arena_day_cd_future">Dag %1$d, komt nog</string>
     <string name="arena_recording_banner_title">Je check-in wordt op Hive vastgelegd…</string>
     <string name="arena_recording_banner_body">Ondertekend met je posting key · meestal binnen enkele seconden</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">Gelukt</string>
+    <string name="dialog_title_error">Fout</string>
+    <string name="dialog_title_confirm">Bevestig alsjeblieft</string>
+    <string name="dialog_title_notice">Melding</string>
+    <string name="post_result_success_title">Actifit gelukt</string>
+    <string name="post_result_error_title">Actifit-fout</string>
+    <string name="select_activity_type">Kies activiteitstype</string>
+    <string name="route_stop_title">Opname stoppen?</string>
+    <string name="route_stop_message">Deze route opslaan en afronden?</string>
+    <string name="route_stop_save">Stoppen en opslaan</string>
+    <string name="route_keep_going">Doorgaan</string>
+    <string name="hc_permission_title">Health Connect-toestemming</string>
+    <string name="hc_permission_message">Om je activiteit bij te houden heeft Actifit toestemming nodig om via Health Connect je stapgegevens te lezen.</string>
+    <string name="hc_permission_request">Toestemming vragen</string>
+    <string name="hc_open_settings">Instellingen openen</string>
+    <string name="hc_open_settings_failed">Kan de instellingen van Health Connect niet openen.</string>
+    <string name="hc_not_now">Niet nu</string>
+    <string name="hc_features_limited">Health Connect-functies zijn beperkt.</string>
+    <string name="hc_update_needed_title">Health Connect-update nodig</string>
+    <string name="hc_app_required_title">Health Connect-app vereist</string>
+    <string name="hc_update_needed_message">De Health Connect-app moet worden bijgewerkt. Werk hem bij via de Play Store.</string>
+    <string name="hc_app_required_message">De Health Connect-app is nodig. Installeer hem via de Play Store.</string>
+    <string name="hc_go_to_play_store">Naar de Play Store</string>
 </resources>
 
 

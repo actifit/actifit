@@ -3,7 +3,6 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import android.app.Activity;
 import android.content.Context;
 
-import androidx.appcompat.app.AlertDialog;
 
 /**
  * Google turned off the legacy Fitbit Web API (Oct 30 2026), so the in-app Fitbit login can no
@@ -24,7 +23,7 @@ final class FitbitRetired {
                 && (((Activity) ctx).isFinishing() || ((Activity) ctx).isDestroyed())) {
             return false;
         }
-        new AlertDialog.Builder(ctx)
+        ActifitDialog.builder(ctx)
                 .setTitle(R.string.fitbit_retired_title)
                 .setMessage(R.string.fitbit_retired_msg)
                 .setPositiveButton(positiveLabel, (d, w) -> onPositive.run())

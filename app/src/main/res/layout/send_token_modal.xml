@@ -201,7 +201,7 @@
 
         <Button
             android:id="@+id/close_btn"
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Close"
             android:layout_width="120dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -209,7 +209,7 @@
             />
 
         <Button
-            style="@style/AppTheme.ActifitButton"
+            style="@style/Actifit.DialogButton.Main"
             android:id="@+id/proceed_send_btn"
             android:layout_width="120dp"
             android:layout_height="wrap_content"

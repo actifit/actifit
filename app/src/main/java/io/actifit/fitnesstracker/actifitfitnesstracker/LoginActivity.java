@@ -3,7 +3,6 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -28,7 +27,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.multidex.BuildConfig;
 
@@ -69,7 +67,7 @@ public class LoginActivity extends BaseActivity {
     EditText keyEntry;
     Button loginBtn;
     Button skipBtn;
-    ProgressDialog progress;
+    ActifitProgressDialog progress;
     private ActivityResultLauncher<ScanOptions> qrLauncher;
     private boolean recoveryDialogShown = false;
 
@@ -192,7 +190,7 @@ public class LoginActivity extends BaseActivity {
             return;
         }
         recoveryDialogShown = true;
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.signup_resume_title)
                 .setMessage(R.string.signup_resume_message)
                 .setPositiveButton(R.string.signup_resume_action, (dialog, which) -> {
@@ -220,7 +218,7 @@ public class LoginActivity extends BaseActivity {
             // Not "safe" to discard (a payment or account creation may be in progress). Warn
             // strongly about the consequences, but still let the user discard if they insist —
             // never trap them in an unwanted signup.
-            new AlertDialog.Builder(this)
+            ActifitDialog.builder(this)
                     .setTitle(R.string.signup_discard_warn_title)
                     .setMessage(R.string.signup_discard_warn_message)
                     .setNegativeButton(R.string.signup_not_now, null)
@@ -229,10 +227,10 @@ public class LoginActivity extends BaseActivity {
                             signupStateStore.clear();
                             Toast.makeText(this, R.string.signup_discarded, Toast.LENGTH_SHORT).show();
                         } catch (SignupStateStore.SignupStateStoreException ex) {
-                            new AlertDialog.Builder(this)
+                            ActifitDialog.builder(this)
                                     .setTitle(R.string.signup_recovery_error_title)
                                     .setMessage(R.string.signup_recovery_cleanup_error)
-                                    .setPositiveButton(android.R.string.ok, null)
+                                    .setCloseButton(null)
                                     .show();
                         }
                     })
@@ -430,7 +428,7 @@ public class LoginActivity extends BaseActivity {
         }
         try {
             // show progress
-            progress = new ProgressDialog(ctx);
+            progress = new ActifitProgressDialog(ctx);
             progress.setMessage(getString(R.string.validating_credentials));
             // if (progress.getWindow().isActive()) {
             progress.show();

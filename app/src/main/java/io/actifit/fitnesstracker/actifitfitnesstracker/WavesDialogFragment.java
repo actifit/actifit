@@ -407,12 +407,11 @@ public class WavesDialogFragment extends DialogFragment {
         // set modal for social info
         TextView modalBtn = view.findViewById(R.id.social_info);
         modalBtn.setOnClickListener(v -> {
-            AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(ctx);
+            AlertDialog.Builder dialogBuilder = ActifitDialog.builder(ctx);
 
             AlertDialog pointer = dialogBuilder.setMessage(Html.fromHtml(getString(R.string.waves_description)))
                     .setTitle(getString(R.string.short_waves))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), null)
+                    .setNegativeButton(getString(R.string.close_button), null)
                     .create();
 
             dialogBuilder.show();

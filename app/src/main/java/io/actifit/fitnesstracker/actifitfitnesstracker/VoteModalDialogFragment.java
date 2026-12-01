@@ -249,32 +249,15 @@ public class VoteModalDialogFragment extends DialogFragment {
             votersListItem.setAdapter(voteAdapter);
 
             final View votersListView = LayoutInflater.from(ctx).inflate(R.layout.voters_page, null);
-            //AlertDialog.Builder votersListDialogBldr = new AlertDialog.Builder(mainContext);
-            AlertDialog.Builder votersListDialogBldr = new AlertDialog.Builder(PostAdapter.keyMainContext);
+            AlertDialog.Builder votersListDialogBldr = ActifitDialog.builder(PostAdapter.keyMainContext);
             AlertDialog newpointer = votersListDialogBldr.setView(votersListLayout)
                     .setTitle(ctx.getString(R.string.voters_list_title))
-                    .setIcon(ctx.getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(ctx.getString(R.string.close_button), null)
+                    .setNegativeButton(ctx.getString(R.string.close_button), null)
                     .create();
 
             votersListDialogBldr.show();
 
         });
-
-/*
-        pointer = voteDialogBuilder.setView(voteModalLayout)
-                .setCancelable(false)
-
-                .setTitle(ctx.getString(R.string.voting_note))
-                .setIcon(ctx.getResources().getDrawable(R.drawable.actifit_logo))
-                .setPositiveButton(ctx.getString(R.string.vote_action), handleVoteAction)
-                .setNegativeButton(ctx.getString(R.string.voters_list), handleVotersList)
-                .setNeutralButton( ctx.getString(R.string.cancel_button), null)
-                .create();
-
-
-
-        voteDialogBuilder.show();*/
 
         Button closeButton = view.findViewById(R.id.close_btn);
         closeButton.setOnClickListener(v -> {

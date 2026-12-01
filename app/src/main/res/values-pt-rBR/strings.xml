@@ -150,7 +150,6 @@
 <string name="tot_activity_string">Atividade Total:</string>
 <string name="min_reward_level_chart">Recompensa Mínima - 5K Atividade</string>
 <string name="max_reward_level_chart">Recompensa Máxima - 10K Atividade</string>
-<string name="dismiss_button">Dispensar</string>
 <string name="view_post_button">Ver Postagem</string>
 <string name="share_post_button">Compartilhar</string>
 <string name="discord">Discord</string>
@@ -850,6 +849,30 @@
     <string name="tip_below_avg">Faltam %1$s passos para a sua média de 7 dias. Você consegue!</string>
     <string name="tip_generic">Uma caminhada de 10 minutos soma cerca de 1.000 passos. Experimente depois da próxima refeição.</string>
     <string name="ad_reward_claimed_pending">Presente resgatado! Sua recompensa em AFIT está a caminho e você receberá uma notificação com o valor.</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">Sucesso</string>
+    <string name="dialog_title_error">Erro</string>
+    <string name="dialog_title_confirm">Por favor, confirme</string>
+    <string name="dialog_title_notice">Aviso</string>
+    <string name="post_result_success_title">Sucesso no Actifit</string>
+    <string name="post_result_error_title">Erro no Actifit</string>
+    <string name="select_activity_type">Selecione o tipo de atividade</string>
+    <string name="route_stop_title">Parar a gravação?</string>
+    <string name="route_stop_message">Salvar e finalizar este percurso?</string>
+    <string name="route_stop_save">Parar e salvar</string>
+    <string name="route_keep_going">Continuar</string>
+    <string name="hc_permission_title">Permissão do Health Connect</string>
+    <string name="hc_permission_message">Para registrar sua atividade, o Actifit precisa de permissão para acessar seus dados de passos pelo Health Connect.</string>
+    <string name="hc_permission_request">Solicitar permissão</string>
+    <string name="hc_open_settings">Abrir configurações</string>
+    <string name="hc_open_settings_failed">Não foi possível abrir as configurações do Health Connect.</string>
+    <string name="hc_not_now">Agora não</string>
+    <string name="hc_features_limited">Os recursos do Health Connect serão limitados.</string>
+    <string name="hc_update_needed_title">Atualização do Health Connect necessária</string>
+    <string name="hc_app_required_title">App Health Connect necessário</string>
+    <string name="hc_update_needed_message">O app Health Connect precisa ser atualizado. Atualize-o pela Play Store.</string>
+    <string name="hc_app_required_message">O app Health Connect é necessário. Instale-o pela Play Store.</string>
+    <string name="hc_go_to_play_store">Ir para a Play Store</string>
 </resources>
 
 

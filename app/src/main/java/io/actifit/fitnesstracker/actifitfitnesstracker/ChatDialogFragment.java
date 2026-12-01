@@ -1,7 +1,6 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import android.app.Dialog;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -163,12 +162,11 @@ public class ChatDialogFragment extends DialogFragment {
         //set modal for additional info
         TextView modalBtn = view.findViewById(R.id.chat_info);
         modalBtn.setOnClickListener(v -> {
-            AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(this.getContext());
+            AlertDialog.Builder dialogBuilder = ActifitDialog.builder(this.getContext());
 
             AlertDialog pointer = dialogBuilder.setMessage(Html.fromHtml(getString(R.string.chat_description)))
                     .setTitle(getString(R.string.chat_title_desc))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), null)
+                    .setNegativeButton(getString(R.string.close_button), null)
                     .create();
             dialogBuilder.show();
         });

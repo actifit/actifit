@@ -64,7 +64,7 @@
         android:minHeight="200dp"-->
 
     <Button
-        style="@style/AppTheme.ActifitButton"
+        style="@style/Actifit.DialogButton.Close"
         android:id="@+id/closeButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -30,7 +30,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
@@ -131,6 +130,12 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
         this.ctx = ctx;
         this.parent = parent;
         this.addToPostEnabled = addToPostEnabled;
+    }
+
+    /** The app's rounded bottom sheet theme, as every bottom sheet uses (EarningsSheet). */
+    @Override
+    public int getTheme() {
+        return R.style.AppTheme_BottomSheet;
     }
 
     @Override
@@ -495,8 +500,10 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
                 }
                 f.showUploadState();
                 if (err != null && f.getActivity() != null) {
-                    new AlertDialog.Builder(f.getActivity()).setMessage(err)
-                            .setPositiveButton(f.getString(R.string.close_button), null).show();
+                    ActifitDialog.builder(f.getActivity())
+                            .setTitle(R.string.dialog_title_error)
+                            .setMessage(err)
+                            .setCloseButton(null).show();
                 }
                 f.loadUploads();
             });

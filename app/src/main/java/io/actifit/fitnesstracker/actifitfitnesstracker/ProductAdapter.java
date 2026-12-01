@@ -1,8 +1,7 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.app.ProgressDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -54,7 +53,6 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
     private final java.util.Set<String> quoting = new java.util.HashSet<>();
     // JSONArray consumedProducts;
     ArrayList reqtsMet;
-    ProgressDialog progress;
     Context ctx;
 
     public ProductAdapter(Context context, ArrayList<SingleProductModel> activityEntry,
@@ -515,7 +513,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                         toast(error);
                         return;
                     }
-                    AlertDialog dialog = new AlertDialog.Builder(ctx)
+                    AlertDialog dialog = ActifitDialog.builder(ctx)
                             .setTitle(R.string.gadget_hive_confirm_title)
                             .setMessage(getContext().getString(R.string.gadget_hive_confirm_msg, quote.amount, postEntry.name))
                             .setPositiveButton(R.string.gadget_hive_confirm_pay, (d, w) -> {
@@ -529,7 +527,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                                 }
                                 GadgetApi.buyWithHive(getContext(), MainActivity.username, postEntry.id, quote, onBought);
                             })
-                            .setNegativeButton(android.R.string.cancel, null)
+                            .setNegativeButton(R.string.cancel_button, null)
                             .create();
                     dialog.setOnDismissListener(d -> {
                         quoting.remove(postEntry.id);

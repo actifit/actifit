@@ -149,7 +149,6 @@
 <string name="tot_activity_string">Загальна активність:</string>
 <string name="min_reward_level_chart">Мін. винагорода — 5K активності</string>
 <string name="max_reward_level_chart">Макс. винагорода — 10K активності</string>
-<string name="dismiss_button">Закрити</string>
 <string name="view_post_button">Переглянути допис</string>
 <string name="share_post_button">Поділитися</string>
 <string name="discord">Discord</string>
@@ -1050,6 +1049,30 @@
     <string name="arena_day_cd_future">День %1$d, попереду</string>
     <string name="arena_recording_banner_title">Записуємо вашу відмітку в Hive…</string>
     <string name="arena_recording_banner_body">Підписано вашим ключем публікації · зазвичай кілька секунд</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">Успішно</string>
+    <string name="dialog_title_error">Помилка</string>
+    <string name="dialog_title_confirm">Підтвердьте, будь ласка</string>
+    <string name="dialog_title_notice">Повідомлення</string>
+    <string name="post_result_success_title">Actifit: успішно</string>
+    <string name="post_result_error_title">Actifit: помилка</string>
+    <string name="select_activity_type">Виберіть тип активності</string>
+    <string name="route_stop_title">Зупинити запис?</string>
+    <string name="route_stop_message">Зберегти й завершити цей маршрут?</string>
+    <string name="route_stop_save">Зупинити й зберегти</string>
+    <string name="route_keep_going">Продовжити</string>
+    <string name="hc_permission_title">Дозвіл Health Connect</string>
+    <string name="hc_permission_message">Щоб відстежувати вашу активність, Actifit потрібен дозвіл на доступ до даних про кроки через Health Connect.</string>
+    <string name="hc_permission_request">Запитати дозвіл</string>
+    <string name="hc_open_settings">Відкрити налаштування</string>
+    <string name="hc_open_settings_failed">Не вдалося відкрити налаштування Health Connect.</string>
+    <string name="hc_not_now">Не зараз</string>
+    <string name="hc_features_limited">Функції Health Connect будуть обмежені.</string>
+    <string name="hc_update_needed_title">Потрібне оновлення Health Connect</string>
+    <string name="hc_app_required_title">Потрібен застосунок Health Connect</string>
+    <string name="hc_update_needed_message">Застосунок Health Connect потребує оновлення. Оновіть його в Play Маркеті.</string>
+    <string name="hc_app_required_message">Потрібен застосунок Health Connect. Встановіть його з Play Маркету.</string>
+    <string name="hc_go_to_play_store">Перейти в Play Маркет</string>
 </resources>
 
 

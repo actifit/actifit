@@ -169,7 +169,7 @@ public class ProfileActivity extends BaseActivity {
         for (int i = 0; i < count; i++) {
             items[i] = AuraView.companionEmoji(i) + "  " + AuraView.companionName(i);
         }
-        new androidx.appcompat.app.AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.profile_companion_picker_title)
                 .setSingleChoiceItems(items, companionIndex, (dialog, which) -> {
                     companionIndex = which;
@@ -688,10 +688,10 @@ public class ProfileActivity extends BaseActivity {
             int needed = (int) BadgeLogic.postsForLevel(lvl);
             message = getResources().getQuantityString(R.plurals.badge_desc_activity, needed, lvl, needed);
         }
-        new androidx.appcompat.app.AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(badgeName(id))
                 .setMessage(message)
-                .setPositiveButton(R.string.close_button, null)
+                .setCloseButton(null)
                 .show();
     }
 
@@ -909,7 +909,8 @@ public class ProfileActivity extends BaseActivity {
         if (isFriend) {
             friendBtn.setText(R.string.profile_friend_friends);
             tintFriendButton(friendBtn, R.color.md_theme_textSecondary);
-            friendBtn.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(this)
+            friendBtn.setOnClickListener(v -> ActifitDialog.builder(this)
+                    .setTitle(R.string.dialog_title_confirm)
                     .setMessage(getString(R.string.friends_confirm_unfriend, username))
                     .setPositiveButton(R.string.friends_action_unfriend, (d, w) -> { friendBtn.setEnabled(false); FriendsApi.unfriend(this, this, me, username, cb); })
                     .setNegativeButton(R.string.close_button, null).show());

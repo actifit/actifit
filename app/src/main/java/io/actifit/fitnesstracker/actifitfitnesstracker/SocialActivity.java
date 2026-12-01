@@ -140,12 +140,11 @@ public class SocialActivity extends BaseActivity {
         //set modal for social info
         TextView modalBtn = findViewById(R.id.social_info);
         modalBtn.setOnClickListener(v -> {
-            AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(this);
+            AlertDialog.Builder dialogBuilder = ActifitDialog.builder(this);
 
             AlertDialog pointer = dialogBuilder.setMessage(Html.fromHtml(getString(R.string.social_description)))
                     .setTitle(getString(R.string.social_title))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), null)
+                    .setNegativeButton(getString(R.string.close_button), null)
                     .create();
 
             dialogBuilder.show();

@@ -34,15 +34,6 @@
                 android:textStyle="bold"
                 android:textColor="@color/md_theme_onSurface"
                 android:textSize="16sp" />
-
-            <ImageButton
-                android:id="@+id/btn_close"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@android:drawable/ic_menu_close_clear_cancel"
-                app:tint="@color/md_theme_onSurface"
-                android:contentDescription="Close" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -94,14 +85,28 @@
                 android:contentDescription="Send" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_accept"
-            android:text="@string/ai_accept_button"
+        <!-- shared dialog button row: Close left of the main action -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="@dimen/spacing_sm"
-            app:backgroundTint="@color/md_theme_primary"
-            android:textColor="@color/md_theme_onPrimary" />
+            android:gravity="end"
+            android:orientation="horizontal"
+            android:padding="@dimen/spacing_sm">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_close"
+                style="@style/Actifit.DialogButton.Close"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/close_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_accept"
+                style="@style/Actifit.DialogButton.Main"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_accept_button" />
+        </LinearLayout>
 
     </LinearLayout>
 </androidx.cardview.widget.CardView>

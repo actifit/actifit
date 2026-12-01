@@ -297,7 +297,8 @@ public class SettingsActivity extends BaseActivity {
                     };
 
                     //verify with user first
-                    AlertDialog.Builder builder = new AlertDialog.Builder(cntxt);
+                    AlertDialog.Builder builder = ActifitDialog.builder(cntxt)
+                            .setTitle(R.string.dialog_title_confirm);
                     builder.setMessage(getString(R.string.logout_confirmation) + " ")
                             .setPositiveButton(getString(R.string.yes_button), dialogClickListener)
                             .setNegativeButton(getString(R.string.no_button), dialogClickListener).show();
@@ -1436,7 +1437,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void confirmRestore(Uri uri) {
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.restore_data_btn)
                 .setMessage(R.string.restore_confirmation)
                 .setPositiveButton(R.string.yes_button, (dialog, which) -> {

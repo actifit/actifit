@@ -150,7 +150,6 @@
 <string name="tot_activity_string">Lapapọ Iṣẹ:</string>
 <string name="min_reward_level_chart">Awọn Ere Min - 5K Iṣe Iṣe</string>
 <string name="max_reward_level_chart">Awọn Ere Max - 10K Iṣe Iṣe</string>
-<string name="dismiss_button">Kọ</string>
 <string name="view_post_button">Wo Ifiweranṣẹ</string>
 <string name="share_post_button">Pin</string>
 <string name="discord">Discord</string>
@@ -1001,6 +1000,30 @@
     <string name="arena_day_cd_future">Ọjọ́ %1$d, ń bọ̀</string>
     <string name="arena_recording_banner_title">A ń ṣàkọsílẹ̀ ìforúkọsílẹ̀ rẹ lórí Hive…</string>
     <string name="arena_recording_banner_body">A fi kọ́kọ́rọ́ ìfiránṣẹ́ rẹ fọwọ́ sí i · ó máa ń gba ìṣẹ́jú-àáyá díẹ̀</string>
+    <!-- shared popups (ActifitDialog) -->
+    <string name="dialog_title_success">Àṣeyọrí</string>
+    <string name="dialog_title_error">Àṣìṣe</string>
+    <string name="dialog_title_confirm">Jọ̀wọ́ jẹ́rìí</string>
+    <string name="dialog_title_notice">Ìkéde</string>
+    <string name="post_result_success_title">Àṣeyọrí Actifit</string>
+    <string name="post_result_error_title">Àṣìṣe Actifit</string>
+    <string name="select_activity_type">Yan irú iṣẹ́</string>
+    <string name="route_stop_title">Dá gbígbàsílẹ̀ dúró?</string>
+    <string name="route_stop_message">Fi ọ̀nà yìí pamọ́ kí o sì parí rẹ̀?</string>
+    <string name="route_stop_save">Dá dúró kí o fi pamọ́</string>
+    <string name="route_keep_going">Tẹ̀síwájú</string>
+    <string name="hc_permission_title">Ìyọ̀ǹda Health Connect</string>
+    <string name="hc_permission_message">Láti tọpa iṣẹ́ rẹ, Actifit nílò ìyọ̀ǹda láti wọ àwọn dátà ìgbésẹ̀ rẹ nípasẹ̀ Health Connect.</string>
+    <string name="hc_permission_request">Béèrè ìyọ̀ǹda</string>
+    <string name="hc_open_settings">Ṣí àwọn ètò</string>
+    <string name="hc_open_settings_failed">Kò ṣeé ṣe láti ṣí àwọn ètò Health Connect.</string>
+    <string name="hc_not_now">Kì í ṣe báyìí</string>
+    <string name="hc_features_limited">Àwọn ẹ̀yà Health Connect yóò ní ààlà.</string>
+    <string name="hc_update_needed_title">Health Connect nílò àtúnṣe</string>
+    <string name="hc_app_required_title">A nílò ohun èlò Health Connect</string>
+    <string name="hc_update_needed_message">Ohun èlò Health Connect nílò àtúnṣe. Jọ̀wọ́ ṣe àtúnṣe rẹ̀ láti Play Store.</string>
+    <string name="hc_app_required_message">Ohun èlò Health Connect ṣe pàtàkì. Jọ̀wọ́ fi sórí ẹ̀rọ láti Play Store.</string>
+    <string name="hc_go_to_play_store">Lọ sí Play Store</string>
 </resources>
 
 

@@ -1243,7 +1243,7 @@ public class MainActivity extends BaseActivity {
 
         BtnReferFriend.setOnClickListener(view -> {
 
-            AlertDialog.Builder referDialogBuilder = new AlertDialog.Builder(ctx);
+            AlertDialog.Builder referDialogBuilder = ActifitDialog.builder(ctx);
             referLayout = getLayoutInflater().inflate(R.layout.refer_friend, null);
             EditText refLink = referLayout.findViewById(R.id.referralLink);
             refLink.setText(getString(R.string.referrals_format) + username);
@@ -1291,8 +1291,7 @@ public class MainActivity extends BaseActivity {
 
             AlertDialog pointer = referDialogBuilder.setView(referLayout)
                     .setTitle(getString(R.string.referrals_note))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), null).create();
+                    .setNegativeButton(getString(R.string.close_button), null).create();
 
             referDialogBuilder.show();
             /*
@@ -1369,7 +1368,7 @@ public class MainActivity extends BaseActivity {
             }
 
             // show popup for rewards
-            AlertDialog.Builder rewardsDialogBuilder = new AlertDialog.Builder(ctx);
+            AlertDialog.Builder rewardsDialogBuilder = ActifitDialog.builder(ctx);
             final View rewardsLayout = getLayoutInflater().inflate(R.layout.reward_popup_v2, null);
 
             giftLoader = rewardsLayout.findViewById(R.id.daily_reward_icon);
@@ -1610,8 +1609,7 @@ public class MainActivity extends BaseActivity {
 
             AlertDialog pointer = rewardsDialogBuilder.setView(rewardsLayout)
                     // .setTitle(getString(R.string.rewards_note))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), null)
+                    .setNegativeButton(getString(R.string.close_button), null)
                     .create();
 
             AlertDialog rewardsDialog = rewardsDialogBuilder.show();
@@ -1656,21 +1654,19 @@ public class MainActivity extends BaseActivity {
 
             DialogInterface.OnClickListener dialogClickListener = (dialog, which) -> {
                 switch (which) {
-                    case DialogInterface.BUTTON_NEUTRAL:
-                        // cancel
+                    case DialogInterface.BUTTON_POSITIVE:
                         openUserRank();
                         break;
                 }
             };
 
             // display alert dialog about pending rewards
-            AlertDialog.Builder userRankDialogBuilder = new AlertDialog.Builder(ctx);
+            AlertDialog.Builder userRankDialogBuilder = ActifitDialog.builder(ctx);
 
             AlertDialog pointer = userRankDialogBuilder.setMessage(Html.fromHtml(msg))
                     .setTitle(getString(R.string.user_rank_title))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), null)
-                    .setNeutralButton(getString(R.string.user_rank_web), dialogClickListener)
+                    .setNegativeButton(getString(R.string.close_button), null)
+                    .setPositiveButton(getString(R.string.user_rank_web), dialogClickListener)
                     .create();
             userRankDialogBuilder.show();
             /*
@@ -1861,7 +1857,7 @@ public class MainActivity extends BaseActivity {
 
         BtnBuyAFIT.setOnClickListener(arg0 -> {
 
-            afitBuyDialogBuilder = new AlertDialog.Builder(ctx);
+            afitBuyDialogBuilder = ActifitDialog.builder(ctx);
 
             String msg = "";
             msg += getString(R.string.afit_buy_note) + "<br />";
@@ -1891,8 +1887,7 @@ public class MainActivity extends BaseActivity {
             afitBuyDialog = afitBuyDialogBuilder
                     // .setMessage(Html.fromHtml(msg))
                     .setTitle(getString(R.string.afit_buy_title))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                    .setPositiveButton(getString(R.string.close_button), dialogClickListener)
+                    .setNegativeButton(getString(R.string.close_button), dialogClickListener)
                     .setItems(marketBtns,
                             new DialogInterface.OnClickListener() {
                                 public void onClick(DialogInterface dialog, int which) {
@@ -2026,14 +2021,14 @@ public class MainActivity extends BaseActivity {
             public void onClick(View view) {
 
                 // display alert dialog about pending rewards
-                gadgetsDialogBuilder = new AlertDialog.Builder(ctx);
+                gadgetsDialogBuilder = ActifitDialog.builder(ctx);
 
                 DialogInterface.OnClickListener dialogClickListener = (dialog, which) -> {
                     switch (which) {
-                        case DialogInterface.BUTTON_NEUTRAL:
+                        case DialogInterface.BUTTON_POSITIVE:
                             BtnMarket.performClick();
                             break;
-                        case DialogInterface.BUTTON_POSITIVE:
+                        case DialogInterface.BUTTON_NEGATIVE:
                             // cancel
                             break;
                     }
@@ -2048,9 +2043,8 @@ public class MainActivity extends BaseActivity {
 
                 gadgetsDialog = gadgetsDialogBuilder.setMessage(Html.fromHtml(msg))
                         .setTitle(getString(R.string.gadgets_earning_title))
-                        .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
-                        .setNeutralButton(getString(R.string.head_market), dialogClickListener)
-                        .setPositiveButton(getString(R.string.close_button), dialogClickListener).create();
+                        .setPositiveButton(getString(R.string.head_market), dialogClickListener)
+                        .setNegativeButton(getString(R.string.close_button), dialogClickListener).create();
                 gadgetsDialogBuilder.show();
 
             }
@@ -2431,21 +2425,20 @@ public class MainActivity extends BaseActivity {
         TextView tokenNoticeWallet = findViewById(R.id.token_notice_wallet);
         apiManager.displayUserBalance(queue, tv, afitLogo, tokenNoticeWallet);
         accountRCValue.setOnClickListener(view -> {
-            AlertDialog.Builder rcDialogBuilder = new AlertDialog.Builder(ctx);
+            AlertDialog.Builder rcDialogBuilder = ActifitDialog.builder(ctx);
             String msg = getString(R.string.rc_note);
             AlertDialog pointer = rcDialogBuilder.setMessage(Html.fromHtml(msg))
                     .setTitle(getString(R.string.rc_note_title))
-                    .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
                     .setCancelable(true)
                     .setNegativeButton(getString(R.string.close_button), (dialog, id) -> dialog.dismiss()).create();
             rcDialogBuilder.show();
         });
         newbieLink.setOnClickListener(iew -> {
-            AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(ctx);
+            AlertDialog.Builder dialogBuilder = ActifitDialog.builder(ctx);
             String msg = getString(R.string.verify_newbie_note);
             dialogBuilder.setMessage(msg);
             dialogBuilder.setTitle(getString(R.string.verify_newbie_title));
-            dialogBuilder.setNegativeButton(getString(R.string.discord), (dialog, id) -> {
+            dialogBuilder.setNeutralButton(getString(R.string.discord), (dialog, id) -> {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.discord_actifit))));
                 } catch (Exception e) {
@@ -2463,7 +2456,7 @@ public class MainActivity extends BaseActivity {
                 MainActivity.this.startActivity(Intent.createChooser(sharingIntent, getString(R.string.share_via)));
             });
             dialogBuilder.setCancelable(true);
-            dialogBuilder.setNeutralButton(getString(R.string.dismiss_button), (dialog, id) -> dialog.cancel());
+            dialogBuilder.setNegativeButton(getString(R.string.close_button), (dialog, id) -> dialog.cancel());
             try {
                 dialogBuilder.show();
             } catch (Exception e) {
@@ -3134,7 +3127,7 @@ public class MainActivity extends BaseActivity {
                 "Sailing", "Scootering", "Kayaking"};
 
         com.google.android.material.bottomsheet.BottomSheetDialog sheet =
-                new com.google.android.material.bottomsheet.BottomSheetDialog(this);
+                new com.google.android.material.bottomsheet.BottomSheetDialog(this, R.style.AppTheme_BottomSheet);
         android.view.View sheetView = getLayoutInflater().inflate(
                 R.layout.bottom_sheet_activity_picker, null);
         com.google.android.material.chip.ChipGroup chipGroup =
@@ -3855,11 +3848,10 @@ public class MainActivity extends BaseActivity {
         votingStatusContainer.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
-                AlertDialog.Builder rcDialogBuilder = new AlertDialog.Builder(ctx);
+                AlertDialog.Builder rcDialogBuilder = ActifitDialog.builder(ctx);
                 String msg = getString(R.string.reward_cycle_description);
                 AlertDialog pointer = rcDialogBuilder.setMessage(Html.fromHtml(msg))
                         .setTitle(getString(R.string.reward_cycle_title))
-                        .setIcon(getResources().getDrawable(R.drawable.actifit_logo))
                         .setNegativeButton(getString(R.string.close_button), null).create();
                 rcDialogBuilder.show();
             }

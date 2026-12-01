@@ -138,7 +138,8 @@ public class SurveyFragment extends DialogFragment {
 
             if (radioGroup.getCheckedRadioButtonId() == -1) {
                 if (getContext() != null) {
-                    Utils.displayNotification(getContext().getString(R.string.select_option), null, getContext(), getActivity(), false);
+                    Utils.displayNotification(getContext().getString(R.string.select_option), null, getContext(), getActivity(), false,
+                            R.string.dialog_title_notice);
                 }
                 return;
             }
@@ -170,12 +171,12 @@ public class SurveyFragment extends DialogFragment {
                                             if (response.has("status") && (response.getString("status").equals("success"))) {
                                                 // Toast.makeText(ctx, getString(R.string.trx_success), Toast.LENGTH_LONG);
                                                 Utils.displayNotification(getString(R.string.vote_success), null, getContext(),
-                                                        getActivity(), false);
+                                                        getActivity(), false, R.string.dialog_title_success);
                                                 dismiss();
                                             } else {
                                                 // Toast.makeText(ctx, getString(R.string.trx_error), Toast.LENGTH_LONG);
                                                 Utils.displayNotification(getString(R.string.vote_error), null, getContext(),
-                                                        getActivity(), false);
+                                                        getActivity(), false, R.string.dialog_title_error);
                                             }
 
                                         } catch (Exception e) {

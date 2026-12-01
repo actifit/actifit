@@ -1,6 +1,5 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -152,7 +151,7 @@ public class EditWorkoutActivity extends BaseActivity
 
     @Override
     public void onRemoveExercise(Exercise exercise) {
-        new AlertDialog.Builder(this)
+        ActifitDialog.builder(this)
                 .setTitle(R.string.confirm_remove_exercise_title)
                 .setMessage(getString(R.string.confirm_remove_exercise_message, exercise.getName()))
                 .setPositiveButton(R.string.dialog_button_remove, (dialog, which) -> {
@@ -161,7 +160,6 @@ public class EditWorkoutActivity extends BaseActivity
                     Toast.makeText(EditWorkoutActivity.this, R.string.exercise_removed_toast, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(R.string.button_cancel, (dialog, which) -> dialog.dismiss())
-                .setIcon(android.R.drawable.ic_dialog_alert)
                 .show();
     }
 

@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.util.Log;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import org.json.JSONObject;
 
@@ -221,7 +220,7 @@ public class DhfVotePromptManager {
     public void showPrompt(final Activity activity) {
         if (activity == null || activity.isFinishing()) return;
         recordShown();
-        new AlertDialog.Builder(activity)
+        ActifitDialog.builder(activity)
                 .setTitle(R.string.dhf_vote_title)
                 .setMessage(R.string.dhf_vote_message)
                 .setPositiveButton(R.string.dhf_vote_btn_hivesigner,
