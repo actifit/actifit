@@ -33,6 +33,11 @@ final class CompanionApi {
 
     // the account whose pick was reconciled in this process (one sync per app start)
     private static String syncedUser;
+    // all of this runs on the main thread (UI and Volley callbacks), so plain statics suffice:
+    // picks made in this process, to spot a pick made while a sync's read was in flight
+    private static int pickCount;
+    // one save at a time, so two quick picks can't land on the bot out of order
+    private static boolean saving;
 
     private CompanionApi() {
     }
@@ -73,10 +78,18 @@ final class CompanionApi {
         return null;
     }
 
-    /** checkHdrs answers auth failures with HTTP 200, so a save counts only when it echoes the pick. */
-    static boolean isSaved(String body, int companion) {
+    /**
+     * checkHdrs answers auth failures with HTTP 200, so a save counts only when it echoes the pick,
+     * under this account (the token is the app-wide one, which a login can swap mid-request).
+     */
+    static boolean isSaved(String body, String user, int companion) {
         Integer c = parseCompanion(body);
-        return c != null && c == companion;
+        if (c == null || c != companion) return false;
+        try {
+            return user.equals(new JSONObject(body).optString("user"));
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Anyone's pick; no session needed. */
@@ -105,6 +118,7 @@ final class CompanionApi {
     static void pick(Context ctx, String user, int companion) {
         Context app = ctx.getApplicationContext();
         user = normalize(user);
+        pickCount++;
         prefs(app).edit()
                 .putInt(CompanionUtil.PREF_COMPANION, companion)
                 .putString(PREF_OWNER, user)
@@ -123,10 +137,12 @@ final class CompanionApi {
         Context app = ctx.getApplicationContext();
         if (claimFor(prefs(app), user) && onChanged != null) onChanged.run();
         if (!force && user.equals(syncedUser)) return;
+        final int picksBefore = pickCount;
         fetch(app, user, (ok, server) -> {
             if (!ok) return; // try again on the next resume
             SharedPreferences p = prefs(app);
             if (!user.equals(normalize(p.getString("actifitUser", "")))) return; // switched account meanwhile
+            if (pickCount != picksBefore) return; // the read predates a new pick, which saves itself
             Integer local = p.contains(CompanionUtil.PREF_COMPANION) ? p.getInt(CompanionUtil.PREF_COMPANION, 0) : null;
             switch (reconcile(server, local, p.getBoolean(PREF_DIRTY, false))) {
                 case ADOPT:
@@ -135,9 +151,10 @@ final class CompanionApi {
                     if (onChanged != null) onChanged.run();
                     break;
                 case PUSH:
+                    // syncedUser stays unset: an unsaved pick is retried on the next resume
                     p.edit().putBoolean(PREF_DIRTY, true).apply();
                     push(app, user, local);
-                    break;
+                    return;
                 default:
                     p.edit().putBoolean(PREF_DIRTY, false).apply();
             }
@@ -163,15 +180,22 @@ final class CompanionApi {
         return dropped;
     }
 
+    /** Saves the pick; one save in flight at a time, and a pick made meanwhile is sent after it. */
     private static void push(Context app, String user, int companion) {
+        if (saving) return; // the save in flight re-sends the newest pick when it ends
+        saving = true;
         save(app, user, companion, saved -> {
+            saving = false;
             SharedPreferences p = prefs(app);
-            // a newer pick made while this one was in flight stays dirty
-            if (saved && user.equals(p.getString(PREF_OWNER, ""))
-                    && p.getInt(CompanionUtil.PREF_COMPANION, -1) == companion) {
+            if (!user.equals(p.getString(PREF_OWNER, ""))) return; // switched account meanwhile
+            int now = p.getInt(CompanionUtil.PREF_COMPANION, -1);
+            if (now != companion && now >= 0 && p.getBoolean(PREF_DIRTY, false)) {
+                push(app, user, now); // a newer pick arrived while this one was in flight
+            } else if (saved) {
                 p.edit().putBoolean(PREF_DIRTY, false).apply();
+            } else {
+                Log.w(TAG, "companion not saved; retried on the next sync");
             }
-            if (!saved) Log.w(TAG, "companion not saved; retried on the next sync");
         });
     }
 
@@ -198,7 +222,7 @@ final class CompanionApi {
         final byte[] payload = ("{\"companion\":" + companion + "}").getBytes(StandardCharsets.UTF_8);
         StringRequest req = new StringRequest(Request.Method.POST, Utils.apiUrl(app) + "userCompanion",
                 body -> {
-                    if (isSaved(body, companion)) {
+                    if (isSaved(body, user, companion)) {
                         cb.onDone(true);
                         return;
                     }

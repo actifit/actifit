@@ -278,6 +278,12 @@ public class SettingsActivity extends BaseActivity {
                                     editor.remove(getString(R.string.daily_5k_reward));
                                     editor.remove(getString(R.string.daily_7k_reward));
                                     editor.remove(getString(R.string.daily_10k_reward));
+                                    // the spirit animal belongs to the account (kept on the bot): the
+                                    // widget and the next account on this phone must not show it
+                                    editor.remove(CompanionUtil.PREF_COMPANION);
+                                    editor.remove(CompanionUtil.PREF_COMPANION_AUTO);
+                                    editor.remove(CompanionApi.PREF_OWNER);
+                                    editor.remove(CompanionApi.PREF_DIRTY);
 
                                     editor.apply();
                                     LoginActivity.accessToken = "";

@@ -53,18 +53,28 @@ public class CompanionApiTest {
 
     @Test
     public void aSaveCountsOnlyWhenTheBotEchoesThePick() {
-        assertTrue(CompanionApi.isSaved("{\"user\":\"a\",\"companion\":4}", 4));
-        assertFalse(CompanionApi.isSaved("{\"user\":\"a\",\"companion\":5}", 4));
+        assertTrue(CompanionApi.isSaved("{\"user\":\"alice\",\"companion\":4}", "alice", 4));
+        assertFalse(CompanionApi.isSaved("{\"user\":\"alice\",\"companion\":5}", "alice", 4));
+        assertFalse("saved under another account's token",
+                CompanionApi.isSaved("{\"user\":\"bob\",\"companion\":4}", "alice", 4));
         // checkHdrs refuses a session with HTTP 200
-        assertFalse(CompanionApi.isSaved("{\"success\":false}", 4));
-        assertFalse(CompanionApi.isSaved("{\"error\":\"Authentication failed. Key not found\"}", 4));
-        assertFalse(CompanionApi.isSaved("{\"error\":\"invalid\"}", 4));
+        assertFalse(CompanionApi.isSaved("{\"success\":false}", "alice", 4));
+        assertFalse(CompanionApi.isSaved("{\"error\":\"Authentication failed. Key not found\"}", "alice", 4));
+        assertFalse(CompanionApi.isSaved("{\"error\":\"invalid\"}", "alice", 4));
     }
 
     @Test
     public void appCountMatchesTheBotLimit() {
         // actifit-bot user_prefs.js COMPANION_COUNT: a new animal must be added there too
         assertEquals(20, AuraView.companionCount());
+    }
+
+    @Test
+    public void namesCompareLikeTheBot() {
+        // actifit-bot user_prefs.js normalizeUser: trim, lowercase, drop one leading '@'
+        assertEquals("alice", CompanionApi.normalize("  @Alice "));
+        assertEquals("a.b-c", CompanionApi.normalize("A.B-C"));
+        assertEquals("", CompanionApi.normalize(null));
     }
 
     // ---- whose pick is on the phone ----
