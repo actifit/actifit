@@ -974,10 +974,16 @@
     <string name="arena_metric_days">已完成天数</string>
     <string name="arena_your_progress">你的进度</string>
     <string name="arena_progress_day">第 %1$d 天,共 %2$d 天</string>
-    <string name="arena_days_done">已完成天数</string>
+    <plurals name="arena_days_done">
+        <item quantity="other">已完成天数</item>
+    </plurals>
     <string name="arena_day_streak">天连续</string>
-    <string name="arena_days_left">剩余天数</string>
-    <string name="arena_days_to_go">还剩天数</string>
+    <plurals name="arena_days_left">
+        <item quantity="other">剩余天数</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="other">还剩天数</item>
+    </plurals>
     <string name="arena_mark_today_done">标记今天已完成</string>
     <string name="arena_recording">正在记录到 Hive…</string>
     <string name="arena_done_today">今日已完成</string>

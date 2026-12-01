@@ -103,23 +103,41 @@ public class UiHelper {
         batteryDialogBuilder.show();
     }
 
-    public void checkBatteryOptimization(Boolean forceShow, TextView batteryNotif) {
-        Boolean skipShowingRewards = sharedPreferences.getBoolean(context.getString(R.string.donotshowbatteryoptimization), false);
-        String dataTrackingSystem = sharedPreferences.getString("dataTrackingSystem", context.getString(R.string.device_tracking_ntt));
-        if (dataTrackingSystem.equals(context.getString(R.string.fitbit_tracking_ntt))) {
-            skipShowingRewards = true;
-        }
-        if (forceShow) skipShowingRewards = false;
+    /** At most one battery popup a day; the red notice on the dashboard stays until it's fixed. */
+    static final long BATTERY_POPUP_INTERVAL_MS = 24L * 60 * 60 * 1000;
+    private static final String BATTERY_POPUP_LAST_SHOWN = "batteryPopupLastShown";
 
-        android.os.PowerManager pm = (android.os.PowerManager) activity.getSystemService(Context.POWER_SERVICE);
-        if (!pm.isIgnoringBatteryOptimizations("io.actifit.fitnesstracker.actifitfitnesstracker")) {
-            batteryNotif.setVisibility(View.VISIBLE);
-            batteryNotif.setOnClickListener(view -> showBatteryNotice());
-            if (skipShowingRewards) return;
-            showBatteryNotice();
-        } else {
+    /**
+     * Only phone-sensor tracking counts steps in the background, so only that mode needs the app
+     * exempt from battery optimization. Health Connect reads steps the system already recorded.
+     * The default matches TrackingManager.isHealthConnectEnabledInSettings().
+     */
+    static boolean needsBatteryExemption(String dataTrackingSystem, String deviceTrackingMode) {
+        return deviceTrackingMode.equals(dataTrackingSystem);
+    }
+
+    static boolean batteryPopupDue(long lastShownMs, long nowMs) {
+        return nowMs - lastShownMs >= BATTERY_POPUP_INTERVAL_MS || nowMs < lastShownMs;
+    }
+
+    public void checkBatteryOptimization(Boolean forceShow, TextView batteryNotif) {
+        String dataTrackingSystem = sharedPreferences.getString("dataTrackingSystem", context.getString(R.string.health_connect_tracking_ntt));
+        if (!needsBatteryExemption(dataTrackingSystem, context.getString(R.string.device_tracking_ntt))) {
             batteryNotif.setVisibility(View.GONE);
+            return;
         }
+        android.os.PowerManager pm = (android.os.PowerManager) activity.getSystemService(Context.POWER_SERVICE);
+        if (pm.isIgnoringBatteryOptimizations("io.actifit.fitnesstracker.actifitfitnesstracker")) {
+            batteryNotif.setVisibility(View.GONE);
+            return;
+        }
+        batteryNotif.setVisibility(View.VISIBLE);
+        batteryNotif.setOnClickListener(view -> showBatteryNotice());
+        boolean optedOut = sharedPreferences.getBoolean(context.getString(R.string.donotshowbatteryoptimization), false);
+        long now = System.currentTimeMillis();
+        if (!forceShow && (optedOut || !batteryPopupDue(sharedPreferences.getLong(BATTERY_POPUP_LAST_SHOWN, 0L), now))) return;
+        sharedPreferences.edit().putLong(BATTERY_POPUP_LAST_SHOWN, now).apply();
+        showBatteryNotice();
     }
 
     public void openUserAccount() {

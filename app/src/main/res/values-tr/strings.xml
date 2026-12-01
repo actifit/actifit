@@ -988,10 +988,16 @@
     <string name="arena_metric_days">Tamamlanan gün</string>
     <string name="arena_your_progress">İlerlemen</string>
     <string name="arena_progress_day">Gün %1$d/%2$d</string>
-    <string name="arena_days_done">gün tamam</string>
+    <plurals name="arena_days_done">
+        <item quantity="other">gün tamam</item>
+    </plurals>
     <string name="arena_day_streak">günlük seri</string>
-    <string name="arena_days_left">gün kaldı</string>
-    <string name="arena_days_to_go">gün daha</string>
+    <plurals name="arena_days_left">
+        <item quantity="other">gün kaldı</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="other">gün daha</item>
+    </plurals>
     <string name="arena_mark_today_done">Bugünü tamamlandı olarak işaretle</string>
     <string name="arena_recording">Hive\'a kaydediliyor…</string>
     <string name="arena_done_today">Bugünlük tamam</string>

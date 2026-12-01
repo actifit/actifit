@@ -79,7 +79,9 @@ public class ArenaChallengeActivity extends BaseActivity {
         actionBar = findViewById(R.id.arena_action_bar);
         actionStatus = findViewById(R.id.arena_action_status);
         actionButton = findViewById(R.id.arena_action_button);
-        findViewById(R.id.arena_back_button).setOnClickListener(v -> goBack());
+        View back = findViewById(R.id.arena_back_button);
+        back.setOnClickListener(v -> goBack());
+        if (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) back.setScaleX(-1f);
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -292,6 +294,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         TextView note = findViewById(R.id.arena_report_note);
         // Step reports don't score a routine challenge, so the step reminder is hidden there.
         note.setVisibility(ArenaLogic.isJoinable(c.state) && !c.isRoutine() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.arena_fair_play).setVisibility(c.isRoutine() ? View.GONE : View.VISIBLE);
         note.setText(ArenaCardAdapter.isJoined(this, me, c) ? todayText(c) : getString(R.string.arena_report_note));
 
         renderOwnResult();
@@ -342,6 +345,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         } else {
             actionButton.setVisibility(View.VISIBLE);
             actionButton.setEnabled(!acting);
+            actionButton.setAlpha(1f);
             if (acting) actionButton.setText(R.string.arena_working);
             else if (!loggedIn) actionButton.setText(R.string.arena_login_to_join);
             else actionButton.setText(joined ? R.string.arena_leave : R.string.arena_join);
@@ -627,7 +631,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                     tv.setBackgroundResource(R.drawable.arena_day_today);
                     tv.setTextColor(getResources().getColor(R.color.md_theme_primary));
                     tv.setTypeface(Typeface.DEFAULT_BOLD);
-                    tv.setText(spin ? "…" : String.valueOf(cell.n));
+                    tv.setText(spin ? "…" : formatNumber(cell.n));
                     break;
                 case ArenaLogic.DAY_MISSED:
                     tv.setBackgroundResource(R.drawable.arena_day_missed);
@@ -637,7 +641,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                 default:
                     tv.setBackgroundResource(R.drawable.arena_day_future);
                     tv.setTextColor(getResources().getColor(R.color.md_theme_textSecondary));
-                    tv.setText(String.valueOf(cell.n));
+                    tv.setText(formatNumber(cell.n));
             }
             int cd;
             switch (cell.state) {
@@ -651,10 +655,13 @@ public class ArenaChallengeActivity extends BaseActivity {
         }
 
         boolean today = ArenaLogic.checkedInToday(done, now);
-        setText(R.id.arena_stat_done, String.valueOf(done.size()));
-        setText(R.id.arena_stat_streak, "🔥 " + ArenaLogic.currentStreak(done, ArenaLogic.streakClock(c.endMs, now)));
-        setText(R.id.arena_stat_left, String.valueOf(ArenaLogic.daysLeft(cells)));
-        setText(R.id.arena_stat_left_label, getString(today ? R.string.arena_days_to_go : R.string.arena_days_left));
+        int left = ArenaLogic.daysLeft(cells);
+        setText(R.id.arena_stat_done, formatNumber(done.size()));
+        setText(R.id.arena_stat_done_label, getResources().getQuantityString(R.plurals.arena_days_done, done.size()));
+        setText(R.id.arena_stat_streak, "🔥 " + formatNumber(ArenaLogic.currentStreak(done, ArenaLogic.streakClock(c.endMs, now))));
+        setText(R.id.arena_stat_left, formatNumber(left));
+        setText(R.id.arena_stat_left_label, getResources().getQuantityString(
+                today ? R.plurals.arena_days_to_go : R.plurals.arena_days_left, left));
         View leave = findViewById(R.id.arena_progress_leave);
         boolean live = ArenaLogic.isJoinable(c.state) && !ArenaLogic.hasEnded(c.endMs, now);
         leave.setVisibility(live ? View.VISIBLE : View.GONE);
@@ -706,6 +713,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             actionButton.setText(acting ? getString(R.string.arena_working) : getString(R.string.arena_mark_today_done));
             actionButton.setEnabled(!acting);
         }
+        actionButton.setAlpha(actionButton.isEnabled() ? 1f : 0.5f);
         actionBar.setVisibility(View.VISIBLE);
         return true;
     }
@@ -877,7 +885,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             if (isMe) mineShown = true;
             View row = getLayoutInflater().inflate(R.layout.arena_routine_standing_row, container, false);
             TextView rank = row.findViewById(R.id.arena_rrow_rank);
-            rank.setText(String.valueOf(ranks[i]));
+            rank.setText(formatNumber(ranks[i]));
             if (ranks[i] <= 3) rank.setTextColor(getResources().getColor(R.color.md_theme_primary));
             TextView name = row.findViewById(R.id.arena_rrow_name);
             name.setText(isMe ? getString(R.string.arena_you_suffix, "@" + p.entity) : "@" + p.entity);
@@ -887,7 +895,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             }
             ((TextView) row.findViewById(R.id.arena_rrow_days)).setText(formatNumber(scores[i]));
             int streak = ArenaLogic.currentStreak(daysOf.get(p.entity), sClock);
-            ((TextView) row.findViewById(R.id.arena_rrow_streak)).setText(streak > 0 ? "🔥 " + streak : "–");
+            ((TextView) row.findViewById(R.id.arena_rrow_streak)).setText(streak > 0 ? "🔥 " + formatNumber(streak) : "–");
             final String entity = p.entity;
             row.setOnClickListener(v -> {
                 Intent in = new Intent(this, ProfileActivity.class);

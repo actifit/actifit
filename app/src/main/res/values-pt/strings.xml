@@ -988,10 +988,19 @@
     <string name="arena_metric_days">Dias completos</string>
     <string name="arena_your_progress">O teu progresso</string>
     <string name="arena_progress_day">Dia %1$d de %2$d</string>
-    <string name="arena_days_done">dias feitos</string>
+    <plurals name="arena_days_done">
+        <item quantity="one">dia feito</item>
+        <item quantity="other">dias feitos</item>
+    </plurals>
     <string name="arena_day_streak">dias seguidos</string>
-    <string name="arena_days_left">dias restantes</string>
-    <string name="arena_days_to_go">dias pela frente</string>
+    <plurals name="arena_days_left">
+        <item quantity="one">dia restante</item>
+        <item quantity="other">dias restantes</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="one">dia pela frente</item>
+        <item quantity="other">dias pela frente</item>
+    </plurals>
     <string name="arena_mark_today_done">Marcar hoje como feito</string>
     <string name="arena_recording">A registar na Hive…</string>
     <string name="arena_done_today">Feito por hoje</string>

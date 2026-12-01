@@ -1013,10 +1013,25 @@
     <string name="arena_metric_days">Виконано днів</string>
     <string name="arena_your_progress">Ваш прогрес</string>
     <string name="arena_progress_day">День %1$d з %2$d</string>
-    <string name="arena_days_done">днів виконано</string>
+    <plurals name="arena_days_done">
+        <item quantity="one">день виконано</item>
+        <item quantity="few">дні виконано</item>
+        <item quantity="many">днів виконано</item>
+        <item quantity="other">дня виконано</item>
+    </plurals>
     <string name="arena_day_streak">днів поспіль</string>
-    <string name="arena_days_left">днів залишилося</string>
-    <string name="arena_days_to_go">днів попереду</string>
+    <plurals name="arena_days_left">
+        <item quantity="one">день залишився</item>
+        <item quantity="few">дні залишилося</item>
+        <item quantity="many">днів залишилося</item>
+        <item quantity="other">дня залишилося</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="one">день попереду</item>
+        <item quantity="few">дні попереду</item>
+        <item quantity="many">днів попереду</item>
+        <item quantity="other">дня попереду</item>
+    </plurals>
     <string name="arena_mark_today_done">Відмітити сьогодні</string>
     <string name="arena_recording">Запис у Hive…</string>
     <string name="arena_done_today">На сьогодні готово</string>
