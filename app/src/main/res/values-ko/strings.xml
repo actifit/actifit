@@ -1026,6 +1026,47 @@
     <string name="hc_update_needed_message">Health Connect 앱을 업데이트해야 합니다. Play 스토어에서 업데이트해 주세요.</string>
     <string name="hc_app_required_message">Health Connect 앱이 필요합니다. Play 스토어에서 설치해 주세요.</string>
     <string name="hc_go_to_play_store">Play 스토어로 이동</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">배지 진행 상황</string>
+    <string name="badges_progress_entry">배지 진행 상황</string>
+    <string name="badges_claim">받기</string>
+    <string name="badges_claimed">받음</string>
+    <string name="badges_all_tiers">모든 단계 달성</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">%1$s 종료</string>
+    <string name="badges_limited_claim_by">%1$s까지 받기</string>
+    <string name="badges_claim_ok">배지를 받았습니다: %1$s</string>
+    <string name="badges_err_requirements">아직 부족해요: 계속 힘내세요!</string>
+    <string name="badges_err_previous_level">이전 단계를 먼저 받으세요.</string>
+    <string name="badges_err_closed">이 한정 배지는 종료되었습니다.</string>
+    <string name="badges_err_generic">배지를 받지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="badges_limited">한정판</string>
+    <string name="badges_load_error">배지를 불러오지 못했습니다. 탭하여 다시 시도하세요.</string>
+    <string name="badges_login_again">세션이 만료되었습니다. 다시 로그인해 주세요.</string>
+    <string name="badges_cosmetic_note">배지는 자랑용일 뿐, AFIT를 지급하지 않습니다.</string>
+    <string name="badges_unit_on_fire">연속 일수</string>
+    <string name="badges_unit_million_stepper">누적 걸음 수</string>
+    <string name="badges_unit_big_day">하루 걸음 수</string>
+    <string name="badges_unit_director">동영상 리포트</string>
+    <string name="badges_unit_explorer">활동 종류</string>
+    <string name="badges_unit_contender">참가한 Arena 챌린지</string>
+    <string name="badges_unit_podium">3위 이내 입상</string>
+    <string name="badges_unit_champion">Arena 우승</string>
+    <string name="badges_unit_big_heart">기부 리포트</string>
+    <string name="badges_unit_endorphin_rush">리포트한 날</string>
+    <string name="badges_desc_on_fire">연속된 날에 리포트를 게시하세요.</string>
+    <string name="badges_desc_million_stepper">모든 리포트의 걸음 수를 합산하세요.</string>
+    <string name="badges_desc_big_day">엄청난 활동을 한 하루를 리포트하세요.</string>
+    <string name="badges_desc_director">리포트에 3Speak 동영상을 추가하세요.</string>
+    <string name="badges_desc_explorer">다양한 활동 종류에 도전하세요: 이후 다른 날 다시 리포트하면 각 종류가 인정됩니다.</string>
+    <string name="badges_desc_contender">공식 또는 커뮤니티 Arena 챌린지에 참가하세요.</string>
+    <string name="badges_desc_podium">활동 완주자가 5명 이상인 공식 또는 커뮤니티 Arena 챌린지에서 3위 안에 드세요.</string>
+    <string name="badges_desc_champion">활동 완주자가 5명 이상인 공식 또는 커뮤니티 Arena 챌린지에서 우승하세요.</string>
+    <string name="badges_desc_big_heart">리포트 보상을 기부하세요.</string>
+    <string name="badges_desc_endorphin_rush">한정판: 2026년이 끝나기 전에 서로 다른 20일 동안 리포트를 게시하세요. 그 후 일주일까지 받을 수 있습니다.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="other">받을 배지 %1$d개</item>
+    </plurals>
 </resources>
 
 

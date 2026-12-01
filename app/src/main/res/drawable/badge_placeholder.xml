@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown while a badge's art loads, or if it can't: a plain medallion, never a stock photo. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/md_theme_progressTrack" />
+    <stroke android:width="3dp" android:color="@color/md_theme_separator" />
+</shape>

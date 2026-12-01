@@ -1039,5 +1039,47 @@
     <string name="hc_update_needed_message">Health Connect uygulamasının güncellenmesi gerekiyor. Lütfen Play Store\'dan güncelleyin.</string>
     <string name="hc_app_required_message">Health Connect uygulaması gerekli. Lütfen Play Store\'dan yükleyin.</string>
     <string name="hc_go_to_play_store">Play Store\'a git</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Rozet ilerlemesi</string>
+    <string name="badges_progress_entry">Rozet ilerlemesi</string>
+    <string name="badges_claim">Al</string>
+    <string name="badges_claimed">Alındı</string>
+    <string name="badges_all_tiers">Tüm seviyeler kazanıldı</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">%1$s tarihinde bitiyor</string>
+    <string name="badges_limited_claim_by">Son alma: %1$s</string>
+    <string name="badges_claim_ok">Rozet alındı: %1$s</string>
+    <string name="badges_err_requirements">Henüz değil: devam et!</string>
+    <string name="badges_err_previous_level">Önce bir önceki seviyeyi al.</string>
+    <string name="badges_err_closed">Bu sınırlı rozetin süresi doldu.</string>
+    <string name="badges_err_generic">Rozet alınamadı. Lütfen tekrar dene.</string>
+    <string name="badges_limited">Sınırlı sürüm</string>
+    <string name="badges_load_error">Rozetler yüklenemedi. Tekrar denemek için dokun.</string>
+    <string name="badges_login_again">Oturumunun süresi doldu. Lütfen tekrar giriş yap.</string>
+    <string name="badges_cosmetic_note">Rozetler sadece gurur içindir: asla AFIT ödemez.</string>
+    <string name="badges_unit_on_fire">gün üst üste</string>
+    <string name="badges_unit_million_stepper">toplam adım</string>
+    <string name="badges_unit_big_day">bir günde adım</string>
+    <string name="badges_unit_director">video rapor</string>
+    <string name="badges_unit_explorer">aktivite türü</string>
+    <string name="badges_unit_contender">katılınan Arena yarışması</string>
+    <string name="badges_unit_podium">ilk 3 derecesi</string>
+    <string name="badges_unit_champion">Arena galibiyeti</string>
+    <string name="badges_unit_big_heart">bağış raporu</string>
+    <string name="badges_unit_endorphin_rush">rapor günü</string>
+    <string name="badges_desc_on_fire">Art arda günlerde rapor paylaş.</string>
+    <string name="badges_desc_million_stepper">Tüm raporlarındaki adımları topla.</string>
+    <string name="badges_desc_big_day">Çok hareketli bir günü raporla.</string>
+    <string name="badges_desc_director">Raporlarına 3Speak videosu ekle.</string>
+    <string name="badges_desc_explorer">Farklı aktivite türleri dene: her biri, sonraki bir günde tekrar raporladığında sayılır.</string>
+    <string name="badges_desc_contender">Resmi veya topluluk Arena yarışmalarına katıl.</string>
+    <string name="badges_desc_podium">En az 5 aktif bitiren olan resmi veya topluluk Arena yarışmasında ilk 3\'e gir.</string>
+    <string name="badges_desc_champion">En az 5 aktif bitiren olan resmi veya topluluk Arena yarışmasını kazan.</string>
+    <string name="badges_desc_big_heart">Rapor ödüllerini bağışla.</string>
+    <string name="badges_desc_endorphin_rush">Sınırlı sürüm: 2026 bitmeden 20 farklı günde rapor paylaş. Sonrasında bir haftaya kadar alınabilir.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">Alınacak %1$d</item>
+        <item quantity="other">Alınacak %1$d</item>
+    </plurals>
 </resources>
 

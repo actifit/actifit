@@ -1073,6 +1073,50 @@
     <string name="hc_update_needed_message">Застосунок Health Connect потребує оновлення. Оновіть його в Play Маркеті.</string>
     <string name="hc_app_required_message">Потрібен застосунок Health Connect. Встановіть його з Play Маркету.</string>
     <string name="hc_go_to_play_store">Перейти в Play Маркет</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Прогрес значків</string>
+    <string name="badges_progress_entry">Прогрес значків</string>
+    <string name="badges_claim">Отримати</string>
+    <string name="badges_claimed">Отримано</string>
+    <string name="badges_all_tiers">Усі рівні здобуто</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">Закінчується %1$s</string>
+    <string name="badges_limited_claim_by">Отримайте до %1$s</string>
+    <string name="badges_claim_ok">Значок отримано: %1$s</string>
+    <string name="badges_err_requirements">Ще не досягнуто: продовжуйте!</string>
+    <string name="badges_err_previous_level">Спершу отримайте попередній рівень.</string>
+    <string name="badges_err_closed">Цей обмежений значок завершено.</string>
+    <string name="badges_err_generic">Не вдалося отримати значок. Спробуйте ще раз.</string>
+    <string name="badges_limited">Обмежене видання</string>
+    <string name="badges_load_error">Не вдалося завантажити значки. Торкніться, щоб спробувати ще раз.</string>
+    <string name="badges_login_again">Ваш сеанс завершився. Увійдіть знову.</string>
+    <string name="badges_cosmetic_note">Значки лише для гордості: вони ніколи не дають AFIT.</string>
+    <string name="badges_unit_on_fire">днів поспіль</string>
+    <string name="badges_unit_million_stepper">кроків загалом</string>
+    <string name="badges_unit_big_day">кроків за день</string>
+    <string name="badges_unit_director">відеозвітів</string>
+    <string name="badges_unit_explorer">видів активності</string>
+    <string name="badges_unit_contender">челенджів Arena, до яких ви долучилися</string>
+    <string name="badges_unit_podium">місць у топ-3</string>
+    <string name="badges_unit_champion">перемог в Arena</string>
+    <string name="badges_unit_big_heart">благодійних звітів</string>
+    <string name="badges_unit_endorphin_rush">днів зі звітами</string>
+    <string name="badges_desc_on_fire">Публікуйте звіт кілька днів поспіль.</string>
+    <string name="badges_desc_million_stepper">Підсумовуйте кроки з усіх своїх звітів.</string>
+    <string name="badges_desc_big_day">Звітуйте про день з величезною активністю.</string>
+    <string name="badges_desc_director">Додавайте відео 3Speak до своїх звітів.</string>
+    <string name="badges_desc_explorer">Пробуйте різні види активності: кожен зараховується, коли ви знову звітуєте про нього в інший день.</string>
+    <string name="badges_desc_contender">Долучайтеся до офіційних або спільнотних челенджів в Arena.</string>
+    <string name="badges_desc_podium">Увійдіть до топ-3 офіційного або спільнотного челенджу в Arena, який завершили щонайменше 5 активних учасників.</string>
+    <string name="badges_desc_champion">Виграйте офіційний або спільнотний челендж в Arena, який завершили щонайменше 5 активних учасників.</string>
+    <string name="badges_desc_big_heart">Надсилайте винагороди за звіт на благодійність.</string>
+    <string name="badges_desc_endorphin_rush">Обмежене видання: публікуйте звіти протягом 20 різних днів до кінця 2026 року. Можна отримати ще тиждень після цього.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">%1$d до отримання</item>
+        <item quantity="few">%1$d до отримання</item>
+        <item quantity="many">%1$d до отримання</item>
+        <item quantity="other">%1$d до отримання</item>
+    </plurals>
 </resources>
 
 

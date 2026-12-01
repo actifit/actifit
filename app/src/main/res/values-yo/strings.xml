@@ -1024,6 +1024,47 @@
     <string name="hc_update_needed_message">Ohun èlò Health Connect nílò àtúnṣe. Jọ̀wọ́ ṣe àtúnṣe rẹ̀ láti Play Store.</string>
     <string name="hc_app_required_message">Ohun èlò Health Connect ṣe pàtàkì. Jọ̀wọ́ fi sórí ẹ̀rọ láti Play Store.</string>
     <string name="hc_go_to_play_store">Lọ sí Play Store</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Ìlọsíwájú àmì-ẹ̀yẹ</string>
+    <string name="badges_progress_entry">Ìlọsíwájú àmì-ẹ̀yẹ</string>
+    <string name="badges_claim">Gbà á</string>
+    <string name="badges_claimed">Ti gbà á</string>
+    <string name="badges_all_tiers">Gbogbo ìpele ti tẹ̀ ọ́ lọ́wọ́</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">Yóò parí ní %1$s</string>
+    <string name="badges_limited_claim_by">Gbà á kí %1$s tó dé</string>
+    <string name="badges_claim_ok">O ti gba àmì-ẹ̀yẹ: %1$s</string>
+    <string name="badges_err_requirements">Kò tíì tó: tẹ̀síwájú!</string>
+    <string name="badges_err_previous_level">Kọ́kọ́ gba ìpele tó ṣáájú.</string>
+    <string name="badges_err_closed">Àmì-ẹ̀yẹ onígbà díẹ̀ yìí ti parí.</string>
+    <string name="badges_err_generic">A kò lè gba àmì-ẹ̀yẹ náà. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i.</string>
+    <string name="badges_limited">Ẹ̀dà onígbà díẹ̀</string>
+    <string name="badges_load_error">A kò lè gbé àwọn àmì-ẹ̀yẹ wá. Tẹ̀ ẹ́ láti gbìyànjú lẹ́ẹ̀kan sí i.</string>
+    <string name="badges_login_again">Ìgbà ìwọlé rẹ ti parí. Jọ̀wọ́ wọlé lẹ́ẹ̀kan sí i.</string>
+    <string name="badges_cosmetic_note">Àmì-ẹ̀yẹ wà fún iyì nìkan: wọn kì í san AFIT rárá.</string>
+    <string name="badges_unit_on_fire">ọjọ́ léraléra</string>
+    <string name="badges_unit_million_stepper">ìgbésẹ̀ lápapọ̀</string>
+    <string name="badges_unit_big_day">ìgbésẹ̀ ní ọjọ́ kan</string>
+    <string name="badges_unit_director">ìròyìn fídíò</string>
+    <string name="badges_unit_explorer">irú ìdárayá</string>
+    <string name="badges_unit_contender">ìdíje Arena tí o darapọ̀ mọ́</string>
+    <string name="badges_unit_podium">ipò mẹ́ta àkọ́kọ́</string>
+    <string name="badges_unit_champion">ìṣẹ́gun Arena</string>
+    <string name="badges_unit_big_heart">ìròyìn àánú</string>
+    <string name="badges_unit_endorphin_rush">ọjọ́ ìròyìn</string>
+    <string name="badges_desc_on_fire">Fi ìròyìn ránṣẹ́ ní ọjọ́ tó tẹ̀lé ara wọn.</string>
+    <string name="badges_desc_million_stepper">Ṣe àkópọ̀ ìgbésẹ̀ láti gbogbo ìròyìn rẹ.</string>
+    <string name="badges_desc_big_day">Ròyìn ọjọ́ kan tí o ṣe ìdárayá púpọ̀.</string>
+    <string name="badges_desc_director">Fi fídíò 3Speak kún ìròyìn rẹ.</string>
+    <string name="badges_desc_explorer">Gbìyànjú oríṣiríṣi irú ìdárayá: ọ̀kọ̀ọ̀kan á kà nígbà tí o bá tún ròyìn rẹ̀ ní ọjọ́ mìíràn.</string>
+    <string name="badges_desc_contender">Darapọ̀ mọ́ ìdíje Arena ti ìjọba tàbí ti àwùjọ.</string>
+    <string name="badges_desc_podium">Parí láàrin mẹ́ta àkọ́kọ́ nínú ìdíje Arena ti ìjọba tàbí ti àwùjọ tí ó kéré tán ènìyàn 5 tó ń kópa parí.</string>
+    <string name="badges_desc_champion">Ṣẹ́gun ìdíje Arena ti ìjọba tàbí ti àwùjọ tí ó kéré tán ènìyàn 5 tó ń kópa parí.</string>
+    <string name="badges_desc_big_heart">Fi èrè ìròyìn rẹ ránṣẹ́ sí iṣẹ́ àánú.</string>
+    <string name="badges_desc_endorphin_rush">Ẹ̀dà onígbà díẹ̀: fi ìròyìn ránṣẹ́ ní ọjọ́ 20 tó yàtọ̀ kí ọdún 2026 tó parí. O lè gbà á títí di ọ̀sẹ̀ kan lẹ́yìn náà.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="other">%1$d láti gbà</item>
+    </plurals>
 </resources>
 
 

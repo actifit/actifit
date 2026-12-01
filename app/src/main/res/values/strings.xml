@@ -1156,4 +1156,46 @@
     <string name="hc_update_needed_message">The Health Connect app requires an update. Please update it from the Play Store.</string>
     <string name="hc_app_required_message">The Health Connect app is necessary. Please install it from the Play Store.</string>
     <string name="hc_go_to_play_store">Go to Play Store</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Badge progress</string>
+    <string name="badges_progress_entry">Badge progress</string>
+    <string name="badges_claim">Claim</string>
+    <string name="badges_claimed">Claimed</string>
+    <string name="badges_all_tiers">All tiers earned</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">Ends %1$s</string>
+    <string name="badges_limited_claim_by">Claim by %1$s</string>
+    <string name="badges_claim_ok">Badge claimed: %1$s</string>
+    <string name="badges_err_requirements">Not there yet: keep going!</string>
+    <string name="badges_err_previous_level">Claim the earlier tier first.</string>
+    <string name="badges_err_closed">This limited badge has closed.</string>
+    <string name="badges_err_generic">Couldn\'t claim the badge. Please try again.</string>
+    <string name="badges_limited">Limited edition</string>
+    <string name="badges_load_error">Couldn\'t load badges. Tap to try again.</string>
+    <string name="badges_login_again">Your session has expired. Please log in again.</string>
+    <string name="badges_cosmetic_note">Badges are for bragging rights: they never pay AFIT.</string>
+    <string name="badges_unit_on_fire">days in a row</string>
+    <string name="badges_unit_million_stepper">lifetime steps</string>
+    <string name="badges_unit_big_day">steps in one day</string>
+    <string name="badges_unit_director">video reports</string>
+    <string name="badges_unit_explorer">activity types</string>
+    <string name="badges_unit_contender">Arena challenges joined</string>
+    <string name="badges_unit_podium">top-3 finishes</string>
+    <string name="badges_unit_champion">Arena wins</string>
+    <string name="badges_unit_big_heart">charity reports</string>
+    <string name="badges_unit_endorphin_rush">report days</string>
+    <string name="badges_desc_on_fire">Post a report on consecutive days.</string>
+    <string name="badges_desc_million_stepper">Add up steps across all your reports.</string>
+    <string name="badges_desc_big_day">Report a huge day of activity.</string>
+    <string name="badges_desc_director">Add a 3Speak video to your reports.</string>
+    <string name="badges_desc_explorer">Try different activity types: each counts once you report it again on a later day.</string>
+    <string name="badges_desc_contender">Join official or community Arena challenges.</string>
+    <string name="badges_desc_podium">Finish in the top 3 of an official or community Arena challenge with at least 5 active finishers.</string>
+    <string name="badges_desc_champion">Win an official or community Arena challenge with at least 5 active finishers.</string>
+    <string name="badges_desc_big_heart">Send your report rewards to charity.</string>
+    <string name="badges_desc_endorphin_rush">Limited edition: post reports on 20 different days before the end of 2026. Claimable until a week after.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">%1$d to claim</item>
+        <item quantity="other">%1$d to claim</item>
+    </plurals>
 </resources>

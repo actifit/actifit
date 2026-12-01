@@ -1025,6 +1025,47 @@
     <string name="hc_update_needed_message">Health Connect 应用需要更新。请从 Play 商店更新。</string>
     <string name="hc_app_required_message">需要 Health Connect 应用。请从 Play 商店安装。</string>
     <string name="hc_go_to_play_store">前往 Play 商店</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">徽章进度</string>
+    <string name="badges_progress_entry">徽章进度</string>
+    <string name="badges_claim">领取</string>
+    <string name="badges_claimed">已领取</string>
+    <string name="badges_all_tiers">已获得全部等级</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">%1$s 结束</string>
+    <string name="badges_limited_claim_by">请在 %1$s 前领取</string>
+    <string name="badges_claim_ok">已领取徽章：%1$s</string>
+    <string name="badges_err_requirements">还差一点：继续加油！</string>
+    <string name="badges_err_previous_level">请先领取上一等级。</string>
+    <string name="badges_err_closed">此限定徽章已结束。</string>
+    <string name="badges_err_generic">无法领取徽章，请重试。</string>
+    <string name="badges_limited">限定版</string>
+    <string name="badges_load_error">无法加载徽章。点按重试。</string>
+    <string name="badges_login_again">您的会话已过期，请重新登录。</string>
+    <string name="badges_cosmetic_note">徽章只为荣誉：从不发放 AFIT。</string>
+    <string name="badges_unit_on_fire">连续天数</string>
+    <string name="badges_unit_million_stepper">累计步数</string>
+    <string name="badges_unit_big_day">单日步数</string>
+    <string name="badges_unit_director">视频报告</string>
+    <string name="badges_unit_explorer">运动类型</string>
+    <string name="badges_unit_contender">已参加的 Arena 挑战</string>
+    <string name="badges_unit_podium">前三名次数</string>
+    <string name="badges_unit_champion">Arena 胜场</string>
+    <string name="badges_unit_big_heart">慈善报告</string>
+    <string name="badges_unit_endorphin_rush">报告天数</string>
+    <string name="badges_desc_on_fire">连续多天发布报告。</string>
+    <string name="badges_desc_million_stepper">累计所有报告中的步数。</string>
+    <string name="badges_desc_big_day">报告运动量超大的一天。</string>
+    <string name="badges_desc_director">为报告添加 3Speak 视频。</string>
+    <string name="badges_desc_explorer">尝试不同的运动类型：在之后的某一天再次报告时，该类型才会计入。</string>
+    <string name="badges_desc_contender">参加官方或社区的 Arena 挑战。</string>
+    <string name="badges_desc_podium">在至少有 5 名活跃完赛者的官方或社区 Arena 挑战中进入前三名。</string>
+    <string name="badges_desc_champion">赢得至少有 5 名活跃完赛者的官方或社区 Arena 挑战。</string>
+    <string name="badges_desc_big_heart">将报告奖励捐给慈善事业。</string>
+    <string name="badges_desc_endorphin_rush">限定版：在 2026 年底前的 20 个不同日子发布报告。之后一周内仍可领取。</string>
+    <plurals name="badges_to_claim">
+        <item quantity="other">%1$d 个待领取</item>
+    </plurals>
 </resources>
 
 

@@ -873,6 +873,49 @@
     <string name="hc_update_needed_message">O app Health Connect precisa ser atualizado. Atualize-o pela Play Store.</string>
     <string name="hc_app_required_message">O app Health Connect é necessário. Instale-o pela Play Store.</string>
     <string name="hc_go_to_play_store">Ir para a Play Store</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Progresso dos emblemas</string>
+    <string name="badges_progress_entry">Progresso dos emblemas</string>
+    <string name="badges_claim">Resgatar</string>
+    <string name="badges_claimed">Resgatado</string>
+    <string name="badges_all_tiers">Todos os níveis conquistados</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">Termina em %1$s</string>
+    <string name="badges_limited_claim_by">Resgate até %1$s</string>
+    <string name="badges_claim_ok">Emblema resgatado: %1$s</string>
+    <string name="badges_err_requirements">Ainda não: continue assim!</string>
+    <string name="badges_err_previous_level">Resgate primeiro o nível anterior.</string>
+    <string name="badges_err_closed">Este emblema limitado foi encerrado.</string>
+    <string name="badges_err_generic">Não foi possível resgatar o emblema. Tente novamente.</string>
+    <string name="badges_limited">Edição limitada</string>
+    <string name="badges_load_error">Não foi possível carregar os emblemas. Toque para tentar novamente.</string>
+    <string name="badges_login_again">Sua sessão expirou. Faça login novamente.</string>
+    <string name="badges_cosmetic_note">Emblemas são só para se gabar: eles nunca pagam AFIT.</string>
+    <string name="badges_unit_on_fire">dias seguidos</string>
+    <string name="badges_unit_million_stepper">passos no total</string>
+    <string name="badges_unit_big_day">passos em um dia</string>
+    <string name="badges_unit_director">relatórios com vídeo</string>
+    <string name="badges_unit_explorer">tipos de atividade</string>
+    <string name="badges_unit_contender">desafios da Arena dos quais participou</string>
+    <string name="badges_unit_podium">colocações no top 3</string>
+    <string name="badges_unit_champion">vitórias na Arena</string>
+    <string name="badges_unit_big_heart">relatórios solidários</string>
+    <string name="badges_unit_endorphin_rush">dias com relatório</string>
+    <string name="badges_desc_on_fire">Publique um relatório em dias consecutivos.</string>
+    <string name="badges_desc_million_stepper">Some os passos de todos os seus relatórios.</string>
+    <string name="badges_desc_big_day">Relate um dia de atividade enorme.</string>
+    <string name="badges_desc_director">Adicione um vídeo do 3Speak aos seus relatórios.</string>
+    <string name="badges_desc_explorer">Experimente tipos de atividade diferentes: cada um conta quando você o relata de novo em outro dia.</string>
+    <string name="badges_desc_contender">Participe de desafios oficiais ou da comunidade na Arena.</string>
+    <string name="badges_desc_podium">Termine entre os 3 primeiros de um desafio oficial ou da comunidade na Arena com pelo menos 5 participantes ativos que concluíram.</string>
+    <string name="badges_desc_champion">Vença um desafio oficial ou da comunidade na Arena com pelo menos 5 participantes ativos que concluíram.</string>
+    <string name="badges_desc_big_heart">Doe as recompensas do seu relatório para caridade.</string>
+    <string name="badges_desc_endorphin_rush">Edição limitada: publique relatórios em 20 dias diferentes antes do fim de 2026. Pode ser resgatada até uma semana depois.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">%1$d para resgatar</item>
+        <item quantity="many">%1$d para resgatar</item>
+        <item quantity="other">%1$d para resgatar</item>
+    </plurals>
 </resources>
 
 

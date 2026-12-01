@@ -52,21 +52,38 @@ public final class BadgeHomeNudge {
         if (!user.equals(cachedUser)) chip.setVisibility(View.GONE);
         if (queue == null) queue = Volley.newRequestQueue(act.getApplicationContext());
         final int gen = ++generation;
-        BadgesApi.load(act, queue, user, true, snap -> {
-            if (gen != generation) return;
-            if (snap.claimed == null) {
-                // Without the held list a claimable badge may already be claimed: show nothing,
-                // and don't cache it, so the next resume tries again.
-                if (!act.isFinishing() && !act.isDestroyed()) chip.setVisibility(View.GONE);
-                return;
-            }
-            int count = BadgeLogic.claimable(snap.claimed, snap.eligibility).size();
-            cachedUser = user;
-            cachedCount = count;
-            loadedAtMs = System.currentTimeMillis();
-            if (act.isFinishing() || act.isDestroyed()) return;
-            bind(act, chip, count);
+        // the profile badges and the server-checked ones (wave 1), counted together
+        final BadgesApi.Snapshot[] legacy = {null};
+        final int[] wave = {-1}; // -1: unknown
+        final int[] pending = {2};
+        BadgesApi.loadWave(act, queue, user, (cat, prog) -> {
+            if (prog != null) wave[0] = prog.claimableCount();
+            if (--pending[0] == 0) publish(act, chip, user, gen, legacy[0], wave[0]);
         });
+        BadgesApi.load(act, queue, user, true, snap -> {
+            legacy[0] = snap;
+            if (--pending[0] == 0) publish(act, chip, user, gen, legacy[0], wave[0]);
+        });
+    }
+
+    private static void publish(Activity act, TextView chip, String user, int gen,
+                                BadgesApi.Snapshot snap, int waveCount) {
+        if (gen != generation) return;
+        // Without the held list a profile badge counted claimable may already be claimed, so
+        // only the server-checked count is used then. A partial count is shown but not cached,
+        // so the next resume tries again.
+        boolean legacyOk = snap.claimed != null;
+        int count = (legacyOk ? BadgeLogic.claimable(snap.claimed, snap.eligibility).size() : 0)
+                + Math.max(0, waveCount);
+        if (!legacyOk || waveCount < 0) {
+            if (!act.isFinishing() && !act.isDestroyed()) bind(act, chip, count);
+            return;
+        }
+        cachedUser = user;
+        cachedCount = count;
+        loadedAtMs = System.currentTimeMillis();
+        if (act.isFinishing() || act.isDestroyed()) return;
+        bind(act, chip, count);
     }
 
     private static void bind(Activity act, TextView chip, int count) {

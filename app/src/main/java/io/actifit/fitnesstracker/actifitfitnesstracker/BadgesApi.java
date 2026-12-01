@@ -50,7 +50,7 @@ public final class BadgesApi {
     private static final String CACHE_IDS = "ids";
 
     /** Claims in flight, app-wide, with everyone waiting on each (main thread only). */
-    private static final Map<String, List<ClaimCallback>> IN_FLIGHT = new HashMap<>();
+    private static final Map<String, List<ClaimResultCallback>> IN_FLIGHT = new HashMap<>();
 
     /** Everything the badge section needs. */
     public static final class Snapshot {
@@ -65,6 +65,11 @@ public final class BadgesApi {
 
     public interface ClaimCallback {
         void onResult(BadgeLogic.ClaimReply reply);
+    }
+
+    /** A claim's reply plus the server's refusal reason (null unless it gave one). */
+    public interface ClaimResultCallback {
+        void onResult(BadgeLogic.ClaimReply reply, String reason);
     }
 
     /** The logged-in user's cached badge ids; null for anyone else or when nothing is cached. */
@@ -156,7 +161,12 @@ public final class BadgesApi {
      * refused, a fresh one is fetched once from the stored posting key and the claim retried.
      */
     public static void claim(Context ctx, String user, String badge, ClaimCallback cb) {
-        List<ClaimCallback> waiting = IN_FLIGHT.get(badge);
+        claim(ctx, user, badge, (ClaimResultCallback) (reply, reason) -> cb.onResult(reply));
+    }
+
+    /** As {@link #claim(Context, String, String, ClaimCallback)}, with the refusal reason. */
+    public static void claim(Context ctx, String user, String badge, ClaimResultCallback cb) {
+        List<ClaimResultCallback> waiting = IN_FLIGHT.get(badge);
         if (waiting != null) {
             waiting.add(cb);
             return;
@@ -165,9 +175,9 @@ public final class BadgesApi {
         waiting.add(cb);
         IN_FLIGHT.put(badge, waiting);
         final Context app = ctx.getApplicationContext();
-        final ClaimCallback finish = reply -> {
-            List<ClaimCallback> all = IN_FLIGHT.remove(badge);
-            if (all != null) for (ClaimCallback c : all) c.onResult(reply);
+        final ClaimResultCallback finish = (reply, reason) -> {
+            List<ClaimResultCallback> all = IN_FLIGHT.remove(badge);
+            if (all != null) for (ClaimResultCallback c : all) c.onResult(reply, reason);
         };
         String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty()) {
@@ -177,22 +187,24 @@ public final class BadgesApi {
         }
     }
 
-    private static void refreshThenSend(Context app, String user, String badge, ClaimCallback finish) {
+    private static void refreshThenSend(Context app, String user, String badge, ClaimResultCallback finish) {
         refreshToken(app, user, ok -> {
             if (ok) send(app, user, badge, false, finish);
-            else finish.onResult(BadgeLogic.ClaimReply.AUTH);
+            else finish.onResult(BadgeLogic.ClaimReply.AUTH, null);
         });
     }
 
-    private static void send(Context app, String user, String badge, boolean mayRefresh, ClaimCallback finish) {
+    private static void send(Context app, String user, String badge, boolean mayRefresh, ClaimResultCallback finish) {
         final String header = app.getString(R.string.validation_header);
         final String headerValue = app.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken;
         String url = Utils.apiUrl(app) + "claimBadge/?user=" + enc(user) + "&badge=" + enc(badge);
         StringRequest req = new StringRequest(Request.Method.GET, url,
                 body -> {
                     BadgeLogic.ClaimReply reply = BadgeLogic.ClaimReply.UNKNOWN;
+                    String reason = null;
                     try {
                         JSONObject o = new JSONObject(body);
+                        if (o.has("reason")) reason = o.optString("reason");
                         reply = BadgeLogic.classifyClaimReply(
                                 o.has("status") ? o.optString("status") : null,
                                 o.has("success") && !o.optBoolean("success", true),
@@ -210,9 +222,9 @@ public final class BadgesApi {
                         BadgeHomeNudge.invalidate();
                         writeOnChain(app, user, badge);
                     }
-                    finish.onResult(reply);
+                    finish.onResult(reply, reason);
                 },
-                err -> finish.onResult(BadgeLogic.ClaimReply.UNKNOWN)) {
+                err -> finish.onResult(BadgeLogic.ClaimReply.UNKNOWN, null)) {
             @Override
             public Map<String, String> getHeaders() {
                 Map<String, String> h = new HashMap<>();
@@ -227,6 +239,47 @@ public final class BadgesApi {
         // An app-lifetime queue, not the screen's: leaving the profile mid-claim must not drop
         // the reply, or the on-chain record that follows a stored claim would never be written.
         claimQueue(app).add(req);
+    }
+
+    // ── server-checked badges (wave 1) ───────────────────────────────────────────
+
+    /** The catalog changes only with a bot release: read once per app process. */
+    private static BadgeWave.Catalog waveCatalog;
+
+    public interface WaveCallback {
+        /**
+         * catalog null: it could not be read. progress null: not asked for (user null) or it
+         * could not be read.
+         */
+        void onResult(BadgeWave.Catalog catalog, BadgeWave.Progress progress);
+    }
+
+    /** The wave catalog and, when {@code user} is given, that user's progress, in parallel. */
+    public static void loadWave(Context ctx, RequestQueue queue, String user, WaveCallback cb) {
+        final BadgeWave.Catalog[] cat = {waveCatalog};
+        final BadgeWave.Progress[] prog = {null};
+        final int[] pending = {(cat[0] == null ? 1 : 0) + (user == null ? 0 : 1)};
+        final Runnable done = () -> {
+            if (--pending[0] == 0) cb.onResult(cat[0], prog[0]);
+        };
+        if (pending[0] == 0) {
+            cb.onResult(cat[0], null);
+            return;
+        }
+        String base = Utils.apiUrl(ctx);
+        if (cat[0] == null) {
+            addRead(queue, new StringRequest(Request.Method.GET, base + "badgeCatalog", body -> {
+                cat[0] = BadgeWave.parseCatalog(body);
+                if (cat[0] != null) waveCatalog = cat[0];
+                done.run();
+            }, err -> done.run()));
+        }
+        if (user != null) {
+            addRead(queue, new StringRequest(Request.Method.GET, base + "badgeProgress/" + enc(user), body -> {
+                prog[0] = BadgeWave.parseProgress(body);
+                done.run();
+            }, err -> done.run()));
+        }
     }
 
     interface TokenCallback {
