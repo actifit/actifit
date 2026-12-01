@@ -35,26 +35,55 @@ final class ArenaMoveArt {
         }
     }
 
-    /** Show the move in {@code view}: the animated loop, or the still on reduced motion / any error. */
+    private static final java.util.concurrent.ExecutorService DECODER =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /**
+     * Show the move in {@code view}: the animated loop, or the still frame on reduced
+     * motion / any error. Decoding runs off the main thread at the view's size; the
+     * still is shown meanwhile. A view that has been re-bound to another move, or
+     * detached, ignores a late result.
+     */
     static void show(ImageView view, String key) {
-        Context ctx = view.getContext();
+        Context ctx = view.getContext().getApplicationContext();
         int still = ArenaRoutinePlayerActivity.artRes(key);
+        stop(view);
+        if (still != 0) view.setImageResource(still);
+        else view.setImageDrawable(null);
         int loop = loopRes(key);
-        if (loop != 0 && !reduceMotion(ctx)) {
+        if (loop == 0 || reduceMotion(ctx)) return;
+        view.setTag(R.id.arena_move_art_key, key);
+        final int target = Math.max(view.getLayoutParams() != null && view.getLayoutParams().width > 0
+                ? view.getLayoutParams().width : 0, 1);
+        DECODER.execute(() -> {
+            Drawable d;
             try {
-                Drawable d = ImageDecoder.decodeDrawable(ImageDecoder.createSource(ctx.getResources(), loop));
-                view.setImageDrawable(d);
-                if (d instanceof AnimatedImageDrawable) {
-                    AnimatedImageDrawable a = (AnimatedImageDrawable) d;
+                ImageDecoder.Source src = ImageDecoder.createSource(ctx.getResources(), loop);
+                d = ImageDecoder.decodeDrawable(src, (decoder, info, s) -> {
+                    int w = info.getSize().getWidth();
+                    if (target > 1 && target < w) decoder.setTargetSize(target, target * info.getSize().getHeight() / w);
+                });
+            } catch (Exception e) {
+                return;   // keep the still
+            }
+            final Drawable result = d;
+            view.post(() -> {
+                if (!key.equals(view.getTag(R.id.arena_move_art_key)) || !view.isAttachedToWindow()) return;
+                view.setImageDrawable(result);
+                if (result instanceof AnimatedImageDrawable) {
+                    AnimatedImageDrawable a = (AnimatedImageDrawable) result;
                     a.setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
                     a.start();
                 }
-                return;
-            } catch (Exception ignored) {
-                // fall back to the still frame
-            }
-        }
-        if (still != 0) view.setImageResource(still);
-        else view.setImageDrawable(null);
+            });
+        });
+    }
+
+    /** Stop a running loop in {@code view} (call before re-binding and when the screen closes). */
+    static void stop(ImageView view) {
+        if (view == null) return;
+        view.setTag(R.id.arena_move_art_key, null);
+        Drawable d = view.getDrawable();
+        if (d instanceof AnimatedImageDrawable) ((AnimatedImageDrawable) d).stop();
     }
 }

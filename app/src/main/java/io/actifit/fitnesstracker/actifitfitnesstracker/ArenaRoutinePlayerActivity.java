@@ -128,4 +128,10 @@ public class ArenaRoutinePlayerActivity extends BaseActivity {
         next.setText(!last ? R.string.arena_routine_next
                 : canCheckIn ? R.string.arena_routine_finish_checkin : R.string.arena_routine_finish);
     }
+
+    @Override
+    protected void onDestroy() {
+        ArenaMoveArt.stop(findViewById(R.id.arena_player_art));
+        super.onDestroy();
+    }
 }
