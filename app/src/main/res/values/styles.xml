@@ -97,6 +97,10 @@
     <style name="Actifit.AlertDialog" parent="MaterialAlertDialog.Material3">
         <item name="shapeAppearance">@style/Actifit.AlertDialog.Shape</item>
         <item name="backgroundTint">@color/md_theme_surface</item>
+        <!-- a wider dialog so a main action + Close fit on one row (Material stacks them otherwise,
+             and a stacked bar under a long message gets cut off) -->
+        <item name="backgroundInsetStart">16dp</item>
+        <item name="backgroundInsetEnd">16dp</item>
     </style>
 
     <style name="Actifit.AlertDialog.Shape" parent="">
@@ -105,6 +109,9 @@
     </style>
 
     <style name="Actifit.DialogButton.Main" parent="Widget.Material3.Button">
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:minWidth">0dp</item>
         <item name="backgroundTint">@color/actifitRed</item>
         <item name="android:textColor">@color/text_on_actifit_red</item>
         <item name="cornerRadius">@dimen/button_corner_radius</item>
@@ -113,6 +120,9 @@
     </style>
 
     <style name="Actifit.DialogButton.Close" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:minWidth">0dp</item>
         <item name="strokeColor">@color/actifitRed</item>
         <item name="android:textColor">@color/actifitRed</item>
         <item name="cornerRadius">@dimen/button_corner_radius</item>
@@ -139,7 +149,7 @@
         <item name="android:windowExitAnimation">@anim/slide_out_left</item>
     </style>
 
-    <style name="AppTheme.BottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
+    <style name="AppTheme.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/AppTheme.BottomSheet.Modal</item>
     </style>
 

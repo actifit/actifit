@@ -54,7 +54,7 @@ public final class ActifitProgressDialog {
     }
 
     /**
-     * Adds a button in one of the AlertDialog slots (see {@link ActifitDialogButtons}).
+     * Adds a button in one of the AlertDialog slots.
      * Must be called before the first show().
      */
     public ActifitProgressDialog setButton(int which, CharSequence text,

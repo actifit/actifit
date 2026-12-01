@@ -17,7 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 /**
  * The single way the app builds a popup, so every one looks the same: Actifit logo + title +
  * message (or a list / custom view), on the app's night-safe dialog surface, with the button
- * rule from {@link ActifitDialogButtons}:
+ * rule from the app-wide button rule:
  *
  * <ul>
  *   <li>main action: {@code setPositiveButton} (right, filled red)</li>
