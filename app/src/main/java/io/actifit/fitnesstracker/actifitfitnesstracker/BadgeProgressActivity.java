@@ -195,7 +195,7 @@ public class BadgeProgressActivity extends BaseActivity {
 
     private void loadArt(ImageView view, String path, boolean inColour) {
         String url = BadgeWave.artUrl(path);
-        Glide.with(this).load(url).placeholder(R.drawable.default_pic).error(R.drawable.default_pic).into(view);
+        Glide.with(this).load(url).placeholder(R.drawable.badge_placeholder).error(R.drawable.badge_placeholder).into(view);
         if (!inColour) {
             ColorMatrix gray = new ColorMatrix();
             gray.setSaturation(0f);

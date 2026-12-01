@@ -683,7 +683,8 @@ public class ProfileActivity extends BaseActivity {
         View spinner = tile.findViewById(R.id.badge_claim_progress);
 
         name.setText(badgeName(id));
-        Glide.with(this).load(isWave(id) ? BadgeWave.artUrl(waveCatalog.artOf(id)) : BadgeLogic.artUrl(id)).into(art);
+        Glide.with(this).load(isWave(id) ? BadgeWave.artUrl(waveCatalog.artOf(id)) : BadgeLogic.artUrl(id))
+                .placeholder(R.drawable.badge_placeholder).error(R.drawable.badge_placeholder).into(art);
         if (state != BadgeLogic.State.CLAIMED) {
             android.graphics.ColorMatrix gray = new android.graphics.ColorMatrix();
             gray.setSaturation(0f);
