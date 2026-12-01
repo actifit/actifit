@@ -1081,6 +1081,52 @@
     <string name="hc_update_needed_message">يحتاج تطبيق Health Connect إلى تحديث. يرجى تحديثه من متجر Play.</string>
     <string name="hc_app_required_message">تطبيق Health Connect ضروري. يرجى تثبيته من متجر Play.</string>
     <string name="hc_go_to_play_store">الانتقال إلى متجر Play</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">تقدّم الشارات</string>
+    <string name="badges_progress_entry">تقدّم الشارات</string>
+    <string name="badges_claim">استلام</string>
+    <string name="badges_claimed">تم الاستلام</string>
+    <string name="badges_all_tiers">تم كسب كل المستويات</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">تنتهي في %1$s</string>
+    <string name="badges_limited_claim_by">استلم قبل %1$s</string>
+    <string name="badges_claim_ok">تم استلام الشارة: %1$s</string>
+    <string name="badges_err_requirements">لم تصل بعد: واصل التقدّم!</string>
+    <string name="badges_err_previous_level">استلم المستوى السابق أولًا.</string>
+    <string name="badges_err_closed">انتهت هذه الشارة المحدودة.</string>
+    <string name="badges_err_generic">تعذّر استلام الشارة. يرجى المحاولة مرة أخرى.</string>
+    <string name="badges_limited">إصدار محدود</string>
+    <string name="badges_load_error">تعذّر تحميل الشارات. انقر للمحاولة مرة أخرى.</string>
+    <string name="badges_login_again">انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.</string>
+    <string name="badges_cosmetic_note">الشارات للتفاخر فقط: لا تمنح AFIT أبدًا.</string>
+    <string name="badges_unit_on_fire">أيام متتالية</string>
+    <string name="badges_unit_million_stepper">خطوات إجمالية</string>
+    <string name="badges_unit_big_day">خطوات في يوم واحد</string>
+    <string name="badges_unit_director">تقارير بالفيديو</string>
+    <string name="badges_unit_explorer">أنواع نشاط</string>
+    <string name="badges_unit_contender">تحديات Arena المنضم إليها</string>
+    <string name="badges_unit_podium">مراكز ضمن الثلاثة الأوائل</string>
+    <string name="badges_unit_champion">انتصارات في Arena</string>
+    <string name="badges_unit_big_heart">تقارير خيرية</string>
+    <string name="badges_unit_endorphin_rush">أيام تقارير</string>
+    <string name="badges_desc_on_fire">انشر تقريرًا في أيام متتالية.</string>
+    <string name="badges_desc_million_stepper">اجمع خطواتك عبر جميع تقاريرك.</string>
+    <string name="badges_desc_big_day">أبلغ عن يوم نشاط ضخم.</string>
+    <string name="badges_desc_director">أضف فيديو 3Speak إلى تقاريرك.</string>
+    <string name="badges_desc_explorer">جرّب أنواع نشاط مختلفة: يُحتسب كل نوع عندما تبلغ عنه مرة أخرى في يوم لاحق.</string>
+    <string name="badges_desc_contender">انضم إلى تحديات Arena الرسمية أو المجتمعية.</string>
+    <string name="badges_desc_podium">أنهِ ضمن الثلاثة الأوائل في تحدٍّ رسمي أو مجتمعي في Arena يضم 5 مُنهين نشطين على الأقل.</string>
+    <string name="badges_desc_champion">افز بتحدٍّ رسمي أو مجتمعي في Arena يضم 5 مُنهين نشطين على الأقل.</string>
+    <string name="badges_desc_big_heart">أرسل مكافآت تقريرك إلى الأعمال الخيرية.</string>
+    <string name="badges_desc_endorphin_rush">إصدار محدود: انشر تقارير في 20 يومًا مختلفًا قبل نهاية 2026. يمكن استلامها حتى أسبوع بعد ذلك.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="zero">%1$d للاستلام</item>
+        <item quantity="one">شارة واحدة للاستلام</item>
+        <item quantity="two">شارتان للاستلام</item>
+        <item quantity="few">%1$d شارات للاستلام</item>
+        <item quantity="many">%1$d شارة للاستلام</item>
+        <item quantity="other">%1$d شارة للاستلام</item>
+    </plurals>
 </resources>
 
 

@@ -1043,5 +1043,48 @@
     <string name="hc_update_needed_message">L\'app Health Connect deve essere aggiornata. Aggiornala dal Play Store.</string>
     <string name="hc_app_required_message">L\'app Health Connect è necessaria. Installala dal Play Store.</string>
     <string name="hc_go_to_play_store">Vai al Play Store</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Progressi badge</string>
+    <string name="badges_progress_entry">Progressi badge</string>
+    <string name="badges_claim">Riscatta</string>
+    <string name="badges_claimed">Riscattato</string>
+    <string name="badges_all_tiers">Tutti i livelli ottenuti</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">Termina il %1$s</string>
+    <string name="badges_limited_claim_by">Riscatta entro il %1$s</string>
+    <string name="badges_claim_ok">Badge riscattato: %1$s</string>
+    <string name="badges_err_requirements">Non ancora: continua così!</string>
+    <string name="badges_err_previous_level">Riscatta prima il livello precedente.</string>
+    <string name="badges_err_closed">Questo badge limitato è terminato.</string>
+    <string name="badges_err_generic">Impossibile riscattare il badge. Riprova.</string>
+    <string name="badges_limited">Edizione limitata</string>
+    <string name="badges_load_error">Impossibile caricare i badge. Tocca per riprovare.</string>
+    <string name="badges_login_again">La tua sessione è scaduta. Accedi di nuovo.</string>
+    <string name="badges_cosmetic_note">I badge sono solo per vantarsi: non pagano mai AFIT.</string>
+    <string name="badges_unit_on_fire">giorni di fila</string>
+    <string name="badges_unit_million_stepper">passi totali</string>
+    <string name="badges_unit_big_day">passi in un giorno</string>
+    <string name="badges_unit_director">report con video</string>
+    <string name="badges_unit_explorer">tipi di attività</string>
+    <string name="badges_unit_contender">sfide Arena a cui hai partecipato</string>
+    <string name="badges_unit_podium">piazzamenti nei primi 3</string>
+    <string name="badges_unit_champion">vittorie in Arena</string>
+    <string name="badges_unit_big_heart">report di beneficenza</string>
+    <string name="badges_unit_endorphin_rush">giorni di report</string>
+    <string name="badges_desc_on_fire">Pubblica un report in giorni consecutivi.</string>
+    <string name="badges_desc_million_stepper">Somma i passi di tutti i tuoi report.</string>
+    <string name="badges_desc_big_day">Riporta una giornata di attività enorme.</string>
+    <string name="badges_desc_director">Aggiungi un video 3Speak ai tuoi report.</string>
+    <string name="badges_desc_explorer">Prova diversi tipi di attività: ognuno conta quando lo riporti di nuovo in un giorno successivo.</string>
+    <string name="badges_desc_contender">Partecipa a sfide Arena ufficiali o della community.</string>
+    <string name="badges_desc_podium">Arriva tra i primi 3 in una sfida Arena ufficiale o della community con almeno 5 partecipanti attivi arrivati.</string>
+    <string name="badges_desc_champion">Vinci una sfida Arena ufficiale o della community con almeno 5 partecipanti attivi arrivati.</string>
+    <string name="badges_desc_big_heart">Dona le ricompense del tuo report in beneficenza.</string>
+    <string name="badges_desc_endorphin_rush">Edizione limitata: pubblica report in 20 giorni diversi prima della fine del 2026. Riscattabile fino a una settimana dopo.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">%1$d da riscattare</item>
+        <item quantity="many">%1$d da riscattare</item>
+        <item quantity="other">%1$d da riscattare</item>
+    </plurals>
 </resources>
 

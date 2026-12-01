@@ -1043,6 +1043,48 @@
     <string name="hc_update_needed_message">Health Connect ऐप को अपडेट की ज़रूरत है। कृपया इसे Play Store से अपडेट करें।</string>
     <string name="hc_app_required_message">Health Connect ऐप आवश्यक है। कृपया इसे Play Store से इंस्टॉल करें।</string>
     <string name="hc_go_to_play_store">Play Store पर जाएँ</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">बैज प्रगति</string>
+    <string name="badges_progress_entry">बैज प्रगति</string>
+    <string name="badges_claim">क्लेम करें</string>
+    <string name="badges_claimed">क्लेम किया गया</string>
+    <string name="badges_all_tiers">सभी स्तर हासिल</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">%1$s को समाप्त</string>
+    <string name="badges_limited_claim_by">%1$s तक क्लेम करें</string>
+    <string name="badges_claim_ok">बैज क्लेम किया गया: %1$s</string>
+    <string name="badges_err_requirements">अभी नहीं: लगे रहिए!</string>
+    <string name="badges_err_previous_level">पहले पिछला स्तर क्लेम करें।</string>
+    <string name="badges_err_closed">यह सीमित बैज बंद हो गया है।</string>
+    <string name="badges_err_generic">बैज क्लेम नहीं हो सका। कृपया फिर से प्रयास करें।</string>
+    <string name="badges_limited">सीमित संस्करण</string>
+    <string name="badges_load_error">बैज लोड नहीं हो सके। फिर से प्रयास करने के लिए टैप करें।</string>
+    <string name="badges_login_again">आपका सत्र समाप्त हो गया है। कृपया फिर से लॉग इन करें।</string>
+    <string name="badges_cosmetic_note">बैज केवल शान के लिए हैं: इनसे कभी AFIT नहीं मिलता।</string>
+    <string name="badges_unit_on_fire">लगातार दिन</string>
+    <string name="badges_unit_million_stepper">कुल कदम</string>
+    <string name="badges_unit_big_day">एक दिन में कदम</string>
+    <string name="badges_unit_director">वीडियो रिपोर्ट</string>
+    <string name="badges_unit_explorer">गतिविधि प्रकार</string>
+    <string name="badges_unit_contender">जॉइन की गई Arena चुनौतियाँ</string>
+    <string name="badges_unit_podium">शीर्ष 3 में स्थान</string>
+    <string name="badges_unit_champion">Arena जीत</string>
+    <string name="badges_unit_big_heart">चैरिटी रिपोर्ट</string>
+    <string name="badges_unit_endorphin_rush">रिपोर्ट वाले दिन</string>
+    <string name="badges_desc_on_fire">लगातार दिनों में रिपोर्ट पोस्ट करें।</string>
+    <string name="badges_desc_million_stepper">अपनी सभी रिपोर्टों के कदम जोड़ें।</string>
+    <string name="badges_desc_big_day">किसी बड़ी गतिविधि वाले दिन की रिपोर्ट करें।</string>
+    <string name="badges_desc_director">अपनी रिपोर्टों में 3Speak वीडियो जोड़ें।</string>
+    <string name="badges_desc_explorer">अलग-अलग गतिविधि प्रकार आज़माएँ: हर प्रकार तब गिना जाता है जब आप किसी बाद के दिन उसे फिर से रिपोर्ट करते हैं।</string>
+    <string name="badges_desc_contender">आधिकारिक या कम्युनिटी Arena चुनौतियों में शामिल हों।</string>
+    <string name="badges_desc_podium">कम से कम 5 सक्रिय फिनिशर वाली किसी आधिकारिक या कम्युनिटी Arena चुनौती में शीर्ष 3 में आएँ।</string>
+    <string name="badges_desc_champion">कम से कम 5 सक्रिय फिनिशर वाली कोई आधिकारिक या कम्युनिटी Arena चुनौती जीतें।</string>
+    <string name="badges_desc_big_heart">अपनी रिपोर्ट के रिवॉर्ड चैरिटी को भेजें।</string>
+    <string name="badges_desc_endorphin_rush">सीमित संस्करण: 2026 के अंत से पहले 20 अलग-अलग दिनों पर रिपोर्ट पोस्ट करें। उसके एक हफ़्ते बाद तक क्लेम किया जा सकता है।</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">क्लेम के लिए %1$d</item>
+        <item quantity="other">क्लेम के लिए %1$d</item>
+    </plurals>
 </resources>
 
 

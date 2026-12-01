@@ -1044,6 +1044,49 @@
     <string name="hc_update_needed_message">La app Health Connect necesita una actualización. Actualízala desde Play Store.</string>
     <string name="hc_app_required_message">La app Health Connect es necesaria. Instálala desde Play Store.</string>
     <string name="hc_go_to_play_store">Ir a Play Store</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Progreso de insignias</string>
+    <string name="badges_progress_entry">Progreso de insignias</string>
+    <string name="badges_claim">Reclamar</string>
+    <string name="badges_claimed">Reclamada</string>
+    <string name="badges_all_tiers">Todos los niveles conseguidos</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">Termina el %1$s</string>
+    <string name="badges_limited_claim_by">Reclámala antes del %1$s</string>
+    <string name="badges_claim_ok">Insignia reclamada: %1$s</string>
+    <string name="badges_err_requirements">Aún no lo has logrado: ¡sigue así!</string>
+    <string name="badges_err_previous_level">Reclama primero el nivel anterior.</string>
+    <string name="badges_err_closed">Esta insignia limitada ha terminado.</string>
+    <string name="badges_err_generic">No se pudo reclamar la insignia. Inténtalo de nuevo.</string>
+    <string name="badges_limited">Edición limitada</string>
+    <string name="badges_load_error">No se pudieron cargar las insignias. Toca para intentarlo de nuevo.</string>
+    <string name="badges_login_again">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
+    <string name="badges_cosmetic_note">Las insignias son para presumir: nunca pagan AFIT.</string>
+    <string name="badges_unit_on_fire">días seguidos</string>
+    <string name="badges_unit_million_stepper">pasos en total</string>
+    <string name="badges_unit_big_day">pasos en un día</string>
+    <string name="badges_unit_director">informes con vídeo</string>
+    <string name="badges_unit_explorer">tipos de actividad</string>
+    <string name="badges_unit_contender">retos de Arena a los que te uniste</string>
+    <string name="badges_unit_podium">puestos en el top 3</string>
+    <string name="badges_unit_champion">victorias en Arena</string>
+    <string name="badges_unit_big_heart">informes solidarios</string>
+    <string name="badges_unit_endorphin_rush">días con informe</string>
+    <string name="badges_desc_on_fire">Publica un informe en días consecutivos.</string>
+    <string name="badges_desc_million_stepper">Suma pasos en todos tus informes.</string>
+    <string name="badges_desc_big_day">Informa de un día de actividad enorme.</string>
+    <string name="badges_desc_director">Añade un vídeo de 3Speak a tus informes.</string>
+    <string name="badges_desc_explorer">Prueba distintos tipos de actividad: cada uno cuenta cuando vuelves a informarlo otro día.</string>
+    <string name="badges_desc_contender">Únete a retos oficiales o de la comunidad en Arena.</string>
+    <string name="badges_desc_podium">Termina entre los 3 primeros de un reto oficial o de la comunidad en Arena con al menos 5 participantes activos que terminen.</string>
+    <string name="badges_desc_champion">Gana un reto oficial o de la comunidad en Arena con al menos 5 participantes activos que terminen.</string>
+    <string name="badges_desc_big_heart">Dona las recompensas de tu informe a una causa benéfica.</string>
+    <string name="badges_desc_endorphin_rush">Edición limitada: publica informes en 20 días distintos antes de que termine 2026. Se puede reclamar hasta una semana después.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">%1$d por reclamar</item>
+        <item quantity="many">%1$d por reclamar</item>
+        <item quantity="other">%1$d por reclamar</item>
+    </plurals>
 </resources>
 
 

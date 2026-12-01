@@ -1046,6 +1046,48 @@
     <string name="hc_update_needed_message">Die Health Connect-App muss aktualisiert werden. Bitte aktualisiere sie im Play Store.</string>
     <string name="hc_app_required_message">Die Health Connect-App wird benötigt. Bitte installiere sie aus dem Play Store.</string>
     <string name="hc_go_to_play_store">Zum Play Store</string>
+    <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+    <string name="badges_progress_title">Abzeichen-Fortschritt</string>
+    <string name="badges_progress_entry">Abzeichen-Fortschritt</string>
+    <string name="badges_claim">Abholen</string>
+    <string name="badges_claimed">Abgeholt</string>
+    <string name="badges_all_tiers">Alle Stufen erreicht</string>
+    <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+    <string name="badges_limited_ends">Endet am %1$s</string>
+    <string name="badges_limited_claim_by">Abholen bis %1$s</string>
+    <string name="badges_claim_ok">Abzeichen abgeholt: %1$s</string>
+    <string name="badges_err_requirements">Noch nicht geschafft: bleib dran!</string>
+    <string name="badges_err_previous_level">Hol zuerst die vorherige Stufe ab.</string>
+    <string name="badges_err_closed">Dieses limitierte Abzeichen ist beendet.</string>
+    <string name="badges_err_generic">Das Abzeichen konnte nicht abgeholt werden. Bitte versuche es erneut.</string>
+    <string name="badges_limited">Limitierte Edition</string>
+    <string name="badges_load_error">Abzeichen konnten nicht geladen werden. Tippe, um es erneut zu versuchen.</string>
+    <string name="badges_login_again">Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.</string>
+    <string name="badges_cosmetic_note">Abzeichen sind zum Angeben da: Sie zahlen nie AFIT aus.</string>
+    <string name="badges_unit_on_fire">Tage in Folge</string>
+    <string name="badges_unit_million_stepper">Schritte insgesamt</string>
+    <string name="badges_unit_big_day">Schritte an einem Tag</string>
+    <string name="badges_unit_director">Video-Berichte</string>
+    <string name="badges_unit_explorer">Aktivitätsarten</string>
+    <string name="badges_unit_contender">beigetretene Arena-Challenges</string>
+    <string name="badges_unit_podium">Top-3-Platzierungen</string>
+    <string name="badges_unit_champion">Arena-Siege</string>
+    <string name="badges_unit_big_heart">Charity-Berichte</string>
+    <string name="badges_unit_endorphin_rush">Berichtstage</string>
+    <string name="badges_desc_on_fire">Poste an aufeinanderfolgenden Tagen einen Bericht.</string>
+    <string name="badges_desc_million_stepper">Sammle Schritte über all deine Berichte.</string>
+    <string name="badges_desc_big_day">Berichte einen Tag mit riesiger Aktivität.</string>
+    <string name="badges_desc_director">Füge deinen Berichten ein 3Speak-Video hinzu.</string>
+    <string name="badges_desc_explorer">Probiere verschiedene Aktivitätsarten: Jede zählt, sobald du sie an einem späteren Tag erneut berichtest.</string>
+    <string name="badges_desc_contender">Tritt offiziellen oder Community-Challenges in der Arena bei.</string>
+    <string name="badges_desc_podium">Lande unter den Top 3 einer offiziellen oder Community-Challenge in der Arena mit mindestens 5 aktiven Teilnehmern im Ziel.</string>
+    <string name="badges_desc_champion">Gewinne eine offizielle oder Community-Challenge in der Arena mit mindestens 5 aktiven Teilnehmern im Ziel.</string>
+    <string name="badges_desc_big_heart">Spende die Belohnungen deines Berichts für einen guten Zweck.</string>
+    <string name="badges_desc_endorphin_rush">Limitierte Edition: Poste vor Ende 2026 an 20 verschiedenen Tagen Berichte. Bis eine Woche danach abholbar.</string>
+    <plurals name="badges_to_claim">
+        <item quantity="one">%1$d zum Abholen</item>
+        <item quantity="other">%1$d zum Abholen</item>
+    </plurals>
 </resources>
 
 

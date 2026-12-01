@@ -88,6 +88,10 @@ public class ProfileActivity extends BaseActivity {
 
     // profile badges: held ids (null until known), eligibility (own profile), claim in flight
     private java.util.Set<String> badgesHeld;
+    // server-checked badges (wave 1): catalog for names/art, own progress for the entry's count
+    private BadgeWave.Catalog waveCatalog;
+    private BadgeWave.Progress waveProgress;
+    private boolean waveScreenOpened;
     private BadgeLogic.Eligibility badgesEligibility = new BadgeLogic.Eligibility();
     // claims (possibly started by an earlier profile screen) whose reply this screen handles
     private final java.util.Set<String> awaitedClaims = new java.util.HashSet<>();
@@ -156,6 +160,7 @@ public class ProfileActivity extends BaseActivity {
             loadMutualFriends();
         }
         loadBadges();
+        loadWaveBadges();
         loadArenaBadges();
 
         updateAura();
@@ -532,6 +537,46 @@ public class ProfileActivity extends BaseActivity {
 
     // ── Profile badges (ISO, activity levels, lucky doubled-up, charity) ─────────
 
+    /** The wave catalog (names and art of held badges) and, own profile, progress for the entry. */
+    private void loadWaveBadges() {
+        if (username == null || username.isEmpty()) return;
+        BadgesApi.loadWave(this, queue, isSelf ? username : null, (cat, prog) -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (cat != null) waveCatalog = cat;
+            if (prog != null) waveProgress = prog;
+            renderBadges(null);
+            bindWaveEntry();
+        });
+    }
+
+    private void bindWaveEntry() {
+        TextView entry = findViewById(R.id.badges_wave_entry);
+        if (!isSelf || waveCatalog == null) {
+            entry.setVisibility(View.GONE);
+            return;
+        }
+        int count = waveProgress == null ? 0 : waveProgress.claimableCount();
+        String text = "🏅  " + getString(R.string.badges_progress_entry);
+        if (count > 0) text += "  ·  " + getResources().getQuantityString(R.plurals.badges_to_claim, count, count);
+        entry.setText(text + "  ›");
+        entry.setOnClickListener(v -> {
+            waveScreenOpened = true;
+            startActivity(new android.content.Intent(this, BadgeProgressActivity.class));
+        });
+        entry.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (waveScreenOpened) {
+            // claims made there: recount the entry and show the new badges in the strip
+            waveScreenOpened = false;
+            loadWaveBadges();
+            refreshBadges(null);
+        }
+    }
+
     /** Shows the cached badges at once, then refreshes them (and, own profile, eligibility). */
     private void loadBadges() {
         if (username == null || username.isEmpty()) return;
@@ -573,7 +618,9 @@ public class ProfileActivity extends BaseActivity {
         ids.add(BadgeLogic.DOUBLED_UP);
         ids.add(BadgeLogic.CHARITY);
         if (!isSelf) ids.retainAll(held);   // other users: only what they hold
-        if (ids.isEmpty()) {
+        // server-checked badges show once held (the progress screen offers the rest)
+        java.util.List<String> waveHeld = BadgeWave.heldInOrder(waveCatalog, held);
+        if (ids.isEmpty() && waveHeld.isEmpty()) {
             header.setVisibility(View.GONE);
             progress.setVisibility(View.GONE);
             scroll.setVisibility(View.GONE);
@@ -587,10 +634,12 @@ public class ProfileActivity extends BaseActivity {
             for (String id : ids) {
                 if (BadgeLogic.stateOf(id, held, elig, isSelf) == group) ordered.add(id);
             }
+            if (group == BadgeLogic.State.CLAIMED) ordered.addAll(waveHeld);
         }
 
         int heldCount = 0;
         for (String id : held) if (BadgeLogic.isKnown(id)) heldCount++;
+        heldCount += waveHeld.size();
         header.setText(getResources().getQuantityString(R.plurals.badges_header, heldCount, heldCount));
         header.setVisibility(View.VISIBLE);
 
@@ -614,7 +663,9 @@ public class ProfileActivity extends BaseActivity {
         for (String id : ordered) {
             // a claim still running from an earlier screen: wait for its reply here too
             if (isSelf && BadgesApi.isClaiming(id)) awaitClaim(id);
-            View tile = bindBadgeTile(container, id, BadgeLogic.stateOf(id, held, elig, isSelf));
+            BadgeLogic.State state = waveHeld.contains(id) ? BadgeLogic.State.CLAIMED
+                    : BadgeLogic.stateOf(id, held, elig, isSelf);
+            View tile = bindBadgeTile(container, id, state);
             container.addView(tile);
             if (id.equals(celebrate)) celebrateTile = tile;
         }
@@ -631,7 +682,7 @@ public class ProfileActivity extends BaseActivity {
         View spinner = tile.findViewById(R.id.badge_claim_progress);
 
         name.setText(badgeName(id));
-        Glide.with(this).load(BadgeLogic.artUrl(id)).into(art);
+        Glide.with(this).load(isWave(id) ? BadgeWave.artUrl(waveCatalog.artOf(id)) : BadgeLogic.artUrl(id)).into(art);
         if (state != BadgeLogic.State.CLAIMED) {
             android.graphics.ColorMatrix gray = new android.graphics.ColorMatrix();
             gray.setSaturation(0f);
@@ -671,7 +722,12 @@ public class ProfileActivity extends BaseActivity {
         return tile;
     }
 
+    private boolean isWave(String id) {
+        return BadgeWave.isWaveBadge(waveCatalog, id);
+    }
+
     private String badgeName(String id) {
+        if (isWave(id)) return waveCatalog.nameOf(id);
         if (BadgeLogic.ISO.equals(id)) return getString(R.string.badge_name_iso);
         if (BadgeLogic.DOUBLED_UP.equals(id)) return getString(R.string.badge_name_lucky);
         if (BadgeLogic.CHARITY.equals(id)) return getString(R.string.badge_name_charity);
@@ -680,7 +736,14 @@ public class ProfileActivity extends BaseActivity {
 
     private void showBadgeInfo(String id) {
         String message;
-        if (BadgeLogic.ISO.equals(id)) message = getString(R.string.badge_desc_iso);
+        if (isWave(id)) {
+            String[] tiered = BadgeWave.parseTiered(id);
+            String family = tiered != null ? tiered[0] : id;
+            int res = BadgeWave.descRes(family);
+            BadgeWave.Family f = waveCatalog.family(family);
+            BadgeWave.Limited l = waveCatalog.limited(id);
+            message = res != 0 ? getString(res) : f != null ? f.desc : l != null ? l.desc : "";
+        } else if (BadgeLogic.ISO.equals(id)) message = getString(R.string.badge_desc_iso);
         else if (BadgeLogic.DOUBLED_UP.equals(id)) message = getString(R.string.badge_desc_lucky);
         else if (BadgeLogic.CHARITY.equals(id)) message = getString(R.string.badge_desc_charity);
         else {

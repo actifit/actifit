@@ -1041,6 +1041,48 @@
     <string name="hc_update_needed_message">De Health Connect-app moet worden bijgewerkt. Werk hem bij via de Play Store.</string>
     <string name="hc_app_required_message">De Health Connect-app is nodig. Installeer hem via de Play Store.</string>
     <string name="hc_go_to_play_store">Naar de Play Store</string>
+  <!-- badges wave 1 (server-checked badges, BadgeProgressActivity) -->
+  <string name="badges_progress_title">Badgevoortgang</string>
+  <string name="badges_progress_entry">Badgevoortgang</string>
+  <string name="badges_claim">Claimen</string>
+  <string name="badges_claimed">Geclaimd</string>
+  <string name="badges_all_tiers">Alle niveaus behaald</string>
+  <string name="badges_progress_value">%1$s / %2$s %3$s</string>
+  <string name="badges_limited_ends">Eindigt op %1$s</string>
+  <string name="badges_limited_claim_by">Claim vóór %1$s</string>
+  <string name="badges_claim_ok">Badge geclaimd: %1$s</string>
+  <string name="badges_err_requirements">Nog niet: ga zo door!</string>
+  <string name="badges_err_previous_level">Claim eerst het vorige niveau.</string>
+  <string name="badges_err_closed">Deze beperkte badge is gesloten.</string>
+  <string name="badges_err_generic">De badge kon niet worden geclaimd. Probeer het opnieuw.</string>
+  <string name="badges_limited">Beperkte editie</string>
+  <string name="badges_load_error">Badges konden niet worden geladen. Tik om het opnieuw te proberen.</string>
+  <string name="badges_login_again">Je sessie is verlopen. Log opnieuw in.</string>
+  <string name="badges_cosmetic_note">Badges zijn om mee te pronken: ze betalen nooit AFIT uit.</string>
+  <string name="badges_unit_on_fire">dagen op rij</string>
+  <string name="badges_unit_million_stepper">stappen in totaal</string>
+  <string name="badges_unit_big_day">stappen op één dag</string>
+  <string name="badges_unit_director">videorapporten</string>
+  <string name="badges_unit_explorer">activiteitstypen</string>
+  <string name="badges_unit_contender">Arena-challenges meegedaan</string>
+  <string name="badges_unit_podium">top-3-plaatsen</string>
+  <string name="badges_unit_champion">Arena-overwinningen</string>
+  <string name="badges_unit_big_heart">goede-doelenrapporten</string>
+  <string name="badges_unit_endorphin_rush">rapportdagen</string>
+  <string name="badges_desc_on_fire">Plaats op opeenvolgende dagen een rapport.</string>
+  <string name="badges_desc_million_stepper">Tel de stappen van al je rapporten op.</string>
+  <string name="badges_desc_big_day">Rapporteer een dag met enorm veel activiteit.</string>
+  <string name="badges_desc_director">Voeg een 3Speak-video toe aan je rapporten.</string>
+  <string name="badges_desc_explorer">Probeer verschillende activiteitstypen: elk telt zodra je het op een latere dag opnieuw rapporteert.</string>
+  <string name="badges_desc_contender">Doe mee aan officiële of community-challenges in de Arena.</string>
+  <string name="badges_desc_podium">Eindig in de top 3 van een officiële of community-challenge in de Arena met minstens 5 actieve finishers.</string>
+  <string name="badges_desc_champion">Win een officiële of community-challenge in de Arena met minstens 5 actieve finishers.</string>
+  <string name="badges_desc_big_heart">Schenk de beloningen van je rapport aan een goed doel.</string>
+  <string name="badges_desc_endorphin_rush">Beperkte editie: plaats vóór eind 2026 rapporten op 20 verschillende dagen. Tot een week daarna te claimen.</string>
+  <plurals name="badges_to_claim">
+      <item quantity="one">%1$d te claimen</item>
+      <item quantity="other">%1$d te claimen</item>
+  </plurals>
 </resources>
 
 
