@@ -987,10 +987,19 @@
     <string name="arena_metric_days">Voltooide dagen</string>
     <string name="arena_your_progress">Je voortgang</string>
     <string name="arena_progress_day">Dag %1$d van %2$d</string>
-    <string name="arena_days_done">dagen gedaan</string>
+    <plurals name="arena_days_done">
+        <item quantity="one">dag gedaan</item>
+        <item quantity="other">dagen gedaan</item>
+    </plurals>
     <string name="arena_day_streak">dagen reeks</string>
-    <string name="arena_days_left">dagen over</string>
-    <string name="arena_days_to_go">dagen te gaan</string>
+    <plurals name="arena_days_left">
+        <item quantity="one">dag over</item>
+        <item quantity="other">dagen over</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="one">dag te gaan</item>
+        <item quantity="other">dagen te gaan</item>
+    </plurals>
     <string name="arena_mark_today_done">Vandaag afvinken</string>
     <string name="arena_recording">Vastleggen op Hive…</string>
     <string name="arena_done_today">Klaar voor vandaag</string>

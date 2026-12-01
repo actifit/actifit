@@ -989,10 +989,19 @@
     <string name="arena_metric_days">पूरे किए दिन</string>
     <string name="arena_your_progress">आपकी प्रगति</string>
     <string name="arena_progress_day">दिन %1$d / %2$d</string>
-    <string name="arena_days_done">दिन पूरे</string>
+    <plurals name="arena_days_done">
+        <item quantity="one">दिन पूरे</item>
+        <item quantity="other">दिन पूरे</item>
+    </plurals>
     <string name="arena_day_streak">दिन की स्ट्रीक</string>
-    <string name="arena_days_left">दिन बाकी</string>
-    <string name="arena_days_to_go">दिन आगे</string>
+    <plurals name="arena_days_left">
+        <item quantity="one">दिन बाकी</item>
+        <item quantity="other">दिन बाकी</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="one">दिन आगे</item>
+        <item quantity="other">दिन आगे</item>
+    </plurals>
     <string name="arena_mark_today_done">आज को पूरा दर्ज करें</string>
     <string name="arena_recording">Hive पर दर्ज हो रहा है…</string>
     <string name="arena_done_today">आज के लिए पूरा</string>

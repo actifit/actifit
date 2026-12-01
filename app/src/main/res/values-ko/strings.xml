@@ -975,10 +975,16 @@
     <string name="arena_metric_days">완료한 날</string>
     <string name="arena_your_progress">내 진행 상황</string>
     <string name="arena_progress_day">%2$d일 중 %1$d일째</string>
-    <string name="arena_days_done">완료한 날</string>
+    <plurals name="arena_days_done">
+        <item quantity="other">완료한 날</item>
+    </plurals>
     <string name="arena_day_streak">일 연속</string>
-    <string name="arena_days_left">남은 날</string>
-    <string name="arena_days_to_go">남은 날</string>
+    <plurals name="arena_days_left">
+        <item quantity="other">남은 날</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="other">남은 날</item>
+    </plurals>
     <string name="arena_mark_today_done">오늘 완료로 표시</string>
     <string name="arena_recording">Hive에 기록 중…</string>
     <string name="arena_done_today">오늘 완료</string>

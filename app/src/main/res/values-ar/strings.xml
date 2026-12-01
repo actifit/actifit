@@ -1015,10 +1015,31 @@
     <string name="arena_metric_days">الأيام المُنجزة</string>
     <string name="arena_your_progress">تقدّمك</string>
     <string name="arena_progress_day">اليوم %1$d من %2$d</string>
-    <string name="arena_days_done">أيام مُنجزة</string>
+    <plurals name="arena_days_done">
+        <item quantity="zero">أيام مُنجزة</item>
+        <item quantity="one">يوم مُنجز</item>
+        <item quantity="two">يومان مُنجزان</item>
+        <item quantity="few">أيام مُنجزة</item>
+        <item quantity="many">يومًا مُنجزًا</item>
+        <item quantity="other">يوم مُنجز</item>
+    </plurals>
     <string name="arena_day_streak">أيام متتالية</string>
-    <string name="arena_days_left">أيام متبقية</string>
-    <string name="arena_days_to_go">أيام قادمة</string>
+    <plurals name="arena_days_left">
+        <item quantity="zero">أيام متبقية</item>
+        <item quantity="one">يوم متبقٍ</item>
+        <item quantity="two">يومان متبقيان</item>
+        <item quantity="few">أيام متبقية</item>
+        <item quantity="many">يومًا متبقيًا</item>
+        <item quantity="other">يوم متبقٍ</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="zero">أيام قادمة</item>
+        <item quantity="one">يوم قادم</item>
+        <item quantity="two">يومان قادمان</item>
+        <item quantity="few">أيام قادمة</item>
+        <item quantity="many">يومًا قادمًا</item>
+        <item quantity="other">يوم قادم</item>
+    </plurals>
     <string name="arena_mark_today_done">سجّل اليوم كمُنجز</string>
     <string name="arena_recording">جارٍ التسجيل على Hive…</string>
     <string name="arena_done_today">تم لهذا اليوم</string>

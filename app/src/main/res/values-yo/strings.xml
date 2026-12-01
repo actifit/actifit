@@ -973,10 +973,16 @@
     <string name="arena_metric_days">Ọjọ́ tí a parí</string>
     <string name="arena_your_progress">Ìlọsíwájú rẹ</string>
     <string name="arena_progress_day">Ọjọ́ %1$d nínú %2$d</string>
-    <string name="arena_days_done">ọjọ́ tí a parí</string>
+    <plurals name="arena_days_done">
+        <item quantity="other">ọjọ́ tí a parí</item>
+    </plurals>
     <string name="arena_day_streak">ọjọ́ léraléra</string>
-    <string name="arena_days_left">ọjọ́ tó kù</string>
-    <string name="arena_days_to_go">ọjọ́ tó ṣì kù</string>
+    <plurals name="arena_days_left">
+        <item quantity="other">ọjọ́ tó kù</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="other">ọjọ́ tó ṣì kù</item>
+    </plurals>
     <string name="arena_mark_today_done">Sàmì òní pé ó ti parí</string>
     <string name="arena_recording">À ń kọ ọ́ sórí Hive…</string>
     <string name="arena_done_today">Ó ti parí fún òní</string>

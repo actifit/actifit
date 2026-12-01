@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -261,7 +262,8 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/arena_days_done"
+                                android:id="@+id/arena_stat_done_label"
+                                tools:text="days done"
                                 android:textColor="@color/md_theme_textSecondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -307,7 +309,7 @@
                                 android:id="@+id/arena_stat_left_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/arena_days_left"
+                                tools:text="days left"
                                 android:textColor="@color/md_theme_textSecondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -586,6 +588,7 @@
                     android:visibility="gone" />
 
                 <TextView
+                    android:id="@+id/arena_fair_play"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="@dimen/spacing_md"

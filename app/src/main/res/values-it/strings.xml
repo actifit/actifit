@@ -989,10 +989,19 @@
     <string name="arena_metric_days">Giorni completati</string>
     <string name="arena_your_progress">I tuoi progressi</string>
     <string name="arena_progress_day">Giorno %1$d di %2$d</string>
-    <string name="arena_days_done">giorni fatti</string>
+    <plurals name="arena_days_done">
+        <item quantity="one">giorno fatto</item>
+        <item quantity="other">giorni fatti</item>
+    </plurals>
     <string name="arena_day_streak">giorni di serie</string>
-    <string name="arena_days_left">giorni rimasti</string>
-    <string name="arena_days_to_go">giorni ancora</string>
+    <plurals name="arena_days_left">
+        <item quantity="one">giorno rimasto</item>
+        <item quantity="other">giorni rimasti</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="one">giorno ancora</item>
+        <item quantity="other">giorni ancora</item>
+    </plurals>
     <string name="arena_mark_today_done">Segna oggi come fatto</string>
     <string name="arena_recording">Registrazione su Hive…</string>
     <string name="arena_done_today">Fatto per oggi</string>

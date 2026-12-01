@@ -1099,10 +1099,19 @@
     <string name="arena_metric_days">Days completed</string>
     <string name="arena_your_progress">Your progress</string>
     <string name="arena_progress_day">Day %1$d of %2$d</string>
-    <string name="arena_days_done">days done</string>
+    <plurals name="arena_days_done">
+        <item quantity="one">day done</item>
+        <item quantity="other">days done</item>
+    </plurals>
     <string name="arena_day_streak">day streak</string>
-    <string name="arena_days_left">days left</string>
-    <string name="arena_days_to_go">days to go</string>
+    <plurals name="arena_days_left">
+        <item quantity="one">day left</item>
+        <item quantity="other">days left</item>
+    </plurals>
+    <plurals name="arena_days_to_go">
+        <item quantity="one">day to go</item>
+        <item quantity="other">days to go</item>
+    </plurals>
     <string name="arena_mark_today_done">Mark today done</string>
     <string name="arena_recording">Recording on Hive…</string>
     <string name="arena_done_today">Done for today</string>
