@@ -990,7 +990,7 @@
     <string name="arena_your_progress">आपकी प्रगति</string>
     <string name="arena_progress_day">दिन %1$d / %2$d</string>
     <plurals name="arena_days_done">
-        <item quantity="one">दिन पूरा</item>
+        <item quantity="one">दिन पूरे</item>
         <item quantity="other">दिन पूरे</item>
     </plurals>
     <string name="arena_day_streak">दिन की स्ट्रीक</string>

@@ -12,6 +12,7 @@ public class BatteryPopupRuleTest {
     @Test
     public void onlyPhoneSensorTrackingNeedsTheExemption() {
         assertTrue(UiHelper.needsBatteryExemption(DEVICE, DEVICE));
+        assertTrue("unset: the sensor service runs", UiHelper.needsBatteryExemption(null, DEVICE));
         assertFalse(UiHelper.needsBatteryExemption("Health Connect Tracking", DEVICE));
         assertFalse(UiHelper.needsBatteryExemption("Fitbit Tracking", DEVICE));
     }

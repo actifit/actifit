@@ -263,6 +263,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:id="@+id/arena_stat_done_label"
+                                tools:text="days done"
                                 android:textColor="@color/md_theme_textSecondary"
                                 android:textSize="12sp" />
                         </LinearLayout>

@@ -110,10 +110,11 @@ public class UiHelper {
     /**
      * Only phone-sensor tracking counts steps in the background, so only that mode needs the app
      * exempt from battery optimization. Health Connect reads steps the system already recorded.
-     * The default matches TrackingManager.isHealthConnectEnabledInSettings().
+     * An unset mode counts as phone sensors: Health Connect writes the pref once it works, and until
+     * then MainActivity/ActivityMonitorService run the step-sensor service (same default).
      */
-    static boolean needsBatteryExemption(String dataTrackingSystem, String deviceTrackingMode) {
-        return deviceTrackingMode.equals(dataTrackingSystem);
+    static boolean needsBatteryExemption(String storedMode, String deviceTrackingMode) {
+        return storedMode == null || deviceTrackingMode.equals(storedMode);
     }
 
     static boolean batteryPopupDue(long lastShownMs, long nowMs) {
@@ -121,8 +122,8 @@ public class UiHelper {
     }
 
     public void checkBatteryOptimization(Boolean forceShow, TextView batteryNotif) {
-        String dataTrackingSystem = sharedPreferences.getString("dataTrackingSystem", context.getString(R.string.health_connect_tracking_ntt));
-        if (!needsBatteryExemption(dataTrackingSystem, context.getString(R.string.device_tracking_ntt))) {
+        if (!needsBatteryExemption(sharedPreferences.getString("dataTrackingSystem", null),
+                context.getString(R.string.device_tracking_ntt))) {
             batteryNotif.setVisibility(View.GONE);
             return;
         }
