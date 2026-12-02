@@ -683,6 +683,14 @@ public class BaseActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onDestroy() {
+        // the chat badge pulse repeats forever; a running animator stays on the main thread's
+        // AnimationHandler and kept every destroyed activity in memory (LeakCanary)
+        if (valueAnimator != null) valueAnimator.cancel();
+        super.onDestroy();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         // Update states in onResume in case the user navigates back
