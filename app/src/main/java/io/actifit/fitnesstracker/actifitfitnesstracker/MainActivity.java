@@ -4003,7 +4003,8 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onStop() {
-        // LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver);
+        // registered in onStart; left registered, LocalBroadcastManager kept every old MainActivity
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver);
         super.onStop();
         this.isActivityVisible = false;
         Log.d(TAG, "[Actifit] MainActivity onStop");
@@ -4095,7 +4096,7 @@ public class MainActivity extends BaseActivity {
                 if (!isMyServiceRunning(mSensorService.getClass())) {
                     // initiate the monitoring service
                     if (mSensorService == null) {
-                        mSensorService = new ActivityMonitorService(getCtx());
+                        mSensorService = new ActivityMonitorService(getApplicationContext());   // static: an activity here leaks it
                     }
                     if (mServiceIntent == null) {
                         mServiceIntent = new Intent(getCtx(), mSensorService.getClass());
@@ -4161,7 +4162,7 @@ public class MainActivity extends BaseActivity {
                 mStepsDBHelper = new StepsDBHelper(ctx);
             }
             // initiate the monitoring service
-            mSensorService = new ActivityMonitorService(getCtx());
+            mSensorService = new ActivityMonitorService(getApplicationContext());   // static: an activity here leaks it
             mServiceIntent = new Intent(getCtx(), mSensorService.getClass());
 
             // retrieving account data for simple reuse. Data is not stored anywhere outside
