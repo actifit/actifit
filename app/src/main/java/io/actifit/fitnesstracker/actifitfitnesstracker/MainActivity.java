@@ -18,7 +18,6 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import static android.view.View.GONE;
 import static java.lang.Integer.parseInt;
 
-import android.animation.ValueAnimator;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -379,7 +378,6 @@ public class MainActivity extends BaseActivity {
     RotateAnimation rotate;
 
     ScaleAnimation scaler;
-    ValueAnimator valueAnimator;
 
     ExtendedFloatingActionButton BtnPostSteemit;
 
@@ -3941,6 +3939,10 @@ public class MainActivity extends BaseActivity {
                         .equals(getString(R.string.device_tracking_ntt))) {
                     displayDayChartData(true);
                     displayChartData(true);
+                    // the step receiver is off while stopped, so catch the ring up with steps taken meanwhile
+                    if (mStepsDBHelper != null && chartManager != null) {
+                        chartManager.loadThenRender(mStepsDBHelper::fetchTodayStepCount, steps -> displayActivityChart(steps, false));
+                    }
                 }
 
                 ResumeAsyncTask resumeAsyncTask = new ResumeAsyncTask();
