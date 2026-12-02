@@ -7,7 +7,6 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 
 import java.net.URLEncoder;
 
@@ -65,7 +64,7 @@ public class FriendsApi {
             }
             String url = Utils.apiUrl(ctx) + endpoint + "/" + enc(me) + "/" + enc(target) + "/"
                     + result.refBlockNum + "/" + enc(result.txId) + "/HIVE?bchain=HIVE&operation=" + enc(result.operationsJson);
-            confirm(ctx, act, Volley.newRequestQueue(ctx), url, cb, 2);
+            confirm(ctx, act, ActifitQueue.scoped(ctx), url, cb, 2);
         });
     }
 

@@ -43,7 +43,6 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -99,7 +98,7 @@ public class WavesDialogFragment extends DialogFragment {
     public void onResume() {
         super.onResume();
         if (queue == null) {
-            queue = Volley.newRequestQueue(ctx);
+            queue = ActifitQueue.scoped(ctx);
         }
         // progress.setVisibility(View.VISIBLE);
         // int width = getResources().getDisplayMetrics().widthPixels;
@@ -157,7 +156,7 @@ public class WavesDialogFragment extends DialogFragment {
         // tag = getString(R.string.actifit_community);
 
         // Instantiate the RequestQueue.
-        queue = Volley.newRequestQueue(ctx);
+        queue = ActifitQueue.scoped(ctx);
 
         final SharedPreferences sharedPreferences = ctx.getSharedPreferences("actifitSets", MODE_PRIVATE);
 

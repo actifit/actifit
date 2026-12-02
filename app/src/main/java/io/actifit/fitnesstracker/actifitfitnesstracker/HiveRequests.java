@@ -76,7 +76,7 @@ public class HiveRequests {
         //default RPC node
         hiveRPCUrl = hiveRPCNodes.get(currentNodeIndex);
         // Instantiate the RequestQueue.
-        queue = Volley.newRequestQueue(ctx);
+        queue = ActifitQueue.scoped(ctx);
     }
 
     public void setOptions(JSONObject options){

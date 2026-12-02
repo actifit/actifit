@@ -33,7 +33,6 @@ import androidx.annotation.LayoutRes;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -332,7 +331,7 @@ public class BaseActivity extends AppCompatActivity {
 
         new Thread(() -> {
             runOnUiThread(() -> {
-                queue = Volley.newRequestQueue(this);
+                queue = ActifitQueue.scoped(this);
                 //load chat notifications
                 loadChatNotif(queue);
             });
@@ -451,7 +450,7 @@ public class BaseActivity extends AppCompatActivity {
         String user = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
         if (user.isEmpty()) return;
         try {
-            com.android.volley.RequestQueue queue = com.android.volley.toolbox.Volley.newRequestQueue(this);
+            com.android.volley.RequestQueue queue = ActifitQueue.scoped(this);
             String url = Utils.apiUrl(this) + "userFriendRequests/" + user;
             com.android.volley.toolbox.JsonObjectRequest req = new com.android.volley.toolbox.JsonObjectRequest(
                     com.android.volley.Request.Method.GET, url, null,
@@ -638,7 +637,8 @@ public class BaseActivity extends AppCompatActivity {
     }
 
     private void renderChatData(){
-        if (chatNotifCount == null) return;
+        // runs from a network callback: starting the endless pulse after onDestroy would leak the activity
+        if (chatNotifCount == null || isFinishing() || isDestroyed()) return;
         chatNotifCount.setVisibility(View.VISIBLE);
 
         // Create a new ValueAnimator object.
@@ -681,6 +681,14 @@ public class BaseActivity extends AppCompatActivity {
         if (valueAnimator != null && valueAnimator.isRunning()) {
             valueAnimator.cancel();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        // the chat badge pulse repeats forever; a running animator stays on the main thread's
+        // AnimationHandler and kept every destroyed activity in memory (LeakCanary)
+        if (valueAnimator != null) valueAnimator.cancel();
+        super.onDestroy();
     }
 
     @Override

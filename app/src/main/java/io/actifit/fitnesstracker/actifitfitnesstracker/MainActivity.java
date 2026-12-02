@@ -18,7 +18,6 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import static android.view.View.GONE;
 import static java.lang.Integer.parseInt;
 
-import android.animation.ValueAnimator;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -109,7 +108,6 @@ import com.bumptech.glide.load.DataSource;
 import android.graphics.drawable.Drawable;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.Target;
 import com.github.mikephil.charting.charts.BarChart;
@@ -380,7 +378,6 @@ public class MainActivity extends BaseActivity {
     RotateAnimation rotate;
 
     ScaleAnimation scaler;
-    ValueAnimator valueAnimator;
 
     ExtendedFloatingActionButton BtnPostSteemit;
 
@@ -390,6 +387,8 @@ public class MainActivity extends BaseActivity {
     /* news tab related variables */
 
     private List<Slider_Items_Model_Class> listItems;
+    // cancelled in onDestroy: a live Timer thread kept every old MainActivity in memory (OOM, build 86)
+    private java.util.Timer newsSlideTimer;
     private ViewPager newsPage;
     private TabLayout newsTabLayout;
 
@@ -530,6 +529,7 @@ public class MainActivity extends BaseActivity {
             MainActivity.this.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
+                    if (isFinishing() || isDestroyed()) return;
                     if (newsPage.getCurrentItem() < listItems.size() - 1) {
                         newsPage.setCurrentItem(newsPage.getCurrentItem() + 1);
                     } else
@@ -626,6 +626,7 @@ public class MainActivity extends BaseActivity {
 
         JsonArrayRequest newsArticlesReq = new JsonArrayRequest(Request.Method.GET,
                 newsArticlesUrl, null, listArray -> {
+            if (isDestroyed()) return;   // a timer started now would never be cancelled
             try {
                 if (listArray != null && listArray.length() > 0) {
                     Slider_Items_Model_Class mainAnnounce = null;
@@ -644,8 +645,9 @@ public class MainActivity extends BaseActivity {
                     newsPage.setAdapter(itemsPager_adapter);
                     newsTabLayout.setupWithViewPager(newsPage, true);
 
-                    java.util.Timer timer = new java.util.Timer();
-                    timer.scheduleAtFixedRate(new Slide_timer(), 2000, 5000);
+                    if (newsSlideTimer != null) newsSlideTimer.cancel();
+                    newsSlideTimer = new java.util.Timer(true);
+                    newsSlideTimer.scheduleAtFixedRate(new Slide_timer(), 2000, 5000);
                     newsTabLayout.setupWithViewPager(newsPage, true);
 
                     SharedPreferences sharedPreferences = getSharedPreferences("actifitSets", MODE_PRIVATE);
@@ -1007,7 +1009,7 @@ public class MainActivity extends BaseActivity {
 
         ctx = this;
 
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
 
         loadNewsSlider(queue);
 
@@ -2174,7 +2176,7 @@ public class MainActivity extends BaseActivity {
         }
 
         claimSignups.setOnClickListener(v -> {
-            RequestQueue queue = Volley.newRequestQueue(this);
+            RequestQueue queue = ActifitQueue.scoped(this);
             claimFreeSignupLinks(queue);
         });
 
@@ -2419,7 +2421,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void displayUserBalance() {
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
         TextView tv = findViewById(R.id.bal_display);
         ImageView afitLogo = findViewById(R.id.afit_logo);
         TextView tokenNoticeWallet = findViewById(R.id.token_notice_wallet);
@@ -2559,12 +2561,12 @@ public class MainActivity extends BaseActivity {
 
     // handles fetching and displaying pending user rewards
     public void displayPendingRewards() {
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
         apiManager.displayPendingRewards(queue);
     }
 
     private void displayEstimatedReward() {
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
         TextView tvEstimatedAfit = findViewById(R.id.tv_estimated_afit);
         apiManager.displayEstimatedReward(queue, tvEstimatedAfit, currentDisplayedStepCount);
     }
@@ -2978,7 +2980,7 @@ public class MainActivity extends BaseActivity {
 
     private void renderTodayCards(int todaySteps) {
         updateNudgeCard(todaySteps);
-        RequestQueue q = Volley.newRequestQueue(this);
+        RequestQueue q = ActifitQueue.scoped(this);
         TextView tvAfit = findViewById(R.id.tv_estimated_afit);
         apiManager.displayEstimatedReward(q, tvAfit, todaySteps);
     }
@@ -3387,7 +3389,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void displayDailyTip() {
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
         apiManager.displayDailyTip(queue);
     }
 
@@ -3401,7 +3403,7 @@ public class MainActivity extends BaseActivity {
 
     // handles fetching and displaying current user and rank
     private void displayUserGadgets() {
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
         LinearLayout userGadgets = findViewById(R.id.user_gadgets);
         LinearLayout ctaContainer = findViewById(R.id.missing_active_gadgets_container);
         if (ctaContainer != null) ctaContainer.setVisibility(View.VISIBLE);
@@ -3598,7 +3600,7 @@ public class MainActivity extends BaseActivity {
             loginContainer.setVisibility(GONE);
 
             // load unread notification count
-            RequestQueue queue = Volley.newRequestQueue(ctx);
+            RequestQueue queue = ActifitQueue.scoped(ctx);
             loadNotifCount(queue);
 
             // load user settings
@@ -3843,7 +3845,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void displayVotingStatus() {
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
         apiManager.displayVotingStatus(queue, votingStatusText);
         votingStatusContainer.setOnClickListener(new OnClickListener() {
             @Override
@@ -3937,6 +3939,10 @@ public class MainActivity extends BaseActivity {
                         .equals(getString(R.string.device_tracking_ntt))) {
                     displayDayChartData(true);
                     displayChartData(true);
+                    // the step receiver is off while stopped, so catch the ring up with steps taken meanwhile
+                    if (mStepsDBHelper != null && chartManager != null) {
+                        chartManager.loadThenRender(mStepsDBHelper::fetchTodayStepCount, steps -> displayActivityChart(steps, false));
+                    }
                 }
 
                 ResumeAsyncTask resumeAsyncTask = new ResumeAsyncTask();
@@ -3999,7 +4005,8 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onStop() {
-        // LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver);
+        // registered in onStart; left registered, LocalBroadcastManager kept every old MainActivity
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver);
         super.onStop();
         this.isActivityVisible = false;
         Log.d(TAG, "[Actifit] MainActivity onStop");
@@ -4033,6 +4040,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         if (earningsSheet != null) earningsSheet.dismiss();
+        if (newsSlideTimer != null) newsSlideTimer.cancel();
         chartRefreshHandler.removeCallbacks(stepChartRefresh);
         if (chartManager != null) chartManager.release();
         // sensorManager.unregisterListener(this);
@@ -4090,7 +4098,7 @@ public class MainActivity extends BaseActivity {
                 if (!isMyServiceRunning(mSensorService.getClass())) {
                     // initiate the monitoring service
                     if (mSensorService == null) {
-                        mSensorService = new ActivityMonitorService(getCtx());
+                        mSensorService = new ActivityMonitorService(getApplicationContext());   // static: an activity here leaks it
                     }
                     if (mServiceIntent == null) {
                         mServiceIntent = new Intent(getCtx(), mSensorService.getClass());
@@ -4156,7 +4164,7 @@ public class MainActivity extends BaseActivity {
                 mStepsDBHelper = new StepsDBHelper(ctx);
             }
             // initiate the monitoring service
-            mSensorService = new ActivityMonitorService(getCtx());
+            mSensorService = new ActivityMonitorService(getApplicationContext());   // static: an activity here leaks it
             mServiceIntent = new Intent(getCtx(), mSensorService.getClass());
 
             // retrieving account data for simple reuse. Data is not stored anywhere outside

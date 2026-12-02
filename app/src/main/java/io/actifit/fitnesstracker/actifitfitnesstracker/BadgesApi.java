@@ -9,7 +9,6 @@ import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -337,7 +336,7 @@ public final class BadgesApi {
     private static RequestQueue claimQueue;
 
     static synchronized RequestQueue claimQueue(Context app) {
-        if (claimQueue == null) claimQueue = Volley.newRequestQueue(app);
+        if (claimQueue == null) claimQueue = ActifitQueue.scoped(app);
         return claimQueue;
     }
 

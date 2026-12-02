@@ -13,7 +13,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 
 import java.text.NumberFormat;
@@ -54,7 +53,7 @@ public class BadgeProgressActivity extends BaseActivity {
         back.setOnClickListener(v -> finish());
         if (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) back.setScaleX(-1f);
         error.setOnClickListener(v -> load());
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
         if (user.isEmpty()) {
             finish();
             return;

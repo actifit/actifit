@@ -68,7 +68,6 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.google.gson.Gson;
 import com.bumptech.glide.Glide;
 
@@ -1674,7 +1673,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                 urlStr = getString(R.string.api_url_new);
                 // }
 
-                RequestQueue queue = Volley.newRequestQueue(getApplicationContext());
+                RequestQueue queue = ActifitQueue.scoped(getApplicationContext());
 
                 JsonObjectRequest sendPostRequest = new JsonObjectRequest(Request.Method.POST, urlStr, data,
                         response -> {

@@ -12,7 +12,6 @@ import android.widget.TextView;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONObject;
 
@@ -47,7 +46,7 @@ public class NotificationsActivity extends BaseActivity{
         username = sharedPreferences.getString("actifitUser","");
 
         final Context callerContext = this;
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
 
         final ListView actifitNotificationsView = findViewById(R.id.actifit_notifications);
         final TextView actifitNotificationsError = findViewById(R.id.actifit_notifications_error);

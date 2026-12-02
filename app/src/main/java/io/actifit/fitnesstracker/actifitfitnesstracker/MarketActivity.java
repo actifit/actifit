@@ -12,7 +12,6 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -38,7 +37,7 @@ public class MarketActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         if (queue==null){
-            queue = Volley.newRequestQueue(this);
+            queue = ActifitQueue.scoped(this);
         }
         loadBalance(queue);
         // An action signed earlier whose confirm never got through (e.g. a HIVE payment): settle it now.
@@ -104,7 +103,7 @@ public class MarketActivity extends BaseActivity {
         productList = new ArrayList<SingleProductModel>();
 
         // Instantiate the RequestQueue.
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
 
 
         //load AFIT price

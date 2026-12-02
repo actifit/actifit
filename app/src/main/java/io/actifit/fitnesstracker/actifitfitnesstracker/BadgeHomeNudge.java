@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.Volley;
 
 /**
  * The dashboard's "N badges to claim" chip. Shown only when the logged-in user can claim at
@@ -50,7 +49,7 @@ public final class BadgeHomeNudge {
             return;
         }
         if (!user.equals(cachedUser)) chip.setVisibility(View.GONE);
-        if (queue == null) queue = Volley.newRequestQueue(act.getApplicationContext());
+        if (queue == null) queue = ActifitQueue.scoped(act.getApplicationContext());
         final int gen = ++generation;
         // the profile badges and the server-checked ones (wave 1), counted together
         final BadgesApi.Snapshot[] legacy = {null};

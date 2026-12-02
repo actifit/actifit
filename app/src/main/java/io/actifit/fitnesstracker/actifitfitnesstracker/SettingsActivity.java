@@ -51,7 +51,6 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import io.actifit.fitnesstracker.actifitfitnesstracker.BuildConfig;
-import com.android.volley.toolbox.Volley;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
@@ -332,7 +331,7 @@ public class SettingsActivity extends BaseActivity {
 
         //grab charity list
         // Instantiate the RequestQueue.
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
 
         //if there is an assigned user, fetch his settings
         //final SharedPreferences sharedPreferences = getSharedPreferences("actifitSets",MODE_PRIVATE);

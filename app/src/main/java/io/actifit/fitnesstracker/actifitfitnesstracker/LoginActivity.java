@@ -39,7 +39,6 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.google.android.ump.ConsentDebugSettings;
 import com.google.android.ump.ConsentForm;
 import com.google.android.ump.ConsentInformation;
@@ -147,7 +146,7 @@ public class LoginActivity extends BaseActivity {
                     Log.e(MainActivity.TAG, "Load image error");
                 });
 
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
 
         queue.add(imgRequest);
 

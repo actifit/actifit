@@ -7,7 +7,6 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.Volley;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -85,7 +84,7 @@ public class ArenaActivity extends BaseActivity {
         progress = findViewById(R.id.arena_progress);
 
         me = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
-        arenaQueue = Volley.newRequestQueue(this);
+        arenaQueue = ActifitQueue.scoped(this);
 
         adapter = new ArenaCardAdapter(this, current, me);
         listView.setAdapter(adapter);

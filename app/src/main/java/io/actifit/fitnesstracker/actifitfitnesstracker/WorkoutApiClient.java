@@ -10,7 +10,6 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson; // Requires Gson dependency
 
@@ -34,7 +33,7 @@ public class WorkoutApiClient {
     private static RequestQueue requestQueue;
     private static synchronized RequestQueue getRequestQueue(Context context) {
         if (requestQueue == null) {
-            requestQueue = Volley.newRequestQueue(context.getApplicationContext());
+            requestQueue = ActifitQueue.scoped(context.getApplicationContext());
         }
         return requestQueue;
     }

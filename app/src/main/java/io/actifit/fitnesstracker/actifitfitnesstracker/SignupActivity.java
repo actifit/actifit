@@ -37,7 +37,6 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
@@ -133,7 +132,7 @@ public class SignupActivity extends BaseActivity {
 
         hiveRequests = new HiveRequests(this);
         hiveRequests.setRequestTag(SIGNUP_REQUEST_TAG);
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
         signupStateStore = new SignupStateStore(this);
 
         initViews();
