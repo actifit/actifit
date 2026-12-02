@@ -186,7 +186,7 @@
                     android:layout_marginEnd="@dimen/spacing_md"
                     android:layout_marginTop="@dimen/spacing_md"
                     android:padding="@dimen/spacing_md"
-                    android:textColor="@color/colorWhite"
+                    android:textColor="@color/arena_banner_text"
                     android:textSize="@dimen/text_subtitle"
                     android:textStyle="bold"
                     android:accessibilityLiveRegion="polite"

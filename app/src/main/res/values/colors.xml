@@ -71,4 +71,6 @@
     <color name="vid_thumb_bg">#2B2729</color>
     <!-- Arena safety note: light amber; values-night has a dark one so the onSurface text stays readable -->
     <color name="arena_safety_bg">#FFF4D6</color>
+    <!-- check-in banner text on md_theme_success; dark in both themes (white was 2.2:1 light, 1.4:1 dark) -->
+    <color name="arena_banner_text">#1B1B1B</color>
 </resources>
