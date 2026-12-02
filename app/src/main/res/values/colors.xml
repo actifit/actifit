@@ -69,4 +69,6 @@
     <color name="vid_chip_red_bg">#FDE7EA</color>
     <color name="vid_chip_red_fg">#9B0A1C</color>
     <color name="vid_thumb_bg">#2B2729</color>
+    <!-- Arena safety note: light amber; values-night has a dark one so the onSurface text stays readable -->
+    <color name="arena_safety_bg">#FFF4D6</color>
 </resources>
