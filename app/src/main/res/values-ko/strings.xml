@@ -113,9 +113,7 @@
 	<string name="notifications_status_lbl">알림 상태</string>
 	<string name="post_target_bchain">게시 대상</string>
 	<string name="post_hive_only">Hive 전용</string>
-	<string name="post_hive_steem">Hive + Steem</string>
 	<string name="post_hive">Hive</string>
-	<string name="post_steem">Steem</string>
 	<string name="post_blurt">Blurt</string>
 	<string name="active">활성</string>
 	<string name="inactive">비활성</string>

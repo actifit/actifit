@@ -112,9 +112,7 @@
 <string name="notifications_status_lbl">通知状态</string>
 <string name="post_target_bchain">发布到</string>
 <string name="post_hive_only">仅 Hive</string>
-<string name="post_hive_steem">Hive + Steem</string>
 <string name="post_hive">Hive</string>
-<string name="post_steem">Steem</string>
 <string name="post_blurt">Blurt</string>
 <string name="active">活动</string>
 <string name="inactive">禁用</string>

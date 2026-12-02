@@ -113,9 +113,7 @@
 	<string name="notifications_status_lbl">Stato delle Notifiche</string>
 	<string name="post_target_bchain">Posta Su</string>
 	<string name="post_hive_only">Solo Hive</string>
-	<string name="post_hive_steem">Hive + Steem</string>
 	<string name="post_hive">Hive</string>
-	<string name="post_steem">Steem</string>
 	<string name="post_blurt">Blurt</string>
 	<string name="active">Attivo</string>
 	<string name="inactive">Disattivato</string>

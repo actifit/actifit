@@ -113,9 +113,7 @@
 	<string name="notifications_status_lbl">सूचना स्थिति</string>
 	<string name="post_target_bchain">प्रस्तुत करें</string>
 	<string name="post_hive_only">केवल Hive</string>
-	<string name="post_hive_steem">Hive + Steem</string>
 	<string name="post_hive">Hive</string>
-	<string name="post_steem">Steem</string>
 	<string name="post_blurt">Blurt</string>
 	<string name="active">सक्रिय</string>
 	<string name="inactive">अक्षम</string>
