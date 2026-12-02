@@ -637,7 +637,8 @@ public class BaseActivity extends AppCompatActivity {
     }
 
     private void renderChatData(){
-        if (chatNotifCount == null) return;
+        // runs from a network callback: starting the endless pulse after onDestroy would leak the activity
+        if (chatNotifCount == null || isFinishing() || isDestroyed()) return;
         chatNotifCount.setVisibility(View.VISIBLE);
 
         // Create a new ValueAnimator object.
