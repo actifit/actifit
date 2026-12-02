@@ -190,7 +190,7 @@ public class HiveRequests {
                 });
 
         // Add the request to the RequestQueue
-        RequestQueue requestQueue = ActifitQueue.scoped(ctx);
+        RequestQueue requestQueue = Volley.newRequestQueue(ctx);
         requestQueue.add(request);
 
         return future;

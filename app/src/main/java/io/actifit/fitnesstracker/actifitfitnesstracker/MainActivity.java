@@ -109,7 +109,6 @@ import com.bumptech.glide.load.DataSource;
 import android.graphics.drawable.Drawable;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.Target;
 import com.github.mikephil.charting.charts.BarChart;
@@ -629,6 +628,7 @@ public class MainActivity extends BaseActivity {
 
         JsonArrayRequest newsArticlesReq = new JsonArrayRequest(Request.Method.GET,
                 newsArticlesUrl, null, listArray -> {
+            if (isDestroyed()) return;   // a timer started now would never be cancelled
             try {
                 if (listArray != null && listArray.length() > 0) {
                     Slider_Items_Model_Class mainAnnounce = null;

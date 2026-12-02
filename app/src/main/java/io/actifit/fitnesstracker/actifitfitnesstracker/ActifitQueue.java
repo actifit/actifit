@@ -57,6 +57,9 @@ public final class ActifitQueue {
 
         @Override
         public <T> Request<T> add(Request<T> request) {
+            // Volley lets one request per cache key wait on the network at a time, and a POST's key is
+            // just its URL: on one shared queue every Hive RPC POST would run one after another
+            if (request.getMethod() != Request.Method.GET) request.setShouldCache(false);
             mine.add(request);
             return target.add(request);
         }
