@@ -51,4 +51,6 @@
     <!-- Positive/negative colors for transaction list -->
     <color name="positive_amount_color">#66FF66</color>
     <color name="negative_amount_color">#FF6666</color>
+    <!-- Arena safety note on dark: white onSurface text needs a dark background -->
+    <color name="arena_safety_bg">#3D3214</color>
 </resources>
