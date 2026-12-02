@@ -106,7 +106,7 @@
     <string name="fitbit_option_lbl">طرف ثالث</string>
     <string name="background_move_track_lbl">تتبع الحركة في الخلفية</string>
     <string name="enable_agg_mode_checkbox">تمكين التتبع العدواني في الخلفية*</string>
-    <string name="steem_post_payout">مكافأة نشر Steem</string>
+    <string name="steem_post_payout">مكافأة النشر</string>
     <string name="pay_option_50_50" formatted="false">50٪ HBD - 50٪ HP</string>
     <string name="pay_option_full_sp">100٪ HP</string>
     <string name="pay_option_liquid">HBD / HP السائل</string>
