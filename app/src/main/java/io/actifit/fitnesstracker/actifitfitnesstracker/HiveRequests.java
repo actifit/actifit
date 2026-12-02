@@ -76,7 +76,7 @@ public class HiveRequests {
         //default RPC node
         hiveRPCUrl = hiveRPCNodes.get(currentNodeIndex);
         // Instantiate the RequestQueue.
-        queue = Volley.newRequestQueue(ctx);
+        queue = ActifitQueue.scoped(ctx);
     }
 
     public void setOptions(JSONObject options){
@@ -190,7 +190,7 @@ public class HiveRequests {
                 });
 
         // Add the request to the RequestQueue
-        RequestQueue requestQueue = Volley.newRequestQueue(ctx);
+        RequestQueue requestQueue = ActifitQueue.scoped(ctx);
         requestQueue.add(request);
 
         return future;

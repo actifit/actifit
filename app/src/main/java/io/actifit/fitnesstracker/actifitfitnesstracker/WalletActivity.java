@@ -54,7 +54,6 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 
 import org.json.JSONArray;
@@ -291,7 +290,7 @@ public class WalletActivity extends BaseActivity {
         callerActivity = this;
         final Context callerContext = this;
 
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
 
         loadPendingRewards = findViewById(R.id.btn_get_pending_rewards);
 
@@ -438,7 +437,7 @@ public class WalletActivity extends BaseActivity {
             progress.show();
 
             // handles sending out API query requests
-            RequestQueue queue = Volley.newRequestQueue(this);
+            RequestQueue queue = ActifitQueue.scoped(this);
 
             // fetch blurt price
             String blurtPriceUrl = getString(R.string.coingecko_price).replace("CURRENCY", "BLURT");
@@ -760,9 +759,12 @@ public class WalletActivity extends BaseActivity {
                                 if (!icon.isEmpty()) {
                                     String finalIcon = icon;
                                     LetterDrawable placeholder = new LetterDrawable(symbol.substring(0, 1));
-                                    uiHandler.post(() -> Glide.with(WalletActivity.this)
-                                            .load(finalIcon).placeholder(placeholder).error(placeholder)
-                                            .into(tokenIcon));
+                                    uiHandler.post(() -> {
+                                        if (isFinishing() || isDestroyed()) return;
+                                        Glide.with(WalletActivity.this)
+                                                .load(finalIcon).placeholder(placeholder).error(placeholder)
+                                                .into(tokenIcon);
+                                    });
                                 }
                             } catch (Exception inn) { inn.printStackTrace(); }
                             break;
@@ -837,6 +839,8 @@ public class WalletActivity extends BaseActivity {
     }
 
     void loadAccountBalance(String username, Activity callerActivity, Context callerContext) {
+        // also runs 5 s after a claim; the user may have left the wallet by then
+        if (callerActivity.isFinishing() || callerActivity.isDestroyed()) return;
 
         if (username != null && !username.isEmpty()) {
 
@@ -885,7 +889,7 @@ public class WalletActivity extends BaseActivity {
             progress = new ActifitProgressDialog(callerContext);
 
             // Instantiate the RequestQueue.
-            RequestQueue queue = Volley.newRequestQueue(callerActivity);
+            RequestQueue queue = ActifitQueue.scoped(callerActivity);
 
             // This holds the url to connect to the API and grab the balance.
             // We append to it the username

@@ -12,7 +12,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 
 import java.text.NumberFormat;
@@ -111,7 +110,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                     && System.currentTimeMillis() - recordingStartedAt < ArenaLogic.CHECKIN_POLL_LIMIT_MS;
         }
         challengeId = getIntent().getStringExtra(EXTRA_CHALLENGE_ID);
-        arenaQueue = Volley.newRequestQueue(this);
+        arenaQueue = ActifitQueue.scoped(this);
         if (challengeId == null || challengeId.isEmpty()) {
             showMessage(R.string.arena_not_found, false);
         }

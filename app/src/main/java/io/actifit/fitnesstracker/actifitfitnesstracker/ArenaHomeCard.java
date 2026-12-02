@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.Volley;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -65,7 +64,7 @@ public final class ArenaHomeCard {
     public static void refresh(Activity act, String me) {
         View card = act.findViewById(R.id.arena_home_card);
         if (card == null) return;
-        if (queue == null) queue = Volley.newRequestQueue(act.getApplicationContext());
+        if (queue == null) queue = ActifitQueue.scoped(act.getApplicationContext());
         String user = me == null ? "" : me;
 
         long now = System.currentTimeMillis();

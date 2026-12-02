@@ -18,7 +18,6 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 
@@ -221,7 +220,7 @@ public class FriendsActivity extends BaseActivity {
         final boolean[] done = {false, false};
         final int gen = ++loadGeneration;
 
-        if (queue == null) queue = Volley.newRequestQueue(getApplicationContext());
+        if (queue == null) queue = ActifitQueue.scoped(getApplicationContext());
 
         JsonArrayRequest friendsReq = new JsonArrayRequest(Request.Method.GET,
                 Utils.apiUrl(this) + "userFriends/" + me, null,
@@ -413,7 +412,7 @@ public class FriendsActivity extends BaseActivity {
         hiveCursorPermlink = null;
         suggestNoMore = false;
         suggestLoadingMore = false;
-        if (queue == null) queue = Volley.newRequestQueue(getApplicationContext());
+        if (queue == null) queue = ActifitQueue.scoped(getApplicationContext());
         refreshProgress();
 
         final java.util.HashSet<String> exclude = buildExcludeSet();

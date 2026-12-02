@@ -33,7 +33,6 @@ import androidx.annotation.LayoutRes;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -332,7 +331,7 @@ public class BaseActivity extends AppCompatActivity {
 
         new Thread(() -> {
             runOnUiThread(() -> {
-                queue = Volley.newRequestQueue(this);
+                queue = ActifitQueue.scoped(this);
                 //load chat notifications
                 loadChatNotif(queue);
             });
@@ -451,7 +450,7 @@ public class BaseActivity extends AppCompatActivity {
         String user = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
         if (user.isEmpty()) return;
         try {
-            com.android.volley.RequestQueue queue = com.android.volley.toolbox.Volley.newRequestQueue(this);
+            com.android.volley.RequestQueue queue = ActifitQueue.scoped(this);
             String url = Utils.apiUrl(this) + "userFriendRequests/" + user;
             com.android.volley.toolbox.JsonObjectRequest req = new com.android.volley.toolbox.JsonObjectRequest(
                     com.android.volley.Request.Method.GET, url, null,

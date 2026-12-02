@@ -6,7 +6,6 @@ import android.util.Log;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -20,7 +19,7 @@ public class HiveEngineAPI {
     private static RequestQueue requestQueue;
 
     public HiveEngineAPI(Context ctx) {
-        requestQueue = Volley.newRequestQueue(ctx);
+        requestQueue = ActifitQueue.scoped(ctx);
     }
 
     public static void fetchAllTokens(VolleyCallback callback) {

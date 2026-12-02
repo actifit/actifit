@@ -21,7 +21,6 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -57,7 +56,7 @@ public class SocialActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         if (queue==null){
-            queue = Volley.newRequestQueue(this);
+            queue = ActifitQueue.scoped(this);
         }
         progress.setVisibility(View.VISIBLE);
 
@@ -125,7 +124,7 @@ public class SocialActivity extends BaseActivity {
         tag = getString(R.string.actifit_community);
 
         // Instantiate the RequestQueue.
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
 
         final SharedPreferences sharedPreferences = getSharedPreferences("actifitSets",MODE_PRIVATE);
 

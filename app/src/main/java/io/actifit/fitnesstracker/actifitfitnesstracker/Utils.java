@@ -39,7 +39,6 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.github.rjeschke.txtmark.Processor;
 import com.google.gson.Gson;
 
@@ -609,7 +608,7 @@ public class  Utils {
     //marks a notification as read
     public static void markNotifRead(Context ctx, Activity activity, String user, String notifId){
         try {
-            RequestQueue queue = Volley.newRequestQueue(ctx);
+            RequestQueue queue = ActifitQueue.scoped(ctx);
 
             String bcastUrl = Utils.apiUrl(ctx)+ctx.getString(R.string.mark_notif_read);
             bcastUrl += notifId + "/?user=" + user;
@@ -1135,7 +1134,7 @@ public class  Utils {
         String balanceUrl = Utils.apiUrl(ctx) + ctx.getString(R.string.user_balance_api_url) + username
                 + (fullBalance ? "?fullBalance=1" : "");
 
-        RequestQueue queue = Volley.newRequestQueue(ctx);
+        RequestQueue queue = ActifitQueue.scoped(ctx);
 
         JsonObjectRequest balanceRequest = new JsonObjectRequest(
                 Request.Method.GET, balanceUrl, null,

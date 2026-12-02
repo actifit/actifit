@@ -29,7 +29,6 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 
 import org.json.JSONArray;
@@ -595,7 +594,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             product.remainingBoosts = product.validityVal;
             notifyDataSetChanged();
         });
-        Volley.newRequestQueue(getContext()).add(request);
+        ActifitQueue.scoped(getContext()).add(request);
     }
 
     // Lazily builds the friends-first (Hive-fallback) autocomplete adapter, shared across rows.

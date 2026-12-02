@@ -12,7 +12,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.components.AxisBase;
 import com.github.mikephil.charting.components.Description;
@@ -97,7 +96,7 @@ public class BodyMetricsActivity extends BaseActivity {
         showState(true, false, false, null, false);
 
         String url = Utils.apiUrl(this) + getString(R.string.tracked_measurements_url) + username;
-        RequestQueue queue = Volley.newRequestQueue(this);
+        RequestQueue queue = ActifitQueue.scoped(this);
         JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
                 response -> {
                     parseResponse(response);

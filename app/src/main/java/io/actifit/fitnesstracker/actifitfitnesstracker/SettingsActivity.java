@@ -332,7 +332,7 @@ public class SettingsActivity extends BaseActivity {
 
         //grab charity list
         // Instantiate the RequestQueue.
-        queue = Volley.newRequestQueue(this);
+        queue = ActifitQueue.scoped(this);
 
         //if there is an assigned user, fetch his settings
         //final SharedPreferences sharedPreferences = getSharedPreferences("actifitSets",MODE_PRIVATE);

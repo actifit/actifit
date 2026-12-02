@@ -14,7 +14,6 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -42,7 +41,7 @@ public class LeaderboardActivity extends BaseActivity {
         final Activity currentActivity = this;
 
         // Instantiate the RequestQueue.
-        RequestQueue queue = Volley.newRequestQueue(currentActivity);
+        RequestQueue queue = ActifitQueue.scoped(currentActivity);
 
         //connect to our leaderboard API
         String urlStr = getString(R.string.leaderboard_v2_url);
