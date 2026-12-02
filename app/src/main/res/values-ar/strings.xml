@@ -115,9 +115,7 @@
     <string name="notifications_status_lbl">حالة الإشعارات</string>
     <string name="post_target_bchain">النشر إلى</string>
     <string name="post_hive_only">Hive فقط</string>
-    <string name="post_hive_steem">Hive + Steem</string>
     <string name="post_hive">Hive</string>
-    <string name="post_steem">Steem</string>
     <string name="post_blurt">Blurt</string>
     <string name="active">نشط</string>
     <string name="inactive">غير نشط</string>

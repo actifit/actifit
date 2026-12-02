@@ -112,9 +112,7 @@
 <string name="notifications_status_lbl">Статус сповіщень</string>
 <string name="post_target_bchain">Опублікувати в</string>
 <string name="post_hive_only">Лише Hive</string>
-<string name="post_hive_steem">Hive + Steem</string>
 <string name="post_hive">Hive</string>
-<string name="post_steem">Steem</string>
 <string name="post_blurt">Blurt</string>
 <string name="active">Активно</string>
 <string name="inactive">Вимкнено</string>

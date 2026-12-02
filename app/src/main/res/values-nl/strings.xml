@@ -113,9 +113,7 @@
 	<string name="notifications_status_lbl">Meldingstatus</string>
 	<string name="post_target_bchain">Post naar</string>
 	<string name="post_hive_only">Alleen Hive</string>
-	<string name="post_hive_steem">Hive + Steem</string>
 	<string name="post_hive">Hive</string>
-	<string name="post_steem">Steem</string>
 	<string name="post_blurt">Blurt</string>
 	<string name="active">Actief</string>
 	<string name="inactive">Inactief</string>

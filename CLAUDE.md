@@ -55,6 +55,8 @@ Actifit is a decentralized fitness tracker Android app. It tracks steps and work
 
 ## Key Conventions & Quirks
 
+**No Steem in anything users see**: Steem must never appear in Actifit copy: app strings in any language, store listings (title, descriptions, What's New, screenshots), release notes or announcements. Hive is the chain. Internal names such as `PostSteemitActivity` are fine as long as they never reach the screen. Grep new strings for "steem" (Dutch "systeem" is a false positive).
+
 **Hive RPC fallback**: `HiveRequests` retries failed calls against alternative nodes defined in `res/values/hive_queries.xml` (`hive_rpc_nodes` string-array). The working node is cached to minimize latency. Primary is `hiveapi.actifit.io`; fallbacks include `api.hive.blog`, `anyx.io`, `api.openhive.network`, and others.
 
 **Networking**: Three networking layers coexist — Volley for simple calls, Retrofit+OkHttp for structured REST, and raw HTTP for some blockchain interactions. `usesCleartextTraffic=true` is set in the manifest.

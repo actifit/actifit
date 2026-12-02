@@ -112,9 +112,7 @@
     <string name="notifications_status_lbl">Bildirim Durumu</string>
     <string name="post_target_bchain">Yayınlanacak Yer</string>
     <string name="post_hive_only">Sadece Hive</string>
-    <string name="post_hive_steem">Hive + Steem</string>
     <string name="post_hive">Hive</string>
-    <string name="post_steem">Steem</string>
     <string name="post_blurt">Blurt</string>
     <string name="active">Aktif</string>
     <string name="inactive">Devre Dışı</string>
