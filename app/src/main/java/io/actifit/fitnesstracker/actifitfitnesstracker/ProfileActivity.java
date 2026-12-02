@@ -74,6 +74,8 @@ public class ProfileActivity extends BaseActivity {
 
     private TextView companionHint;
     private int companionIndex = 0;
+    // another user's own pick, read from the bot: it beats the sport-derived guess
+    private boolean serverPick = false;
 
     // aura state assembled from possibly-async sources
     private float auraStepsFrac = 0f;
@@ -155,9 +157,11 @@ public class ProfileActivity extends BaseActivity {
             View.OnClickListener pick = v -> showCompanionPicker();
             auraView.setOnClickListener(pick);
             companionHint.setOnClickListener(pick);
+            CompanionApi.syncSelf(this, username, true, this::reloadOwnCompanion);
         } else {
             setupFriendButton();
             loadMutualFriends();
+            loadOtherCompanion();
         }
         loadBadges();
         loadWaveBadges();
@@ -178,13 +182,30 @@ public class ProfileActivity extends BaseActivity {
                 .setTitle(R.string.profile_companion_picker_title)
                 .setSingleChoiceItems(items, companionIndex, (dialog, which) -> {
                     companionIndex = which;
-                    prefs.edit().putInt(CompanionUtil.PREF_COMPANION, which).apply();
+                    CompanionApi.pick(this, username, which);
                     auraView.setCompanion(which);
                     updateAura();
                     dialog.dismiss();
                 })
                 .setNegativeButton(R.string.cancel_button, null)
                 .show();
+    }
+
+    private void reloadOwnCompanion() {
+        if (isFinishing() || isDestroyed()) return;
+        companionIndex = CompanionUtil.resolveCompanion(prefs, username, true);
+        auraView.setCompanion(companionIndex);
+        updateAura();
+    }
+
+    private void loadOtherCompanion() {
+        CompanionApi.fetch(this, username, (ok, companion) -> {
+            if (companion == null || isFinishing() || isDestroyed()) return;
+            serverPick = true;
+            companionIndex = companion;
+            auraView.setCompanion(companionIndex);
+            updateAura();
+        });
     }
 
     private void loadAvatar() {
@@ -494,6 +515,8 @@ public class ProfileActivity extends BaseActivity {
             // cache for the dashboard header; only change the shown animal if not explicitly picked
             prefs.edit().putInt(CompanionUtil.PREF_COMPANION_AUTO, sportIdx).apply();
             if (prefs.contains(CompanionUtil.PREF_COMPANION)) return;
+        } else if (serverPick) {
+            return;
         }
         companionIndex = sportIdx;
         auraView.setCompanion(companionIndex);
