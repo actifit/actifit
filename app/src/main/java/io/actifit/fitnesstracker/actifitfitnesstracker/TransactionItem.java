@@ -13,6 +13,7 @@ public class TransactionItem {
     public String note;
     public String url;
     public String tokenSymbol;
+    public boolean phishingRevealed; // memo from an account on @hiveio's phishing list: user tapped "Show text"
 
     // Constructor or getters/setters can be added, or keep fields public for simplicity
 }

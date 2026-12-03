@@ -39,6 +39,7 @@ public class TransactionAdapter extends ArrayAdapter<TransactionItem> {
         super(context, resource, objects);
         this.mContext = context;
         this.mResource = resource; // R.layout.list_item_transaction_modern
+        PhishingAccounts.load(context); // refresh @hiveio's phishing list if it is due
     }
 
     @NonNull
@@ -116,7 +117,13 @@ public class TransactionAdapter extends ArrayAdapter<TransactionItem> {
         // Note
         if (item.note != null && !item.note.isEmpty()) {
             holder.tvNote.setVisibility(View.VISIBLE);
-            holder.tvNote.setText(mContext.getString(R.string.note_lbl) + ": " + item.note);
+            // a memo sent to us by an account on @hiveio's phishing list stays behind the warning
+            String memoAuthor = item.tokenCount > 0 ? item.user : null;
+            PhishingAccounts.bindRowText(holder.tvNote, memoAuthor, mContext.getString(R.string.note_lbl) + ": ",
+                    item.note, item.phishingRevealed, v -> {
+                        item.phishingRevealed = !item.phishingRevealed;
+                        notifyDataSetChanged();
+                    });
         } else {
             holder.tvNote.setVisibility(View.GONE);
         }

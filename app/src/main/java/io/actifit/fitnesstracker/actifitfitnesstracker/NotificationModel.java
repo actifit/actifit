@@ -15,6 +15,7 @@ public class NotificationModel {
     public String date;
     public String details;
     public String status;
+    public boolean phishingRevealed; // sender on @hiveio's phishing list: user tapped "Show text"
 
     public NotificationModel(JSONObject jsonObject) {
         try {

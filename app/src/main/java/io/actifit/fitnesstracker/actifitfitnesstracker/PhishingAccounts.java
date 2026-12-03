@@ -2,7 +2,13 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
@@ -223,6 +229,40 @@ final class PhishingAccounts {
                 .replaceAll("\\b(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();
+    }
+
+    /**
+     * A one-text row (a notification, a transfer memo): from a listed account, the warning takes
+     * the text's place and a tap shows the text as {@link #plainText}; from anyone else, the row
+     * gets back its own look and shows prefix + text. Safe on recycled rows.
+     */
+    static void bindRowText(TextView tv, String author, String prefix, String text, boolean revealed,
+                            View.OnClickListener onToggle) {
+        Object[] orig = (Object[]) tv.getTag(R.id.phishing_text);
+        if (orig == null) {
+            orig = new Object[]{tv.getTextColors(), tv.getBackground(), new int[]{tv.getPaddingLeft(),
+                    tv.getPaddingTop(), tv.getPaddingRight(), tv.getPaddingBottom()}};
+            tv.setTag(R.id.phishing_text, orig);
+        }
+        if (!isListed(author)) {
+            int[] p = (int[]) orig[2];
+            tv.setTextColor((ColorStateList) orig[0]);
+            tv.setBackground((Drawable) orig[1]);
+            tv.setPadding(p[0], p[1], p[2], p[3]);
+            tv.setOnClickListener(null);
+            tv.setClickable(false);
+            tv.setText(prefix + text);
+            return;
+        }
+        Context c = tv.getContext();
+        String notice = c.getString(R.string.phishing_hidden_notice, author);
+        String action = c.getString(revealed ? R.string.phishing_hide_text : R.string.phishing_show_text);
+        tv.setText(revealed ? notice + "\n\n" + plainText(text) + "\n\n▸ " + action : notice + "\n▸ " + action);
+        tv.setTextColor(ContextCompat.getColor(c, R.color.phishingGuardText));
+        tv.setBackgroundResource(R.drawable.phishing_guard_bg);
+        int pad = Math.round(10 * c.getResources().getDisplayMetrics().density);
+        tv.setPadding(pad, pad, pad, pad);
+        tv.setOnClickListener(onToggle);
     }
 
     // tests only
