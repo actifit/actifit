@@ -1027,6 +1027,8 @@ public class WalletActivity extends BaseActivity {
                                                                                                 // double
                                     item.user = jsonObject.optString("user", null);
                                     item.recipient = jsonObject.optString("recipient", null);
+                                    // a tip receipt is filed under our name; the tipper (who wrote the note) is "sender"
+                                    item.sender = jsonObject.optString("sender", null);
 
                                     item.date = jsonObject.optString("date", null); // Store original date string
                                     // --- Parse the date string into a Date object ---

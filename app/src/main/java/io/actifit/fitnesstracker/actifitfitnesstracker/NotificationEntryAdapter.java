@@ -36,6 +36,7 @@ public class NotificationEntryAdapter extends ArrayAdapter<NotificationModel> {
         this.activity = activity;
         SharedPreferences sharedPreferences = context.getSharedPreferences("actifitSets", context.MODE_PRIVATE);
         currentUser = sharedPreferences.getString("actifitUser", "");
+        PhishingAccounts.load(context); // refresh @hiveio's phishing list if it is due
     }
 
     @Override
@@ -61,7 +62,12 @@ public class NotificationEntryAdapter extends ArrayAdapter<NotificationModel> {
 
         entryDate.setText(Utils.getTimeDifference(notifEntry.date));
         actionTaker.setText(notifEntry.action_taker);
-        entryDetails.setText(notifEntry.details);
+        // from an account on @hiveio's phishing list: the details stay behind the warning
+        PhishingAccounts.bindRowText(entryDetails, notifEntry.action_taker, "", notifEntry.details,
+                notifEntry.phishingRevealed, v -> {
+                    notifEntry.phishingRevealed = !notifEntry.phishingRevealed;
+                    notifyDataSetChanged();
+                });
 
         // set proper image
         final String userImgUrl = getContext().getString(R.string.hive_image_host_url).replace("USERNAME",
@@ -85,6 +91,8 @@ public class NotificationEntryAdapter extends ArrayAdapter<NotificationModel> {
         actionTaker.setOnClickListener(view -> openUserAccount(notifEntry.action_taker));
 
         // associate proper action with button
+        // a listed sender's notification leads to their content: no way through to it from here
+        detailsButton.setVisibility(PhishingAccounts.isListed(notifEntry.action_taker) ? View.GONE : View.VISIBLE);
         detailsButton.setOnClickListener(arg0 -> {
 
             // mark as read

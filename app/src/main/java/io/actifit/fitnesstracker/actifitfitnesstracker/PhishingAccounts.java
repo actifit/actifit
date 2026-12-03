@@ -2,7 +2,24 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.style.StyleSpan;
+import android.text.style.UnderlineSpan;
 import android.os.SystemClock;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
@@ -22,15 +39,15 @@ import java.util.regex.Pattern;
  * accounts that @hiveio removes once they are secured again. Their posts and comments are shown
  * behind a warning (PostAdapter) and left out of feeds, as on actifit.io.
  *
- * The list comes from actifit.io's /api/phishing-accounts, which reads Hive at most every 10
- * minutes. The last good list is kept on the phone, so it applies from the first screen after a
+ * The list comes from the bot API's /phishingAccounts (actifit-bot #205), which reads Hive at most
+ * every few minutes. The last good list is kept on the phone, so it applies from the first screen after a
  * restart. Until a list is known, or when it cannot be read, nothing is flagged and content shows
  * as normal (fail open). The reply is data: only valid Hive account names are kept, and nothing
  * else from it is ever shown.
  */
 final class PhishingAccounts {
 
-    static final String URL = "https://actifit.io/api/phishing-accounts";
+    static final String PATH = "phishingAccounts"; // on the bot API, after Utils.apiUrl
     static final long TTL_MS = 10 * 60 * 1000L;
     static final long RETRY_MS = 60 * 1000L;
     static final int MAX_ACCOUNTS = 2000;
@@ -68,7 +85,7 @@ final class PhishingAccounts {
         if (failedAt != 0 && now - failedAt < RETRY_MS) return;
         if (loadedAt != 0 && now - loadedAt < TTL_MS) return;
         loading = true;
-        StringRequest req = new StringRequest(Request.Method.GET, URL,
+        StringRequest req = new StringRequest(Request.Method.GET, Utils.apiUrl(app) + PATH,
                 body -> done(app, body),
                 error -> done(app, null));
         req.setShouldCache(false);
@@ -223,6 +240,66 @@ final class PhishingAccounts {
                 .replaceAll("\\b(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();
+    }
+
+    /**
+     * A one-text row (a notification, a transfer memo): from a listed account, the warning takes
+     * the text's place and a tap shows the text as {@link #plainText}; from anyone else, the row
+     * gets back its own look and shows prefix + text. Safe on recycled rows.
+     */
+    static void bindRowText(TextView tv, String author, String prefix, String text, boolean revealed,
+                            View.OnClickListener onToggle) {
+        Object[] orig = (Object[]) tv.getTag(R.id.phishing_text);
+        if (orig == null) {
+            // the row's own look, put back when the view is recycled for someone else
+            orig = new Object[]{tv.getTextColors(), tv.getBackground(), new int[]{tv.getPaddingStart(),
+                    tv.getPaddingTop(), tv.getPaddingEnd(), tv.getPaddingBottom(), tv.getMaxLines()},
+                    tv.getEllipsize()};
+            tv.setTag(R.id.phishing_text, orig);
+        }
+        if (!isListed(author)) {
+            int[] p = (int[]) orig[2];
+            tv.setTextColor((ColorStateList) orig[0]);
+            tv.setBackground((Drawable) orig[1]);
+            tv.setPaddingRelative(p[0], p[1], p[2], p[3]);
+            if (p[4] > 0) tv.setMaxLines(p[4]); // -1: the cap was a height, never changed here
+            tv.setEllipsize((TextUtils.TruncateAt) orig[3]);
+            tv.setOnClickListener(null);
+            tv.setClickable(false);
+            ViewCompat.setAccessibilityDelegate(tv, null);
+            tv.setText(prefix + text);
+            return;
+        }
+        Context c = tv.getContext();
+        String action = c.getString(revealed ? R.string.phishing_hide_text : R.string.phishing_show_text);
+        SpannableStringBuilder sb = new SpannableStringBuilder(c.getString(R.string.phishing_hidden_notice, author));
+        if (revealed) sb.append("\n\n").append(plainText(text));
+        sb.append("\n\n");
+        int start = sb.length();
+        sb.append(action); // styled like a link so it reads as the thing to tap
+        sb.setSpan(new StyleSpan(Typeface.BOLD), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new UnderlineSpan(), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tv.setText(sb);
+        // rows may cap their text (notifications: 3 lines), which would cut the warning off
+        tv.setMaxLines(Integer.MAX_VALUE);
+        tv.setEllipsize(null);
+        int color = ContextCompat.getColor(c, R.color.phishingGuardText);
+        tv.setTextColor(color);
+        tv.setBackground(new RippleDrawable(ColorStateList.valueOf(color & 0x33FFFFFF),
+                ContextCompat.getDrawable(c, R.drawable.phishing_guard_bg), null));
+        int pad = Math.round(10 * c.getResources().getDisplayMetrics().density);
+        tv.setPaddingRelative(pad, pad, pad, pad);
+        tv.setOnClickListener(onToggle);
+        // TalkBack: a button that says what it does ("double-tap to Show text")
+        ViewCompat.setAccessibilityDelegate(tv, new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+                info.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                        AccessibilityNodeInfoCompat.ACTION_CLICK, action));
+            }
+        });
     }
 
     // tests only
