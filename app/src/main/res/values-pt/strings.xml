@@ -1083,6 +1083,9 @@
         <item quantity="many">%1$d por reclamar</item>
         <item quantity="other">%1$d por reclamar</item>
     </plurals>
+    <string name="phishing_hidden_notice">Oculto: a @hiveio indica @%1$s como uma conta que espalha links de phishing ou burla. A conta pode ter sido pirateada.</string>
+    <string name="phishing_show_text">Mostrar texto (links desativados)</string>
+    <string name="phishing_hide_text">Ocultar texto</string>
 </resources>
 
 

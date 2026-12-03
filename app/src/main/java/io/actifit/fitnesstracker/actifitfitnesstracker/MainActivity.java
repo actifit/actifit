@@ -728,6 +728,7 @@ public class MainActivity extends BaseActivity {
         rv.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(
                 this, androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false));
 
+        PhishingAccounts.load(this);
         HiveRequests hiveReq = new HiveRequests(this);
         new Thread(() -> {
             try {
@@ -740,7 +741,9 @@ public class MainActivity extends BaseActivity {
                 org.json.JSONArray result = hiveReq.getRankedPosts(params);
                 java.util.List<SingleHivePostModel> posts = new java.util.ArrayList<>();
                 for (int i = 0; i < result.length(); i++) {
-                    posts.add(new SingleHivePostModel(result.getJSONObject(i), this));
+                    SingleHivePostModel post = new SingleHivePostModel(result.getJSONObject(i), this);
+                    // authors on @hiveio's phishing list are left out of the feed
+                    if (!PhishingAccounts.isListed(post.author)) posts.add(post);
                 }
                 runOnUiThread(() -> {
                     rv.setAdapter(new CommunityFeedAdapter(this, posts));

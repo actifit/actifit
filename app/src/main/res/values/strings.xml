@@ -1196,4 +1196,8 @@
         <item quantity="one">%1$d to claim</item>
         <item quantity="other">%1$d to claim</item>
     </plurals>
+    <!-- posts by accounts on @hiveio's phishing list -->
+    <string name="phishing_hidden_notice">Hidden: @hiveio lists @%1$s as an account spreading phishing or scam links. The account may have been hacked.</string>
+    <string name="phishing_show_text">Show text (links disabled)</string>
+    <string name="phishing_hide_text">Hide text</string>
 </resources>

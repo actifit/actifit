@@ -1065,6 +1065,9 @@
     <plurals name="badges_to_claim">
         <item quantity="other">받을 배지 %1$d개</item>
     </plurals>
+    <string name="phishing_hidden_notice">숨김: @hiveio가 @%1$s 계정을 피싱 또는 사기 링크를 퍼뜨리는 계정으로 분류했습니다. 계정이 해킹되었을 수 있습니다.</string>
+    <string name="phishing_show_text">텍스트 보기 (링크 비활성화)</string>
+    <string name="phishing_hide_text">텍스트 숨기기</string>
 </resources>
 
 

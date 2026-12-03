@@ -1115,6 +1115,9 @@
         <item quantity="many">%1$d до отримання</item>
         <item quantity="other">%1$d до отримання</item>
     </plurals>
+    <string name="phishing_hidden_notice">Приховано: @hiveio позначає @%1$s як акаунт, що поширює фішингові або шахрайські посилання. Можливо, акаунт зламано.</string>
+    <string name="phishing_show_text">Показати текст (посилання вимкнено)</string>
+    <string name="phishing_hide_text">Приховати текст</string>
 </resources>
 
 

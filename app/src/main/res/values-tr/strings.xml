@@ -1079,5 +1079,8 @@
         <item quantity="one">Alınacak %1$d</item>
         <item quantity="other">Alınacak %1$d</item>
     </plurals>
+    <string name="phishing_hidden_notice">Gizlendi: @hiveio, @%1$s hesabını kimlik avı veya dolandırıcılık bağlantıları yayan hesaplar arasında listeliyor. Hesap ele geçirilmiş olabilir.</string>
+    <string name="phishing_show_text">Metni göster (bağlantılar devre dışı)</string>
+    <string name="phishing_hide_text">Metni gizle</string>
 </resources>
 

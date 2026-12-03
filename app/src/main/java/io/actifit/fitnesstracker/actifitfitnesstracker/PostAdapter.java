@@ -104,6 +104,8 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         // 5));
         // this.translator = new Translator(authKey);//, options);
         this.aiService = new AiService(ctx);
+        // refresh @hiveio's phishing list if it is due; rows bound before it arrives show as normal
+        PhishingAccounts.load(context);
 
     }
 
@@ -678,6 +680,10 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                 afitLogo.setVisibility(GONE);
             }
 
+            // last, so it overrides the body, images and buttons set up above
+            applyPhishingGuard(convertView, postEntry, title, body, progressBarBody, carouselContainer,
+                    expandButton, retractButton, translateBtn);
+
             ScaleAnimation scaler;
             scaler = new ScaleAnimation(1f, 0.8f, 1f, 0.8f, Animation.RELATIVE_TO_SELF, 0.5f,
                     Animation.RELATIVE_TO_SELF, 0.5f);
@@ -890,8 +896,51 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         }
     }
 
+    // Author on @hiveio's phishing list: the body, images, expand and translate give way to a
+    // warning, and the text is shown only on request, as plain text with its addresses broken.
+    private void applyPhishingGuard(View row, SingleHivePostModel postEntry, TextView title, TextView body,
+            View progressBarBody, View carouselContainer, View expandButton, View retractButton,
+            View translateBtn) {
+        View guard = row.findViewById(R.id.phishing_guard);
+        boolean flagged = PhishingAccounts.isListed(postEntry.author);
+        translateBtn.setVisibility(flagged ? GONE : VISIBLE);
+        if (!flagged) {
+            guard.setVisibility(GONE);
+            return;
+        }
+        guard.setVisibility(VISIBLE);
+        body.setVisibility(GONE);
+        progressBarBody.setVisibility(GONE);
+        carouselContainer.setVisibility(GONE);
+        expandButton.setVisibility(GONE);
+        retractButton.setVisibility(GONE);
+        title.setText(PhishingAccounts.defang(postEntry.title));
+
+        TextView notice = row.findViewById(R.id.phishing_notice);
+        TextView text = row.findViewById(R.id.phishing_text);
+        Button toggle = row.findViewById(R.id.phishing_toggle);
+        notice.setText(ctx.getString(R.string.phishing_hidden_notice, postEntry.author));
+        Runnable show = () -> {
+            boolean revealed = postEntry.phishingRevealed;
+            text.setText(revealed ? PhishingAccounts.defang(postEntry.body) : "");
+            text.setVisibility(revealed ? VISIBLE : GONE);
+            toggle.setText(revealed ? R.string.phishing_hide_text : R.string.phishing_show_text);
+        };
+        show.run();
+        toggle.setOnClickListener(v -> {
+            postEntry.phishingRevealed = !postEntry.phishingRevealed;
+            show.run();
+        });
+    }
+
     void renderContent(SingleHivePostModel postEntry, TextView body, RelativeLayout progressBarBody) {// , TextView
                                                                                                       // translationNotice){
+        if (PhishingAccounts.isListed(postEntry.author)) {
+            // the guard shows instead; never render this author's markdown, links or images
+            body.setVisibility(GONE);
+            progressBarBody.setVisibility(GONE);
+            return;
+        }
         String finalText = postEntry.shortBody;
         if (this.isComment || postEntry.isExpanded) {
             finalText = postEntry.body;

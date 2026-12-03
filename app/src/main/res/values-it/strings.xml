@@ -1084,5 +1084,8 @@
         <item quantity="many">%1$d da riscattare</item>
         <item quantity="other">%1$d da riscattare</item>
     </plurals>
+    <string name="phishing_hidden_notice">Nascosto: @hiveio segnala @%1$s come account che diffonde link di phishing o truffe. L\'account potrebbe essere stato violato.</string>
+    <string name="phishing_show_text">Mostra testo (link disattivati)</string>
+    <string name="phishing_hide_text">Nascondi testo</string>
 </resources>
 

@@ -1064,6 +1064,9 @@
     <plurals name="badges_to_claim">
         <item quantity="other">%1$d 个待领取</item>
     </plurals>
+    <string name="phishing_hidden_notice">已隐藏：@hiveio 将 @%1$s 列为传播钓鱼或诈骗链接的账户。该账户可能已被盗。</string>
+    <string name="phishing_show_text">显示文字（链接已禁用）</string>
+    <string name="phishing_hide_text">隐藏文字</string>
 </resources>
 
 

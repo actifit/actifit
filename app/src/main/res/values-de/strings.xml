@@ -1086,6 +1086,9 @@
         <item quantity="one">%1$d zum Abholen</item>
         <item quantity="other">%1$d zum Abholen</item>
     </plurals>
+    <string name="phishing_hidden_notice">Ausgeblendet: @hiveio führt @%1$s als Konto, das Phishing- oder Betrugslinks verbreitet. Das Konto wurde möglicherweise gehackt.</string>
+    <string name="phishing_show_text">Text anzeigen (Links deaktiviert)</string>
+    <string name="phishing_hide_text">Text ausblenden</string>
 </resources>
 
 

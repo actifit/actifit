@@ -1081,6 +1081,9 @@
       <item quantity="one">%1$d te claimen</item>
       <item quantity="other">%1$d te claimen</item>
   </plurals>
+    <string name="phishing_hidden_notice">Verborgen: @hiveio vermeldt @%1$s als een account dat phishing- of oplichtingslinks verspreidt. Het account is mogelijk gehackt.</string>
+    <string name="phishing_show_text">Tekst tonen (links uitgeschakeld)</string>
+    <string name="phishing_hide_text">Tekst verbergen</string>
 </resources>
 
 

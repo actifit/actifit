@@ -1063,6 +1063,9 @@
     <plurals name="badges_to_claim">
         <item quantity="other">%1$d láti gbà</item>
     </plurals>
+    <string name="phishing_hidden_notice">A ti fi pamọ́: @hiveio ka @%1$s sí àkọọ́lẹ̀ tí ń tan àwọn ìjápọ̀ jìbìtì tàbí ẹ̀tàn kálẹ̀. Ó ṣeé ṣe kí wọ́n ti jí àkọọ́lẹ̀ náà gbà.</string>
+    <string name="phishing_show_text">Fi ọ̀rọ̀ hàn (àwọn ìjápọ̀ kò ṣiṣẹ́)</string>
+    <string name="phishing_hide_text">Fi ọ̀rọ̀ pamọ́</string>
 </resources>
 
 
