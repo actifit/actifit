@@ -14,6 +14,7 @@ import org.json.JSONObject;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -36,6 +37,7 @@ final class PhishingAccounts {
     private static final int TIMEOUT_MS = 15000;
     private static final String PREFS = "phishingAccounts";
     private static final String PREF_LIST = "list";
+    static final int MAX_PLAIN = 10000; // characters of a flagged post the reveal looks at
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9.-]{1,14}[a-z0-9]$");
 
     private static volatile Set<String> accounts = Collections.emptySet();
@@ -116,18 +118,109 @@ final class PhishingAccounts {
         return name != null && NAME.matcher(name).matches();
     }
 
+    private static final Pattern ENTITY = Pattern.compile("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]{2,6});");
+
     /**
-     * A flagged post's text, shown only on request: no HTML, and web addresses broken (hxxps://,
-     * example[.]com) so they are neither links nor something to copy and open by mistake.
+     * A flagged post's text, shown only on request, as clean plain text: images dropped, HTML
+     * tags and markdown syntax removed, HTML entities decoded, then {@link #defang}ed.
+     *
+     * The author writes this text, so every pattern is bounded (no unbounded scan from each
+     * opener, no deep repetition) and the input is capped: it runs on the UI thread.
+     */
+    static String plainText(String body) {
+        if (body == null) return "";
+        String s = body.length() > MAX_PLAIN ? body.substring(0, MAX_PLAIN) + " …" : body;
+        s = s.replace("\r\n", "\n")
+                // an HTML link keeps its address: on a phishing warning, where it goes matters most
+                .replaceAll("(?i)<a\\b[^<>]{0,500}?\\bhref\\s*=\\s*[\"']?([^\"'\\s<>]{1,2000})[\"']?[^<>]{0,500}>([\\s\\S]{0,500}?)</a\\s*>", "$2 ($1)")
+                // stops at the next '<', so it stays linear (code with a '<' in it shows as text)
+                .replaceAll("(?i)<(script|style)\\b[^<>]*>[^<]{0,10000}</\\1\\s*>", " ")
+                // markdown images go entirely
+                .replaceAll("!\\[[^\\]\\n]{0,200}\\]\\(<?[^)\\s>]{0,500}>?(\\s+\"[^\"\\n]{0,500}\")?\\)", " ")
+                // markdown links: the visible text and the address (defanged below)
+                .replaceAll("\\[([^\\]\\n]{0,200})\\]\\(<?([^)\\s>]{1,500})>?(\\s+\"[^\"\\n]{0,500}\")?\\)", "$1 ($2)")
+                .replaceAll("\\[([^\\]\\n]{1,200})\\]\\[[^\\]\\n]{0,100}\\]", "$1")       // reference links
+                .replaceAll("(?m)^\\[//\\]:.*$", "")                                     // [//]: # comments
+                // bare image addresses go entirely (a link to an image keeps its text)
+                .replaceAll("(?i)https?://[^\\s<>()\\[\\]\"']{1,500}?\\.(jpe?g|png|gif|webp)(\\?[^\\s<>()\"']{0,500})?(?=[\\s)\\]<\"']|$)", " ")
+                .replaceAll("\\([ \\t]*\\)", "")
+                // block-level tags end a line; other tags go. Only real tags: an autolink
+                // (<https://x>) stays as an address, and text never loses words to a stray < or >
+                .replaceAll("(?i)<\\s*(br|/p|/div|/h[1-6]|/li|/blockquote|/tr|hr)\\b[^<>]*>", "\n")
+                .replaceAll("<(?![a-zA-Z][a-zA-Z0-9+.-]{0,20}:)[a-zA-Z/!][^<>]*>", " ");
+        // decoded last, so an encoded < or > is text from here on and nothing below strips it
+        s = decodeEntities(s)
+                .replaceAll("(?m)^[ \\t]*(?:>[ \\t]?){1,20}", "")                     // blockquotes
+                .replaceAll("(?m)^[ \\t]{0,3}#{1,6}[ \\t]+", "")                       // headings
+                .replaceAll("(?m)^(?=[ \\t]*([-*_=])(?:[ \\t]*\\1){2})[-*_= \\t]++$", "") // rules, setext
+                .replaceAll("(?m)^(?=[|: \\t]*+-)[|: \\t-]++$", "")                    // table separators
+                .replaceAll("(?m)^[ \\t]*(```|~~~).*$", "")                            // code fences
+                .replaceAll("\\*\\*(?=\\S)([^*\\n]{1,300}?)(?<=\\S)\\*\\*", "$1")        // bold
+                .replaceAll("(?<![\\w_])__(?=\\S)([^_\\n]{1,300}?)(?<=\\S)__(?![\\w_])", "$1")
+                .replaceAll("~~(?=\\S)([^~\\n]{1,300}?)(?<=\\S)~~", "$1")                // strike
+                .replaceAll("(?<![\\w*])\\*(?=\\S)([^*\\n]{1,300}?)(?<=\\S)\\*(?![\\w*])", "$1") // *italic*
+                .replaceAll("(?<![\\w_])_(?=\\S)([^_\\n]{1,300}?)(?<=\\S)_(?![\\w_])", "$1")     // _italic_, not snake_case
+                .replace("`", "")
+                .replaceAll("(?m)^[ \\t]+|(?<![ \\t])[ \\t]+$", "")
+                .replaceAll("\\n{3,}", "\n\n");
+        return defang(s);
+    }
+
+    /** &amp;amp; &amp;lt; &amp;#46; &amp;#x2F; and the like, so they read as text (and an encoded dot can't
+     *  hide an address from defang). Unknown names are left as they are. */
+    static String decodeEntities(String s) {
+        Matcher m = ENTITY.matcher(s);
+        StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            String e = m.group(1);
+            String rep = null;
+            try {
+                if (e.startsWith("#x") || e.startsWith("#X")) rep = codePoint(Integer.parseInt(e.substring(2), 16));
+                else if (e.startsWith("#")) rep = codePoint(Integer.parseInt(e.substring(1)));
+                else switch (e) {
+                    case "amp": rep = "&"; break;
+                    case "lt": rep = "<"; break;
+                    case "gt": rep = ">"; break;
+                    case "quot": rep = "\""; break;
+                    case "apos": rep = "'"; break;
+                    case "nbsp": rep = " "; break;
+                    default: break;
+                }
+            } catch (NumberFormatException ignored) {
+                // leave it as written
+            }
+            m.appendReplacement(out, Matcher.quoteReplacement(rep != null ? rep : m.group()));
+        }
+        m.appendTail(out);
+        return out.toString();
+    }
+
+    private static String codePoint(int cp) {
+        return Character.isValidCodePoint(cp) && cp != 0 ? new String(Character.toChars(cp)) : "";
+    }
+
+    /**
+     * Web addresses broken (hxxps://, example[.]com, 1[.]2[.]3[.]4) so they are neither links nor
+     * something to copy and open by mistake. Look-alikes are folded first (fullwidth Latin,
+     * invisible characters, other full stops between Latin letters), so they can't hide an address;
+     * other text (CJK punctuation, emoji and Persian joiners, superscripts) is left as written.
      */
     static String defang(String body) {
         if (body == null) return "";
-        return body
-                // a tag ends at its '>'; a lone '<' (I <3 Hive) stays, and ends nothing
-                .replaceAll("<[^<>]*>", " ")
+        StringBuilder sb = new StringBuilder(body.length());
+        for (int i = 0; i < body.length(); i++) {
+            char c = body.charAt(i);
+            sb.append(c >= '！' && c <= '～' ? (char) (c - 0xFEE0) : c); // fullwidth ASCII
+        }
+        return sb.toString()
+                .replaceAll("[\\u00AD\\u034F\\u115F\\u1160\\u180E\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u2800\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0]", "")
                 .replaceAll("(?i)(h)tt(ps?)://", "$1xx$2://")
-                // bare addresses too (hive-claim.net/airdrop, www.x.com): the dot before each part
-                .replaceAll("(?i)([a-z0-9-])\\.(?=[a-z]{2,24}\\b)", "$1[.]")
+                .replaceAll("(?<=[A-Za-z0-9-])[\\u3002\\uFF61\\uFE52\\u2024](?=[A-Za-z])", ".")
+                // bare addresses too (hive-claim.net/airdrop, www.x.com, сайт.рф): the dot before each
+                // part, unless the next part is CJK (a sentence, not a domain)
+                // (joiners and combining marks around the dot don't hide it)
+                .replaceAll("([\\p{L}\\p{N}-][\\p{M}\\u200C\\u200D\\u061C\\u17B4]{0,4})\\.(?=[\\p{M}\\u200C\\u200D\\u061C\\u17B4]{0,4}(?![\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF])\\p{L}{2,24}(?!\\p{L}))", "$1[.]")
+                .replaceAll("\\b(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();
     }
