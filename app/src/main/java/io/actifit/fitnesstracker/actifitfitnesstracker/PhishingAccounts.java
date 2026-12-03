@@ -216,16 +216,19 @@ final class PhishingAccounts {
         return Character.isValidCodePoint(cp) && cp != 0 ? new String(Character.toChars(cp)) : "";
     }
 
+    /** A run of combining marks and joiners, which can sit invisibly around a dot. */
+    private static final String MARKS = "[\\p{M}\\u200C\\u200D\\u061C\\u17B4]*+";
+    /** Kana, CJK ideographs and Hangul: a full stop next to these ends a sentence, not a domain part. */
+    private static final String CJK = "[\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]";
+    /** Not a letter or digit: used instead of \b, which is slow over long runs of marks. */
+    private static final String NO_ALNUM_BEFORE = "(?<![\\p{L}\\p{N}])", NO_ALNUM_AFTER = "(?![\\p{L}\\p{N}])";
+
     /**
      * Web addresses broken (hxxps://, example[.]com, 1[.]2[.]3[.]4) so they are neither links nor
      * something to copy and open by mistake. Look-alikes are folded first (fullwidth Latin,
-     * invisible characters, other full stops between Latin letters), so they can't hide an address;
-     * other text (CJK punctuation, emoji and Persian joiners, superscripts) is left as written.
+     * invisible characters, other full stops next to non-CJK letters), so they can't hide an
+     * address; other text (CJK punctuation, emoji and Persian joiners, superscripts) is left as written.
      */
-    /** A run of combining marks and joiners, which can sit invisibly around a dot. */
-    private static final String MARKS = "[\\p{M}\\u200C\\u200D\\u061C\\u17B4]*+";
-    private static final String IP_DOT = MARKS + "\\." + MARKS;
-
     static String defang(String body) {
         if (body == null) return "";
         StringBuilder sb = new StringBuilder(body.length());
@@ -234,15 +237,18 @@ final class PhishingAccounts {
             sb.append(c >= '！' && c <= '～' ? (char) (c - 0xFEE0) : c); // fullwidth ASCII
         }
         return sb.toString()
-                .replaceAll("[\\u00AD\\u034F\\u115F\\u1160\\u180B-\\u180F\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u2800\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0\\x{E0100}-\\x{E01EF}]", "")
+                .replaceAll("[\\u00AD\\u034F\\u115F\\u1160\\u180B-\\u180F\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u2800\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0\\x{1BCA0}-\\x{1BCA3}\\x{E0100}-\\x{E01EF}]", "")
                 .replaceAll("(?i)(h)tt(ps?)://", "$1xx$2://")
-                .replaceAll("(?<=[A-Za-z0-9-])[\\u3002\\uFF61\\uFE52\\u2024](?=[A-Za-z])", ".")
+                // browsers read these as a dot (сайт。рф); between CJK it's a sentence, left alone
+                .replaceAll("((?!" + CJK + ")[\\p{L}\\p{N}-]" + MARKS + ")[\\u3002\\uFF61\\uFE52\\u2024](?=" + MARKS + "(?!" + CJK + ")\\p{L})", "$1.")
                 // bare addresses too (hive-claim.net/airdrop, www.x.com, сайт.рф): the dot before each
                 // part, unless the next part is CJK (a sentence, not a domain). Any number of joiners
                 // and combining marks around the dot or inside the ending doesn't hide it (browsers
                 // drop them); the runs are possessive, so this stays linear.
-                .replaceAll("([\\p{L}\\p{N}-]" + MARKS + ")\\.(?=" + MARKS + "(?![\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF])\\p{L}(?:" + MARKS + "\\p{L}){1,23}(?!" + MARKS + "\\p{L}))", "$1[.]")
-                .replaceAll("\\b(\\d{1,3})" + IP_DOT + "(\\d{1,3})" + IP_DOT + "(\\d{1,3})" + IP_DOT + "(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
+                .replaceAll("([\\p{L}\\p{N}-]" + MARKS + ")\\.(?=" + MARKS + "(?!" + CJK + ")\\p{L}(?:" + MARKS + "\\p{L}){1,23}(?!" + MARKS + "\\p{L}))", "$1[.]")
+                // IPv4; marks stay with their digit (keycaps 1⃣)
+                .replaceAll(NO_ALNUM_BEFORE + "(\\d{1,3}" + MARKS + ")\\.(" + MARKS + "\\d{1,3}" + MARKS + ")\\.("
+                        + MARKS + "\\d{1,3}" + MARKS + ")\\.(" + MARKS + "\\d{1,3})" + NO_ALNUM_AFTER, "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();
     }

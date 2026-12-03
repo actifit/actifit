@@ -201,7 +201,7 @@ public class PhishingAccountsTest {
         // each of these took seconds to over a minute before the patterns were bounded
         String[] units = {"**x ", "~~x ", "__x ", "*a ", "_a ", "http://", "[", "![", "[a](x", "![a](x",
                 "<a href=x>", "<br ", ">", "* ", "- ", "&#", "`", "<script>", "<style>", "<script></",
-                "á", "á.", ".́a", "1́.", "<script ", "<style x="};
+                "á", "á.", ".́a", "<script ", "<style x="};
         for (String u : units) {
             StringBuilder sb = new StringBuilder();
             while (sb.length() < 70000) sb.append(u);
@@ -251,7 +251,15 @@ public class PhishingAccountsTest {
         assertTrue(PhishingAccounts.defang("evil.c‍om").contains("evil[.]c"));
         assertTrue(PhishingAccounts.defang("evil.ćom").contains("evil[.]c"));
         // and around an IP address's dots
-        assertEquals("1[.]2[.]3[.]4", PhishingAccounts.defang("1́.2.3‍.́4"));
+        assertEquals("1́[.]2[.]3‍[.]́4", PhishingAccounts.defang("1́.2.3‍.́4"));
+        assertEquals("1⃣[.]2⃣[.]3⃣[.]4⃣", PhishingAccounts.defang("1⃣.2⃣.3⃣.4⃣"));
+        // shorthand format controls, which browsers ignore
+        assertEquals("evil[.]com", PhishingAccounts.defang("evil𛲠.com"));
+        assertEquals("evil[.]com", PhishingAccounts.defang("evil.c𛲡om"));
+        // other full stops, next to any non-CJK letter
+        assertEquals("сайт[.]рф", PhishingAccounts.defang("сайт。рф"));
+        assertEquals("eviĺ[.]com", PhishingAccounts.defang("eviĺ。com"));
+        assertEquals("世界。abc", PhishingAccounts.defang("世界。abc"));
         // plain sentences are left alone
         assertEquals("Done. Next", PhishingAccounts.defang("Done. Next"));
         assertEquals("version 1.2 ok", PhishingAccounts.defang("version 1.2 ok"));
@@ -259,10 +267,11 @@ public class PhishingAccountsTest {
 
     @Test
     public void defangStaysFastOnMarkFloods() {
-        String[] units = {"á", "á.", ".́a", "a.‍b", "1́.", "a᠋"};
+        String[] units = {"á", "á.", ".́a", "a.‍b", "1́.", "a᠋", "́", "á。"};
         for (String u : units) {
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder("a");
             while (sb.length() < 20000) sb.append(u);
+            sb.append(".bc");
             long t0 = System.nanoTime();
             PhishingAccounts.defang(sb.toString());
             long ms = (System.nanoTime() - t0) / 1000000;
