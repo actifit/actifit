@@ -219,7 +219,8 @@ final class PhishingAccounts {
     /** A run of combining marks and joiners, which can sit invisibly around a dot. */
     private static final String MARKS = "[\\p{M}\\u200C\\u200D\\u061C\\u17B4]*+";
     /** Kana, CJK ideographs and Hangul: a full stop next to these ends a sentence, not a domain part. */
-    private static final String CJK = "[\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]";
+    private static final String CJK = "[\\u3005-\\u3007\\u3040-\\u30FF\\u3130-\\u318F\\u3400-\\u4DBF\\u4E00-\\u9FFF"
+            + "\\uAC00-\\uD7AF\\uF900-\\uFAFF\\uFF66-\\uFFDC\\x{20000}-\\x{3FFFF}]";
     /** Not a letter or digit: used instead of \b, which is slow over long runs of marks. */
     private static final String NO_ALNUM_BEFORE = "(?<![\\p{L}\\p{N}])", NO_ALNUM_AFTER = "(?![\\p{L}\\p{N}])";
 

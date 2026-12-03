@@ -246,10 +246,10 @@ public class PhishingAccountsTest {
         assertEquals("evil[.]com", PhishingAccounts.defang("evil." + five + "com"));
         assertEquals("evil[.]com", PhishingAccounts.defang("evil󠄀󠄁󠄂.com")); // VS17+
         String marks = "́́́́́́";
-        assertTrue(PhishingAccounts.defang("evil" + marks + "." + marks + "com").contains("[.]"));
+        assertEquals("evil" + marks + "[.]" + marks + "com", PhishingAccounts.defang("evil" + marks + "." + marks + "com"));
         // a joiner or mark inside the ending
-        assertTrue(PhishingAccounts.defang("evil.c‍om").contains("evil[.]c"));
-        assertTrue(PhishingAccounts.defang("evil.ćom").contains("evil[.]c"));
+        assertEquals("evil[.]c\u200Dom", PhishingAccounts.defang("evil.c\u200Dom"));
+        assertEquals("evil[.]c\u0301om", PhishingAccounts.defang("evil.c\u0301om"));
         // and around an IP address's dots
         assertEquals("1́[.]2[.]3‍[.]́4", PhishingAccounts.defang("1́.2.3‍.́4"));
         assertEquals("1⃣[.]2⃣[.]3⃣[.]4⃣", PhishingAccounts.defang("1⃣.2⃣.3⃣.4⃣"));
@@ -260,6 +260,9 @@ public class PhishingAccountsTest {
         assertEquals("сайт[.]рф", PhishingAccounts.defang("сайт。рф"));
         assertEquals("eviĺ[.]com", PhishingAccounts.defang("eviĺ。com"));
         assertEquals("世界。abc", PhishingAccounts.defang("世界。abc"));
+        assertEquals("\uFF83\uFF7D\uFF84\uFF61\uFF83\uFF7D\uFF84", PhishingAccounts.defang("\uFF83\uFF7D\uFF84\uFF61\uFF83\uFF7D\uFF84"));
+        assertEquals("\u6642\u3005\u3002OK \u3131\u3131\u3002ab", PhishingAccounts.defang("\u6642\u3005\u3002OK \u3131\u3131\u3002ab"));
+        assertEquals("\ud840\udc0b\u3002abc", PhishingAccounts.defang("\ud840\udc0b\u3002abc")); // CJK Ext-B
         // plain sentences are left alone
         assertEquals("Done. Next", PhishingAccounts.defang("Done. Next"));
         assertEquals("version 1.2 ok", PhishingAccounts.defang("version 1.2 ok"));
