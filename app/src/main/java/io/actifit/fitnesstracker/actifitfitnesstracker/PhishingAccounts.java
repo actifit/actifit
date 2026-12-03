@@ -133,7 +133,8 @@ final class PhishingAccounts {
         s = s.replace("\r\n", "\n")
                 // an HTML link keeps its address: on a phishing warning, where it goes matters most
                 .replaceAll("(?i)<a\\b[^<>]{0,500}?\\bhref\\s*=\\s*[\"']?([^\"'\\s<>]{1,2000})[\"']?[^<>]{0,500}>([\\s\\S]{0,500}?)</a\\s*>", "$2 ($1)")
-                .replaceAll("(?i)<(script|style)\\b[^<>]*>[\\s\\S]{0,10000}?</\\1\\s*>", " ")
+                // stops at the next '<', so it stays linear (code with a '<' in it shows as text)
+                .replaceAll("(?i)<(script|style)\\b[^<>]*>[^<]{0,10000}</\\1\\s*>", " ")
                 // markdown images go entirely
                 .replaceAll("!\\[[^\\]\\n]{0,200}\\]\\(<?[^)\\s>]{0,500}>?(\\s+\"[^\"\\n]{0,500}\")?\\)", " ")
                 // markdown links: the visible text and the address (defanged below)
@@ -217,7 +218,8 @@ final class PhishingAccounts {
                 .replaceAll("(?<=[A-Za-z0-9-])[\\u3002\\uFF61\\uFE52\\u2024](?=[A-Za-z])", ".")
                 // bare addresses too (hive-claim.net/airdrop, www.x.com, сайт.рф): the dot before each
                 // part, unless the next part is CJK (a sentence, not a domain)
-                .replaceAll("([\\p{L}\\p{N}-])\\.(?=(?![\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF])\\p{L}{2,24}(?!\\p{L}))", "$1[.]")
+                // (joiners and combining marks around the dot don't hide it)
+                .replaceAll("([\\p{L}\\p{N}-][\\p{M}\\u200C\\u200D\\u061C\\u17B4]{0,4})\\.(?=[\\p{M}\\u200C\\u200D\\u061C\\u17B4]{0,4}(?![\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF])\\p{L}{2,24}(?!\\p{L}))", "$1[.]")
                 .replaceAll("\\b(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();

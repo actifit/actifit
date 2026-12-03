@@ -200,7 +200,7 @@ public class PhishingAccountsTest {
     public void plainTextStaysFastOnHostileInput() {
         // each of these took seconds to over a minute before the patterns were bounded
         String[] units = {"**x ", "~~x ", "__x ", "*a ", "_a ", "http://", "[", "![", "[a](x", "![a](x",
-                "<a href=x>", "<br ", ">", "* ", "- ", "&#", "`"};
+                "<a href=x>", "<br ", ">", "* ", "- ", "&#", "`", "<script>", "<style>", "<script></"};
         for (String u : units) {
             StringBuilder sb = new StringBuilder();
             while (sb.length() < 70000) sb.append(u);
@@ -246,6 +246,8 @@ public class PhishingAccountsTest {
     public void defangStripsOtherInvisibleCharacters() {
         assertTrue(PhishingAccounts.defang("ht͏tps://evil️.com").contains("hxxps://evil[.]com"));
         assertTrue(PhishingAccounts.defang("evil⠀.com").contains("evil[.]com"));
+        assertTrue(PhishingAccounts.defang("evil‌.‍com").contains("[.]"));
+        assertTrue(PhishingAccounts.defang("eviĺ.com").contains("[.]"));
     }
 
     @Test
