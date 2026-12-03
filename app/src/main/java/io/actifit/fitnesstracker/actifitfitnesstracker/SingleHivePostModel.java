@@ -53,6 +53,7 @@ public class SingleHivePostModel implements Comparable<SingleHivePostModel>{
     public Boolean commentsExpanded = false;
     public Boolean isTranslated = false;
     public Boolean isExpanded = false; // default view not expanded, so display shortBody content i/o body
+    public boolean phishingRevealed = false; // author on @hiveio's phishing list: user tapped "Show text"
     public Context ctx;
 
     public ArrayList<String> imagesList = new ArrayList<>();

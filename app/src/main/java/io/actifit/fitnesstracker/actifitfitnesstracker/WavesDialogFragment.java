@@ -636,6 +636,8 @@ public class WavesDialogFragment extends DialogFragment {
                     }
                 }
 
+                // the shorts feed: authors on @hiveio's phishing list are left out
+                comments.removeIf(c -> PhishingAccounts.isListed(c.author));
                 Collections.sort(comments);
                 Collections.reverse(comments);
 

@@ -104,6 +104,8 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         // 5));
         // this.translator = new Translator(authKey);//, options);
         this.aiService = new AiService(ctx);
+        // refresh @hiveio's phishing list if it is due; rows bound before it arrives show as normal
+        PhishingAccounts.load(context);
 
     }
 
@@ -384,6 +386,11 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                     .makeText(ctx, ctx.getString(R.string.afit_payout_details), Toast.LENGTH_SHORT).show());
 
             expandButton.setOnClickListener(view -> {
+                // the phishing list arrived after this row was drawn: redraw it with the warning
+                if (PhishingAccounts.isListed(postEntry.author)) {
+                    notifyDataSetChanged();
+                    return;
+                }
                 if (expandButton.getVisibility() == VISIBLE) {
                     expandPost(expandButton, retractButton, carouselContainer, postEntry,
                             body, progressBarBody);
@@ -397,6 +404,10 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                     carouselContainer, postEntry, body, progressBarBody));
 
             translateBtn.setOnClickListener((View v) -> {
+                if (PhishingAccounts.isListed(postEntry.author)) {
+                    notifyDataSetChanged(); // as for expand above
+                    return;
+                }
                 handleTranslation(postEntry, body, progressBarBody, activity);// , translationNotice);
 
             });
@@ -708,6 +719,9 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         } catch (Exception exp) {
             exp.printStackTrace();
         }
+        // after the try, so it still runs when binding failed part-way: it overrides the body,
+        // images and buttons set up above
+        if (convertView != null && position < getCount()) applyPhishingGuard(convertView, getItem(position));
         // Return the completed view to render on screen
         return convertView;
     }
@@ -890,8 +904,49 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         }
     }
 
+    // Author on @hiveio's phishing list: the body, images, expand and translate give way to a
+    // warning, and the text is shown only on request, as plain text with its addresses broken.
+    private void applyPhishingGuard(View row, SingleHivePostModel postEntry) {
+        View guard = row.findViewById(R.id.phishing_guard);
+        boolean flagged = postEntry != null && PhishingAccounts.isListed(postEntry.author);
+        row.findViewById(R.id.translate).setVisibility(flagged ? GONE : VISIBLE);
+        if (!flagged) {
+            guard.setVisibility(GONE);
+            return;
+        }
+        guard.setVisibility(VISIBLE);
+        // activity type comes from the post's own metadata, so it could carry a scam address too
+        for (int id : new int[]{R.id.body, R.id.progressBarBody, R.id.image_carousel_container,
+                R.id.expand_button, R.id.retract_button, R.id.activity_type_container}) {
+            row.findViewById(id).setVisibility(GONE);
+        }
+        ((TextView) row.findViewById(R.id.title)).setText(PhishingAccounts.defang(postEntry.title));
+
+        TextView notice = row.findViewById(R.id.phishing_notice);
+        TextView text = row.findViewById(R.id.phishing_text);
+        Button toggle = row.findViewById(R.id.phishing_toggle);
+        notice.setText(ctx.getString(R.string.phishing_hidden_notice, postEntry.author));
+        Runnable show = () -> {
+            boolean revealed = postEntry.phishingRevealed;
+            text.setText(revealed ? PhishingAccounts.defang(postEntry.body) : "");
+            text.setVisibility(revealed ? VISIBLE : GONE);
+            toggle.setText(revealed ? R.string.phishing_hide_text : R.string.phishing_show_text);
+        };
+        show.run();
+        toggle.setOnClickListener(v -> {
+            postEntry.phishingRevealed = !postEntry.phishingRevealed;
+            show.run();
+        });
+    }
+
     void renderContent(SingleHivePostModel postEntry, TextView body, RelativeLayout progressBarBody) {// , TextView
                                                                                                       // translationNotice){
+        if (PhishingAccounts.isListed(postEntry.author)) {
+            // the guard shows instead; never render this author's markdown, links or images
+            body.setVisibility(GONE);
+            progressBarBody.setVisibility(GONE);
+            return;
+        }
         String finalText = postEntry.shortBody;
         if (this.isComment || postEntry.isExpanded) {
             finalText = postEntry.body;

@@ -269,7 +269,9 @@ public class SocialActivity extends BaseActivity {
                     //JSONObject jsonObject = new JSONObject()
 
                     SingleHivePostModel postEntry = new SingleHivePostModel((result.getJSONObject(i)), getApplicationContext());
-                    lastPost = postEntry;
+                    lastPost = postEntry; // still the pagination cursor when left out below
+                    // authors on @hiveio's phishing list are left out of the feed
+                    if (PhishingAccounts.isListed(postEntry.author)) continue;
                     posts.add(postEntry);
                     //grab post AFIT rewards
 

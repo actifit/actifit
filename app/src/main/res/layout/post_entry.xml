@@ -306,6 +306,48 @@
                 android:lineSpacingMultiplier="1.3"
                 android:visibility="gone"
                 />
+            <!-- posts by accounts on @hiveio's phishing list: a warning in place of the body -->
+            <LinearLayout
+                android:id="@+id/phishing_guard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/phishing_guard_bg"
+                android:visibility="gone">
+                <TextView
+                    android:id="@+id/phishing_notice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/phishingGuardText"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/phishing_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:autoLink="none"
+                    android:linksClickable="false"
+                    android:textColor="@color/phishingGuardText"
+                    android:visibility="gone" />
+                <Button
+                    android:id="@+id/phishing_toggle"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:paddingLeft="0dp"
+                    android:paddingRight="0dp"
+                    android:textAllCaps="false"
+                    android:textColor="@color/phishingGuardText" />
+            </LinearLayout>
             <TextView
                 android:id="@+id/translatedBody"
                 android:visibility="gone"

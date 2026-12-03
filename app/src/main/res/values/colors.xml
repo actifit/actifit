@@ -73,4 +73,8 @@
     <color name="arena_safety_bg">#FFF4D6</color>
     <!-- check-in banner text on md_theme_success; dark in both themes (white was 2.2:1 light, 1.4:1 dark) -->
     <color name="arena_banner_text">#1B1B1B</color>
+    <!-- warning box over posts by accounts on @hiveio's phishing list (same amber as actifit.io) -->
+    <color name="phishingGuardBg">#FFF8E1</color>
+    <color name="phishingGuardBorder">#B38600</color>
+    <color name="phishingGuardText">#5C4400</color>
 </resources>

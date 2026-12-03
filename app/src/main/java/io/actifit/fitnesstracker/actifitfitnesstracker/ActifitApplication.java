@@ -28,6 +28,8 @@ public class ActifitApplication extends Application {
             }
         }, "db-warmup").start();
         instance = this;
+        // fetch @hiveio's phishing list early, so the first feed can already leave those authors out
+        PhishingAccounts.load(this);
         // keep the home-screen steps widget in step with syncs, tracking mode, goal and login
         WidgetUpdater.watchAppPrefs(this);
         SharedPreferences sharedPreferences = getSharedPreferences("actifitSets", Context.MODE_PRIVATE);

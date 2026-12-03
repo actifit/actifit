@@ -1083,6 +1083,9 @@
         <item quantity="one">क्लेम के लिए %1$d</item>
         <item quantity="other">क्लेम के लिए %1$d</item>
     </plurals>
+    <string name="phishing_hidden_notice">छिपाया गया: @hiveio ने @%1$s को फ़िशिंग या धोखाधड़ी वाले लिंक फैलाने वाले खातों में रखा है। हो सकता है यह खाता हैक हुआ हो।</string>
+    <string name="phishing_show_text">टेक्स्ट दिखाएँ (लिंक बंद)</string>
+    <string name="phishing_hide_text">टेक्स्ट छिपाएँ</string>
 </resources>
 
 

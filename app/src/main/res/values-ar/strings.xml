@@ -1125,6 +1125,9 @@
         <item quantity="many">%1$d شارة للاستلام</item>
         <item quantity="other">%1$d شارة للاستلام</item>
     </plurals>
+    <string name="phishing_hidden_notice">مخفي: يدرج ‎@hiveio الحساب ‎@%1$s ضمن الحسابات التي تنشر روابط تصيد أو احتيال. ربما تم اختراق الحساب.</string>
+    <string name="phishing_show_text">عرض النص (الروابط معطلة)</string>
+    <string name="phishing_hide_text">إخفاء النص</string>
 </resources>
 
 
