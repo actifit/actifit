@@ -214,6 +214,41 @@ public class PhishingAccountsTest {
     }
 
     @Test
+    public void plainTextLongRunOfSpacesIsFast() {
+        StringBuilder sb = new StringBuilder("a");
+        for (int i = 0; i < 9998; i++) sb.append(' ');
+        long t0 = System.nanoTime();
+        assertEquals("a b", PhishingAccounts.plainText(sb.append('b').toString()));
+        assertTrue((System.nanoTime() - t0) / 1000000 < 500);
+    }
+
+    @Test
+    public void plainTextHtmlLinkWithTagsInsideKeepsItsAddress() {
+        assertEquals("claim here (hxxps://phish[.]example/x)",
+                PhishingAccounts.plainText("<a href=\"https://phish.example/x\"><b>claim</b> here</a>"));
+        // the usual phishing banner: an image that is a link
+        assertEquals("(hxxps://phish[.]example/y)",
+                PhishingAccounts.plainText("<a href=\"https://phish.example/y\"><img src=\"https://cdn.example/b.png\"></a>"));
+    }
+
+    @Test
+    public void plainTextDropsScriptAndStyleContents() {
+        assertEquals("a b", PhishingAccounts.plainText("a <script>alert(1)</script> <style>p{x:y}</style> b"));
+    }
+
+    @Test
+    public void defangLeavesOtherScriptsAlone() {
+        assertEquals("你好。世界. これは。テスト", PhishingAccounts.defang("你好。世界. これは。テスト"));
+        assertEquals("x² ½ ™ 👨‍👩‍👧 می‌خواهم", PhishingAccounts.defang("x² ½ ™ 👨‍👩‍👧 می‌خواهم"));
+    }
+
+    @Test
+    public void defangStripsOtherInvisibleCharacters() {
+        assertTrue(PhishingAccounts.defang("ht͏tps://evil️.com").contains("hxxps://evil[.]com"));
+        assertTrue(PhishingAccounts.defang("evil⠀.com").contains("evil[.]com"));
+    }
+
+    @Test
     public void defangCatchesLookAlikes() {
         assertTrue(PhishingAccounts.defang("ｈｔｔｐｓ：／／evil．com").contains("hxxps://evil[.]com"));
         assertTrue(PhishingAccounts.defang("ht​tps://evil­.com").contains("hxxps://evil[.]com"));

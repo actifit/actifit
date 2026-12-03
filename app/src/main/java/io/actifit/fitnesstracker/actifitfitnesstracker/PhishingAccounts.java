@@ -14,7 +14,6 @@ import org.json.JSONObject;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
-import java.text.Normalizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -133,7 +132,8 @@ final class PhishingAccounts {
         String s = body.length() > MAX_PLAIN ? body.substring(0, MAX_PLAIN) + " …" : body;
         s = s.replace("\r\n", "\n")
                 // an HTML link keeps its address: on a phishing warning, where it goes matters most
-                .replaceAll("(?i)<a\\b[^<>]{0,500}?\\bhref\\s*=\\s*[\"']?([^\"'\\s<>]{1,2000})[\"']?[^<>]{0,500}>([^<]{0,500})</a\\s*>", "$2 ($1)")
+                .replaceAll("(?i)<a\\b[^<>]{0,500}?\\bhref\\s*=\\s*[\"']?([^\"'\\s<>]{1,2000})[\"']?[^<>]{0,500}>([\\s\\S]{0,500}?)</a\\s*>", "$2 ($1)")
+                .replaceAll("(?i)<(script|style)\\b[^<>]*>[\\s\\S]{0,10000}?</\\1\\s*>", " ")
                 // markdown images go entirely
                 .replaceAll("!\\[[^\\]\\n]{0,200}\\]\\(<?[^)\\s>]{0,500}>?(\\s+\"[^\"\\n]{0,500}\")?\\)", " ")
                 // markdown links: the visible text and the address (defanged below)
@@ -160,7 +160,7 @@ final class PhishingAccounts {
                 .replaceAll("(?<![\\w*])\\*(?=\\S)([^*\\n]{1,300}?)(?<=\\S)\\*(?![\\w*])", "$1") // *italic*
                 .replaceAll("(?<![\\w_])_(?=\\S)([^_\\n]{1,300}?)(?<=\\S)_(?![\\w_])", "$1")     // _italic_, not snake_case
                 .replace("`", "")
-                .replaceAll("(?m)^[ \\t]+|[ \\t]+$", "")
+                .replaceAll("(?m)^[ \\t]+|(?<![ \\t])[ \\t]+$", "")
                 .replaceAll("\\n{3,}", "\n\n");
         return defang(s);
     }
@@ -200,17 +200,24 @@ final class PhishingAccounts {
 
     /**
      * Web addresses broken (hxxps://, example[.]com, 1[.]2[.]3[.]4) so they are neither links nor
-     * something to copy and open by mistake. Look-alike characters are folded first (fullwidth
-     * letters, invisible zero-width characters, other full stops), so they can't hide an address.
+     * something to copy and open by mistake. Look-alikes are folded first (fullwidth Latin,
+     * invisible characters, other full stops between Latin letters), so they can't hide an address;
+     * other text (CJK punctuation, emoji and Persian joiners, superscripts) is left as written.
      */
     static String defang(String body) {
         if (body == null) return "";
-        return Normalizer.normalize(body, Normalizer.Form.NFKC)
-                .replaceAll("\\p{Cf}", "")
+        StringBuilder sb = new StringBuilder(body.length());
+        for (int i = 0; i < body.length(); i++) {
+            char c = body.charAt(i);
+            sb.append(c >= '！' && c <= '～' ? (char) (c - 0xFEE0) : c); // fullwidth ASCII
+        }
+        return sb.toString()
+                .replaceAll("[\\u00AD\\u034F\\u115F\\u1160\\u180E\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u2800\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0]", "")
                 .replaceAll("(?i)(h)tt(ps?)://", "$1xx$2://")
-                .replaceAll("(?<=[\\p{L}\\p{N}-])[\\u3002\\uFF61](?=\\p{L})", ".")
-                // bare addresses too (hive-claim.net/airdrop, www.x.com, сайт.рф): the dot before each part
-                .replaceAll("([\\p{L}\\p{N}-])\\.(?=\\p{L}{2,24}(?!\\p{L}))", "$1[.]")
+                .replaceAll("(?<=[A-Za-z0-9-])[\\u3002\\uFF61\\uFE52\\u2024](?=[A-Za-z])", ".")
+                // bare addresses too (hive-claim.net/airdrop, www.x.com, сайт.рф): the dot before each
+                // part, unless the next part is CJK (a sentence, not a domain)
+                .replaceAll("([\\p{L}\\p{N}-])\\.(?=(?![\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF])\\p{L}{2,24}(?!\\p{L}))", "$1[.]")
                 .replaceAll("\\b(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();
