@@ -721,7 +721,7 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         }
         // after the try, so it still runs when binding failed part-way: it overrides the body,
         // images and buttons set up above
-        if (convertView != null) applyPhishingGuard(convertView, getItem(position));
+        if (convertView != null && position < getCount()) applyPhishingGuard(convertView, getItem(position));
         // Return the completed view to render on screen
         return convertView;
     }
