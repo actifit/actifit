@@ -222,6 +222,10 @@ final class PhishingAccounts {
      * invisible characters, other full stops between Latin letters), so they can't hide an address;
      * other text (CJK punctuation, emoji and Persian joiners, superscripts) is left as written.
      */
+    /** A run of combining marks and joiners, which can sit invisibly around a dot. */
+    private static final String MARKS = "[\\p{M}\\u200C\\u200D\\u061C\\u17B4]*+";
+    private static final String IP_DOT = MARKS + "\\." + MARKS;
+
     static String defang(String body) {
         if (body == null) return "";
         StringBuilder sb = new StringBuilder(body.length());
@@ -230,14 +234,15 @@ final class PhishingAccounts {
             sb.append(c >= '！' && c <= '～' ? (char) (c - 0xFEE0) : c); // fullwidth ASCII
         }
         return sb.toString()
-                .replaceAll("[\\u00AD\\u034F\\u115F\\u1160\\u180E\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u2800\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0]", "")
+                .replaceAll("[\\u00AD\\u034F\\u115F\\u1160\\u180B-\\u180F\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u2800\\u3164\\uFE00-\\uFE0F\\uFEFF\\uFFA0\\x{E0100}-\\x{E01EF}]", "")
                 .replaceAll("(?i)(h)tt(ps?)://", "$1xx$2://")
                 .replaceAll("(?<=[A-Za-z0-9-])[\\u3002\\uFF61\\uFE52\\u2024](?=[A-Za-z])", ".")
                 // bare addresses too (hive-claim.net/airdrop, www.x.com, сайт.рф): the dot before each
-                // part, unless the next part is CJK (a sentence, not a domain)
-                // (joiners and combining marks around the dot don't hide it)
-                .replaceAll("([\\p{L}\\p{N}-][\\p{M}\\u200C\\u200D\\u061C\\u17B4]{0,4})\\.(?=[\\p{M}\\u200C\\u200D\\u061C\\u17B4]{0,4}(?![\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF])\\p{L}{2,24}(?!\\p{L}))", "$1[.]")
-                .replaceAll("\\b(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
+                // part, unless the next part is CJK (a sentence, not a domain). Any number of joiners
+                // and combining marks around the dot or inside the ending doesn't hide it (browsers
+                // drop them); the runs are possessive, so this stays linear.
+                .replaceAll("([\\p{L}\\p{N}-]" + MARKS + ")\\.(?=" + MARKS + "(?![\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uAC00-\\uD7AF])\\p{L}(?:" + MARKS + "\\p{L}){1,23}(?!" + MARKS + "\\p{L}))", "$1[.]")
+                .replaceAll("\\b(\\d{1,3})" + IP_DOT + "(\\d{1,3})" + IP_DOT + "(\\d{1,3})" + IP_DOT + "(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();
     }

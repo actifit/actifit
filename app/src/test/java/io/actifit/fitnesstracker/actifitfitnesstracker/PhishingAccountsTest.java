@@ -200,7 +200,8 @@ public class PhishingAccountsTest {
     public void plainTextStaysFastOnHostileInput() {
         // each of these took seconds to over a minute before the patterns were bounded
         String[] units = {"**x ", "~~x ", "__x ", "*a ", "_a ", "http://", "[", "![", "[a](x", "![a](x",
-                "<a href=x>", "<br ", ">", "* ", "- ", "&#", "`", "<script>", "<style>", "<script></"};
+                "<a href=x>", "<br ", ">", "* ", "- ", "&#", "`", "<script>", "<style>", "<script></",
+                "á", "á.", ".́a", "1́.", "<script ", "<style x="};
         for (String u : units) {
             StringBuilder sb = new StringBuilder();
             while (sb.length() < 70000) sb.append(u);
@@ -234,6 +235,39 @@ public class PhishingAccountsTest {
     @Test
     public void plainTextDropsScriptAndStyleContents() {
         assertEquals("a b", PhishingAccounts.plainText("a <script>alert(1)</script> <style>p{x:y}</style> b"));
+        assertEquals("a b", PhishingAccounts.plainText("a <SCRIPT type=\"x\">bad()</script > b"));
+        assertEquals("a b", PhishingAccounts.plainText("a <style media=\"x\">p>q{c:d}</STYLE> b"));
+    }
+
+    @Test
+    public void defangSeesThroughAnyNumberOfMarksAroundTheDot() {
+        String five = "᠋᠋᠋᠋᠋";
+        assertEquals("evil[.]com", PhishingAccounts.defang("evil" + five + ".com"));
+        assertEquals("evil[.]com", PhishingAccounts.defang("evil." + five + "com"));
+        assertEquals("evil[.]com", PhishingAccounts.defang("evil󠄀󠄁󠄂.com")); // VS17+
+        String marks = "́́́́́́";
+        assertTrue(PhishingAccounts.defang("evil" + marks + "." + marks + "com").contains("[.]"));
+        // a joiner or mark inside the ending
+        assertTrue(PhishingAccounts.defang("evil.c‍om").contains("evil[.]c"));
+        assertTrue(PhishingAccounts.defang("evil.ćom").contains("evil[.]c"));
+        // and around an IP address's dots
+        assertEquals("1[.]2[.]3[.]4", PhishingAccounts.defang("1́.2.3‍.́4"));
+        // plain sentences are left alone
+        assertEquals("Done. Next", PhishingAccounts.defang("Done. Next"));
+        assertEquals("version 1.2 ok", PhishingAccounts.defang("version 1.2 ok"));
+    }
+
+    @Test
+    public void defangStaysFastOnMarkFloods() {
+        String[] units = {"á", "á.", ".́a", "a.‍b", "1́.", "a᠋"};
+        for (String u : units) {
+            StringBuilder sb = new StringBuilder();
+            while (sb.length() < 20000) sb.append(u);
+            long t0 = System.nanoTime();
+            PhishingAccounts.defang(sb.toString());
+            long ms = (System.nanoTime() - t0) / 1000000;
+            assertTrue(u + " took " + ms + " ms", ms < 1500);
+        }
     }
 
     @Test
