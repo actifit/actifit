@@ -75,6 +75,6 @@
     <color name="arena_banner_text">#1B1B1B</color>
     <!-- warning box over posts by accounts on @hiveio's phishing list (same amber as actifit.io) -->
     <color name="phishingGuardBg">#FFF8E1</color>
-    <color name="phishingGuardBorder">#E0A800</color>
+    <color name="phishingGuardBorder">#B38600</color>
     <color name="phishingGuardText">#5C4400</color>
 </resources>

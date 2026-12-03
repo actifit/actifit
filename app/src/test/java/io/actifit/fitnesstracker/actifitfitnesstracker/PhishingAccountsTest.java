@@ -93,6 +93,19 @@ public class PhishingAccountsTest {
     }
 
     @Test
+    public void aLoneLessThanDoesNotSwallowTheRest() {
+        assertEquals("I <3 Hive and the rest stays", PhishingAccounts.defang("I <3 Hive and the rest stays"));
+    }
+
+    @Test
+    public void nameLengthLimits() {
+        assertTrue(PhishingAccounts.isValidName("abc"));
+        assertTrue(PhishingAccounts.isValidName("abcdefghijklmnop")); // 16
+        assertFalse(PhishingAccounts.isValidName("abcdefghijklmnopq")); // 17
+        assertFalse(PhishingAccounts.isValidName("ab"));
+    }
+
+    @Test
     public void defangHandlesNull() {
         assertEquals("", PhishingAccounts.defang(null));
     }

@@ -386,6 +386,11 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                     .makeText(ctx, ctx.getString(R.string.afit_payout_details), Toast.LENGTH_SHORT).show());
 
             expandButton.setOnClickListener(view -> {
+                // the phishing list arrived after this row was drawn: redraw it with the warning
+                if (PhishingAccounts.isListed(postEntry.author)) {
+                    notifyDataSetChanged();
+                    return;
+                }
                 if (expandButton.getVisibility() == VISIBLE) {
                     expandPost(expandButton, retractButton, carouselContainer, postEntry,
                             body, progressBarBody);
@@ -399,6 +404,10 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                     carouselContainer, postEntry, body, progressBarBody));
 
             translateBtn.setOnClickListener((View v) -> {
+                if (PhishingAccounts.isListed(postEntry.author)) {
+                    notifyDataSetChanged(); // as for expand above
+                    return;
+                }
                 handleTranslation(postEntry, body, progressBarBody, activity);// , translationNotice);
 
             });
@@ -680,10 +689,6 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                 afitLogo.setVisibility(GONE);
             }
 
-            // last, so it overrides the body, images and buttons set up above
-            applyPhishingGuard(convertView, postEntry, title, body, progressBarBody, carouselContainer,
-                    expandButton, retractButton, translateBtn);
-
             ScaleAnimation scaler;
             scaler = new ScaleAnimation(1f, 0.8f, 1f, 0.8f, Animation.RELATIVE_TO_SELF, 0.5f,
                     Animation.RELATIVE_TO_SELF, 0.5f);
@@ -714,6 +719,9 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         } catch (Exception exp) {
             exp.printStackTrace();
         }
+        // after the try, so it still runs when binding failed part-way: it overrides the body,
+        // images and buttons set up above
+        if (convertView != null) applyPhishingGuard(convertView, getItem(position));
         // Return the completed view to render on screen
         return convertView;
     }
@@ -898,23 +906,21 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
 
     // Author on @hiveio's phishing list: the body, images, expand and translate give way to a
     // warning, and the text is shown only on request, as plain text with its addresses broken.
-    private void applyPhishingGuard(View row, SingleHivePostModel postEntry, TextView title, TextView body,
-            View progressBarBody, View carouselContainer, View expandButton, View retractButton,
-            View translateBtn) {
+    private void applyPhishingGuard(View row, SingleHivePostModel postEntry) {
         View guard = row.findViewById(R.id.phishing_guard);
-        boolean flagged = PhishingAccounts.isListed(postEntry.author);
-        translateBtn.setVisibility(flagged ? GONE : VISIBLE);
+        boolean flagged = postEntry != null && PhishingAccounts.isListed(postEntry.author);
+        row.findViewById(R.id.translate).setVisibility(flagged ? GONE : VISIBLE);
         if (!flagged) {
             guard.setVisibility(GONE);
             return;
         }
         guard.setVisibility(VISIBLE);
-        body.setVisibility(GONE);
-        progressBarBody.setVisibility(GONE);
-        carouselContainer.setVisibility(GONE);
-        expandButton.setVisibility(GONE);
-        retractButton.setVisibility(GONE);
-        title.setText(PhishingAccounts.defang(postEntry.title));
+        // activity type comes from the post's own metadata, so it could carry a scam address too
+        for (int id : new int[]{R.id.body, R.id.progressBarBody, R.id.image_carousel_container,
+                R.id.expand_button, R.id.retract_button, R.id.activity_type_container}) {
+            row.findViewById(id).setVisibility(GONE);
+        }
+        ((TextView) row.findViewById(R.id.title)).setText(PhishingAccounts.defang(postEntry.title));
 
         TextView notice = row.findViewById(R.id.phishing_notice);
         TextView text = row.findViewById(R.id.phishing_text);
