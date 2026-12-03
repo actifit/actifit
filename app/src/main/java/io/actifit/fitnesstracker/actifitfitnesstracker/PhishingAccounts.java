@@ -39,15 +39,15 @@ import java.util.regex.Pattern;
  * accounts that @hiveio removes once they are secured again. Their posts and comments are shown
  * behind a warning (PostAdapter) and left out of feeds, as on actifit.io.
  *
- * The list comes from actifit.io's /api/phishing-accounts, which reads Hive at most every 10
- * minutes. The last good list is kept on the phone, so it applies from the first screen after a
+ * The list comes from the bot API's /phishingAccounts (actifit-bot #205), which reads Hive at most
+ * every few minutes. The last good list is kept on the phone, so it applies from the first screen after a
  * restart. Until a list is known, or when it cannot be read, nothing is flagged and content shows
  * as normal (fail open). The reply is data: only valid Hive account names are kept, and nothing
  * else from it is ever shown.
  */
 final class PhishingAccounts {
 
-    static final String URL = "https://actifit.io/api/phishing-accounts";
+    static final String PATH = "phishingAccounts"; // on the bot API, after Utils.apiUrl
     static final long TTL_MS = 10 * 60 * 1000L;
     static final long RETRY_MS = 60 * 1000L;
     static final int MAX_ACCOUNTS = 2000;
@@ -85,7 +85,7 @@ final class PhishingAccounts {
         if (failedAt != 0 && now - failedAt < RETRY_MS) return;
         if (loadedAt != 0 && now - loadedAt < TTL_MS) return;
         loading = true;
-        StringRequest req = new StringRequest(Request.Method.GET, URL,
+        StringRequest req = new StringRequest(Request.Method.GET, Utils.apiUrl(app) + PATH,
                 body -> done(app, body),
                 error -> done(app, null));
         req.setShouldCache(false);
