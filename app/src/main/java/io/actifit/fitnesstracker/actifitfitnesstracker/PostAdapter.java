@@ -928,7 +928,11 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         notice.setText(ctx.getString(R.string.phishing_hidden_notice, postEntry.author));
         Runnable show = () -> {
             boolean revealed = postEntry.phishingRevealed;
-            text.setText(revealed ? PhishingAccounts.plainText(postEntry.body) : "");
+            if (revealed && postEntry.phishingPlainText == null) {
+                postEntry.phishingPlainText = PhishingAccounts.plainText(
+                        postEntry.rawBody != null ? postEntry.rawBody : postEntry.body);
+            }
+            text.setText(revealed ? postEntry.phishingPlainText : "");
             text.setVisibility(revealed ? VISIBLE : GONE);
             toggle.setText(revealed ? R.string.phishing_hide_text : R.string.phishing_show_text);
         };

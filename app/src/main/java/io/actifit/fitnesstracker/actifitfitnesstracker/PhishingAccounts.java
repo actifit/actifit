@@ -14,6 +14,7 @@ import org.json.JSONObject;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.text.Normalizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -37,6 +38,7 @@ final class PhishingAccounts {
     private static final int TIMEOUT_MS = 15000;
     private static final String PREFS = "phishingAccounts";
     private static final String PREF_LIST = "list";
+    static final int MAX_PLAIN = 10000; // characters of a flagged post the reveal looks at
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9.-]{1,14}[a-z0-9]$");
 
     private static volatile Set<String> accounts = Collections.emptySet();
@@ -122,29 +124,42 @@ final class PhishingAccounts {
     /**
      * A flagged post's text, shown only on request, as clean plain text: images dropped, HTML
      * tags and markdown syntax removed, HTML entities decoded, then {@link #defang}ed.
+     *
+     * The author writes this text, so every pattern is bounded (no unbounded scan from each
+     * opener, no deep repetition) and the input is capped: it runs on the UI thread.
      */
     static String plainText(String body) {
         if (body == null) return "";
-        String s = body
-                .replace("\r\n", "\n")
-                // images go entirely: markdown, HTML, and bare image addresses
-                .replaceAll("!\\[[^\\]\\n]*\\]\\([^)\\s]*(\\s+\"[^\"]*\")?\\)", " ")
-                .replaceAll("(?i)<img\\b[^<>]*>", " ")
-                .replaceAll("(?i)https?://\\S+?\\.(jpe?g|png|gif|webp)(\\?\\S*)?(?=[\\s)\\]]|$)", " ")
-                // block-level tags end a line; the rest just go
-                .replaceAll("(?i)<\\s*(br|/p|/div|/h[1-6]|/li|/blockquote|hr)\\b[^<>]*>", "\n")
-                .replaceAll("<[^<>]*>", " ");
+        String s = body.length() > MAX_PLAIN ? body.substring(0, MAX_PLAIN) + " …" : body;
+        s = s.replace("\r\n", "\n")
+                // an HTML link keeps its address: on a phishing warning, where it goes matters most
+                .replaceAll("(?i)<a\\b[^<>]{0,500}?\\bhref\\s*=\\s*[\"']?([^\"'\\s<>]{1,2000})[\"']?[^<>]{0,500}>([^<]{0,500})</a\\s*>", "$2 ($1)")
+                // markdown images go entirely
+                .replaceAll("!\\[[^\\]\\n]{0,200}\\]\\(<?[^)\\s>]{0,500}>?(\\s+\"[^\"\\n]{0,500}\")?\\)", " ")
+                // markdown links: the visible text and the address (defanged below)
+                .replaceAll("\\[([^\\]\\n]{0,200})\\]\\(<?([^)\\s>]{1,500})>?(\\s+\"[^\"\\n]{0,500}\")?\\)", "$1 ($2)")
+                .replaceAll("\\[([^\\]\\n]{1,200})\\]\\[[^\\]\\n]{0,100}\\]", "$1")       // reference links
+                .replaceAll("(?m)^\\[//\\]:.*$", "")                                     // [//]: # comments
+                // bare image addresses go entirely (a link to an image keeps its text)
+                .replaceAll("(?i)https?://[^\\s<>()\\[\\]\"']{1,500}?\\.(jpe?g|png|gif|webp)(\\?[^\\s<>()\"']{0,500})?(?=[\\s)\\]<\"']|$)", " ")
+                .replaceAll("\\([ \\t]*\\)", "")
+                // block-level tags end a line; other tags go. Only real tags: an autolink
+                // (<https://x>) stays as an address, and text never loses words to a stray < or >
+                .replaceAll("(?i)<\\s*(br|/p|/div|/h[1-6]|/li|/blockquote|/tr|hr)\\b[^<>]*>", "\n")
+                .replaceAll("<(?![a-zA-Z][a-zA-Z0-9+.-]{0,20}:)[a-zA-Z/!][^<>]*>", " ");
+        // decoded last, so an encoded < or > is text from here on and nothing below strips it
         s = decodeEntities(s)
-                // links: keep the visible text and the address (defanged below)
-                .replaceAll("\\[([^\\]\\n]*)\\]\\(([^)\\s]*)(\\s+\"[^\"]*\")?\\)", "$1 ($2)")
-                .replaceAll("(?m)^[ \\t]{0,3}#{1,6}[ \\t]+", "")                  // headings
-                .replaceAll("(?m)^[ \\t]*(>[ \\t]?)+", "")                        // blockquotes
-                .replaceAll("(?m)^[ \\t]*([-*_][ \\t]*){3,}$", "")                // rules
-                .replaceAll("(?m)^[ \\t]*(```|~~~).*$", "")                       // code fences
-                .replaceAll("(\\*\\*|__|~~)(?=\\S)(.+?)(?<=\\S)\\1", "$2")        // bold, strike
-                .replaceAll("(?<![\\w*])\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*(?![\\w*])", "$1") // *italic*
-                .replaceAll("(?<![\\w_])_(?=\\S)([^_\\n]+?)(?<=\\S)_(?![\\w_])", "$1")       // _italic_, not snake_case
-                .replaceAll("`([^`\\n]+)`", "$1")
+                .replaceAll("(?m)^[ \\t]*(?:>[ \\t]?){1,20}", "")                     // blockquotes
+                .replaceAll("(?m)^[ \\t]{0,3}#{1,6}[ \\t]+", "")                       // headings
+                .replaceAll("(?m)^(?=[ \\t]*([-*_=])(?:[ \\t]*\\1){2})[-*_= \\t]++$", "") // rules, setext
+                .replaceAll("(?m)^(?=[|: \\t]*+-)[|: \\t-]++$", "")                    // table separators
+                .replaceAll("(?m)^[ \\t]*(```|~~~).*$", "")                            // code fences
+                .replaceAll("\\*\\*(?=\\S)([^*\\n]{1,300}?)(?<=\\S)\\*\\*", "$1")        // bold
+                .replaceAll("(?<![\\w_])__(?=\\S)([^_\\n]{1,300}?)(?<=\\S)__(?![\\w_])", "$1")
+                .replaceAll("~~(?=\\S)([^~\\n]{1,300}?)(?<=\\S)~~", "$1")                // strike
+                .replaceAll("(?<![\\w*])\\*(?=\\S)([^*\\n]{1,300}?)(?<=\\S)\\*(?![\\w*])", "$1") // *italic*
+                .replaceAll("(?<![\\w_])_(?=\\S)([^_\\n]{1,300}?)(?<=\\S)_(?![\\w_])", "$1")     // _italic_, not snake_case
+                .replace("`", "")
                 .replaceAll("(?m)^[ \\t]+|[ \\t]+$", "")
                 .replaceAll("\\n{3,}", "\n\n");
         return defang(s);
@@ -184,17 +199,19 @@ final class PhishingAccounts {
     }
 
     /**
-     * Web addresses broken (hxxps://, example[.]com) so they are neither links nor something to
-     * copy and open by mistake, and any HTML left removed.
+     * Web addresses broken (hxxps://, example[.]com, 1[.]2[.]3[.]4) so they are neither links nor
+     * something to copy and open by mistake. Look-alike characters are folded first (fullwidth
+     * letters, invisible zero-width characters, other full stops), so they can't hide an address.
      */
     static String defang(String body) {
         if (body == null) return "";
-        return body
-                // a tag ends at its '>'; a lone '<' (I <3 Hive) stays, and ends nothing
-                .replaceAll("<[^<>]*>", " ")
+        return Normalizer.normalize(body, Normalizer.Form.NFKC)
+                .replaceAll("\\p{Cf}", "")
                 .replaceAll("(?i)(h)tt(ps?)://", "$1xx$2://")
-                // bare addresses too (hive-claim.net/airdrop, www.x.com): the dot before each part
-                .replaceAll("(?i)([a-z0-9-])\\.(?=[a-z]{2,24}\\b)", "$1[.]")
+                .replaceAll("(?<=[\\p{L}\\p{N}-])[\\u3002\\uFF61](?=\\p{L})", ".")
+                // bare addresses too (hive-claim.net/airdrop, www.x.com, сайт.рф): the dot before each part
+                .replaceAll("([\\p{L}\\p{N}-])\\.(?=\\p{L}{2,24}(?!\\p{L}))", "$1[.]")
+                .replaceAll("\\b(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\b", "$1[.]$2[.]$3[.]$4")
                 .replaceAll("[ \\t]{2,}", " ")
                 .trim();
     }

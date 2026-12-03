@@ -65,8 +65,8 @@ public class PhishingAccountsTest {
     }
 
     @Test
-    public void defangStripsMarkupAndBreaksAddresses() {
-        String out = PhishingAccounts.defang(
+    public void plainTextStripsMarkupAndBreaksAddresses() {
+        String out = PhishingAccounts.plainText(
                 "Claim <a href=\"https://evil.example/x\">here</a> at https://hive-airdrop.example or www.evil.example <img src=x onerror=alert(1)>");
         assertFalse(out.contains("<"));
         assertFalse(out.contains(">"));
@@ -146,10 +146,80 @@ public class PhishingAccountsTest {
     }
 
     @Test
-    public void plainTextTurnsBlockTagsIntoLinesAndDropsEncodedTags() {
+    public void plainTextTurnsBlockTagsIntoLinesAndShowsEncodedTagsAsText() {
         String out = PhishingAccounts.plainText("<p>one</p><p>two<br>three</p>&lt;script&gt;x&lt;/script&gt;");
         assertTrue(out, out.contains("one\ntwo\nthree"));
-        assertFalse(out, out.contains("<"));
+        // an encoded tag is text the author typed: shown as text, never parsed
+        assertTrue(out, out.contains("<script>x</script>"));
+        assertFalse(out, out.contains("&lt;"));
+    }
+
+    @Test
+    public void plainTextKeepsAnHtmlLinksAddressAndDropsImageBeforeTag() {
+        String out = PhishingAccounts.plainText(
+                "<a href=\"https://phish.example/claim\">Claim now</a> <center>https://files.example/x.jpg</center>");
+        assertTrue(out, out.contains("Claim now (hxxps://phish[.]example/claim)"));
+        assertFalse(out, out.contains("files"));
+    }
+
+    @Test
+    public void plainTextKeepsProseWithLessAndGreaterThan() {
+        String out = PhishingAccounts.plainText("1 &lt; 2 and 3 &gt; 2 so 2 is in between. I &lt;3 Hive");
+        assertEquals("1 < 2 and 3 > 2 so 2 is in between. I <3 Hive", out);
+    }
+
+    @Test
+    public void plainTextLinkToImageKeepsItsText() {
+        String out = PhishingAccounts.plainText("see [photo](https://x.example/a.png) here");
+        assertEquals("see photo here", out);
+    }
+
+    @Test
+    public void plainTextKeepsAnAutolinkAsADefangedAddress() {
+        String out = PhishingAccounts.plainText("go &lt;https://evil.example&gt; or <https://bad.example/x>");
+        assertTrue(out, out.contains("hxxps://evil[.]example"));
+        assertTrue(out, out.contains("hxxps://bad[.]example/x"));
+    }
+
+    @Test
+    public void plainTextDoubleUnderscoreNeedsWordBoundary() {
+        assertEquals("snake__case__x and bold", PhishingAccounts.plainText("snake__case__x and __bold__"));
+    }
+
+    @Test
+    public void plainTextDropsRulesTablesAndCommentLines() {
+        String out = PhishingAccounts.plainText("a\n\n***\n\n| x | y |\n|---|:-:|\n\nb\n[//]: # (placeholder)\nTitle\n=====");
+        assertFalse(out, out.contains("***"));
+        assertFalse(out, out.contains("---"));
+        assertFalse(out, out.contains("placeholder"));
+        assertFalse(out, out.contains("==="));
+        assertTrue(out, out.contains("| x | y |"));
+    }
+
+    @Test
+    public void plainTextStaysFastOnHostileInput() {
+        // each of these took seconds to over a minute before the patterns were bounded
+        String[] units = {"**x ", "~~x ", "__x ", "*a ", "_a ", "http://", "[", "![", "[a](x", "![a](x",
+                "<a href=x>", "<br ", ">", "* ", "- ", "&#", "`"};
+        for (String u : units) {
+            StringBuilder sb = new StringBuilder();
+            while (sb.length() < 70000) sb.append(u);
+            long t0 = System.nanoTime();
+            String out = PhishingAccounts.plainText(sb.toString());
+            long ms = (System.nanoTime() - t0) / 1000000;
+            // ~150 ms worst case on a desktop JVM; well above that means a pattern went quadratic again
+            assertTrue(u + " took " + ms + " ms", ms < 1500);
+            assertTrue(u, out.length() <= PhishingAccounts.MAX_PLAIN + 10);
+        }
+    }
+
+    @Test
+    public void defangCatchesLookAlikes() {
+        assertTrue(PhishingAccounts.defang("ｈｔｔｐｓ：／／evil．com").contains("hxxps://evil[.]com"));
+        assertTrue(PhishingAccounts.defang("ht​tps://evil­.com").contains("hxxps://evil[.]com"));
+        assertTrue(PhishingAccounts.defang("evil。com").contains("evil[.]com"));
+        assertTrue(PhishingAccounts.defang("hive-claim.рф/airdrop").contains("hive-claim[.]рф"));
+        assertTrue(PhishingAccounts.defang("go 1.2.3.4/claim").contains("1[.]2[.]3[.]4"));
     }
 
     @Test

@@ -54,6 +54,10 @@ public class SingleHivePostModel implements Comparable<SingleHivePostModel>{
     public Boolean isTranslated = false;
     public Boolean isExpanded = false; // default view not expanded, so display shortBody content i/o body
     public boolean phishingRevealed = false; // author on @hiveio's phishing list: user tapped "Show text"
+    // the body as posted, kept only for a listed author: the sanitized body has lost its line breaks,
+    // which the plain-text reveal needs to drop headings and quote markers
+    public String rawBody;
+    public String phishingPlainText; // the reveal's text, worked out once
     public Context ctx;
 
     public ArrayList<String> imagesList = new ArrayList<>();
@@ -152,6 +156,7 @@ public class SingleHivePostModel implements Comparable<SingleHivePostModel>{
             this.shortBody += "...";
         }
 
+        if (PhishingAccounts.isListed(this.author)) this.rawBody = this.body;
         //also sanitize content for full body
         this.body = Utils.sanitizeContent(this.body, true);
     }
