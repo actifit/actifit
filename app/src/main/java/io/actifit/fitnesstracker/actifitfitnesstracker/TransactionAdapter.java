@@ -118,7 +118,8 @@ public class TransactionAdapter extends ArrayAdapter<TransactionItem> {
         if (item.note != null && !item.note.isEmpty()) {
             holder.tvNote.setVisibility(View.VISIBLE);
             // a memo sent to us by an account on @hiveio's phishing list stays behind the warning
-            String memoAuthor = item.tokenCount > 0 ? item.user : null;
+            String memoAuthor = item.sender != null && !item.sender.isEmpty() ? item.sender
+                    : item.tokenCount > 0 ? item.user : null;
             PhishingAccounts.bindRowText(holder.tvNote, memoAuthor, mContext.getString(R.string.note_lbl) + ": ",
                     item.note, item.phishingRevealed, v -> {
                         item.phishingRevealed = !item.phishingRevealed;

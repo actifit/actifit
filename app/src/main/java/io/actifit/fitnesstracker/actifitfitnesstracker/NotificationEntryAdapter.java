@@ -91,6 +91,8 @@ public class NotificationEntryAdapter extends ArrayAdapter<NotificationModel> {
         actionTaker.setOnClickListener(view -> openUserAccount(notifEntry.action_taker));
 
         // associate proper action with button
+        // a listed sender's notification leads to their content: no way through to it from here
+        detailsButton.setVisibility(PhishingAccounts.isListed(notifEntry.action_taker) ? View.GONE : View.VISIBLE);
         detailsButton.setOnClickListener(arg0 -> {
 
             // mark as read

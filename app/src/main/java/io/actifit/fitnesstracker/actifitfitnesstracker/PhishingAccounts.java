@@ -3,12 +3,23 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.style.StyleSpan;
+import android.text.style.UnderlineSpan;
 import android.os.SystemClock;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
@@ -240,29 +251,55 @@ final class PhishingAccounts {
                             View.OnClickListener onToggle) {
         Object[] orig = (Object[]) tv.getTag(R.id.phishing_text);
         if (orig == null) {
-            orig = new Object[]{tv.getTextColors(), tv.getBackground(), new int[]{tv.getPaddingLeft(),
-                    tv.getPaddingTop(), tv.getPaddingRight(), tv.getPaddingBottom()}};
+            // the row's own look, put back when the view is recycled for someone else
+            orig = new Object[]{tv.getTextColors(), tv.getBackground(), new int[]{tv.getPaddingStart(),
+                    tv.getPaddingTop(), tv.getPaddingEnd(), tv.getPaddingBottom(), tv.getMaxLines()},
+                    tv.getEllipsize()};
             tv.setTag(R.id.phishing_text, orig);
         }
         if (!isListed(author)) {
             int[] p = (int[]) orig[2];
             tv.setTextColor((ColorStateList) orig[0]);
             tv.setBackground((Drawable) orig[1]);
-            tv.setPadding(p[0], p[1], p[2], p[3]);
+            tv.setPaddingRelative(p[0], p[1], p[2], p[3]);
+            if (p[4] > 0) tv.setMaxLines(p[4]); // -1: the cap was a height, never changed here
+            tv.setEllipsize((TextUtils.TruncateAt) orig[3]);
             tv.setOnClickListener(null);
             tv.setClickable(false);
+            ViewCompat.setAccessibilityDelegate(tv, null);
             tv.setText(prefix + text);
             return;
         }
         Context c = tv.getContext();
-        String notice = c.getString(R.string.phishing_hidden_notice, author);
         String action = c.getString(revealed ? R.string.phishing_hide_text : R.string.phishing_show_text);
-        tv.setText(revealed ? notice + "\n\n" + plainText(text) + "\n\n▸ " + action : notice + "\n▸ " + action);
-        tv.setTextColor(ContextCompat.getColor(c, R.color.phishingGuardText));
-        tv.setBackgroundResource(R.drawable.phishing_guard_bg);
+        SpannableStringBuilder sb = new SpannableStringBuilder(c.getString(R.string.phishing_hidden_notice, author));
+        if (revealed) sb.append("\n\n").append(plainText(text));
+        sb.append("\n\n");
+        int start = sb.length();
+        sb.append(action); // styled like a link so it reads as the thing to tap
+        sb.setSpan(new StyleSpan(Typeface.BOLD), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new UnderlineSpan(), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tv.setText(sb);
+        // rows may cap their text (notifications: 3 lines), which would cut the warning off
+        tv.setMaxLines(Integer.MAX_VALUE);
+        tv.setEllipsize(null);
+        int color = ContextCompat.getColor(c, R.color.phishingGuardText);
+        tv.setTextColor(color);
+        tv.setBackground(new RippleDrawable(ColorStateList.valueOf(color & 0x33FFFFFF),
+                ContextCompat.getDrawable(c, R.drawable.phishing_guard_bg), null));
         int pad = Math.round(10 * c.getResources().getDisplayMetrics().density);
-        tv.setPadding(pad, pad, pad, pad);
+        tv.setPaddingRelative(pad, pad, pad, pad);
         tv.setOnClickListener(onToggle);
+        // TalkBack: a button that says what it does ("double-tap to Show text")
+        ViewCompat.setAccessibilityDelegate(tv, new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+                info.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                        AccessibilityNodeInfoCompat.ACTION_CLICK, action));
+            }
+        });
     }
 
     // tests only
