@@ -920,7 +920,7 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                 R.id.expand_button, R.id.retract_button, R.id.activity_type_container}) {
             row.findViewById(id).setVisibility(GONE);
         }
-        ((TextView) row.findViewById(R.id.title)).setText(PhishingAccounts.defang(postEntry.title));
+        ((TextView) row.findViewById(R.id.title)).setText(PhishingAccounts.plainText(postEntry.title));
 
         TextView notice = row.findViewById(R.id.phishing_notice);
         TextView text = row.findViewById(R.id.phishing_text);
@@ -928,7 +928,7 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
         notice.setText(ctx.getString(R.string.phishing_hidden_notice, postEntry.author));
         Runnable show = () -> {
             boolean revealed = postEntry.phishingRevealed;
-            text.setText(revealed ? PhishingAccounts.defang(postEntry.body) : "");
+            text.setText(revealed ? PhishingAccounts.plainText(postEntry.body) : "");
             text.setVisibility(revealed ? VISIBLE : GONE);
             toggle.setText(revealed ? R.string.phishing_hide_text : R.string.phishing_show_text);
         };

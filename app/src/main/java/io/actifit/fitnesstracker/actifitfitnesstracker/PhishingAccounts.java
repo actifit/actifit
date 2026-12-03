@@ -14,6 +14,7 @@ import org.json.JSONObject;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -116,9 +117,75 @@ final class PhishingAccounts {
         return name != null && NAME.matcher(name).matches();
     }
 
+    private static final Pattern ENTITY = Pattern.compile("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]{2,6});");
+
     /**
-     * A flagged post's text, shown only on request: no HTML, and web addresses broken (hxxps://,
-     * example[.]com) so they are neither links nor something to copy and open by mistake.
+     * A flagged post's text, shown only on request, as clean plain text: images dropped, HTML
+     * tags and markdown syntax removed, HTML entities decoded, then {@link #defang}ed.
+     */
+    static String plainText(String body) {
+        if (body == null) return "";
+        String s = body
+                .replace("\r\n", "\n")
+                // images go entirely: markdown, HTML, and bare image addresses
+                .replaceAll("!\\[[^\\]\\n]*\\]\\([^)\\s]*(\\s+\"[^\"]*\")?\\)", " ")
+                .replaceAll("(?i)<img\\b[^<>]*>", " ")
+                .replaceAll("(?i)https?://\\S+?\\.(jpe?g|png|gif|webp)(\\?\\S*)?(?=[\\s)\\]]|$)", " ")
+                // block-level tags end a line; the rest just go
+                .replaceAll("(?i)<\\s*(br|/p|/div|/h[1-6]|/li|/blockquote|hr)\\b[^<>]*>", "\n")
+                .replaceAll("<[^<>]*>", " ");
+        s = decodeEntities(s)
+                // links: keep the visible text and the address (defanged below)
+                .replaceAll("\\[([^\\]\\n]*)\\]\\(([^)\\s]*)(\\s+\"[^\"]*\")?\\)", "$1 ($2)")
+                .replaceAll("(?m)^[ \\t]{0,3}#{1,6}[ \\t]+", "")                  // headings
+                .replaceAll("(?m)^[ \\t]*(>[ \\t]?)+", "")                        // blockquotes
+                .replaceAll("(?m)^[ \\t]*([-*_][ \\t]*){3,}$", "")                // rules
+                .replaceAll("(?m)^[ \\t]*(```|~~~).*$", "")                       // code fences
+                .replaceAll("(\\*\\*|__|~~)(?=\\S)(.+?)(?<=\\S)\\1", "$2")        // bold, strike
+                .replaceAll("(?<![\\w*])\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*(?![\\w*])", "$1") // *italic*
+                .replaceAll("(?<![\\w_])_(?=\\S)([^_\\n]+?)(?<=\\S)_(?![\\w_])", "$1")       // _italic_, not snake_case
+                .replaceAll("`([^`\\n]+)`", "$1")
+                .replaceAll("(?m)^[ \\t]+|[ \\t]+$", "")
+                .replaceAll("\\n{3,}", "\n\n");
+        return defang(s);
+    }
+
+    /** &amp;amp; &amp;lt; &amp;#46; &amp;#x2F; and the like, so they read as text (and an encoded dot can't
+     *  hide an address from defang). Unknown names are left as they are. */
+    static String decodeEntities(String s) {
+        Matcher m = ENTITY.matcher(s);
+        StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            String e = m.group(1);
+            String rep = null;
+            try {
+                if (e.startsWith("#x") || e.startsWith("#X")) rep = codePoint(Integer.parseInt(e.substring(2), 16));
+                else if (e.startsWith("#")) rep = codePoint(Integer.parseInt(e.substring(1)));
+                else switch (e) {
+                    case "amp": rep = "&"; break;
+                    case "lt": rep = "<"; break;
+                    case "gt": rep = ">"; break;
+                    case "quot": rep = "\""; break;
+                    case "apos": rep = "'"; break;
+                    case "nbsp": rep = " "; break;
+                    default: break;
+                }
+            } catch (NumberFormatException ignored) {
+                // leave it as written
+            }
+            m.appendReplacement(out, Matcher.quoteReplacement(rep != null ? rep : m.group()));
+        }
+        m.appendTail(out);
+        return out.toString();
+    }
+
+    private static String codePoint(int cp) {
+        return Character.isValidCodePoint(cp) && cp != 0 ? new String(Character.toChars(cp)) : "";
+    }
+
+    /**
+     * Web addresses broken (hxxps://, example[.]com) so they are neither links nor something to
+     * copy and open by mistake, and any HTML left removed.
      */
     static String defang(String body) {
         if (body == null) return "";

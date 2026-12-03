@@ -106,6 +106,58 @@ public class PhishingAccountsTest {
     }
 
     @Test
+    public void plainTextDropsImagesMarkdownAndEntities() {
+        // what a revealed post looked like on the phone before (Dec 3 screenshots)
+        String out = PhishingAccounts.plainText(
+                "## Grey, dull day\n\n![](https://i.ecency.com/DQmAbc/aa0.jpg)\n\n"
+                        + "&gt;Niestety pada\n\n**Bold** and *it* and __more__ and ~~old~~\n"
+                        + "<img src=\"https://evil.example/t.png\"> https://files.example/p.jpeg?x=1\n"
+                        + "Claim [here](https://phish.example/x) now");
+        assertFalse(out, out.contains("##"));
+        assertFalse(out, out.contains("!["));
+        assertFalse(out, out.contains("ecency"));
+        assertFalse(out, out.contains("evil"));
+        assertFalse(out, out.contains("files"));
+        assertFalse(out, out.contains("&gt;"));
+        assertFalse(out, out.contains(">"));
+        assertFalse(out, out.contains("*"));
+        assertFalse(out, out.contains("~~"));
+        assertTrue(out, out.startsWith("Grey, dull day"));
+        assertTrue(out, out.contains("Niestety pada"));
+        assertTrue(out, out.contains("Bold and it and more and old"));
+        assertTrue(out, out.contains("Claim here (hxxps://phish[.]example/x) now"));
+    }
+
+    @Test
+    public void plainTextDecodesEntitiesBeforeDefang() {
+        // an encoded dot or scheme must not slip past defang
+        String out = PhishingAccounts.plainText("go to hive-claim&#46;net or https&#58;//x&#x2E;io &amp; win");
+        assertTrue(out, out.contains("hive-claim[.]net"));
+        assertTrue(out, out.contains("hxxps://x[.]io"));
+        assertTrue(out, out.contains("& win"));
+    }
+
+    @Test
+    public void plainTextKeepsSnakeCaseAndUnknownEntities() {
+        String out = PhishingAccounts.plainText("my_snake_case name &bogus; 5 * 3 = 15");
+        assertTrue(out, out.contains("my_snake_case"));
+        assertTrue(out, out.contains("&bogus;"));
+        assertTrue(out, out.contains("5 * 3 = 15"));
+    }
+
+    @Test
+    public void plainTextTurnsBlockTagsIntoLinesAndDropsEncodedTags() {
+        String out = PhishingAccounts.plainText("<p>one</p><p>two<br>three</p>&lt;script&gt;x&lt;/script&gt;");
+        assertTrue(out, out.contains("one\ntwo\nthree"));
+        assertFalse(out, out.contains("<"));
+    }
+
+    @Test
+    public void plainTextHandlesNull() {
+        assertEquals("", PhishingAccounts.plainText(null));
+    }
+
+    @Test
     public void defangHandlesNull() {
         assertEquals("", PhishingAccounts.defang(null));
     }
