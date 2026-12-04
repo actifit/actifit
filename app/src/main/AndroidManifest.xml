@@ -49,6 +49,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH"/>
     <!--tools:node="remove"/>-->
 
+    <!-- The ads SDK (25.x) adds Privacy Sandbox Topics; we don't use it, and keeping it out leaves
+         the ad permissions (and the Play Data safety answers) as they were on 22.2.0 -->
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove" />
+
     <!-- Route map tracking -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
