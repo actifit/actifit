@@ -201,7 +201,7 @@ dependencies {
     implementation 'org.bitcoinj:bitcoinj-core:0.16'
 
     //for usermessaging
-    implementation 'com.google.android.ump:user-messaging-platform:3.0.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0' // what GMA 25 resolves anyway
 
     //for 3speak video upload
     implementation 'io.tus.android.client:tus-android-client:0.1.11'
