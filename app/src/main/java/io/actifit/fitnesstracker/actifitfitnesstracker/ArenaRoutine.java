@@ -1,43 +1,149 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
- * Routine content for routine (check-in) Arena challenges — Trello #184/#189.
+ * Routine content for routine (check-in) Arena challenges — Trello #184/#189/#203.
  *
- * Copied word for word from actifit-landingpage utils/arenaRoutine.js (MOBILITY_ROUTINE)
- * so the app and the web say the same thing. English only for now; translating it is a
- * follow-up card (#199). No Android imports: the activities map {@link Move#key} onto a
- * drawable.
+ * Two sources: the bundled 14-Day Mobility routine ({@link #MOBILITY}, copied word for word
+ * from actifit-landingpage utils/arenaRoutine.js), and routines served by the bot at
+ * {@code arena/routines/:id} ({@link #fromJson}), picked by the challenge's routine_id.
+ * No Android imports: the activities map moves onto drawables or art URLs.
  */
 public final class ArenaRoutine {
+
+    public static final String LEVEL_EASY = "easy";
+    public static final String LEVEL_STANDARD = "standard";
+    public static final String LEVEL_HARD = "hard";
+    /** Picker order; a routine offers any subset of these. */
+    public static final List<String> LEVEL_ORDER =
+            Collections.unmodifiableList(Arrays.asList(LEVEL_EASY, LEVEL_STANDARD, LEVEL_HARD));
+
+    /** How much of a move: {@code value} reps, or a {@code value}-second hold. */
+    public static final class Dose {
+        public static final String REPS = "reps";
+        public static final String HOLD = "hold";
+
+        public final String type;
+        public final int value;
+        public final boolean perSide;
+        public final int sets;
+        public final int restS;
+
+        public Dose(String type, int value, boolean perSide, int sets, int restS) {
+            this.type = type;
+            this.value = value;
+            this.perSide = perSide;
+            this.sets = sets;
+            this.restS = restS;
+        }
+
+        public boolean isHold() {
+            return HOLD.equals(type);
+        }
+    }
+
+    /** Art for one move: absolute URLs, any of them may be null. */
+    public static final class Art {
+        public final String still;
+        public final String loop;
+        public final String loopSmall;
+
+        Art(String still, String loop, String loopSmall) {
+            this.still = still;
+            this.loop = loop;
+            this.loopSmall = loopSmall;
+        }
+    }
 
     public static final class Move {
         public final String key;
         public final String name;
         public final String focus;
+        /** Ready-made dose text (bundled routine only); null when {@link #dose} describes it. */
         public final String reps;
+        /** Structured dose (served routines); null for the bundled routine. */
+        public final Dose dose;
         public final List<String> cues;
 
         Move(String key, String name, String focus, String reps, String... cues) {
+            this(key, name, focus, reps, null, Arrays.asList(cues));
+        }
+
+        Move(String key, String name, String focus, String reps, Dose dose, List<String> cues) {
             this.key = key;
             this.name = name;
             this.focus = focus;
             this.reps = reps;
-            this.cues = Collections.unmodifiableList(Arrays.asList(cues));
+            this.dose = dose;
+            this.cues = Collections.unmodifiableList(new ArrayList<>(cues));
         }
     }
 
+    /** Empty for the bundled routine. */
+    public final String id;
+    public final int version;
     public final int minutes;
+    public final String title;
     public final String safety;
+    /** Level → moves, in {@link #LEVEL_ORDER}; only the levels the routine offers. */
+    public final Map<String, List<Move>> levels;
+    public final String defaultLevel;
+    /** The default level's moves. */
     public final List<Move> moves;
+    private final Map<String, Art> art;
+
+    private ArenaRoutine(String id, int version, int minutes, String title, String safety,
+                         Map<String, List<Move>> levels, String defaultLevel, Map<String, Art> art) {
+        this.id = id;
+        this.version = version;
+        this.minutes = minutes;
+        this.title = title;
+        this.safety = safety;
+        this.levels = Collections.unmodifiableMap(levels);
+        this.defaultLevel = defaultLevel;
+        this.moves = levels.get(defaultLevel);
+        this.art = Collections.unmodifiableMap(art);
+    }
 
     private ArenaRoutine(int minutes, String safety, Move... moves) {
-        this.minutes = minutes;
-        this.safety = safety;
-        this.moves = Collections.unmodifiableList(Arrays.asList(moves));
+        this("", 1, minutes, "", safety, single(Arrays.asList(moves)), LEVEL_STANDARD, new LinkedHashMap<>());
+    }
+
+    private static Map<String, List<Move>> single(List<Move> moves) {
+        Map<String, List<Move>> m = new LinkedHashMap<>();
+        m.put(LEVEL_STANDARD, Collections.unmodifiableList(moves));
+        return m;
+    }
+
+    /** True when the routine offers a choice of level. */
+    public boolean hasLevels() {
+        return levels.size() > 1;
+    }
+
+    /** The moves for {@code level}, or the default level's when it isn't offered. */
+    public List<Move> moves(String level) {
+        List<Move> l = level == null ? null : levels.get(level);
+        return l != null ? l : moves;
+    }
+
+    /** A level this routine offers: {@code level} if it does, else the default. */
+    public String resolveLevel(String level) {
+        return level != null && levels.containsKey(level) ? level : defaultLevel;
+    }
+
+    /** Served art for a move key, or null (the bundled routine uses drawables). */
+    public Art art(String key) {
+        return key == null ? null : art.get(key);
     }
 
     // The 14-Day Mobility routine (approved 2026-11-28). Source: @markus.moves,
@@ -67,8 +173,130 @@ public final class ArenaRoutine {
                     "Pull it back, plant the foot, and switch sides")
     );
 
-    /** The routine for a challenge's metric (only the mobility routine exists today). */
+    /** The bundled routine for a challenge's metric: Mobility for routine_completion only. */
     public static ArenaRoutine forMetric(String metric) {
-        return ArenaLogic.isRoutine(metric) ? MOBILITY : null;
+        return ArenaLogic.METRIC_ROUTINE.equals(metric) ? MOBILITY : null;
+    }
+
+    // ---- Served routines (GET arena/routines/:id) ------------------------------------
+
+    private static final int MAX_MOVES = 30;
+    private static final int MAX_CUES = 10;
+    private static final int MAX_DOSE_VALUE = 3600;
+    private static final int MAX_SETS = 20;
+
+    /**
+     * Parses a served routine, with text in {@code locale} (a language tag such as "de" or
+     * "pt-BR") where the routine's i18n block has it and English otherwise. Returns null when
+     * the document has no id or no level with at least one usable move.
+     */
+    public static ArenaRoutine fromJson(JSONObject o, String locale) {
+        if (o == null) return null;
+        String id = str(o, "id");
+        if (id.isEmpty()) return null;
+        JSONObject tr = translation(o.optJSONObject("i18n"), locale);
+        JSONObject trMoves = tr == null ? null : tr.optJSONObject("moves");
+
+        Map<String, List<Move>> levels = new LinkedHashMap<>();
+        JSONObject lv = o.optJSONObject("levels");
+        if (lv != null) {
+            for (String level : LEVEL_ORDER) {
+                JSONObject l = lv.optJSONObject(level);
+                JSONArray arr = l == null ? null : l.optJSONArray("moves");
+                if (arr == null) continue;
+                List<Move> moves = new ArrayList<>();
+                for (int i = 0; i < arr.length() && moves.size() < MAX_MOVES; i++) {
+                    Move m = moveFromJson(arr.optJSONObject(i), trMoves);
+                    if (m != null) moves.add(m);
+                }
+                if (!moves.isEmpty()) levels.put(level, Collections.unmodifiableList(moves));
+            }
+        }
+        if (levels.isEmpty()) return null;
+        String def = str(o, "default_level");
+        if (!levels.containsKey(def)) def = levels.containsKey(LEVEL_STANDARD) ? LEVEL_STANDARD : levels.keySet().iterator().next();
+
+        Map<String, Art> art = new LinkedHashMap<>();
+        JSONObject a = o.optJSONObject("art");
+        JSONObject am = a == null ? null : a.optJSONObject("moves");
+        if (am != null) {
+            String base = str(a, "base");
+            java.util.Iterator<String> keys = am.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                JSONObject e = am.optJSONObject(k);
+                if (e == null) continue;
+                art.put(k, new Art(artUrl(base, str(e, "still")), artUrl(base, str(e, "loop")),
+                        artUrl(base, str(e, "loop_sm"))));
+            }
+        }
+
+        return new ArenaRoutine(id, o.optInt("version", 1), Math.max(1, o.optInt("minutes", 1)),
+                pick(tr, "title", str(o, "title")), pick(tr, "safety", str(o, "safety")),
+                levels, def, art);
+    }
+
+    private static Move moveFromJson(JSONObject m, JSONObject trMoves) {
+        if (m == null) return null;
+        String key = str(m, "key");
+        String name = str(m, "name");
+        JSONObject d = m.optJSONObject("dose");
+        if (key.isEmpty() || name.isEmpty() || d == null) return null;
+        String type = str(d, "type");
+        if (!Dose.REPS.equals(type) && !Dose.HOLD.equals(type)) return null;
+        int value = d.optInt("value", 0);
+        if (value <= 0 || value > MAX_DOSE_VALUE) return null;
+        int sets = Math.max(1, Math.min(MAX_SETS, d.optInt("sets", 1)));
+        int rest = Math.max(0, Math.min(MAX_DOSE_VALUE, d.optInt("rest_s", 0)));
+        Dose dose = new Dose(type, value, d.optBoolean("per_side", false), sets, rest);
+
+        JSONObject t = trMoves == null ? null : trMoves.optJSONObject(key);
+        List<String> cues = strings(t != null && t.optJSONArray("cues") != null ? t.optJSONArray("cues") : m.optJSONArray("cues"));
+        return new Move(key, pick(t, "name", name), pick(t, "focus", str(m, "focus")), null, dose, cues);
+    }
+
+    /** The i18n entry for a locale: exact tag ("pt-BR"), then its language ("pt"); English is the base. */
+    private static JSONObject translation(JSONObject i18n, String locale) {
+        if (i18n == null || locale == null || locale.isEmpty()) return null;
+        String tag = locale.replace('_', '-');
+        String lang = tag.split("-")[0].toLowerCase(Locale.ROOT);
+        if ("en".equals(lang)) return null;
+        java.util.Iterator<String> keys = i18n.keys();
+        String langMatch = null;
+        while (keys.hasNext()) {
+            String k = keys.next();
+            if (k.replace('_', '-').equalsIgnoreCase(tag)) return i18n.optJSONObject(k);
+            if (langMatch == null && k.equalsIgnoreCase(lang)) langMatch = k;
+        }
+        return langMatch == null ? null : i18n.optJSONObject(langMatch);
+    }
+
+    /** {@code o[key]} when it is a non-blank string, else {@code fallback}. */
+    private static String pick(JSONObject o, String key, String fallback) {
+        String s = o == null ? "" : str(o, key);
+        return s.isEmpty() ? fallback : s;
+    }
+
+    /** Only https art is used; a relative path is resolved against {@code base}. */
+    static String artUrl(String base, String path) {
+        if (path == null || path.isEmpty()) return null;
+        String url = path.contains("://") ? path
+                : base == null || base.isEmpty() ? null
+                : (base.endsWith("/") ? base : base + "/") + (path.startsWith("/") ? path.substring(1) : path);
+        return url != null && url.startsWith("https://") ? url : null;
+    }
+
+    private static List<String> strings(JSONArray arr) {
+        List<String> out = new ArrayList<>();
+        if (arr == null) return out;
+        for (int i = 0; i < arr.length() && out.size() < MAX_CUES; i++) {
+            String s = arr.isNull(i) ? "" : arr.optString(i, "").trim();
+            if (!s.isEmpty()) out.add(s);
+        }
+        return out;
+    }
+
+    private static String str(JSONObject o, String key) {
+        return o == null || o.isNull(key) ? "" : o.optString(key, "").trim();
     }
 }

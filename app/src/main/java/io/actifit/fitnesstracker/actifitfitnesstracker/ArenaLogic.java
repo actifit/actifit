@@ -189,8 +189,102 @@ public final class ArenaLogic {
         }
     }
 
+    /** Scheduled routine challenges (#203): check-ins on set weekdays only, e.g. Hold Strong. */
+    public static final String METRIC_ROUTINE_SESSIONS = "routine_sessions";
+
     public static boolean isRoutine(String metric) {
-        return METRIC_ROUTINE.equals(metric);
+        return METRIC_ROUTINE.equals(metric) || METRIC_ROUTINE_SESSIONS.equals(metric);
+    }
+
+    private static final java.util.List<String> WEEKDAYS =
+            java.util.Arrays.asList("mon", "tue", "wed", "thu", "fri", "sat", "sun");
+
+    /**
+     * A challenge schedule's weekdays as ISO numbers (1 = Monday), sorted, from names such
+     * as "mon" / "Wednesday". Unknown names are dropped; empty means every day.
+     */
+    public static java.util.List<Integer> scheduleWeekdays(java.util.Collection<String> days) {
+        java.util.TreeSet<Integer> out = new java.util.TreeSet<>();
+        if (days != null) {
+            for (String d : days) {
+                if (d == null) continue;
+                String s = d.trim().toLowerCase(java.util.Locale.ROOT);
+                int i = s.length() >= 3 ? WEEKDAYS.indexOf(s.substring(0, 3)) : -1;
+                if (i >= 0) out.add(i + 1);
+            }
+        }
+        return new java.util.ArrayList<>(out);
+    }
+
+    /** ISO weekday (1 = Monday) of a UTC day key. */
+    public static int utcWeekday(String day) {
+        return java.time.LocalDate.parse(day).getDayOfWeek().getValue();
+    }
+
+    /** Whether a UTC day takes a check-in under {@code weekdays} (empty = every day). */
+    public static boolean isScheduledDay(String day, java.util.Collection<Integer> weekdays) {
+        return weekdays == null || weekdays.isEmpty() || weekdays.contains(utcWeekday(day));
+    }
+
+    /**
+     * Calendar for a scheduled challenge: one cell per scheduled UTC day of the window,
+     * numbered by session, capped at {@code sessions} when it is positive. With no weekdays
+     * it is the plain daily calendar ({@link #dayCells(long, long, java.util.Collection, long)}).
+     */
+    public static java.util.List<DayCell> sessionCells(long startMs, long endMs, java.util.Collection<String> done,
+                                                       long nowMs, java.util.Collection<Integer> weekdays, int sessions) {
+        java.util.List<DayCell> all = dayCells(startMs, endMs, done, nowMs);
+        if (weekdays == null || weekdays.isEmpty()) return all;
+        java.util.List<DayCell> out = new java.util.ArrayList<>();
+        for (DayCell c : all) {
+            if (sessions > 0 && out.size() >= sessions) break;
+            if (weekdays.contains(utcWeekday(c.day))) out.add(new DayCell(out.size() + 1, c.day, c.state));
+        }
+        return out;
+    }
+
+    /**
+     * The next session still to do: today's when it is open (and {@code includeToday}),
+     * otherwise the first upcoming one. Null when none is left.
+     */
+    public static DayCell nextSession(java.util.List<DayCell> cells, boolean includeToday) {
+        for (DayCell c : cells) {
+            if (c.state == DAY_FUTURE || (includeToday && c.state == DAY_TODAY)) return c;
+        }
+        return null;
+    }
+
+    /**
+     * Consecutive completed sessions ending at the latest past one; today's open session
+     * doesn't break it (it is alive until the day ends).
+     */
+    public static int sessionStreak(java.util.List<DayCell> cells) {
+        int n = 0;
+        for (int i = cells.size() - 1; i >= 0; i--) {
+            int s = cells.get(i).state;
+            if (s == DAY_FUTURE || s == DAY_TODAY) continue;
+            if (s != DAY_DONE) break;
+            n++;
+        }
+        return n;
+    }
+
+    /** 1-based week of the window for {@code nowMs}; 0 before it starts, the last week after it ends. */
+    public static int weekIndex(long startMs, long endMs, long nowMs) {
+        int day = dayIndex(startMs, endMs, nowMs);
+        return day <= 0 ? 0 : (day - 1) / 7 + 1;
+    }
+
+    /** Weeks the window spans (a partial week counts). */
+    public static int weekCount(long startMs, long endMs) {
+        int days = dayCells(startMs, endMs, null, startMs).size();
+        return (days + 6) / 7;
+    }
+
+    /** {@link #checkinOpen} and today is one of the scheduled weekdays. */
+    public static boolean sessionOpen(String state, long startMs, long endMs, long nowMs,
+                                      java.util.Collection<Integer> weekdays) {
+        return checkinOpen(state, startMs, endMs, nowMs) && isScheduledDay(utcDay(nowMs), weekdays);
     }
 
     /** UTC date key (YYYY-MM-DD) for an instant. */

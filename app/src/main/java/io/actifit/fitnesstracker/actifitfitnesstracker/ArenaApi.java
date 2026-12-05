@@ -195,7 +195,7 @@ public final class ArenaApi {
         queue.add(req);
     }
 
-    private static String enc(String s) {
+    static String enc(String s) {
         try {
             return URLEncoder.encode(s, "UTF-8");
         } catch (Exception e) {

@@ -999,6 +999,53 @@
     <string name="arena_day_cd_future">第 %1$d 天，未开始</string>
     <string name="arena_recording_banner_title">正在将你的打卡记录到 Hive…</string>
     <string name="arena_recording_banner_body">已用你的发帖密钥签名 · 通常只需几秒</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d 次</string>
+    <string name="arena_dose_reps_side">每侧 %1$d 次</string>
+    <string name="arena_dose_hold">保持 %1$d 秒</string>
+    <string name="arena_dose_hold_side">每侧保持 %1$d 秒</string>
+    <string name="arena_dose_rest">组间休息 %1$d 秒</string>
+    <string name="arena_level_label">难度</string>
+    <string name="arena_level_easy">简单</string>
+    <string name="arena_level_standard">标准</string>
+    <string name="arena_level_hard">困难</string>
+    <string name="arena_hold_start">开始保持</string>
+    <string name="arena_hold_pause">暂停</string>
+    <string name="arena_hold_resume">继续</string>
+    <string name="arena_hold_skip">跳过</string>
+    <string name="arena_hold_restart">重新开始</string>
+    <string name="arena_hold_set">第 %1$d 组，共 %2$d 组</string>
+    <string name="arena_hold_side_first">第一侧</string>
+    <string name="arena_hold_side_second">第二侧</string>
+    <string name="arena_hold_phase_hold">保持</string>
+    <string name="arena_hold_phase_rest">休息</string>
+    <string name="arena_hold_phase_switch">换边</string>
+    <string name="arena_hold_done">所有组已完成</string>
+    <string name="arena_routine_unavailable">无法加载此练习。请检查网络连接后重试。</string>
+    <string name="arena_week_of">第 %1$d 周，共 %2$d 周</string>
+    <string name="arena_status_rest_day">休息日 · 下次训练 %1$s</string>
+    <string name="arena_status_session_done">本次训练已完成 · 下次训练 %1$s</string>
+    <string name="arena_status_last_session_done">本次训练已完成 · 这是最后一次</string>
+    <string name="arena_status_no_sessions_left">没有剩余训练 · 挑战结束后公布结果</string>
+    <string name="arena_routine_prize_sessions">在 %3$d 次训练中完成 %2$d 次的每个人都将获得 %1$s 徽章。</string>
+    <string name="arena_metric_sessions">已完成训练次数</string>
+    <string name="arena_ranked_by_sessions">按完成训练次数</string>
+    <string name="arena_session_streak">次连续训练</string>
+    <string name="arena_session_streak_line">🔥 连续 %1$d 次训练</string>
+    <string name="arena_session_recorded">第 %1$d 次训练已记录到 Hive</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="other">已完成训练</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="other">剩余训练</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="other">还剩训练</item>
+    </plurals>
+    <string name="arena_session_cd_done">第 %1$d 次训练，%2$s，已完成</string>
+    <string name="arena_session_cd_missed">第 %1$d 次训练，%2$s，已错过</string>
+    <string name="arena_session_cd_today">第 %1$d 次训练，今天，尚未完成</string>
+    <string name="arena_session_cd_future">第 %1$d 次训练，%2$s，未开始</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">成功</string>
     <string name="dialog_title_error">错误</string>

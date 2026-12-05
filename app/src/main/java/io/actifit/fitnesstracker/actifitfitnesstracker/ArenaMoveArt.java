@@ -35,6 +35,39 @@ final class ArenaMoveArt {
         }
     }
 
+    /**
+     * Show a move of {@code routine}: served art (URLs) when the routine has it, else the
+     * bundled drawables for {@code key}. {@code small} picks the list-row loop (loop_sm).
+     */
+    static void show(ImageView view, ArenaRoutine routine, String key, boolean small) {
+        ArenaRoutine.Art art = routine == null ? null : routine.art(key);
+        if (art == null) {
+            show(view, key);
+            return;
+        }
+        stop(view);
+        String still = art.still;
+        String loop = small && art.loopSmall != null ? art.loopSmall : art.loop;
+        String url = loop == null || reduceMotion(view.getContext()) ? still : loop;
+        com.bumptech.glide.RequestManager glide;
+        try {
+            glide = com.bumptech.glide.Glide.with(view);
+        } catch (Exception e) {
+            return;   // the screen is already gone
+        }
+        if (url == null) {
+            glide.clear(view);
+            view.setImageDrawable(null);
+            return;
+        }
+        com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> req = glide.load(url);
+        if (still != null && !still.equals(url)) {
+            // the still shows while the loop downloads, and stays if the loop fails
+            req = req.thumbnail(glide.load(still)).error(glide.load(still));
+        }
+        req.into(view);
+    }
+
     private static final java.util.concurrent.ExecutorService DECODER =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 

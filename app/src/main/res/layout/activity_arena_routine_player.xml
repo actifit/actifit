@@ -73,11 +73,11 @@
             </FrameLayout>
 
             <LinearLayout
+                android:id="@+id/arena_player_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layoutDirection="ltr"
-                android:textDirection="ltr">
+                android:layoutDirection="ltr">
 
                 <TextView
                     android:id="@+id/arena_player_focus"
@@ -105,6 +105,66 @@
                     android:textColor="@color/md_theme_onSurface"
                     android:textSize="@dimen/text_subtitle"
                     android:textStyle="bold" />
+
+                <!-- Hold timer (#203): only for moves whose dose is a timed hold -->
+                <LinearLayout
+                    android:id="@+id/arena_timer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_md"
+                    android:padding="12dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:layoutDirection="locale"
+                    android:background="@drawable/arena_move_art_bg"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/arena_timer_phase"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="@color/md_theme_primary"
+                        android:textSize="@dimen/text_body"
+                        android:textStyle="bold"
+                        android:accessibilityLiveRegion="polite" />
+
+                    <TextView
+                        android:id="@+id/arena_timer_clock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/md_theme_onSurface"
+                        android:textSize="48sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/arena_timer_toggle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2"
+                            android:layout_marginEnd="@dimen/spacing_sm"
+                            android:minHeight="48dp"
+                            android:textColor="@color/colorWhite"
+                            android:backgroundTint="@color/md_theme_primary" />
+
+                        <Button
+                            android:id="@+id/arena_timer_skip"
+                            style="@style/AppTheme.ActifitButton.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="48dp"
+                            android:text="@string/arena_hold_skip"
+                            android:textColor="@color/md_theme_primary" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/arena_player_cues"

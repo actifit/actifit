@@ -1016,6 +1016,56 @@
     <string name="arena_day_cd_future">Dia %1$d, por vir</string>
     <string name="arena_recording_banner_title">A registar o teu dia na Hive…</string>
     <string name="arena_recording_banner_body">Assinado com a tua chave de publicação · normalmente uns segundos</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d repetições</string>
+    <string name="arena_dose_reps_side">%1$d de cada lado</string>
+    <string name="arena_dose_hold">Aguentar %1$d s</string>
+    <string name="arena_dose_hold_side">Aguentar %1$d s, de cada lado</string>
+    <string name="arena_dose_rest">%1$d s de descanso entre séries</string>
+    <string name="arena_level_label">Nível</string>
+    <string name="arena_level_easy">Fácil</string>
+    <string name="arena_level_standard">Normal</string>
+    <string name="arena_level_hard">Difícil</string>
+    <string name="arena_hold_start">Começar a aguentar</string>
+    <string name="arena_hold_pause">Pausa</string>
+    <string name="arena_hold_resume">Retomar</string>
+    <string name="arena_hold_skip">Saltar</string>
+    <string name="arena_hold_restart">Recomeçar</string>
+    <string name="arena_hold_set">Série %1$d de %2$d</string>
+    <string name="arena_hold_side_first">primeiro lado</string>
+    <string name="arena_hold_side_second">segundo lado</string>
+    <string name="arena_hold_phase_hold">Aguenta</string>
+    <string name="arena_hold_phase_rest">Descanso</string>
+    <string name="arena_hold_phase_switch">Troca de lado</string>
+    <string name="arena_hold_done">Todas as séries feitas</string>
+    <string name="arena_routine_unavailable">Não conseguimos carregar esta rotina. Verifica a tua ligação e tenta novamente.</string>
+    <string name="arena_week_of">Semana %1$d de %2$d</string>
+    <string name="arena_status_rest_day">Dia de descanso · próxima sessão %1$s</string>
+    <string name="arena_status_session_done">Sessão feita · próxima sessão %1$s</string>
+    <string name="arena_status_last_session_done">Sessão feita · foi a última</string>
+    <string name="arena_status_no_sessions_left">Não há mais sessões · os resultados saem quando o desafio terminar</string>
+    <string name="arena_routine_prize_sessions">Distintivo %1$s para todos os que completarem %2$d de %3$d sessões.</string>
+    <string name="arena_metric_sessions">Sessões completas</string>
+    <string name="arena_ranked_by_sessions">por sessões completas</string>
+    <string name="arena_session_streak">sessões seguidas</string>
+    <string name="arena_session_streak_line">🔥 Sequência de %1$d sessões</string>
+    <string name="arena_session_recorded">Sessão %1$d registada na Hive</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="one">sessão feita</item>
+        <item quantity="other">sessões feitas</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="one">sessão restante</item>
+        <item quantity="other">sessões restantes</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="one">sessão pela frente</item>
+        <item quantity="other">sessões pela frente</item>
+    </plurals>
+    <string name="arena_session_cd_done">Sessão %1$d, %2$s, feita</string>
+    <string name="arena_session_cd_missed">Sessão %1$d, %2$s, falhada</string>
+    <string name="arena_session_cd_today">Sessão %1$d, hoje, ainda por fazer</string>
+    <string name="arena_session_cd_future">Sessão %1$d, %2$s, por vir</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">Sucesso</string>
     <string name="dialog_title_error">Erro</string>
