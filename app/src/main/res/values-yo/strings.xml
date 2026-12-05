@@ -1027,6 +1027,7 @@
     <string name="arena_status_last_session_done">Ìdárayá ti parí · èyí ni ti ìkẹyìn</string>
     <string name="arena_status_no_sessions_left">Kò sí ìdárayá tó kù · àbájáde yóò dé nígbà tí ìdíje bá parí</string>
     <string name="arena_status_cutoff">Ìforúkọsílẹ̀ fún ìdárayá òní ti parí.</string>
+    <string name="arena_status_session_closes">Ìdárayá òní yóò parí ní %1$s. A kò lè ṣe ìdárayá tí o pàdánù ní ọjọ́ kejì.</string>
     <string name="arena_routine_prize_sessions">Àmì ẹ̀yẹ %1$s fún gbogbo ẹni tó parí ìdárayá %2$d nínú %3$d.</string>
     <string name="arena_metric_sessions">Ìdárayá tí a parí</string>
     <string name="arena_ranked_by_sessions">gẹ́gẹ́ bí ìdárayá tí a parí</string>

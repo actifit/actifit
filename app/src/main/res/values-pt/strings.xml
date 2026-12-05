@@ -1045,6 +1045,7 @@
     <string name="arena_status_last_session_done">Sessão feita · foi a última</string>
     <string name="arena_status_no_sessions_left">Não há mais sessões · os resultados saem quando o desafio terminar</string>
     <string name="arena_status_cutoff">Os registos da sessão de hoje já fecharam.</string>
+    <string name="arena_status_session_closes">A sessão de hoje fecha às %1$s. Uma sessão perdida não pode ser recuperada no dia seguinte.</string>
     <string name="arena_routine_prize_sessions">Emblema %1$s para todos os que completarem %2$d de %3$d sessões.</string>
     <string name="arena_metric_sessions">Sessões completas</string>
     <string name="arena_ranked_by_sessions">por sessões completas</string>

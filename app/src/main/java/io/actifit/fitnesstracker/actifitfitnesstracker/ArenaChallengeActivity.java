@@ -829,6 +829,11 @@ public class ArenaChallengeActivity extends BaseActivity {
             actionStatus.setText(R.string.arena_checkin_failed);
             actionButton.setText(R.string.arena_try_again);
             actionButton.setEnabled(!acting);
+        } else if (c.isScheduled()) {
+            // A session day not done yet: say when it closes, and that it can't be made up.
+            actionStatus.setText(getString(R.string.arena_status_session_closes, reset + " (00:00 UTC)"));
+            actionButton.setText(acting ? getString(R.string.arena_working) : getString(R.string.arena_mark_today_done));
+            actionButton.setEnabled(!acting);
         } else {
             actionStatus.setText(getString(R.string.arena_status_not_checked, reset));
             actionButton.setText(acting ? getString(R.string.arena_working) : getString(R.string.arena_mark_today_done));
@@ -990,7 +995,8 @@ public class ArenaChallengeActivity extends BaseActivity {
         if (!ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, nowMs,
                 challenge.weekdays(), challenge.sessions)) {
             // e.g. the player was finished in the last minute of a session day: say why
-            if (challenge.isScheduled() && ArenaLogic.inCheckinCutoff(nowMs)) {
+            if (challenge.isScheduled() && ArenaLogic.inCheckinCutoff(nowMs) && ArenaLogic.isSessionDay(
+                    challenge.startMs, challenge.endMs, nowMs, challenge.weekdays(), challenge.sessions)) {
                 android.widget.Toast.makeText(this, R.string.arena_status_cutoff, android.widget.Toast.LENGTH_LONG).show();
             }
             renderAction();

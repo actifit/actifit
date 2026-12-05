@@ -1076,6 +1076,7 @@
     <string name="arena_status_last_session_done">Заняття виконано · це було останнє</string>
     <string name="arena_status_no_sessions_left">Занять не залишилося · результати з\'являться після завершення челенджу</string>
     <string name="arena_status_cutoff">Відмітки для сьогоднішнього заняття закрито.</string>
+    <string name="arena_status_session_closes">Сьогоднішнє заняття закривається о %1$s. Пропущене заняття не можна надолужити наступного дня.</string>
     <string name="arena_routine_prize_sessions">Значок «%1$s» для всіх, хто виконає %2$d з %3$d занять.</string>
     <string name="arena_metric_sessions">Виконано занять</string>
     <string name="arena_ranked_by_sessions">за виконаними заняттями</string>

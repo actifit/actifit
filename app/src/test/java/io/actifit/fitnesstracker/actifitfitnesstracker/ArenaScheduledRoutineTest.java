@@ -181,6 +181,10 @@ public class ArenaScheduledRoutineTest {
                 + "{\"hard\":{\"moves\":[{\"key\":\"a\",\"name\":\"A\",\"dose\":{\"type\":\"reps\",\"value\":5}}]}}}"), "en");
         assertNotNull(onlyHard);
         assertEquals("hard", onlyHard.defaultLevel);           // default falls to what exists
+        String a = "{\"moves\":[{\"key\":\"a\",\"name\":\"A\",\"dose\":{\"type\":\"reps\",\"value\":5}}]}";
+        ArenaRoutine easyFirst = ArenaRoutine.fromJson(new JSONObject("{\"id\":\"x\",\"default_level\":\"nope\",\"levels\":{"
+                + "\"hard\":" + a + ",\"standard\":" + a + ",\"easy\":" + a + "}}"), "en");
+        assertEquals("easy", easyFirst.defaultLevel);          // first available, not standard
         assertFalse(onlyHard.hasLevels());
     }
 
@@ -358,6 +362,13 @@ public class ArenaScheduledRoutineTest {
         assertEquals("", mobility.routineId);
         assertFalse(mobility.isScheduled());
         assertTrue(mobility.isRoutine());
+
+        // routine_sessions without a schedule takes no check-ins (iOS and the bot refuse them)
+        ArenaChallenge unscheduled = ArenaChallenge.fromJson(new JSONObject(
+                "{\"id\":\"u\",\"scoring\":{\"metric\":\"routine_sessions\"}}"));
+        assertTrue(unscheduled.isScheduled());
+        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T10:00:00Z"),
+                unscheduled.weekdays(), unscheduled.sessions));
 
         ArenaChallenge numeric = ArenaChallenge.fromJson(new JSONObject("{\"id\":\"n\",\"schedule\":{\"days\":[1,3,5]}}"));
         assertEquals(Arrays.asList(1, 3, 5), numeric.weekdays());

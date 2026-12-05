@@ -1084,6 +1084,7 @@
     <string name="arena_status_last_session_done">تمت الجلسة · كانت هذه الأخيرة</string>
     <string name="arena_status_no_sessions_left">لا جلسات متبقية · تظهر النتائج عند انتهاء التحدي</string>
     <string name="arena_status_cutoff">انتهى التسجيل لجلسة اليوم.</string>
+    <string name="arena_status_session_closes">تُغلق جلسة اليوم عند %1$s. لا يمكن تعويض الجلسة الفائتة في اليوم التالي.</string>
     <string name="arena_routine_prize_sessions">شارة %1$s لكل من يُكمل %2$d من %3$d جلسة.</string>
     <string name="arena_metric_sessions">الجلسات المُنجزة</string>
     <string name="arena_ranked_by_sessions">حسب الجلسات المُنجزة</string>

@@ -263,7 +263,7 @@ public final class ArenaRoutine {
         }
         if (levels.isEmpty()) return null;
         String def = str(o, "default_level");
-        if (!levels.containsKey(def)) def = levels.containsKey(LEVEL_STANDARD) ? LEVEL_STANDARD : levels.keySet().iterator().next();
+        if (!levels.containsKey(def)) def = levels.keySet().iterator().next();   // first in easy/standard/hard order
 
         Map<String, Art> art = new LinkedHashMap<>();
         JSONObject a = o.optJSONObject("art");

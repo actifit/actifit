@@ -202,7 +202,9 @@ public class ArenaChallenge {
      */
     public List<Integer> weekdays() {
         List<Integer> days = ArenaLogic.scheduleWeekdays(scheduleDays);
-        return days.isEmpty() && !scheduleDays.isEmpty()
+        // routine_sessions needs a schedule: without one it takes no check-ins (as iOS and the bot)
+        boolean needsSchedule = !scheduleDays.isEmpty() || ArenaLogic.METRIC_ROUTINE_SESSIONS.equals(metric);
+        return days.isEmpty() && needsSchedule
                 ? java.util.Collections.singletonList(ArenaLogic.NO_WEEKDAY) : days;
     }
 
