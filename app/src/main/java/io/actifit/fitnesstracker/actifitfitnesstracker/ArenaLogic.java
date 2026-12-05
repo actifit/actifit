@@ -189,8 +189,140 @@ public final class ArenaLogic {
         }
     }
 
+    /** Scheduled routine challenges (#203): check-ins on set weekdays only, e.g. Hold Strong. */
+    public static final String METRIC_ROUTINE_SESSIONS = "routine_sessions";
+
     public static boolean isRoutine(String metric) {
-        return METRIC_ROUTINE.equals(metric);
+        return METRIC_ROUTINE.equals(metric) || METRIC_ROUTINE_SESSIONS.equals(metric);
+    }
+
+    private static final java.util.List<String> WEEKDAYS =
+            java.util.Arrays.asList("mon", "tue", "wed", "thu", "fri", "sat", "sun");
+
+    /** Stands in for a schedule none of whose days could be read: no day is a session day. */
+    public static final int NO_WEEKDAY = 0;
+
+    /**
+     * A challenge schedule's weekdays as ISO numbers (1 = Monday), sorted, from names such
+     * as "mon" / "Wednesday" or ISO numbers "1".."7". Unknown entries are dropped; empty
+     * means every day.
+     */
+    public static java.util.List<Integer> scheduleWeekdays(java.util.Collection<String> days) {
+        java.util.TreeSet<Integer> out = new java.util.TreeSet<>();
+        if (days != null) {
+            for (String d : days) {
+                if (d == null) continue;
+                String s = d.trim().toLowerCase(java.util.Locale.ROOT);
+                if (s.matches("[1-7]")) {
+                    out.add(Integer.parseInt(s));
+                    continue;
+                }
+                int i = s.length() >= 3 ? WEEKDAYS.indexOf(s.substring(0, 3)) : -1;
+                if (i >= 0) out.add(i + 1);
+            }
+        }
+        return new java.util.ArrayList<>(out);
+    }
+
+    /** ISO weekday (1 = Monday) of a UTC day key. */
+    public static int utcWeekday(String day) {
+        return java.time.LocalDate.parse(day).getDayOfWeek().getValue();
+    }
+
+    /** Whether a UTC day takes a check-in under {@code weekdays} (empty = every day). */
+    public static boolean isScheduledDay(String day, java.util.Collection<Integer> weekdays) {
+        return weekdays == null || weekdays.isEmpty() || weekdays.contains(utcWeekday(day));
+    }
+
+    /**
+     * Calendar for a scheduled challenge: one cell per scheduled UTC day of the window,
+     * numbered by session, capped at {@code sessions} when it is positive. With no weekdays
+     * it is the plain daily calendar ({@link #dayCells(long, long, java.util.Collection, long)}).
+     */
+    public static java.util.List<DayCell> sessionCells(long startMs, long endMs, java.util.Collection<String> done,
+                                                       long nowMs, java.util.Collection<Integer> weekdays, int sessions) {
+        java.util.List<DayCell> all = dayCells(startMs, endMs, done, nowMs);
+        if (weekdays == null || weekdays.isEmpty()) return all;
+        java.util.List<DayCell> out = new java.util.ArrayList<>();
+        for (DayCell c : all) {
+            if (sessions > 0 && out.size() >= sessions) break;
+            if (weekdays.contains(utcWeekday(c.day))) out.add(new DayCell(out.size() + 1, c.day, c.state));
+        }
+        return out;
+    }
+
+    /**
+     * The next session still to do: today's when it is open (and {@code includeToday}),
+     * otherwise the first upcoming one. Null when none is left.
+     */
+    public static DayCell nextSession(java.util.List<DayCell> cells, boolean includeToday) {
+        for (DayCell c : cells) {
+            if (c.state == DAY_FUTURE || (includeToday && c.state == DAY_TODAY)) return c;
+        }
+        return null;
+    }
+
+    /**
+     * Consecutive completed sessions ending at the latest past one; today's open session
+     * doesn't break it (it is alive until the day ends).
+     */
+    public static int sessionStreak(java.util.List<DayCell> cells) {
+        int n = 0;
+        for (int i = cells.size() - 1; i >= 0; i--) {
+            int s = cells.get(i).state;
+            if (s == DAY_FUTURE || s == DAY_TODAY) continue;
+            if (s != DAY_DONE) break;
+            n++;
+        }
+        return n;
+    }
+
+    /** 1-based week of the window for {@code nowMs}; 0 before it starts, the last week after it ends. */
+    public static int weekIndex(long startMs, long endMs, long nowMs) {
+        int day = dayIndex(startMs, endMs, nowMs);
+        return day <= 0 ? 0 : (day - 1) / 7 + 1;
+    }
+
+    /** Weeks the window spans (a partial week counts). */
+    public static int weekCount(long startMs, long endMs) {
+        int days = dayCells(startMs, endMs, null, startMs).size();
+        return (days + 6) / 7;
+    }
+
+    /**
+     * Scheduled challenges close a session's check-in this long before 00:00 UTC (web,
+     * Android and iOS alike): one sent in the last minute could be indexed after midnight,
+     * on a day that may not be a session day. Daily challenges have no cutoff.
+     */
+    public static final long CHECKIN_CUTOFF_MS = 60000L;
+
+    /** True in the last {@link #CHECKIN_CUTOFF_MS} of a UTC day. */
+    public static boolean inCheckinCutoff(long nowMs) {
+        return dayStart(nowMs) + DAY_MS - nowMs <= CHECKIN_CUTOFF_MS;
+    }
+
+    /**
+     * {@link #checkinOpen}, and on a schedule: today is one of the challenge's sessions (a
+     * scheduled weekday within the first {@code sessions} of them, so a loose window end
+     * can't add a 13th) and it isn't the last minute of the UTC day.
+     */
+    public static boolean sessionOpen(String state, long startMs, long endMs, long nowMs,
+                                      java.util.Collection<Integer> weekdays, int sessions) {
+        if (!checkinOpen(state, startMs, endMs, nowMs)) return false;
+        if (weekdays == null || weekdays.isEmpty()) return true;
+        if (inCheckinCutoff(nowMs)) return false;
+        return isSessionDay(startMs, endMs, nowMs, weekdays, sessions);
+    }
+
+    /** Whether today (UTC) is one of the challenge's counted sessions; always true with no schedule. */
+    public static boolean isSessionDay(long startMs, long endMs, long nowMs,
+                                       java.util.Collection<Integer> weekdays, int sessions) {
+        if (weekdays == null || weekdays.isEmpty()) return true;
+        String today = utcDay(nowMs);
+        for (DayCell c : sessionCells(startMs, endMs, null, nowMs, weekdays, sessions)) {
+            if (c.day.equals(today)) return true;
+        }
+        return false;
     }
 
     /** UTC date key (YYYY-MM-DD) for an instant. */

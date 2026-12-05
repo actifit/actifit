@@ -998,6 +998,54 @@
     <string name="arena_day_cd_future">Ọjọ́ %1$d, ń bọ̀</string>
     <string name="arena_recording_banner_title">A ń ṣàkọsílẹ̀ ìforúkọsílẹ̀ rẹ lórí Hive…</string>
     <string name="arena_recording_banner_body">A fi kọ́kọ́rọ́ ìfiránṣẹ́ rẹ fọwọ́ sí i · ó máa ń gba ìṣẹ́jú-àáyá díẹ̀</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">ìgbà %1$d</string>
+    <string name="arena_dose_reps_side">%1$d ní ẹ̀gbẹ́ kọ̀ọ̀kan</string>
+    <string name="arena_dose_hold">Dúró ṣinṣin fún ìṣẹ́jú-àáyá %1$d</string>
+    <string name="arena_dose_hold_side">Dúró ṣinṣin fún ìṣẹ́jú-àáyá %1$d, ní ẹ̀gbẹ́ kọ̀ọ̀kan</string>
+    <string name="arena_dose_rest">Ìsinmi ìṣẹ́jú-àáyá %1$d láàárín àwọn ìpín</string>
+    <string name="arena_level_label">Ipele</string>
+    <string name="arena_level_easy">Rọrùn</string>
+    <string name="arena_level_standard">Àárín</string>
+    <string name="arena_level_hard">Le</string>
+    <string name="arena_hold_start">Bẹ̀rẹ̀ dídúró</string>
+    <string name="arena_hold_pause">Dánu dúró</string>
+    <string name="arena_hold_resume">Tẹ̀síwájú</string>
+    <string name="arena_hold_skip">Fo kọjá</string>
+    <string name="arena_hold_restart">Tún bẹ̀rẹ̀</string>
+    <string name="arena_hold_set">Ìpín %1$d nínú %2$d</string>
+    <string name="arena_hold_side_first">ẹ̀gbẹ́ àkọ́kọ́</string>
+    <string name="arena_hold_side_second">ẹ̀gbẹ́ kejì</string>
+    <string name="arena_hold_phase_hold">Dúró ṣinṣin</string>
+    <string name="arena_hold_phase_rest">Sinmi</string>
+    <string name="arena_hold_phase_switch">Yí ẹ̀gbẹ́ padà</string>
+    <string name="arena_hold_done">Gbogbo ìpín ti parí</string>
+    <string name="arena_routine_unavailable">A kò lè gbé ìlànà yìí wọlé. Tẹ̀ ẹ́ láti gbìyànjú lẹ́ẹ̀kan sí i.</string>
+    <string name="arena_week_of">Ọ̀sẹ̀ %1$d nínú %2$d</string>
+    <string name="arena_status_rest_day">Ọjọ́ ìsinmi · ìdárayá tó kàn ní %1$s</string>
+    <string name="arena_status_session_done">Ìdárayá ti parí · ìdárayá tó kàn ní %1$s</string>
+    <string name="arena_status_last_session_done">Ìdárayá ti parí · èyí ni ti ìkẹyìn</string>
+    <string name="arena_status_no_sessions_left">Kò sí ìdárayá tó kù · àbájáde yóò dé nígbà tí ìdíje bá parí</string>
+    <string name="arena_status_cutoff">Ìforúkọsílẹ̀ fún ìdárayá òní ti parí.</string>
+    <string name="arena_routine_prize_sessions">Àmì ẹ̀yẹ %1$s fún gbogbo ẹni tó parí ìdárayá %2$d nínú %3$d.</string>
+    <string name="arena_metric_sessions">Ìdárayá tí a parí</string>
+    <string name="arena_ranked_by_sessions">gẹ́gẹ́ bí ìdárayá tí a parí</string>
+    <string name="arena_session_streak">ìdárayá léraléra</string>
+    <string name="arena_session_streak_line">🔥 Ìdárayá %1$d léraléra</string>
+    <string name="arena_session_recorded">A ti kọ ìdárayá %1$d sórí Hive</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="other">ìdárayá tí a parí</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="other">ìdárayá tó kù</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="other">ìdárayá tó ṣì kù</item>
+    </plurals>
+    <string name="arena_session_cd_done">Ìdárayá %1$d, %2$s, ti parí</string>
+    <string name="arena_session_cd_missed">Ìdárayá %1$d, %2$s, kò ṣe é</string>
+    <string name="arena_session_cd_today">Ìdárayá %1$d, òní, kò tíì ṣe é</string>
+    <string name="arena_session_cd_future">Ìdárayá %1$d, %2$s, ń bọ̀</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">Àṣeyọrí</string>
     <string name="dialog_title_error">Àṣìṣe</string>

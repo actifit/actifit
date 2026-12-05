@@ -1130,6 +1130,58 @@
     <string name="arena_move_numbered" translatable="false">%1$d. %2$s</string>
     <string name="arena_safety_line" translatable="false">⚠  %1$s</string>
     <string name="arena_two_lines" translatable="false">%1$s\n%2$s</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d reps</string>
+    <string name="arena_dose_reps_side">%1$d each side</string>
+    <string name="arena_dose_hold">%1$d s hold</string>
+    <string name="arena_dose_hold_side">%1$d s hold, each side</string>
+    <string name="arena_dose_sets" translatable="false">%1$d × %2$s</string>
+    <string name="arena_dose_rest">%1$d s rest between sets</string>
+    <string name="arena_level_label">Level</string>
+    <string name="arena_level_easy">Easy</string>
+    <string name="arena_level_standard">Standard</string>
+    <string name="arena_level_hard">Hard</string>
+    <string name="arena_hold_start">Start hold</string>
+    <string name="arena_hold_pause">Pause</string>
+    <string name="arena_hold_resume">Resume</string>
+    <string name="arena_hold_skip">Skip</string>
+    <string name="arena_hold_restart">Restart</string>
+    <string name="arena_hold_set">Set %1$d of %2$d</string>
+    <string name="arena_hold_side_first">first side</string>
+    <string name="arena_hold_side_second">second side</string>
+    <string name="arena_hold_phase_hold">Hold</string>
+    <string name="arena_hold_phase_rest">Rest</string>
+    <string name="arena_hold_phase_switch">Switch sides</string>
+    <string name="arena_hold_done">All sets done</string>
+    <string name="arena_routine_unavailable">Couldn\'t load this routine. Tap to try again.</string>
+    <string name="arena_week_of">Week %1$d of %2$d</string>
+    <string name="arena_status_rest_day">Rest day · next session %1$s</string>
+    <string name="arena_status_session_done">Session done · next session %1$s</string>
+    <string name="arena_status_last_session_done">Session done · that was the last one</string>
+    <string name="arena_status_no_sessions_left">No sessions left · results come when the challenge ends</string>
+    <string name="arena_status_cutoff">Check-ins for today\'s session have closed.</string>
+    <string name="arena_routine_prize_sessions">%1$s badge for everyone who completes %2$d of %3$d sessions.</string>
+    <string name="arena_metric_sessions">Sessions completed</string>
+    <string name="arena_ranked_by_sessions">by sessions completed</string>
+    <string name="arena_session_streak">session streak</string>
+    <string name="arena_session_streak_line">🔥 %1$d session streak</string>
+    <string name="arena_session_recorded">Session %1$d recorded on Hive</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="one">session done</item>
+        <item quantity="other">sessions done</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="one">session left</item>
+        <item quantity="other">sessions left</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="one">session to go</item>
+        <item quantity="other">sessions to go</item>
+    </plurals>
+    <string name="arena_session_cd_done">Session %1$d, %2$s, done</string>
+    <string name="arena_session_cd_missed">Session %1$d, %2$s, missed</string>
+    <string name="arena_session_cd_today">Session %1$d, today, not done yet</string>
+    <string name="arena_session_cd_future">Session %1$d, %2$s, upcoming</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">Success</string>
     <string name="dialog_title_error">Error</string>

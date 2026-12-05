@@ -27,6 +27,11 @@ public class ArenaChallenge {
     public long startMs = -1;
     public long endMs = -1;
     public final List<String> offeredBadges = new ArrayList<>();
+    /** Routine challenges (#203): the routine to load from arena/routines/:id; empty = bundled by metric. */
+    public String routineId = "";
+    /** Scheduled routine challenges: check-in weekdays ("mon"...) and how many sessions; empty = daily. */
+    public final List<String> scheduleDays = new ArrayList<>();
+    public int sessions = 0;
 
     // Filled from the detail call only; -1 = not loaded yet.
     public int participantCount = -1;
@@ -109,6 +114,15 @@ public class ArenaChallenge {
             c.metric = str(scoring, "metric");
             c.threshold = scoring.optLong("threshold", 0);
         }
+        // routine_id / schedule: top level, or inside scoring (the bot's shape is not final yet).
+        c.routineId = str(o, "routine_id");
+        if (c.routineId.isEmpty() && scoring != null) c.routineId = str(scoring, "routine_id");
+        JSONObject schedule = o.optJSONObject("schedule");
+        if (schedule == null && scoring != null) schedule = scoring.optJSONObject("schedule");
+        if (schedule != null) {
+            addStrings(schedule.optJSONArray("days"), c.scheduleDays);
+            c.sessions = Math.max(0, schedule.optInt("sessions", 0));
+        }
         JSONObject rewards = o.optJSONObject("rewards");
         if (rewards != null) {
             String summary = str(rewards, "summary");
@@ -180,6 +194,20 @@ public class ArenaChallenge {
 
     public boolean isRoutine() {
         return ArenaLogic.isRoutine(metric);
+    }
+
+    /**
+     * Check-in weekdays as ISO numbers (1 = Monday); empty = every day. A schedule whose days
+     * can't be read gives {@link ArenaLogic#NO_WEEKDAY}: no session day, rather than daily.
+     */
+    public List<Integer> weekdays() {
+        List<Integer> days = ArenaLogic.scheduleWeekdays(scheduleDays);
+        return days.isEmpty() && !scheduleDays.isEmpty()
+                ? java.util.Collections.singletonList(ArenaLogic.NO_WEEKDAY) : days;
+    }
+
+    public boolean isScheduled() {
+        return !weekdays().isEmpty();
     }
 
     /** The viewer's live check-in status from `arena/challenges/:id/checkins/:user`. */

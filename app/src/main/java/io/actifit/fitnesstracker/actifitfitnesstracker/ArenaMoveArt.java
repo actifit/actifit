@@ -35,6 +35,46 @@ final class ArenaMoveArt {
         }
     }
 
+    /**
+     * Show a move of {@code routine}: served art (URLs) when the routine has it, else the
+     * bundled drawables for {@code key}. {@code small} picks the list-row loop (loop_sm).
+     */
+    static void show(ImageView view, ArenaRoutine routine, String key, boolean small) {
+        ArenaRoutine.Art art = routine == null ? null : routine.art(key);
+        if (art == null) {
+            // the player reuses one view: a previous move's loop must not land on this one
+            try {
+                com.bumptech.glide.Glide.with(view).clear(view);
+            } catch (Exception ignored) {
+            }
+            show(view, key);
+            return;
+        }
+        stop(view);
+        // The still is the loop's first frame, as on iOS (the served `still` is an .svg,
+        // which is for the website only).
+        String loop = small && art.loopSmall != null ? art.loopSmall : art.loop;
+        com.bumptech.glide.RequestManager glide;
+        try {
+            glide = com.bumptech.glide.Glide.with(view);
+        } catch (Exception e) {
+            return;   // the screen is already gone
+        }
+        if (loop == null) {
+            glide.clear(view);
+            show(view, key);   // the bundled drawable, if this key has one
+            return;
+        }
+        int fallback = ArenaRoutinePlayerActivity.artRes(key);
+        if (reduceMotion(view.getContext())) {
+            com.bumptech.glide.RequestBuilder<android.graphics.Bitmap> still = glide.asBitmap().load(loop);
+            (fallback != 0 ? still.placeholder(fallback).error(fallback) : still).into(view);
+        } else {
+            com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> anim = glide.load(loop);
+            (fallback != 0 ? anim.placeholder(fallback).error(fallback) : anim).into(view);
+        }
+    }
+
     private static final java.util.concurrent.ExecutorService DECODER =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 

@@ -1017,6 +1017,57 @@
     <string name="arena_day_cd_future">दिन %1$d, आने वाला</string>
     <string name="arena_recording_banner_title">आपका चेक-इन Hive पर दर्ज हो रहा है…</string>
     <string name="arena_recording_banner_body">आपकी पोस्टिंग की से साइन किया गया · आमतौर पर कुछ सेकंड</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d रेप्स</string>
+    <string name="arena_dose_reps_side">हर तरफ़ %1$d</string>
+    <string name="arena_dose_hold">%1$d सेकंड होल्ड</string>
+    <string name="arena_dose_hold_side">%1$d सेकंड होल्ड, हर तरफ़</string>
+    <string name="arena_dose_rest">सेट के बीच %1$d सेकंड आराम</string>
+    <string name="arena_level_label">स्तर</string>
+    <string name="arena_level_easy">आसान</string>
+    <string name="arena_level_standard">सामान्य</string>
+    <string name="arena_level_hard">कठिन</string>
+    <string name="arena_hold_start">होल्ड शुरू करें</string>
+    <string name="arena_hold_pause">रोकें</string>
+    <string name="arena_hold_resume">फिर शुरू करें</string>
+    <string name="arena_hold_skip">छोड़ें</string>
+    <string name="arena_hold_restart">दोबारा शुरू करें</string>
+    <string name="arena_hold_set">सेट %1$d / %2$d</string>
+    <string name="arena_hold_side_first">पहली तरफ़</string>
+    <string name="arena_hold_side_second">दूसरी तरफ़</string>
+    <string name="arena_hold_phase_hold">होल्ड</string>
+    <string name="arena_hold_phase_rest">आराम</string>
+    <string name="arena_hold_phase_switch">तरफ़ बदलें</string>
+    <string name="arena_hold_done">सभी सेट पूरे</string>
+    <string name="arena_routine_unavailable">यह रूटीन लोड नहीं हो सका। फिर से कोशिश करने के लिए टैप करें।</string>
+    <string name="arena_week_of">हफ़्ता %1$d / %2$d</string>
+    <string name="arena_status_rest_day">आराम का दिन · अगला सेशन %1$s</string>
+    <string name="arena_status_session_done">सेशन पूरा · अगला सेशन %1$s</string>
+    <string name="arena_status_last_session_done">सेशन पूरा · यह आख़िरी था</string>
+    <string name="arena_status_no_sessions_left">कोई सेशन बाकी नहीं · नतीजे चुनौती ख़त्म होने पर आएँगे</string>
+    <string name="arena_status_cutoff">आज के सेशन के लिए चेक-इन बंद हो गया है।</string>
+    <string name="arena_routine_prize_sessions">%3$d में से %2$d सेशन पूरे करने वाले हर व्यक्ति को %1$s बैज।</string>
+    <string name="arena_metric_sessions">पूरे किए सेशन</string>
+    <string name="arena_ranked_by_sessions">पूरे किए सेशन के अनुसार</string>
+    <string name="arena_session_streak">सेशन की स्ट्रीक</string>
+    <string name="arena_session_streak_line">🔥 %1$d सेशन की स्ट्रीक</string>
+    <string name="arena_session_recorded">सेशन %1$d Hive पर दर्ज हुआ</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="one">सेशन पूरे</item>
+        <item quantity="other">सेशन पूरे</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="one">सेशन बाकी</item>
+        <item quantity="other">सेशन बाकी</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="one">सेशन आगे</item>
+        <item quantity="other">सेशन आगे</item>
+    </plurals>
+    <string name="arena_session_cd_done">सेशन %1$d, %2$s, पूरा</string>
+    <string name="arena_session_cd_missed">सेशन %1$d, %2$s, छूटा</string>
+    <string name="arena_session_cd_today">सेशन %1$d, आज, अभी बाकी</string>
+    <string name="arena_session_cd_future">सेशन %1$d, %2$s, आने वाला</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">सफल</string>
     <string name="dialog_title_error">त्रुटि</string>

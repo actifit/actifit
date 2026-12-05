@@ -1013,6 +1013,54 @@
     <string name="arena_day_cd_future">%1$d. gün, yaklaşan</string>
     <string name="arena_recording_banner_title">Check-in\'in Hive\'a kaydediliyor…</string>
     <string name="arena_recording_banner_body">Gönderi anahtarınla imzalandı · genelde birkaç saniye</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d tekrar</string>
+    <string name="arena_dose_reps_side">her taraf için %1$d</string>
+    <string name="arena_dose_hold">%1$d sn tutma</string>
+    <string name="arena_dose_hold_side">her tarafta %1$d sn tutma</string>
+    <string name="arena_dose_rest">setler arası %1$d sn dinlenme</string>
+    <string name="arena_level_label">Seviye</string>
+    <string name="arena_level_easy">Kolay</string>
+    <string name="arena_level_standard">Standart</string>
+    <string name="arena_level_hard">Zor</string>
+    <string name="arena_hold_start">Tutmaya başla</string>
+    <string name="arena_hold_pause">Duraklat</string>
+    <string name="arena_hold_resume">Devam et</string>
+    <string name="arena_hold_skip">Atla</string>
+    <string name="arena_hold_restart">Yeniden başlat</string>
+    <string name="arena_hold_set">Set %1$d/%2$d</string>
+    <string name="arena_hold_side_first">ilk taraf</string>
+    <string name="arena_hold_side_second">ikinci taraf</string>
+    <string name="arena_hold_phase_hold">Tut</string>
+    <string name="arena_hold_phase_rest">Dinlen</string>
+    <string name="arena_hold_phase_switch">Taraf değiştir</string>
+    <string name="arena_hold_done">Tüm setler tamam</string>
+    <string name="arena_routine_unavailable">Bu rutin yüklenemedi. Tekrar denemek için dokun.</string>
+    <string name="arena_week_of">Hafta %1$d/%2$d</string>
+    <string name="arena_status_rest_day">Dinlenme günü · sonraki seans %1$s</string>
+    <string name="arena_status_session_done">Seans tamam · sonraki seans %1$s</string>
+    <string name="arena_status_last_session_done">Seans tamam · bu sonuncusuydu</string>
+    <string name="arena_status_no_sessions_left">Kalan seans yok · sonuçlar meydan okuma bitince açıklanır</string>
+    <string name="arena_status_cutoff">Bugünkü seans için check-in kapandı.</string>
+    <string name="arena_routine_prize_sessions">%3$d seanstan %2$d tanesini tamamlayan herkese %1$s rozeti.</string>
+    <string name="arena_metric_sessions">Tamamlanan seans</string>
+    <string name="arena_ranked_by_sessions">tamamlanan seansa göre</string>
+    <string name="arena_session_streak">seans serisi</string>
+    <string name="arena_session_streak_line">🔥 %1$d seanslık seri</string>
+    <string name="arena_session_recorded">Seans %1$d Hive\'a kaydedildi</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="other">seans tamam</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="other">seans kaldı</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="other">seans daha</item>
+    </plurals>
+    <string name="arena_session_cd_done">%1$d. seans, %2$s, tamamlandı</string>
+    <string name="arena_session_cd_missed">%1$d. seans, %2$s, kaçırıldı</string>
+    <string name="arena_session_cd_today">%1$d. seans, bugün, henüz yapılmadı</string>
+    <string name="arena_session_cd_future">%1$d. seans, %2$s, yaklaşan</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">Başarılı</string>
     <string name="dialog_title_error">Hata</string>

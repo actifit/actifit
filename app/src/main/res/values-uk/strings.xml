@@ -1047,6 +1047,63 @@
     <string name="arena_day_cd_future">День %1$d, попереду</string>
     <string name="arena_recording_banner_title">Записуємо вашу відмітку в Hive…</string>
     <string name="arena_recording_banner_body">Підписано вашим ключем публікації · зазвичай кілька секунд</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d повт.</string>
+    <string name="arena_dose_reps_side">%1$d на кожен бік</string>
+    <string name="arena_dose_hold">Утримання %1$d с</string>
+    <string name="arena_dose_hold_side">Утримання %1$d с, на кожен бік</string>
+    <string name="arena_dose_rest">%1$d с відпочинку між підходами</string>
+    <string name="arena_level_label">Рівень</string>
+    <string name="arena_level_easy">Легкий</string>
+    <string name="arena_level_standard">Стандартний</string>
+    <string name="arena_level_hard">Складний</string>
+    <string name="arena_hold_start">Почати утримання</string>
+    <string name="arena_hold_pause">Пауза</string>
+    <string name="arena_hold_resume">Продовжити</string>
+    <string name="arena_hold_skip">Пропустити</string>
+    <string name="arena_hold_restart">Почати знову</string>
+    <string name="arena_hold_set">Підхід %1$d з %2$d</string>
+    <string name="arena_hold_side_first">перший бік</string>
+    <string name="arena_hold_side_second">другий бік</string>
+    <string name="arena_hold_phase_hold">Утримуйте</string>
+    <string name="arena_hold_phase_rest">Відпочинок</string>
+    <string name="arena_hold_phase_switch">Змініть бік</string>
+    <string name="arena_hold_done">Усі підходи виконано</string>
+    <string name="arena_routine_unavailable">Не вдалося завантажити цей комплекс. Торкніться, щоб спробувати ще раз.</string>
+    <string name="arena_week_of">Тиждень %1$d з %2$d</string>
+    <string name="arena_status_rest_day">День відпочинку · наступне заняття %1$s</string>
+    <string name="arena_status_session_done">Заняття виконано · наступне заняття %1$s</string>
+    <string name="arena_status_last_session_done">Заняття виконано · це було останнє</string>
+    <string name="arena_status_no_sessions_left">Занять не залишилося · результати з\'являться після завершення челенджу</string>
+    <string name="arena_status_cutoff">Відмітки для сьогоднішнього заняття закрито.</string>
+    <string name="arena_routine_prize_sessions">Значок «%1$s» для всіх, хто виконає %2$d з %3$d занять.</string>
+    <string name="arena_metric_sessions">Виконано занять</string>
+    <string name="arena_ranked_by_sessions">за виконаними заняттями</string>
+    <string name="arena_session_streak">занять поспіль</string>
+    <string name="arena_session_streak_line">🔥 Серія: %1$d зан.</string>
+    <string name="arena_session_recorded">Заняття %1$d записано в Hive</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="one">заняття виконано</item>
+        <item quantity="few">заняття виконано</item>
+        <item quantity="many">занять виконано</item>
+        <item quantity="other">заняття виконано</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="one">заняття залишилося</item>
+        <item quantity="few">заняття залишилося</item>
+        <item quantity="many">занять залишилося</item>
+        <item quantity="other">заняття залишилося</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="one">заняття попереду</item>
+        <item quantity="few">заняття попереду</item>
+        <item quantity="many">занять попереду</item>
+        <item quantity="other">заняття попереду</item>
+    </plurals>
+    <string name="arena_session_cd_done">Заняття %1$d, %2$s, виконано</string>
+    <string name="arena_session_cd_missed">Заняття %1$d, %2$s, пропущено</string>
+    <string name="arena_session_cd_today">Заняття %1$d, сьогодні, ще не виконано</string>
+    <string name="arena_session_cd_future">Заняття %1$d, %2$s, попереду</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">Успішно</string>
     <string name="dialog_title_error">Помилка</string>

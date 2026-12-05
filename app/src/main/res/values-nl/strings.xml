@@ -1015,6 +1015,57 @@
     <string name="arena_day_cd_future">Dag %1$d, komt nog</string>
     <string name="arena_recording_banner_title">Je check-in wordt op Hive vastgelegd…</string>
     <string name="arena_recording_banner_body">Ondertekend met je posting key · meestal binnen enkele seconden</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d herhalingen</string>
+    <string name="arena_dose_reps_side">%1$d per kant</string>
+    <string name="arena_dose_hold">%1$d s vasthouden</string>
+    <string name="arena_dose_hold_side">%1$d s vasthouden, per kant</string>
+    <string name="arena_dose_rest">%1$d s rust tussen sets</string>
+    <string name="arena_level_label">Niveau</string>
+    <string name="arena_level_easy">Makkelijk</string>
+    <string name="arena_level_standard">Standaard</string>
+    <string name="arena_level_hard">Zwaar</string>
+    <string name="arena_hold_start">Start vasthouden</string>
+    <string name="arena_hold_pause">Pauze</string>
+    <string name="arena_hold_resume">Hervatten</string>
+    <string name="arena_hold_skip">Overslaan</string>
+    <string name="arena_hold_restart">Opnieuw</string>
+    <string name="arena_hold_set">Set %1$d van %2$d</string>
+    <string name="arena_hold_side_first">eerste kant</string>
+    <string name="arena_hold_side_second">tweede kant</string>
+    <string name="arena_hold_phase_hold">Vasthouden</string>
+    <string name="arena_hold_phase_rest">Rust</string>
+    <string name="arena_hold_phase_switch">Wissel van kant</string>
+    <string name="arena_hold_done">Alle sets gedaan</string>
+    <string name="arena_routine_unavailable">Deze routine kon niet worden geladen. Tik om het opnieuw te proberen.</string>
+    <string name="arena_week_of">Week %1$d van %2$d</string>
+    <string name="arena_status_rest_day">Rustdag · volgende sessie %1$s</string>
+    <string name="arena_status_session_done">Sessie gedaan · volgende sessie %1$s</string>
+    <string name="arena_status_last_session_done">Sessie gedaan · dat was de laatste</string>
+    <string name="arena_status_no_sessions_left">Geen sessies meer over · resultaten volgen als de challenge afloopt</string>
+    <string name="arena_status_cutoff">Inchecken voor de sessie van vandaag is gesloten.</string>
+    <string name="arena_routine_prize_sessions">Badge %1$s voor iedereen die %2$d van de %3$d sessies voltooit.</string>
+    <string name="arena_metric_sessions">Voltooide sessies</string>
+    <string name="arena_ranked_by_sessions">op voltooide sessies</string>
+    <string name="arena_session_streak">sessies reeks</string>
+    <string name="arena_session_streak_line">🔥 Reeks van %1$d sessies</string>
+    <string name="arena_session_recorded">Sessie %1$d vastgelegd op Hive</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="one">sessie gedaan</item>
+        <item quantity="other">sessies gedaan</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="one">sessie over</item>
+        <item quantity="other">sessies over</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="one">sessie te gaan</item>
+        <item quantity="other">sessies te gaan</item>
+    </plurals>
+    <string name="arena_session_cd_done">Sessie %1$d, %2$s, gedaan</string>
+    <string name="arena_session_cd_missed">Sessie %1$d, %2$s, gemist</string>
+    <string name="arena_session_cd_today">Sessie %1$d, vandaag, nog niet gedaan</string>
+    <string name="arena_session_cd_future">Sessie %1$d, %2$s, komt nog</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">Gelukt</string>
     <string name="dialog_title_error">Fout</string>
