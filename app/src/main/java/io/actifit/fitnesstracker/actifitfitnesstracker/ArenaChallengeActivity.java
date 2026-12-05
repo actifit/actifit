@@ -834,7 +834,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         } else if (c.isScheduled()) {
             // A session day not done yet: say when it closes, and that it can't be made up.
             actionStatus.setText(getString(R.string.arena_status_session_closes,
-                    "⁨" + reset + " (00:00 UTC)⁩"));
+                    "\u2068" + reset + " (00:00 UTC)\u2069"));
             actionButton.setText(acting ? getString(R.string.arena_working) : getString(R.string.arena_mark_today_done));
             actionButton.setEnabled(!acting);
         } else {
