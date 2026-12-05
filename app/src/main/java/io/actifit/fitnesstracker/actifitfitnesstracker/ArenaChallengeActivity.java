@@ -615,6 +615,8 @@ public class ArenaChallengeActivity extends BaseActivity {
             start.setVisibility(View.GONE);
             unavailable.setVisibility(routineFailed ? View.VISIBLE : View.GONE);
             unavailable.setOnClickListener(v -> {
+                // nothing to fetch without a routine_id (misconfigured challenge): keep the message
+                if (challenge == null || challenge.routineId.isEmpty()) return;
                 routineFailed = false;
                 renderRoutine();
                 loadRoutine();
@@ -831,7 +833,8 @@ public class ArenaChallengeActivity extends BaseActivity {
             actionButton.setEnabled(!acting);
         } else if (c.isScheduled()) {
             // A session day not done yet: say when it closes, and that it can't be made up.
-            actionStatus.setText(getString(R.string.arena_status_session_closes, reset + " (00:00 UTC)"));
+            actionStatus.setText(getString(R.string.arena_status_session_closes,
+                    "⁨" + reset + " (00:00 UTC)⁩"));
             actionButton.setText(acting ? getString(R.string.arena_working) : getString(R.string.arena_mark_today_done));
             actionButton.setEnabled(!acting);
         } else {
