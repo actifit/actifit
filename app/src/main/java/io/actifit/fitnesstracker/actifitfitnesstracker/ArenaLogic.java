@@ -199,9 +199,13 @@ public final class ArenaLogic {
     private static final java.util.List<String> WEEKDAYS =
             java.util.Arrays.asList("mon", "tue", "wed", "thu", "fri", "sat", "sun");
 
+    /** Stands in for a schedule none of whose days could be read: no day is a session day. */
+    public static final int NO_WEEKDAY = 0;
+
     /**
      * A challenge schedule's weekdays as ISO numbers (1 = Monday), sorted, from names such
-     * as "mon" / "Wednesday". Unknown names are dropped; empty means every day.
+     * as "mon" / "Wednesday" or ISO numbers "1".."7". Unknown entries are dropped; empty
+     * means every day.
      */
     public static java.util.List<Integer> scheduleWeekdays(java.util.Collection<String> days) {
         java.util.TreeSet<Integer> out = new java.util.TreeSet<>();
@@ -209,6 +213,10 @@ public final class ArenaLogic {
             for (String d : days) {
                 if (d == null) continue;
                 String s = d.trim().toLowerCase(java.util.Locale.ROOT);
+                if (s.matches("[1-7]")) {
+                    out.add(Integer.parseInt(s));
+                    continue;
+                }
                 int i = s.length() >= 3 ? WEEKDAYS.indexOf(s.substring(0, 3)) : -1;
                 if (i >= 0) out.add(i + 1);
             }
@@ -281,10 +289,19 @@ public final class ArenaLogic {
         return (days + 6) / 7;
     }
 
-    /** {@link #checkinOpen} and today is one of the scheduled weekdays. */
+    /**
+     * {@link #checkinOpen} and today is one of the challenge's sessions: a scheduled weekday
+     * within the first {@code sessions} of them (a loose window end can't add a 13th).
+     */
     public static boolean sessionOpen(String state, long startMs, long endMs, long nowMs,
-                                      java.util.Collection<Integer> weekdays) {
-        return checkinOpen(state, startMs, endMs, nowMs) && isScheduledDay(utcDay(nowMs), weekdays);
+                                      java.util.Collection<Integer> weekdays, int sessions) {
+        if (!checkinOpen(state, startMs, endMs, nowMs)) return false;
+        if (weekdays == null || weekdays.isEmpty()) return true;
+        String today = utcDay(nowMs);
+        for (DayCell c : sessionCells(startMs, endMs, null, nowMs, weekdays, sessions)) {
+            if (c.day.equals(today)) return true;
+        }
+        return false;
     }
 
     /** UTC date key (YYYY-MM-DD) for an instant. */

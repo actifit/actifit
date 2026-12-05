@@ -42,6 +42,11 @@ final class ArenaMoveArt {
     static void show(ImageView view, ArenaRoutine routine, String key, boolean small) {
         ArenaRoutine.Art art = routine == null ? null : routine.art(key);
         if (art == null) {
+            // the player reuses one view: a previous move's loop must not land on this one
+            try {
+                com.bumptech.glide.Glide.with(view).clear(view);
+            } catch (Exception ignored) {
+            }
             show(view, key);
             return;
         }

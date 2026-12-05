@@ -68,6 +68,7 @@ public class ArenaScheduledRoutineTest {
         assertEquals("hold_strong_v1", r.id);
         assertEquals(2, r.version);
         assertEquals(8, r.minutes);
+        assertEquals(600, ArenaRoutine.fromJson(new JSONObject(ROUTINE.replace("\"minutes\":8", "\"minutes\":2000000000")), "en").minutes);
         assertEquals(Arrays.asList("easy", "standard", "hard"), new java.util.ArrayList<>(r.levels.keySet()));
         assertEquals("standard", r.defaultLevel);
         assertTrue(r.hasLevels());
@@ -205,6 +206,7 @@ public class ArenaScheduledRoutineTest {
         assertEquals(Arrays.asList(1, 3, 5), MWF);
         assertEquals(Arrays.asList(1, 7), ArenaLogic.scheduleWeekdays(Arrays.asList("Sunday", "MON", "mon", "xyz", null, "")));
         assertTrue(ArenaLogic.scheduleWeekdays(null).isEmpty());
+        assertEquals(Arrays.asList(1, 3, 5), ArenaLogic.scheduleWeekdays(Arrays.asList("1", "3", "5", "8", "0")));
         assertEquals(1, ArenaLogic.utcWeekday("2027-01-04"));
         assertTrue(ArenaLogic.isScheduledDay("2027-01-06", MWF));
         assertFalse(ArenaLogic.isScheduledDay("2027-01-05", MWF));
@@ -256,11 +258,18 @@ public class ArenaScheduledRoutineTest {
 
     @Test
     public void checkInsOpenOnlyOnSessionDaysInTheWindow() {
-        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T23:59:00Z"), MWF));
-        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-12T10:00:00Z"), MWF));   // Tuesday
-        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-03T10:00:00Z"), MWF));   // before start
-        assertFalse(ArenaLogic.sessionOpen("ended", START, END, at("2027-01-13T10:00:00Z"), MWF));
-        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-12T10:00:00Z"), Collections.emptyList()));
+        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T23:59:00Z"), MWF, 12));
+        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-12T10:00:00Z"), MWF, 12));   // Tuesday
+        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-03T10:00:00Z"), MWF, 12));   // before start
+        assertFalse(ArenaLogic.sessionOpen("ended", START, END, at("2027-01-13T10:00:00Z"), MWF, 12));
+        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-12T10:00:00Z"), Collections.emptyList(), 12));
+        // a window end one day loose: Mon 1 Feb would be a 13th session, so it stays closed
+        long looseEnd = at("2027-02-02T00:00:00Z");
+        assertFalse(ArenaLogic.sessionOpen("active", START, looseEnd, at("2027-02-01T10:00:00Z"), MWF, 12));
+        assertTrue(ArenaLogic.sessionOpen("active", START, looseEnd, at("2027-02-01T10:00:00Z"), MWF, 0));   // no cap
+        // an unreadable schedule opens no day at all
+        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T10:00:00Z"),
+                Collections.singletonList(ArenaLogic.NO_WEEKDAY), 12));
         assertTrue(ArenaLogic.isRoutine("routine_sessions"));
     }
 
@@ -297,5 +306,12 @@ public class ArenaScheduledRoutineTest {
         assertEquals("", mobility.routineId);
         assertFalse(mobility.isScheduled());
         assertTrue(mobility.isRoutine());
+
+        ArenaChallenge numeric = ArenaChallenge.fromJson(new JSONObject("{\"id\":\"n\",\"schedule\":{\"days\":[1,3,5]}}"));
+        assertEquals(Arrays.asList(1, 3, 5), numeric.weekdays());
+        ArenaChallenge garbled = ArenaChallenge.fromJson(new JSONObject("{\"id\":\"g\",\"schedule\":{\"days\":[\"MO\",\"x\"]}}"));
+        assertTrue(garbled.isScheduled());                       // not silently daily
+        assertEquals(Collections.singletonList(ArenaLogic.NO_WEEKDAY), garbled.weekdays());
+        assertTrue(ArenaLogic.sessionCells(START, END, null, START, garbled.weekdays(), 0).isEmpty());
     }
 }

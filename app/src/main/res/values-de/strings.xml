@@ -1048,7 +1048,7 @@
     <string name="arena_status_session_done">Einheit erledigt · nächste Einheit %1$s</string>
     <string name="arena_status_last_session_done">Einheit erledigt · das war die letzte</string>
     <string name="arena_status_no_sessions_left">Keine Einheiten mehr übrig · Ergebnisse gibt es, wenn die Challenge endet</string>
-    <string name="arena_routine_prize_sessions">%1$s-Abzeichen für alle, die %2$d von %3$d Einheiten schaffen.</string>
+    <string name="arena_routine_prize_sessions">Abzeichen „%1$s“ für alle, die %2$d von %3$d Einheiten schaffen.</string>
     <string name="arena_metric_sessions">Geschaffte Einheiten</string>
     <string name="arena_ranked_by_sessions">nach geschafften Einheiten</string>
     <string name="arena_session_streak">Einheiten Serie</string>

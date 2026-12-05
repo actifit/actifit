@@ -196,9 +196,14 @@ public class ArenaChallenge {
         return ArenaLogic.isRoutine(metric);
     }
 
-    /** Check-in weekdays as ISO numbers (1 = Monday); empty = every day. */
+    /**
+     * Check-in weekdays as ISO numbers (1 = Monday); empty = every day. A schedule whose days
+     * can't be read gives {@link ArenaLogic#NO_WEEKDAY}: no session day, rather than daily.
+     */
     public List<Integer> weekdays() {
-        return ArenaLogic.scheduleWeekdays(scheduleDays);
+        List<Integer> days = ArenaLogic.scheduleWeekdays(scheduleDays);
+        return days.isEmpty() && !scheduleDays.isEmpty()
+                ? java.util.Collections.singletonList(ArenaLogic.NO_WEEKDAY) : days;
     }
 
     public boolean isScheduled() {

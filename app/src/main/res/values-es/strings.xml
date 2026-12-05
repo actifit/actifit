@@ -1021,8 +1021,8 @@
     <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
     <string name="arena_dose_reps">%1$d reps</string>
     <string name="arena_dose_reps_side">%1$d por lado</string>
-    <string name="arena_dose_hold">Aguanta %1$d s</string>
-    <string name="arena_dose_hold_side">Aguanta %1$d s, por lado</string>
+    <string name="arena_dose_hold">%1$d s aguantando</string>
+    <string name="arena_dose_hold_side">%1$d s aguantando, por lado</string>
     <string name="arena_dose_rest">%1$d s de descanso entre series</string>
     <string name="arena_level_label">Nivel</string>
     <string name="arena_level_easy">Fácil</string>

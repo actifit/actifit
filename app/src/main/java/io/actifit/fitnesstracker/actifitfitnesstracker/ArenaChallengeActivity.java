@@ -666,9 +666,24 @@ public class ArenaChallengeActivity extends BaseActivity {
 
         android.widget.GridLayout grid = findViewById(R.id.arena_progress_grid);
         grid.removeAllViews();
-        grid.setColumnCount(sched ? Math.max(1, c.weekdays().size()) : 7);
+        java.util.List<Integer> weekdays = c.weekdays();
+        grid.setColumnCount(sched ? Math.max(1, weekdays.size()) : 7);
         float dp = getResources().getDisplayMetrics().density;
         int gap = Math.round(3 * dp);
+        // A window that starts mid-week: blank cells keep each weekday in its own column.
+        int lead = sched && !cells.isEmpty() ? Math.max(0, weekdays.indexOf(ArenaLogic.utcWeekday(cells.get(0).day))) : 0;
+        for (int i = 0; i < lead; i++) {
+            View blank = new View(this);
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
+            lp.height = Math.round(40 * dp);
+            lp.setMargins(gap, gap, gap, gap);
+            blank.setLayoutParams(lp);
+            blank.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            grid.addView(blank);
+        }
         for (ArenaLogic.DayCell cell : cells) {
             TextView tv = new TextView(this);
             android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
@@ -760,7 +775,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         }
         boolean today = ArenaLogic.checkedInToday(myCompletedDays(), now);
         if (c.isScheduled() && !today && !recording
-                && !ArenaLogic.isScheduledDay(ArenaLogic.utcDay(now), c.weekdays())) {
+                && !ArenaLogic.sessionOpen(c.state, c.startMs, c.endMs, now, c.weekdays(), c.sessions)) {
             // Not a session day (#203): no check-in, just when the next session is.
             ArenaLogic.DayCell next = ArenaLogic.nextSession(calendar(c, myCompletedDays(), now), false);
             actionButton.setVisibility(View.GONE);
@@ -819,7 +834,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         long now = System.currentTimeMillis();
         boolean canCheckIn = ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined)
                 == ArenaLogic.Membership.JOINED
-                && ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, now, challenge.weekdays())
+                && ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, now, challenge.weekdays(), challenge.sessions)
                 && !ArenaLogic.checkedInToday(myCompletedDays(), now) && !recording && !acting;
         playerLauncher.launch(ArenaRoutinePlayerActivity.intent(this, challenge.metric, challenge.routineId,
                 level(challenge), start, canCheckIn));
@@ -838,7 +853,8 @@ public class ArenaChallengeActivity extends BaseActivity {
         if (key.equals(routineFor)) return;
         routineFor = key;
         routine = ArenaRoutineStore.current(this, c.routineId, c.metric);
-        routineFailed = false;
+        // no routine_id and no bundled routine for the metric: nothing will load, say so
+        routineFailed = routine == null && c.routineId.isEmpty();
     }
 
     /** Revalidate a served routine; the section redraws when it changes or fails to load. */
@@ -890,6 +906,13 @@ public class ArenaChallengeActivity extends BaseActivity {
             pill.setText(label);
             pill.setContentDescription(getString(R.string.arena_level_label) + ": " + label);
             pill.setSelected(on);
+            pill.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.Button.class.getName());   // read as a button
+                }
+            });
             pill.setOnClickListener(v -> {
                 if (on) return;
                 ArenaRoutineStore.saveLevel(this, routineKey(c), lv);
@@ -948,7 +971,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             return;
         }
         if (!ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, System.currentTimeMillis(),
-                challenge.weekdays())) return;
+                challenge.weekdays(), challenge.sessions)) return;
         if (ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined)
                 == ArenaLogic.Membership.PENDING_JOIN) return;   // not a participant on chain yet
         final String id = challenge.id;
@@ -986,7 +1009,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                 checkin = st;
                 recording = false;
                 pollRun++;
-                showRecordedBanner();
+                showRecordedBanner(started);
                 load();   // refresh participants (standings); my row already uses live status
                 return;
             }
@@ -1031,20 +1054,21 @@ public class ArenaChallengeActivity extends BaseActivity {
         banner.setVisibility(View.VISIBLE);
     }
 
-    private void showRecordedBanner() {
+    /** {@code sentMs}: when the check-in was sent; its UTC day is the one recorded. */
+    private void showRecordedBanner(long sentMs) {
         long now = System.currentTimeMillis();
         int streak = streakOf(challenge, myCompletedDays(), now);
         String recorded, streakLine;
         if (challenge.isScheduled()) {
             int session = 0;
-            String todayKey = ArenaLogic.utcDay(now);
+            String todayKey = ArenaLogic.utcDay(sentMs);
             for (ArenaLogic.DayCell cell : calendar(challenge, myCompletedDays(), now)) {
                 if (cell.day.equals(todayKey)) session = cell.n;
             }
             recorded = getString(R.string.arena_session_recorded, session);
             streakLine = getString(R.string.arena_session_streak_line, streak);
         } else {
-            recorded = getString(R.string.arena_checkin_recorded, ArenaLogic.dayIndex(challenge.startMs, challenge.endMs, now));
+            recorded = getString(R.string.arena_checkin_recorded, ArenaLogic.dayIndex(challenge.startMs, challenge.endMs, sentMs));
             streakLine = getString(R.string.arena_streak_line, streak);
         }
         TextView banner = findViewById(R.id.arena_checkin_banner);

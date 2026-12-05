@@ -1019,8 +1019,8 @@
     <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
     <string name="arena_dose_reps">%1$d repetições</string>
     <string name="arena_dose_reps_side">%1$d de cada lado</string>
-    <string name="arena_dose_hold">Aguentar %1$d s</string>
-    <string name="arena_dose_hold_side">Aguentar %1$d s, de cada lado</string>
+    <string name="arena_dose_hold">%1$d s a aguentar</string>
+    <string name="arena_dose_hold_side">%1$d s a aguentar, de cada lado</string>
     <string name="arena_dose_rest">%1$d s de descanso entre séries</string>
     <string name="arena_level_label">Nível</string>
     <string name="arena_level_easy">Fácil</string>
@@ -1044,22 +1044,22 @@
     <string name="arena_status_session_done">Sessão feita · próxima sessão %1$s</string>
     <string name="arena_status_last_session_done">Sessão feita · foi a última</string>
     <string name="arena_status_no_sessions_left">Não há mais sessões · os resultados saem quando o desafio terminar</string>
-    <string name="arena_routine_prize_sessions">Distintivo %1$s para todos os que completarem %2$d de %3$d sessões.</string>
+    <string name="arena_routine_prize_sessions">Emblema %1$s para todos os que completarem %2$d de %3$d sessões.</string>
     <string name="arena_metric_sessions">Sessões completas</string>
     <string name="arena_ranked_by_sessions">por sessões completas</string>
     <string name="arena_session_streak">sessões seguidas</string>
     <string name="arena_session_streak_line">🔥 Sequência de %1$d sessões</string>
     <string name="arena_session_recorded">Sessão %1$d registada na Hive</string>
     <plurals name="arena_sessions_done">
-        <item quantity="one">sessão feita</item>
+        <item quantity="one">sessões feitas</item>
         <item quantity="other">sessões feitas</item>
     </plurals>
     <plurals name="arena_sessions_left">
-        <item quantity="one">sessão restante</item>
+        <item quantity="one">sessões restantes</item>
         <item quantity="other">sessões restantes</item>
     </plurals>
     <plurals name="arena_sessions_to_go">
-        <item quantity="one">sessão pela frente</item>
+        <item quantity="one">sessões pela frente</item>
         <item quantity="other">sessões pela frente</item>
     </plurals>
     <string name="arena_session_cd_done">Sessão %1$d, %2$s, feita</string>

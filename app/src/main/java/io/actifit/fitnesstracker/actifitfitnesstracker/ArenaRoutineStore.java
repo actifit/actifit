@@ -74,14 +74,17 @@ final class ArenaRoutineStore {
     static void refresh(Context ctx, RequestQueue queue, String routineId, Callback cb) {
         if (routineId == null || routineId.isEmpty()) return;
         Context app = ctx.getApplicationContext();
+        // the screen's locale: the in-app language can differ from the process's
+        final String locale = locale(ctx);
         SharedPreferences sp = prefs(app);
         String url = Utils.apiUrl(app) + "arena/routines/" + ArenaApi.enc(routineId);
-        String etag = sp.contains(KEY_BODY + routineId) ? sp.getString(KEY_ETAG + routineId, null) : null;
+        // Revalidate only a copy we can still read; otherwise a 304 would keep an unusable one.
+        String etag = current(ctx, routineId, null) != null ? sp.getString(KEY_ETAG + routineId, null) : null;
         RoutineRequest req = new RoutineRequest(url, etag, res -> {
             if (res.notModified) return;
             ArenaRoutine r = null;
             try {
-                r = ArenaRoutine.fromJson(new JSONObject(res.body), locale(app));
+                r = ArenaRoutine.fromJson(new JSONObject(res.body), locale);
             } catch (Exception ignored) {
             }
             if (r == null || !routineId.equals(r.id)) {

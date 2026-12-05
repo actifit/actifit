@@ -184,6 +184,7 @@ public final class ArenaRoutine {
     private static final int MAX_CUES = 10;
     private static final int MAX_DOSE_VALUE = 3600;
     private static final int MAX_SETS = 20;
+    private static final int MAX_MINUTES = 600;
 
     /**
      * Parses a served routine, with text in {@code locale} (a language tag such as "de" or
@@ -231,7 +232,7 @@ public final class ArenaRoutine {
             }
         }
 
-        return new ArenaRoutine(id, o.optInt("version", 1), Math.max(1, o.optInt("minutes", 1)),
+        return new ArenaRoutine(id, o.optInt("version", 1), Math.max(1, Math.min(MAX_MINUTES, o.optInt("minutes", 1))),
                 pick(tr, "title", str(o, "title")), pick(tr, "safety", str(o, "safety")),
                 levels, def, art);
     }

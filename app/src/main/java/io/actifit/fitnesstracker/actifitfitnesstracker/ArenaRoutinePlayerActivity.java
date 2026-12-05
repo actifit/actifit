@@ -274,9 +274,7 @@ public class ArenaRoutinePlayerActivity extends BaseActivity {
                 ticker.post(tick);
             }
         }
-        renderTimer();
-        View box = findViewById(R.id.arena_timer);
-        box.announceForAccessibility(((TextView) findViewById(R.id.arena_timer_phase)).getText());
+        renderTimer();   // arena_timer_phase is a live region, so the new phase is announced
     }
 
     private void cue() {

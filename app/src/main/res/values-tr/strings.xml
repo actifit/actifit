@@ -1015,9 +1015,9 @@
     <string name="arena_recording_banner_body">Gönderi anahtarınla imzalandı · genelde birkaç saniye</string>
     <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
     <string name="arena_dose_reps">%1$d tekrar</string>
-    <string name="arena_dose_reps_side">her taraf %1$d</string>
+    <string name="arena_dose_reps_side">her taraf için %1$d</string>
     <string name="arena_dose_hold">%1$d sn tutma</string>
-    <string name="arena_dose_hold_side">%1$d sn tutma, her taraf</string>
+    <string name="arena_dose_hold_side">her tarafta %1$d sn tutma</string>
     <string name="arena_dose_rest">setler arası %1$d sn dinlenme</string>
     <string name="arena_level_label">Seviye</string>
     <string name="arena_level_easy">Kolay</string>
@@ -1041,7 +1041,7 @@
     <string name="arena_status_session_done">Seans tamam · sonraki seans %1$s</string>
     <string name="arena_status_last_session_done">Seans tamam · bu sonuncusuydu</string>
     <string name="arena_status_no_sessions_left">Kalan seans yok · sonuçlar meydan okuma bitince açıklanır</string>
-    <string name="arena_routine_prize_sessions">%3$d seansın %2$d seansını tamamlayan herkese %1$s rozeti.</string>
+    <string name="arena_routine_prize_sessions">%3$d seanstan %2$d tanesini tamamlayan herkese %1$s rozeti.</string>
     <string name="arena_metric_sessions">Tamamlanan seans</string>
     <string name="arena_ranked_by_sessions">tamamlanan seansa göre</string>
     <string name="arena_session_streak">seans serisi</string>
