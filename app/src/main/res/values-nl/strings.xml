@@ -1043,7 +1043,7 @@
     <string name="arena_status_session_done">Sessie gedaan · volgende sessie %1$s</string>
     <string name="arena_status_last_session_done">Sessie gedaan · dat was de laatste</string>
     <string name="arena_status_no_sessions_left">Geen sessies meer over · resultaten volgen als de challenge afloopt</string>
-    <string name="arena_status_cutoff">Inchecken pauzeert in de laatste minuut voor 00:00 UTC · weer mogelijk om %1$s</string>
+    <string name="arena_status_cutoff">Inchecken voor de sessie van vandaag is gesloten.</string>
     <string name="arena_routine_prize_sessions">Badge %1$s voor iedereen die %2$d van de %3$d sessies voltooit.</string>
     <string name="arena_metric_sessions">Voltooide sessies</string>
     <string name="arena_ranked_by_sessions">op voltooide sessies</string>

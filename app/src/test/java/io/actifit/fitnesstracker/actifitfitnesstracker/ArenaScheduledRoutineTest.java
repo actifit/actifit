@@ -119,6 +119,24 @@ public class ArenaScheduledRoutineTest {
             + "\"squat\":{\"name\":\"Kniebeuge\",\"focus\":\"Beine\"}}}}}";
 
     @Test
+    public void oneMissingFieldKeepsThatLevelEnglishOnly() throws Exception {
+        String base = ROUTINE.substring(0, ROUTINE.lastIndexOf(",\"i18n\""));
+        // no safety translation while the English has one -> every level English
+        String noSafety = base + FULL_DE.replace("\"safety\":\"Ruhig atmen.\",", "");
+        assertFalse(ArenaRoutine.fromJson(new JSONObject(noSafety), "de").isLocalized("standard"));
+        // squat's focus missing -> standard (which has squat) English; easy and hard still German
+        String noFocus = base + FULL_DE.replace(",\"focus\":\"Beine\"", "");
+        ArenaRoutine r = ArenaRoutine.fromJson(new JSONObject(noFocus), "de");
+        assertFalse(r.isLocalized("standard"));
+        assertEquals("Plank", r.moves("standard").get(0).name);
+        assertEquals("Hold Strong", r.title("standard"));
+        assertTrue(r.isLocalized("hard"));
+        assertEquals("Unterarmstütz", r.moves("hard").get(0).name);
+        assertEquals("Halt durch", r.title("hard"));
+        assertEquals("Ruhig atmen.", r.safety("easy"));
+    }
+
+    @Test
     public void aCompleteTranslationIsUsedPerLevel() throws Exception {
         // covers every standard move; easy/hard "Knee plank"/"Plank" share key plank, but
         // hard's plank has cues and the translation's plank has cues too, so hard is covered
@@ -287,6 +305,11 @@ public class ArenaScheduledRoutineTest {
         assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T23:59:59Z"), MWF, 12));
         assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-15T00:00:00Z"), MWF, 12));
         assertTrue(ArenaLogic.inCheckinCutoff(at("2027-01-13T23:59:30Z")));
+        // a daily challenge has no cutoff: a check-in at 23:59 just counts that day
+        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-12T23:59:30Z"), Collections.emptyList(), 0));
+        // a rest day is closed for being a rest day, cutoff or not
+        assertFalse(ArenaLogic.isSessionDay(START, END, at("2027-01-12T23:59:30Z"), MWF, 12));
+        assertTrue(ArenaLogic.isSessionDay(START, END, at("2027-01-13T23:59:30Z"), MWF, 12));
         assertFalse(ArenaLogic.inCheckinCutoff(at("2027-01-13T23:58:00Z")));
         assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-12T10:00:00Z"), MWF, 12));   // Tuesday
         assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-03T10:00:00Z"), MWF, 12));   // before start

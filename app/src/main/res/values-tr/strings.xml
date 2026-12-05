@@ -1041,7 +1041,7 @@
     <string name="arena_status_session_done">Seans tamam · sonraki seans %1$s</string>
     <string name="arena_status_last_session_done">Seans tamam · bu sonuncusuydu</string>
     <string name="arena_status_no_sessions_left">Kalan seans yok · sonuçlar meydan okuma bitince açıklanır</string>
-    <string name="arena_status_cutoff">00:00 UTC\'den önceki son dakikada check-in durur · %1$s saatinde yeniden açılır</string>
+    <string name="arena_status_cutoff">Bugünkü seans için check-in kapandı.</string>
     <string name="arena_routine_prize_sessions">%3$d seanstan %2$d tanesini tamamlayan herkese %1$s rozeti.</string>
     <string name="arena_metric_sessions">Tamamlanan seans</string>
     <string name="arena_ranked_by_sessions">tamamlanan seansa göre</string>

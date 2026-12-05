@@ -294,7 +294,7 @@ public final class ArenaRoutine {
         String focus = str(t, "focus");
         List<String> cues = strings(t.optJSONArray("cues"));
         if (name.isEmpty() || (!m.focus.isEmpty() && focus.isEmpty()) || (!m.cues.isEmpty() && cues.isEmpty())) return null;
-        return new Move(m.key, name, m.focus.isEmpty() ? "" : focus, null, m.dose, cues);
+        return new Move(m.key, name, focus.isEmpty() ? m.focus : focus, null, m.dose, cues);
     }
 
     private static Move moveFromJson(JSONObject m) {

@@ -1046,7 +1046,7 @@
     <string name="arena_status_session_done">Sesión hecha · próxima sesión %1$s</string>
     <string name="arena_status_last_session_done">Sesión hecha · era la última</string>
     <string name="arena_status_no_sessions_left">No quedan sesiones · los resultados llegan cuando termine el desafío</string>
-    <string name="arena_status_cutoff">Los registros se pausan el último minuto antes de las 00:00 UTC · vuelven a las %1$s</string>
+    <string name="arena_status_cutoff">Los registros de la sesión de hoy ya están cerrados.</string>
     <string name="arena_routine_prize_sessions">Insignia %1$s para todos los que completen %2$d de %3$d sesiones.</string>
     <string name="arena_metric_sessions">Sesiones completadas</string>
     <string name="arena_ranked_by_sessions">por sesiones completadas</string>

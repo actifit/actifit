@@ -781,10 +781,11 @@ public class ArenaChallengeActivity extends BaseActivity {
         }
         boolean today = ArenaLogic.checkedInToday(myCompletedDays(), now);
         renderedCutoff = ArenaLogic.inCheckinCutoff(now);
-        if (renderedCutoff && !today && !recording) {
-            // Last minute before 00:00 UTC: a check-in now could land on the next day.
+        if (renderedCutoff && c.isScheduled() && !today && !recording
+                && ArenaLogic.isSessionDay(c.startMs, c.endMs, now, c.weekdays(), c.sessions)) {
+            // Last minute before 00:00 UTC on a session day: a check-in now could land on the next day.
             actionButton.setVisibility(View.GONE);
-            actionStatus.setText(getString(R.string.arena_status_cutoff, resetTimeText(now)));
+            actionStatus.setText(R.string.arena_status_cutoff);
             actionStatus.setVisibility(View.VISIBLE);
             actionBar.setVisibility(View.VISIBLE);
             return true;
@@ -985,8 +986,16 @@ public class ArenaChallengeActivity extends BaseActivity {
             startActivity(new Intent(this, LoginActivity.class));
             return;
         }
-        if (!ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, System.currentTimeMillis(),
-                challenge.weekdays(), challenge.sessions)) return;
+        long nowMs = System.currentTimeMillis();
+        if (!ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, nowMs,
+                challenge.weekdays(), challenge.sessions)) {
+            // e.g. the player was finished in the last minute of a session day: say why
+            if (challenge.isScheduled() && ArenaLogic.inCheckinCutoff(nowMs)) {
+                android.widget.Toast.makeText(this, R.string.arena_status_cutoff, android.widget.Toast.LENGTH_LONG).show();
+            }
+            renderAction();
+            return;
+        }
         if (ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined)
                 == ArenaLogic.Membership.PENDING_JOIN) return;   // not a participant on chain yet
         final String id = challenge.id;

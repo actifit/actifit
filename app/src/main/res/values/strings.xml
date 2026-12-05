@@ -1159,7 +1159,7 @@
     <string name="arena_status_session_done">Session done · next session %1$s</string>
     <string name="arena_status_last_session_done">Session done · that was the last one</string>
     <string name="arena_status_no_sessions_left">No sessions left · results come when the challenge ends</string>
-    <string name="arena_status_cutoff">Check-ins pause in the last minute before 00:00 UTC · back at %1$s</string>
+    <string name="arena_status_cutoff">Check-ins for today\'s session have closed.</string>
     <string name="arena_routine_prize_sessions">%1$s badge for everyone who completes %2$d of %3$d sessions.</string>
     <string name="arena_metric_sessions">Sessions completed</string>
     <string name="arena_ranked_by_sessions">by sessions completed</string>

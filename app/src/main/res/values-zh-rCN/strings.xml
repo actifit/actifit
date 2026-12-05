@@ -1027,7 +1027,7 @@
     <string name="arena_status_session_done">本次训练已完成 · 下次训练 %1$s</string>
     <string name="arena_status_last_session_done">本次训练已完成 · 这是最后一次</string>
     <string name="arena_status_no_sessions_left">没有剩余训练 · 挑战结束后公布结果</string>
-    <string name="arena_status_cutoff">UTC 00:00 前最后一分钟暂停打卡 · %1$s 恢复</string>
+    <string name="arena_status_cutoff">今天这次训练的打卡已截止。</string>
     <string name="arena_routine_prize_sessions">在 %3$d 次训练中完成 %2$d 次的每个人都将获得 %1$s 徽章。</string>
     <string name="arena_metric_sessions">已完成训练次数</string>
     <string name="arena_ranked_by_sessions">按完成训练次数</string>

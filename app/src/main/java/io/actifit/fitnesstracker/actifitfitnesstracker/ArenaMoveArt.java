@@ -62,16 +62,16 @@ final class ArenaMoveArt {
         }
         if (loop == null) {
             glide.clear(view);
-            view.setImageDrawable(null);
+            show(view, key);   // the bundled drawable, if this key has one
             return;
         }
         int fallback = ArenaRoutinePlayerActivity.artRes(key);
         if (reduceMotion(view.getContext())) {
             com.bumptech.glide.RequestBuilder<android.graphics.Bitmap> still = glide.asBitmap().load(loop);
-            (fallback != 0 ? still.error(fallback) : still).into(view);
+            (fallback != 0 ? still.placeholder(fallback).error(fallback) : still).into(view);
         } else {
             com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> anim = glide.load(loop);
-            (fallback != 0 ? anim.error(fallback) : anim).into(view);
+            (fallback != 0 ? anim.placeholder(fallback).error(fallback) : anim).into(view);
         }
     }
 
