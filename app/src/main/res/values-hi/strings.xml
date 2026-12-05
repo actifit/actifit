@@ -1039,12 +1039,13 @@
     <string name="arena_hold_phase_rest">आराम</string>
     <string name="arena_hold_phase_switch">तरफ़ बदलें</string>
     <string name="arena_hold_done">सभी सेट पूरे</string>
-    <string name="arena_routine_unavailable">यह रूटीन लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="arena_routine_unavailable">यह रूटीन लोड नहीं हो सका। फिर से कोशिश करने के लिए टैप करें।</string>
     <string name="arena_week_of">हफ़्ता %1$d / %2$d</string>
     <string name="arena_status_rest_day">आराम का दिन · अगला सेशन %1$s</string>
     <string name="arena_status_session_done">सेशन पूरा · अगला सेशन %1$s</string>
     <string name="arena_status_last_session_done">सेशन पूरा · यह आख़िरी था</string>
     <string name="arena_status_no_sessions_left">कोई सेशन बाकी नहीं · नतीजे चुनौती ख़त्म होने पर आएँगे</string>
+    <string name="arena_status_cutoff">00:00 UTC से पहले के आखिरी मिनट में चेक-इन रुका रहता है · %1$s पर फिर शुरू</string>
     <string name="arena_routine_prize_sessions">%3$d में से %2$d सेशन पूरे करने वाले हर व्यक्ति को %1$s बैज।</string>
     <string name="arena_metric_sessions">पूरे किए सेशन</string>
     <string name="arena_ranked_by_sessions">पूरे किए सेशन के अनुसार</string>

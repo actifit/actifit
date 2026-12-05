@@ -100,18 +100,41 @@ public class ArenaScheduledRoutineTest {
     }
 
     @Test
-    public void picksTheDeviceLanguageAndFallsBackToEnglish() throws Exception {
+    public void aPartialTranslationShowsTheWholeRoutineInEnglish() throws Exception {
+        // "de" has a title and one move's name/cues, but no safety line and no other moves
         ArenaRoutine de = parse("de-DE");
-        assertEquals("Halt durch", de.title);
-        assertEquals("Unterarmstütz", de.moves.get(0).name);
-        assertEquals(Collections.singletonList("Ellbogen unter die Schultern"), de.moves.get(0).cues);
-        assertEquals("Core", de.moves.get(0).focus);          // not translated → English
-        assertEquals("Side plank", de.moves.get(1).name);
-        assertEquals("Breathe steadily.", de.safety);
-        assertEquals("Segure firme", parse("pt-BR").title);  // exact tag first
-        assertEquals("Aguenta firme", parse("pt-PT").title); // then the language
-        assertEquals("Hold Strong", parse("ko").title);
-        assertEquals("Hold Strong", parse(null).title);
+        assertFalse(de.isLocalized("standard"));
+        assertEquals("Hold Strong", de.title("standard"));
+        assertEquals("Plank", de.moves.get(0).name);
+        assertEquals("Elbows under shoulders", de.moves.get(0).cues.get(0));
+        assertEquals("Breathe steadily.", de.safety("standard"));
+        assertFalse(parse("pt-BR").isLocalized("standard"));   // title only
+        assertFalse(parse("ko").isLocalized("standard"));
+        assertFalse(parse(null).isLocalized("standard"));
+    }
+
+    private static final String FULL_DE = ",\"i18n\":{\"de\":{\"title\":\"Halt durch\",\"safety\":\"Ruhig atmen.\","
+            + "\"moves\":{\"plank\":{\"name\":\"Unterarmstütz\",\"focus\":\"Rumpf\",\"cues\":[\"Ellbogen unter die Schultern\"]},"
+            + "\"side-plank\":{\"name\":\"Seitstütz\",\"focus\":\"Seiten\"},"
+            + "\"squat\":{\"name\":\"Kniebeuge\",\"focus\":\"Beine\"}}}}}";
+
+    @Test
+    public void aCompleteTranslationIsUsedPerLevel() throws Exception {
+        // covers every standard move; easy/hard "Knee plank"/"Plank" share key plank, but
+        // hard's plank has cues and the translation's plank has cues too, so hard is covered
+        String doc = ROUTINE.substring(0, ROUTINE.lastIndexOf(",\"i18n\"")) + FULL_DE;
+        ArenaRoutine de = ArenaRoutine.fromJson(new JSONObject(doc), "de");
+        assertTrue(de.isLocalized("standard"));
+        assertEquals("Halt durch", de.title("standard"));
+        assertEquals("Ruhig atmen.", de.safety("standard"));
+        assertEquals("Unterarmstütz", de.moves("standard").get(0).name);
+        assertEquals("Rumpf", de.moves("standard").get(0).focus);
+        assertEquals(Collections.emptyList(), de.moves("standard").get(1).cues);   // English had no cues either
+        assertEquals(30, de.moves("standard").get(0).dose.value);                 // dose is untouched
+        assertTrue(de.isLocalized("hard"));
+        assertTrue(de.isLocalized("easy"));                                        // easy's plank has no cues
+        assertEquals("Hold Strong", de.title);                                     // base stays English
+        assertFalse(ArenaRoutine.fromJson(new JSONObject(doc), "en").isLocalized("standard"));
     }
 
     @Test
@@ -258,7 +281,13 @@ public class ArenaScheduledRoutineTest {
 
     @Test
     public void checkInsOpenOnlyOnSessionDaysInTheWindow() {
-        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T23:59:00Z"), MWF, 12));
+        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T23:58:59Z"), MWF, 12));
+        // the last minute before 00:00 UTC is closed (a late check-in could land on the next day)
+        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T23:59:00Z"), MWF, 12));
+        assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-13T23:59:59Z"), MWF, 12));
+        assertTrue(ArenaLogic.sessionOpen("active", START, END, at("2027-01-15T00:00:00Z"), MWF, 12));
+        assertTrue(ArenaLogic.inCheckinCutoff(at("2027-01-13T23:59:30Z")));
+        assertFalse(ArenaLogic.inCheckinCutoff(at("2027-01-13T23:58:00Z")));
         assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-12T10:00:00Z"), MWF, 12));   // Tuesday
         assertFalse(ArenaLogic.sessionOpen("active", START, END, at("2027-01-03T10:00:00Z"), MWF, 12));   // before start
         assertFalse(ArenaLogic.sessionOpen("ended", START, END, at("2027-01-13T10:00:00Z"), MWF, 12));

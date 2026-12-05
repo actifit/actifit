@@ -1042,12 +1042,13 @@
     <string name="arena_hold_phase_rest">Pause</string>
     <string name="arena_hold_phase_switch">Seite wechseln</string>
     <string name="arena_hold_done">Alle Sätze geschafft</string>
-    <string name="arena_routine_unavailable">Diese Routine konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="arena_routine_unavailable">Diese Routine konnte nicht geladen werden. Tippe, um es erneut zu versuchen.</string>
     <string name="arena_week_of">Woche %1$d von %2$d</string>
     <string name="arena_status_rest_day">Ruhetag · nächste Einheit %1$s</string>
     <string name="arena_status_session_done">Einheit erledigt · nächste Einheit %1$s</string>
     <string name="arena_status_last_session_done">Einheit erledigt · das war die letzte</string>
     <string name="arena_status_no_sessions_left">Keine Einheiten mehr übrig · Ergebnisse gibt es, wenn die Challenge endet</string>
+    <string name="arena_status_cutoff">Check-ins pausieren in der letzten Minute vor 00:00 UTC · wieder ab %1$s</string>
     <string name="arena_routine_prize_sessions">Abzeichen „%1$s“ für alle, die %2$d von %3$d Einheiten schaffen.</string>
     <string name="arena_metric_sessions">Geschaffte Einheiten</string>
     <string name="arena_ranked_by_sessions">nach geschafften Einheiten</string>

@@ -51,26 +51,28 @@ final class ArenaMoveArt {
             return;
         }
         stop(view);
-        String still = art.still;
+        // The still is the loop's first frame, as on iOS (the served `still` is an .svg,
+        // which is for the website only).
         String loop = small && art.loopSmall != null ? art.loopSmall : art.loop;
-        String url = loop == null || reduceMotion(view.getContext()) ? still : loop;
         com.bumptech.glide.RequestManager glide;
         try {
             glide = com.bumptech.glide.Glide.with(view);
         } catch (Exception e) {
             return;   // the screen is already gone
         }
-        if (url == null) {
+        if (loop == null) {
             glide.clear(view);
             view.setImageDrawable(null);
             return;
         }
-        com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> req = glide.load(url);
-        if (still != null && !still.equals(url)) {
-            // the still shows while the loop downloads, and stays if the loop fails
-            req = req.thumbnail(glide.load(still)).error(glide.load(still));
+        int fallback = ArenaRoutinePlayerActivity.artRes(key);
+        if (reduceMotion(view.getContext())) {
+            com.bumptech.glide.RequestBuilder<android.graphics.Bitmap> still = glide.asBitmap().load(loop);
+            (fallback != 0 ? still.error(fallback) : still).into(view);
+        } else {
+            com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> anim = glide.load(loop);
+            (fallback != 0 ? anim.error(fallback) : anim).into(view);
         }
-        req.into(view);
     }
 
     private static final java.util.concurrent.ExecutorService DECODER =

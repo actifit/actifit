@@ -1038,12 +1038,13 @@
     <string name="arena_hold_phase_rest">Descanso</string>
     <string name="arena_hold_phase_switch">Troca de lado</string>
     <string name="arena_hold_done">Todas as séries feitas</string>
-    <string name="arena_routine_unavailable">Não conseguimos carregar esta rotina. Verifica a tua ligação e tenta novamente.</string>
+    <string name="arena_routine_unavailable">Não foi possível carregar esta rotina. Toca para tentar novamente.</string>
     <string name="arena_week_of">Semana %1$d de %2$d</string>
     <string name="arena_status_rest_day">Dia de descanso · próxima sessão %1$s</string>
     <string name="arena_status_session_done">Sessão feita · próxima sessão %1$s</string>
     <string name="arena_status_last_session_done">Sessão feita · foi a última</string>
     <string name="arena_status_no_sessions_left">Não há mais sessões · os resultados saem quando o desafio terminar</string>
+    <string name="arena_status_cutoff">Os registos param no último minuto antes das 00:00 UTC · voltam às %1$s</string>
     <string name="arena_routine_prize_sessions">Emblema %1$s para todos os que completarem %2$d de %3$d sessões.</string>
     <string name="arena_metric_sessions">Sessões completas</string>
     <string name="arena_ranked_by_sessions">por sessões completas</string>

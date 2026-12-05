@@ -1039,12 +1039,13 @@
     <string name="arena_hold_phase_rest">Recupero</string>
     <string name="arena_hold_phase_switch">Cambia lato</string>
     <string name="arena_hold_done">Tutte le serie completate</string>
-    <string name="arena_routine_unavailable">Non siamo riusciti a caricare questa routine. Controlla la connessione e riprova.</string>
+    <string name="arena_routine_unavailable">Impossibile caricare questa routine. Tocca per riprovare.</string>
     <string name="arena_week_of">Settimana %1$d di %2$d</string>
     <string name="arena_status_rest_day">Giorno di riposo · prossima sessione %1$s</string>
     <string name="arena_status_session_done">Sessione fatta · prossima sessione %1$s</string>
     <string name="arena_status_last_session_done">Sessione fatta · era l\'ultima</string>
     <string name="arena_status_no_sessions_left">Nessuna sessione rimasta · i risultati arrivano alla fine della sfida</string>
+    <string name="arena_status_cutoff">I check-in si fermano nell\'ultimo minuto prima delle 00:00 UTC · riprendono alle %1$s</string>
     <string name="arena_routine_prize_sessions">Badge %1$s per chi completa %2$d sessioni su %3$d.</string>
     <string name="arena_metric_sessions">Sessioni completate</string>
     <string name="arena_ranked_by_sessions">per sessioni completate</string>

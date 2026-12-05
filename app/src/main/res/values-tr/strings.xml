@@ -1035,12 +1035,13 @@
     <string name="arena_hold_phase_rest">Dinlen</string>
     <string name="arena_hold_phase_switch">Taraf değiştir</string>
     <string name="arena_hold_done">Tüm setler tamam</string>
-    <string name="arena_routine_unavailable">Bu rutin yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="arena_routine_unavailable">Bu rutin yüklenemedi. Tekrar denemek için dokun.</string>
     <string name="arena_week_of">Hafta %1$d/%2$d</string>
     <string name="arena_status_rest_day">Dinlenme günü · sonraki seans %1$s</string>
     <string name="arena_status_session_done">Seans tamam · sonraki seans %1$s</string>
     <string name="arena_status_last_session_done">Seans tamam · bu sonuncusuydu</string>
     <string name="arena_status_no_sessions_left">Kalan seans yok · sonuçlar meydan okuma bitince açıklanır</string>
+    <string name="arena_status_cutoff">00:00 UTC\'den önceki son dakikada check-in durur · %1$s saatinde yeniden açılır</string>
     <string name="arena_routine_prize_sessions">%3$d seanstan %2$d tanesini tamamlayan herkese %1$s rozeti.</string>
     <string name="arena_metric_sessions">Tamamlanan seans</string>
     <string name="arena_ranked_by_sessions">tamamlanan seansa göre</string>

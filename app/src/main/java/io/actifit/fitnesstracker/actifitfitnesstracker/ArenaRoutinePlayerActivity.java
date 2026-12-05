@@ -43,6 +43,7 @@ public class ArenaRoutinePlayerActivity extends BaseActivity {
     private static final long TICK_MS = 200L;
 
     private ArenaRoutine routine;
+    private String level;
     private List<ArenaRoutine.Move> moves;
     private int index;
     private boolean canCheckIn;
@@ -95,15 +96,16 @@ public class ArenaRoutinePlayerActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         Intent in = getIntent();
         routine = ArenaRoutineStore.current(this, in.getStringExtra(EXTRA_ROUTINE_ID), in.getStringExtra(EXTRA_METRIC));
-        moves = routine == null ? null : routine.moves(in.getStringExtra(EXTRA_LEVEL));
+        level = routine == null ? null : routine.resolveLevel(in.getStringExtra(EXTRA_LEVEL));
+        moves = routine == null ? null : routine.moves(level);
         if (moves == null || moves.isEmpty()) {
             finish();
             return;
         }
         setContentView(R.layout.activity_arena_routine_player);
-        // The bundled routine is English only; served routines come in the phone's language.
-        findViewById(R.id.arena_player_text).setLayoutDirection(routine.id.isEmpty()
-                ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_LOCALE);
+        // A translated routine follows the phone's direction; English text stays left to right.
+        findViewById(R.id.arena_player_text).setLayoutDirection(routine.isLocalized(level)
+                ? View.LAYOUT_DIRECTION_LOCALE : View.LAYOUT_DIRECTION_LTR);
         canCheckIn = in.getBooleanExtra(EXTRA_CAN_CHECKIN, false);
         int start = savedInstanceState != null ? savedInstanceState.getInt(STATE_INDEX)
                 : in.getIntExtra(EXTRA_START, 0);
@@ -194,8 +196,9 @@ public class ArenaRoutinePlayerActivity extends BaseActivity {
         }
         ((TextView) findViewById(R.id.arena_player_cues)).setText(cues);
         TextView safety = findViewById(R.id.arena_player_safety);
-        safety.setVisibility(routine.safety.isEmpty() ? View.GONE : View.VISIBLE);
-        safety.setText(getString(R.string.arena_safety_line, routine.safety));
+        String safetyText = routine.safety(level);
+        safety.setVisibility(safetyText.isEmpty() ? View.GONE : View.VISIBLE);
+        safety.setText(getString(R.string.arena_safety_line, safetyText));
 
         Button back = findViewById(R.id.arena_player_back);
         back.setEnabled(index > 0);

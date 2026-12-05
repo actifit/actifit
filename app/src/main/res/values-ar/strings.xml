@@ -1077,12 +1077,13 @@
     <string name="arena_hold_phase_rest">راحة</string>
     <string name="arena_hold_phase_switch">بدّل الجانب</string>
     <string name="arena_hold_done">اكتملت كل المجموعات</string>
-    <string name="arena_routine_unavailable">تعذّر تحميل هذا الروتين. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="arena_routine_unavailable">تعذّر تحميل هذا الروتين. اضغط للمحاولة مرة أخرى.</string>
     <string name="arena_week_of">الأسبوع %1$d من %2$d</string>
     <string name="arena_status_rest_day">يوم راحة · الجلسة التالية %1$s</string>
     <string name="arena_status_session_done">تمت الجلسة · الجلسة التالية %1$s</string>
     <string name="arena_status_last_session_done">تمت الجلسة · كانت هذه الأخيرة</string>
     <string name="arena_status_no_sessions_left">لا جلسات متبقية · تظهر النتائج عند انتهاء التحدي</string>
+    <string name="arena_status_cutoff">يتوقف التسجيل في الدقيقة الأخيرة قبل 00:00 بتوقيت UTC · يعود عند %1$s</string>
     <string name="arena_routine_prize_sessions">شارة %1$s لكل من يُكمل %2$d من %3$d جلسة.</string>
     <string name="arena_metric_sessions">الجلسات المُنجزة</string>
     <string name="arena_ranked_by_sessions">حسب الجلسات المُنجزة</string>

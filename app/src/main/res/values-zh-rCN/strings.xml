@@ -1021,12 +1021,13 @@
     <string name="arena_hold_phase_rest">休息</string>
     <string name="arena_hold_phase_switch">换边</string>
     <string name="arena_hold_done">所有组已完成</string>
-    <string name="arena_routine_unavailable">无法加载此练习。请检查网络连接后重试。</string>
+    <string name="arena_routine_unavailable">无法加载此练习。点按即可重试。</string>
     <string name="arena_week_of">第 %1$d 周，共 %2$d 周</string>
     <string name="arena_status_rest_day">休息日 · 下次训练 %1$s</string>
     <string name="arena_status_session_done">本次训练已完成 · 下次训练 %1$s</string>
     <string name="arena_status_last_session_done">本次训练已完成 · 这是最后一次</string>
     <string name="arena_status_no_sessions_left">没有剩余训练 · 挑战结束后公布结果</string>
+    <string name="arena_status_cutoff">UTC 00:00 前最后一分钟暂停打卡 · %1$s 恢复</string>
     <string name="arena_routine_prize_sessions">在 %3$d 次训练中完成 %2$d 次的每个人都将获得 %1$s 徽章。</string>
     <string name="arena_metric_sessions">已完成训练次数</string>
     <string name="arena_ranked_by_sessions">按完成训练次数</string>

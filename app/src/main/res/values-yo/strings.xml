@@ -1020,12 +1020,13 @@
     <string name="arena_hold_phase_rest">Sinmi</string>
     <string name="arena_hold_phase_switch">Yí ẹ̀gbẹ́ padà</string>
     <string name="arena_hold_done">Gbogbo ìpín ti parí</string>
-    <string name="arena_routine_unavailable">A kò lè gbé ìlànà yìí wọlé. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.</string>
+    <string name="arena_routine_unavailable">A kò lè gbé ìlànà yìí wọlé. Tẹ̀ ẹ́ láti gbìyànjú lẹ́ẹ̀kan sí i.</string>
     <string name="arena_week_of">Ọ̀sẹ̀ %1$d nínú %2$d</string>
     <string name="arena_status_rest_day">Ọjọ́ ìsinmi · ìdárayá tó kàn ní %1$s</string>
     <string name="arena_status_session_done">Ìdárayá ti parí · ìdárayá tó kàn ní %1$s</string>
     <string name="arena_status_last_session_done">Ìdárayá ti parí · èyí ni ti ìkẹyìn</string>
     <string name="arena_status_no_sessions_left">Kò sí ìdárayá tó kù · àbájáde yóò dé nígbà tí ìdíje bá parí</string>
+    <string name="arena_status_cutoff">Ìforúkọsílẹ̀ dúró ní ìṣẹ́jú tó kẹ́yìn ṣáájú 00:00 UTC · yóò padà ní %1$s</string>
     <string name="arena_routine_prize_sessions">Àmì ẹ̀yẹ %1$s fún gbogbo ẹni tó parí ìdárayá %2$d nínú %3$d.</string>
     <string name="arena_metric_sessions">Ìdárayá tí a parí</string>
     <string name="arena_ranked_by_sessions">gẹ́gẹ́ bí ìdárayá tí a parí</string>

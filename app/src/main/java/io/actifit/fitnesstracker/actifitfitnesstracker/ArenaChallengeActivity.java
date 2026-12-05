@@ -64,6 +64,7 @@ public class ArenaChallengeActivity extends BaseActivity {
     private static final String STATE_FAILED = "arena_checkin_failed";
     private static final String STATE_PENDING_CHECKIN = "arena_pending_checkin";
     private String renderedDay = null;      // UTC day the routine UI was last drawn for
+    private boolean renderedCutoff = false; // whether the action bar was drawn in the last minute before 00:00 UTC
     private final android.os.Handler poller = new android.os.Handler(android.os.Looper.getMainLooper());
     private androidx.activity.result.ActivityResultLauncher<Intent> playerLauncher;
     // Routine content (#203): what the routine section shows; null while a served routine
@@ -169,6 +170,10 @@ public class ArenaChallengeActivity extends BaseActivity {
                         && !renderedDay.equals(ArenaLogic.utcDay(System.currentTimeMillis()))) {
                     renderRoutine();
                     renderAction();
+                } else if (challenge.isRoutine()
+                        && renderedCutoff != ArenaLogic.inCheckinCutoff(System.currentTimeMillis())) {
+                    renderedCutoff = !renderedCutoff;
+                    renderAction();   // check-in closes for the last minute of the UTC day
                 }
                 // The moment the window closes, drop the Join/Leave button too.
                 if (!endedRendered && ArenaLogic.hasEnded(challenge.endMs, System.currentTimeMillis())) {
@@ -619,8 +624,8 @@ public class ArenaChallengeActivity extends BaseActivity {
             start.setVisibility(View.VISIBLE);
             String level = level(c);
             renderLevels(levels, c, level);
-            // The bundled routine is English only; served routines come in the phone's language.
-            int dir = routine.id.isEmpty() ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_FIRST_STRONG;
+            // A translated routine follows the phone's direction; English text stays left to right.
+            int dir = routine.isLocalized(level) ? View.TEXT_DIRECTION_FIRST_STRONG : View.TEXT_DIRECTION_LTR;
             setText(R.id.arena_routine_minutes, getString(R.string.arena_routine_minutes, routine.minutes));
             java.util.List<ArenaRoutine.Move> list = routine.moves(level);
             for (int i = 0; i < list.size(); i++) {
@@ -638,8 +643,9 @@ public class ArenaChallengeActivity extends BaseActivity {
                 moves.addView(row);
             }
             safety.setTextDirection(dir);
-            safety.setVisibility(routine.safety.isEmpty() ? View.GONE : View.VISIBLE);
-            safety.setText(getString(R.string.arena_safety_line, routine.safety));
+            String safetyText = routine.safety(level);
+            safety.setVisibility(safetyText.isEmpty() ? View.GONE : View.VISIBLE);
+            safety.setText(getString(R.string.arena_safety_line, safetyText));
         }
 
         // Your progress (joined only)
@@ -774,6 +780,15 @@ public class ArenaChallengeActivity extends BaseActivity {
             return true;
         }
         boolean today = ArenaLogic.checkedInToday(myCompletedDays(), now);
+        renderedCutoff = ArenaLogic.inCheckinCutoff(now);
+        if (renderedCutoff && !today && !recording) {
+            // Last minute before 00:00 UTC: a check-in now could land on the next day.
+            actionButton.setVisibility(View.GONE);
+            actionStatus.setText(getString(R.string.arena_status_cutoff, resetTimeText(now)));
+            actionStatus.setVisibility(View.VISIBLE);
+            actionBar.setVisibility(View.VISIBLE);
+            return true;
+        }
         if (c.isScheduled() && !today && !recording
                 && !ArenaLogic.sessionOpen(c.state, c.startMs, c.endMs, now, c.weekdays(), c.sessions)) {
             // Not a session day (#203): no check-in, just when the next session is.

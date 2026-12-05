@@ -93,22 +93,31 @@ public final class ArenaRoutine {
     public final String id;
     public final int version;
     public final int minutes;
+    /** English base text; use {@link #title(String)} / {@link #safety(String)} to show it. */
     public final String title;
     public final String safety;
-    /** Level → moves, in {@link #LEVEL_ORDER}; only the levels the routine offers. */
+    /** Level → moves as shown, in {@link #LEVEL_ORDER}; only the levels the routine offers. */
     public final Map<String, List<Move>> levels;
+    /** Levels whose text is the translation (it covers every field shown); the rest are English. */
+    private final java.util.Set<String> localized;
+    private final String titleTr;
+    private final String safetyTr;
     public final String defaultLevel;
     /** The default level's moves. */
     public final List<Move> moves;
     private final Map<String, Art> art;
 
     private ArenaRoutine(String id, int version, int minutes, String title, String safety,
-                         Map<String, List<Move>> levels, String defaultLevel, Map<String, Art> art) {
+                         Map<String, List<Move>> levels, String defaultLevel, Map<String, Art> art,
+                         java.util.Set<String> localized, String titleTr, String safetyTr) {
         this.id = id;
         this.version = version;
         this.minutes = minutes;
         this.title = title;
         this.safety = safety;
+        this.localized = Collections.unmodifiableSet(localized);
+        this.titleTr = titleTr;
+        this.safetyTr = safetyTr;
         this.levels = Collections.unmodifiableMap(levels);
         this.defaultLevel = defaultLevel;
         this.moves = levels.get(defaultLevel);
@@ -116,7 +125,8 @@ public final class ArenaRoutine {
     }
 
     private ArenaRoutine(int minutes, String safety, Move... moves) {
-        this("", 1, minutes, "", safety, single(Arrays.asList(moves)), LEVEL_STANDARD, new LinkedHashMap<>());
+        this("", 1, minutes, "", safety, single(Arrays.asList(moves)), LEVEL_STANDARD, new LinkedHashMap<>(),
+                new java.util.HashSet<>(), "", "");
     }
 
     private static Map<String, List<Move>> single(List<Move> moves) {
@@ -139,6 +149,24 @@ public final class ArenaRoutine {
     /** A level this routine offers: {@code level} if it does, else the default. */
     public String resolveLevel(String level) {
         return level != null && levels.containsKey(level) ? level : defaultLevel;
+    }
+
+    /**
+     * Whether {@code level} shows the translation. All or nothing, as on the web and iOS:
+     * a translation is used only when it covers the title, the safety line and every
+     * move's name, focus and cues for that level; otherwise the whole level is English
+     * (and laid out left to right).
+     */
+    public boolean isLocalized(String level) {
+        return localized.contains(resolveLevel(level));
+    }
+
+    public String title(String level) {
+        return isLocalized(level) ? titleTr : title;
+    }
+
+    public String safety(String level) {
+        return isLocalized(level) ? safetyTr : safety;
     }
 
     /** Served art for a move key, or null (the bundled routine uses drawables). */
@@ -198,7 +226,14 @@ public final class ArenaRoutine {
         JSONObject tr = translation(o.optJSONObject("i18n"), locale);
         JSONObject trMoves = tr == null ? null : tr.optJSONObject("moves");
 
+        String title = str(o, "title");
+        String safety = str(o, "safety");
+        String titleTr = tr == null ? "" : str(tr, "title");
+        String safetyTr = tr == null ? "" : str(tr, "safety");
+        boolean headerTr = !titleTr.isEmpty() && (safety.isEmpty() || !safetyTr.isEmpty());
+
         Map<String, List<Move>> levels = new LinkedHashMap<>();
+        java.util.Set<String> localized = new java.util.HashSet<>();
         JSONObject lv = o.optJSONObject("levels");
         if (lv != null) {
             for (String level : LEVEL_ORDER) {
@@ -206,11 +241,24 @@ public final class ArenaRoutine {
                 JSONArray arr = l == null ? null : l.optJSONArray("moves");
                 if (arr == null) continue;
                 List<Move> moves = new ArrayList<>();
+                List<Move> translated = headerTr && trMoves != null ? new ArrayList<>() : null;
                 for (int i = 0; i < arr.length() && moves.size() < MAX_MOVES; i++) {
-                    Move m = moveFromJson(arr.optJSONObject(i), trMoves);
-                    if (m != null) moves.add(m);
+                    Move m = moveFromJson(arr.optJSONObject(i));
+                    if (m == null) continue;
+                    moves.add(m);
+                    if (translated != null) {
+                        Move t = translate(m, trMoves.optJSONObject(m.key));
+                        if (t == null) translated = null;
+                        else translated.add(t);
+                    }
                 }
-                if (!moves.isEmpty()) levels.put(level, Collections.unmodifiableList(moves));
+                if (moves.isEmpty()) continue;
+                if (translated != null) {
+                    levels.put(level, Collections.unmodifiableList(translated));
+                    localized.add(level);
+                } else {
+                    levels.put(level, Collections.unmodifiableList(moves));
+                }
             }
         }
         if (levels.isEmpty()) return null;
@@ -233,11 +281,23 @@ public final class ArenaRoutine {
         }
 
         return new ArenaRoutine(id, o.optInt("version", 1), Math.max(1, Math.min(MAX_MINUTES, o.optInt("minutes", 1))),
-                pick(tr, "title", str(o, "title")), pick(tr, "safety", str(o, "safety")),
-                levels, def, art);
+                title, safety, levels, def, art, localized, titleTr, safetyTr);
     }
 
-    private static Move moveFromJson(JSONObject m, JSONObject trMoves) {
+    /**
+     * {@code m} in the translation {@code t}, or null unless {@code t} covers every field
+     * the English move shows: name, focus (when it has one) and cues (when it has any).
+     */
+    private static Move translate(Move m, JSONObject t) {
+        if (t == null) return null;
+        String name = str(t, "name");
+        String focus = str(t, "focus");
+        List<String> cues = strings(t.optJSONArray("cues"));
+        if (name.isEmpty() || (!m.focus.isEmpty() && focus.isEmpty()) || (!m.cues.isEmpty() && cues.isEmpty())) return null;
+        return new Move(m.key, name, m.focus.isEmpty() ? "" : focus, null, m.dose, cues);
+    }
+
+    private static Move moveFromJson(JSONObject m) {
         if (m == null) return null;
         String key = str(m, "key");
         String name = str(m, "name");
@@ -251,9 +311,7 @@ public final class ArenaRoutine {
         int rest = Math.max(0, Math.min(MAX_DOSE_VALUE, d.optInt("rest_s", 0)));
         Dose dose = new Dose(type, value, d.optBoolean("per_side", false), sets, rest);
 
-        JSONObject t = trMoves == null ? null : trMoves.optJSONObject(key);
-        List<String> cues = strings(t != null && t.optJSONArray("cues") != null ? t.optJSONArray("cues") : m.optJSONArray("cues"));
-        return new Move(key, pick(t, "name", name), pick(t, "focus", str(m, "focus")), null, dose, cues);
+        return new Move(key, name, str(m, "focus"), null, dose, strings(m.optJSONArray("cues")));
     }
 
     /** The i18n entry for a locale: exact tag ("pt-BR"), then its language ("pt"); English is the base. */
@@ -270,12 +328,6 @@ public final class ArenaRoutine {
             if (langMatch == null && k.equalsIgnoreCase(lang)) langMatch = k;
         }
         return langMatch == null ? null : i18n.optJSONObject(langMatch);
-    }
-
-    /** {@code o[key]} when it is a non-blank string, else {@code fallback}. */
-    private static String pick(JSONObject o, String key, String fallback) {
-        String s = o == null ? "" : str(o, key);
-        return s.isEmpty() ? fallback : s;
     }
 
     /** Only https art is used; a relative path is resolved against {@code base}. */

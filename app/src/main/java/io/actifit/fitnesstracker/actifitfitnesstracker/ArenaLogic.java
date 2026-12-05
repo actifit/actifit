@@ -290,12 +290,24 @@ public final class ArenaLogic {
     }
 
     /**
-     * {@link #checkinOpen} and today is one of the challenge's sessions: a scheduled weekday
-     * within the first {@code sessions} of them (a loose window end can't add a 13th).
+     * Check-ins close this long before 00:00 UTC (web, Android and iOS alike): one sent in
+     * the last minute could be indexed after midnight, on a day it doesn't count for.
+     */
+    public static final long CHECKIN_CUTOFF_MS = 60000L;
+
+    /** True in the last {@link #CHECKIN_CUTOFF_MS} of a UTC day. */
+    public static boolean inCheckinCutoff(long nowMs) {
+        return dayStart(nowMs) + DAY_MS - nowMs <= CHECKIN_CUTOFF_MS;
+    }
+
+    /**
+     * {@link #checkinOpen}, outside the last minute of the UTC day, and today is one of
+     * the challenge's sessions: a scheduled weekday within the first {@code sessions} of
+     * them (a loose window end can't add a 13th).
      */
     public static boolean sessionOpen(String state, long startMs, long endMs, long nowMs,
                                       java.util.Collection<Integer> weekdays, int sessions) {
-        if (!checkinOpen(state, startMs, endMs, nowMs)) return false;
+        if (!checkinOpen(state, startMs, endMs, nowMs) || inCheckinCutoff(nowMs)) return false;
         if (weekdays == null || weekdays.isEmpty()) return true;
         String today = utcDay(nowMs);
         for (DayCell c : sessionCells(startMs, endMs, null, nowMs, weekdays, sessions)) {

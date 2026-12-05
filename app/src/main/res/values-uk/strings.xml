@@ -1069,12 +1069,13 @@
     <string name="arena_hold_phase_rest">Відпочинок</string>
     <string name="arena_hold_phase_switch">Змініть бік</string>
     <string name="arena_hold_done">Усі підходи виконано</string>
-    <string name="arena_routine_unavailable">Не вдалося завантажити цей комплекс. Перевірте з\'єднання і спробуйте ще раз.</string>
+    <string name="arena_routine_unavailable">Не вдалося завантажити цей комплекс. Торкніться, щоб спробувати ще раз.</string>
     <string name="arena_week_of">Тиждень %1$d з %2$d</string>
     <string name="arena_status_rest_day">День відпочинку · наступне заняття %1$s</string>
     <string name="arena_status_session_done">Заняття виконано · наступне заняття %1$s</string>
     <string name="arena_status_last_session_done">Заняття виконано · це було останнє</string>
     <string name="arena_status_no_sessions_left">Занять не залишилося · результати з\'являться після завершення челенджу</string>
+    <string name="arena_status_cutoff">Відмітки призупинено на останню хвилину перед 00:00 UTC · знову о %1$s</string>
     <string name="arena_routine_prize_sessions">Значок «%1$s» для всіх, хто виконає %2$d з %3$d занять.</string>
     <string name="arena_metric_sessions">Виконано занять</string>
     <string name="arena_ranked_by_sessions">за виконаними заняттями</string>
