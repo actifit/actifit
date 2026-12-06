@@ -112,7 +112,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             recordingStartedAt = savedInstanceState.getLong(STATE_RECORDING_AT, 0);
             checkinFailed = savedInstanceState.getBoolean(STATE_FAILED, false);
             pendingCheckin = savedInstanceState.getBoolean(STATE_PENDING_CHECKIN, false);
-            recording = recordingStartedAt > 0
+            recording = !checkinFailed && recordingStartedAt > 0
                     && System.currentTimeMillis() - recordingStartedAt < ArenaLogic.CHECKIN_POLL_LIMIT_MS;
         }
         challengeId = getIntent().getStringExtra(EXTRA_CHALLENGE_ID);
@@ -193,7 +193,7 @@ public class ArenaChallengeActivity extends BaseActivity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         // Also while still signing (acting): the broadcast may land after we are gone.
-        out.putLong(STATE_RECORDING_AT, (recording || acting) ? recordingStartedAt : 0);
+        out.putLong(STATE_RECORDING_AT, (recording || acting || checkinFailed) ? recordingStartedAt : 0);
         out.putBoolean(STATE_FAILED, checkinFailed);
         out.putBoolean(STATE_PENDING_CHECKIN, pendingCheckin);
     }
@@ -772,10 +772,18 @@ public class ArenaChallengeActivity extends BaseActivity {
     private boolean renderRoutineAction(ArenaChallenge c) {
         if (c == null || !c.isRoutine() || !ArenaCardAdapter.isJoined(this, me, c)) return false;
         long now = System.currentTimeMillis();
+        // A check-in still signing or confirming keeps its spinner past the cutoff (and past
+        // midnight); one that failed keeps saying so once the session has closed.
+        boolean inFlight = acting || recording;
+        boolean failed = failedThisSession(now);
+        // where check-in is open (or closing this minute) only today's failure is this session's
+        boolean failedToday = failed && ArenaLogic.utcDay(recordingStartedAt).equals(ArenaLogic.utcDay(now));
         if (!ArenaLogic.checkinOpen(c.state, c.startMs, c.endMs, now)) {
             // Before the window opens or after it closes: no check-in, just say so.
             actionButton.setVisibility(View.GONE);
-            actionStatus.setText(ArenaLogic.hasEnded(c.endMs, now) || !ArenaLogic.isJoinable(c.state)
+            actionStatus.setText(inFlight ? getString(R.string.arena_recording)
+                    : failed ? getString(R.string.arena_checkin_failed)
+                    : ArenaLogic.hasEnded(c.endMs, now) || !ArenaLogic.isJoinable(c.state)
                     ? getString(R.string.arena_closed) : getString(R.string.arena_not_started));
             actionStatus.setVisibility(View.VISIBLE);
             actionBar.setVisibility(View.VISIBLE);
@@ -783,21 +791,22 @@ public class ArenaChallengeActivity extends BaseActivity {
         }
         boolean today = ArenaLogic.checkedInToday(myCompletedDays(), now);
         renderedCutoff = ArenaLogic.inCheckinCutoff(now);
-        if (renderedCutoff && c.isScheduled() && !today && !recording
+        if (renderedCutoff && c.isScheduled() && !today && !inFlight
                 && ArenaLogic.isSessionDay(c.startMs, c.endMs, now, c.weekdays(), c.sessions)) {
             // Last minute before 00:00 UTC on a session day: a check-in now could land on the next day.
             actionButton.setVisibility(View.GONE);
-            actionStatus.setText(R.string.arena_status_cutoff);
+            actionStatus.setText(failedToday ? R.string.arena_checkin_failed : R.string.arena_status_cutoff);
             actionStatus.setVisibility(View.VISIBLE);
             actionBar.setVisibility(View.VISIBLE);
             return true;
         }
-        if (c.isScheduled() && !today && !recording
+        if (c.isScheduled() && !today && !inFlight
                 && !ArenaLogic.sessionOpen(c.state, c.startMs, c.endMs, now, c.weekdays(), c.sessions)) {
             // Not a session day (#203): no check-in, just when the next session is.
             ArenaLogic.DayCell next = ArenaLogic.nextSession(calendar(c, myCompletedDays(), now), false);
             actionButton.setVisibility(View.GONE);
-            actionStatus.setText(next != null ? getString(R.string.arena_status_rest_day, sessionDayLabel(next.day))
+            actionStatus.setText(failed ? getString(R.string.arena_checkin_failed)
+                    : next != null ? getString(R.string.arena_status_rest_day, sessionDayLabel(next.day))
                     : getString(R.string.arena_status_no_sessions_left));
             actionStatus.setVisibility(View.VISIBLE);
             actionBar.setVisibility(View.VISIBLE);
@@ -827,7 +836,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             actionStatus.setText(getString(R.string.arena_status_checked, reset));
             actionButton.setText(R.string.arena_done_today);
             actionButton.setEnabled(false);
-        } else if (checkinFailed) {
+        } else if (failedToday) {
             actionStatus.setText(R.string.arena_checkin_failed);
             actionButton.setText(R.string.arena_try_again);
             actionButton.setEnabled(!acting);
@@ -1078,6 +1087,16 @@ public class ArenaChallengeActivity extends BaseActivity {
     private void stopPolling() {
         pollRun++;
         poller.removeCallbacksAndMessages(null);
+    }
+
+    /** A failed check-in from today or yesterday (UTC): the session that just closed. An
+     *  older failure isn't shown, e.g. on a later rest day, nor one the chain indexed after
+     *  we gave up polling. */
+    private boolean failedThisSession(long now) {
+        if (!checkinFailed || recordingStartedAt <= 0) return false;
+        String day = ArenaLogic.utcDay(recordingStartedAt);
+        if (myCompletedDays().contains(day)) return false;
+        return day.equals(ArenaLogic.utcDay(now)) || day.equals(ArenaLogic.utcDay(now - 86400000L));
     }
 
     /** Design M3: an honest "recording" banner while the check-in is being confirmed. */
