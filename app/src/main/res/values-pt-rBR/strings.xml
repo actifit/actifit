@@ -822,10 +822,14 @@
         <item quantity="one">Conquistado conforme seus relatórios de atividade recompensados aumentam. O nível %1$d exige %2$d relatório recompensado.</item>
         <item quantity="other">Conquistado conforme seus relatórios de atividade recompensados aumentam. O nível %1$d exige %2$d relatórios recompensados.</item>
     </plurals>
-    <plurals name="badges_home_nudge">
-        <item quantity="one">%d emblema para resgatar</item>
-        <item quantity="other">%d emblemas para resgatar</item>
+    <string name="badges_card_title">Emblemas para resgatar</string>
+    <string name="badges_card_one">Você tem um emblema pronto para resgatar.</string>
+    <plurals name="badges_card_many">
+        <item quantity="one">Você tem %d emblemas prontos para resgatar.</item>
+        <item quantity="other">Você tem %d emblemas prontos para resgatar.</item>
     </plurals>
+    <string name="badges_card_including">Incluindo %1$s</string>
+    <string name="badges_card_claim_now">Resgatar agora</string>
     <!-- Home-screen steps widget -->
     <string name="widget_name">Passos Actifit</string>
     <string name="widget_description">Seus passos de hoje, o progresso da meta e sua sequência em um relance</string>

@@ -2142,6 +2142,12 @@ public class MainActivity extends BaseActivity {
                     startActivity(arenaIntent);
                     return;
                 }
+                // "Badges to claim" (badge_claim) links to the own profile's badges: open them natively.
+                if (BadgeLogic.isOwnBadgesUrl(targetUrl, getSharedPreferences("actifitSets", MODE_PRIVATE)
+                        .getString("actifitUser", ""))) {
+                    startActivity(ProfileActivity.badgesIntent(this));
+                    return;
+                }
                 /*
                  * Intent intent = new Intent(this, MainActivity.class);
                  * intent.setData(Uri.parse(targetUrl));

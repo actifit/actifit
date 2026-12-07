@@ -1156,18 +1156,72 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- "N badges to claim": shown by BadgeHomeNudge only when the logged-in user can
-                 claim at least one profile badge; opens the profile. -->
-            <com.google.android.material.chip.Chip
-                android:id="@+id/badges_home_nudge"
-                android:layout_width="wrap_content"
+            <!-- "Badges to claim": shown by BadgeHomeNudge only when the logged-in user has a
+                 badge ready to claim (the bot's /badgeClaimable count); opens the profile badges. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/badges_home_card"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_md"
-                android:textColor="@color/actifitRed"
-                app:chipBackgroundColor="@color/md_theme_surface"
-                app:chipStrokeColor="@color/actifitRed"
-                app:chipStrokeWidth="1dp"
-                android:visibility="gone" />
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:strokeColor="@color/actifitRed"
+                app:strokeWidth="1dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="@dimen/spacing_md">
+
+                    <LinearLayout
+                        android:id="@+id/badges_home_card_content"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:screenReaderFocusable="true">
+
+                        <TextView
+                            android:id="@+id/badges_home_card_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/badges_card_title"
+                            android:textStyle="bold"
+                            android:textSize="@dimen/text_subtitle"
+                            android:textColor="@color/md_theme_onSurface"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/badges_home_card_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xs"
+                            android:textColor="@color/md_theme_onSurface"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/badges_home_card_including"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/md_theme_textSecondary"
+                            android:importantForAccessibility="no"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/badges_home_card_claim"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_sm"
+                        android:minHeight="48dp"
+                        android:text="@string/badges_card_claim_now"
+                        app:backgroundTint="@color/actifitRed"
+                        android:textColor="@android:color/white" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- News Carousel -->
             <com.google.android.material.card.MaterialCardView

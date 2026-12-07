@@ -228,6 +228,50 @@ public final class BadgeWave {
         }
     }
 
+    /** The bot's /badgeClaimable reply (#220): the one count every platform shows. */
+    public static final class Claimable {
+        public final int count;
+        /** Badge ids and their (English) names, in the bot's order. */
+        public final List<String> ids;
+        public final List<String> names;
+
+        Claimable(int count, List<String> ids, List<String> names) {
+            this.count = count;
+            this.ids = ids;
+            this.names = names;
+        }
+    }
+
+    private static final int MAX_CLAIMABLE = 200;
+
+    /**
+     * Parses /badgeClaimable. A reply whose status isn't "success" means nothing to claim
+     * (count 0); null when the body isn't such a reply at all, so the caller may fall back.
+     */
+    public static Claimable parseClaimable(String body) {
+        JSONObject o;
+        try {
+            o = new JSONObject(body == null ? "" : body);
+        } catch (Exception e) {
+            return null;
+        }
+        List<String> ids = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        if (!"success".equals(o.optString("status"))) return new Claimable(0, ids, names);
+        JSONArray arr = o.optJSONArray("badges");
+        for (int i = 0; arr != null && i < arr.length() && ids.size() < MAX_CLAIMABLE; i++) {
+            JSONObject b = arr.optJSONObject(i);
+            String id = b == null ? "" : b.optString("badge", "").trim();
+            if (id.isEmpty() || id.length() > 80) continue;
+            String name = b.optString("name", "").trim();
+            ids.add(id);
+            names.add(name.length() > 80 ? "" : name);
+        }
+        int count = o.optInt("count", ids.size());
+        if (count < 0) count = 0;
+        return new Claimable(Math.min(count, MAX_CLAIMABLE), ids, names);
+    }
+
     /** A user's progress, or null when the reply isn't a successful one. */
     public static Progress parseProgress(String body) {
         try {

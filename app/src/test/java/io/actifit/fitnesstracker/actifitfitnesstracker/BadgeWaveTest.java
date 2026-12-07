@@ -199,4 +199,29 @@ public class BadgeWaveTest {
         while (m.find()) out.add(m.group(2));
         return out;
     }
+
+    @Test
+    public void badgeClaimableIsTheBotsCount() {
+        BadgeWave.Claimable c = BadgeWave.parseClaimable("{\"status\":\"success\",\"user\":\"alice\",\"count\":3,"
+                + "\"badges\":[{\"badge\":\"on_fire_lev_1\",\"name\":\"On Fire level 1\"},"
+                + "{\"badge\":\"on_fire_lev_2\",\"name\":\"On Fire level 2\"},"
+                + "{\"badge\":\"rewarded_activity_lev_2\",\"name\":\"Rewarded Activity level 2\"}]}");
+        assertNotNull(c);
+        assertEquals(3, c.count);
+        assertEquals(Arrays.asList("on_fire_lev_1", "on_fire_lev_2", "rewarded_activity_lev_2"), c.ids);
+        assertEquals("On Fire level 1", c.names.get(0));
+        // a reply that isn't success: nothing to claim, and no fallback
+        BadgeWave.Claimable none = BadgeWave.parseClaimable("{\"status\":\"error\",\"count\":5}");
+        assertNotNull(none);
+        assertEquals(0, none.count);
+        // not a /badgeClaimable reply (an error page): null, so the caller may fall back
+        assertNull(BadgeWave.parseClaimable("<html>Not Found</html>"));
+        assertNull(BadgeWave.parseClaimable(null));
+        // no count: the list's length; a negative one: 0; a bad entry is skipped
+        BadgeWave.Claimable noCount = BadgeWave.parseClaimable(
+                "{\"status\":\"success\",\"badges\":[{\"badge\":\"a\"},{\"name\":\"no id\"},7]}");
+        assertEquals(1, noCount.count);
+        assertEquals("", noCount.names.get(0));
+        assertEquals(0, BadgeWave.parseClaimable("{\"status\":\"success\",\"count\":-2}").count);
+    }
 }

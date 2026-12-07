@@ -927,9 +927,13 @@
     <plurals name="badge_desc_activity">
         <item quantity="other">O máa ń jẹ ẹ́ bí àwọn ìròyìn iṣẹ́ rẹ tí a san èrè fún ṣe ń pọ̀ sí i. Ìpele %1$d nílò ìròyìn %2$d tí a san èrè fún.</item>
     </plurals>
-    <plurals name="badges_home_nudge">
-        <item quantity="other">Àmì-ẹ̀yẹ %d láti gbà</item>
+    <string name="badges_card_title">Àmì-ẹ̀yẹ láti gbà</string>
+    <string name="badges_card_one">O ní àmì-ẹ̀yẹ kan tí ó ṣetán láti gbà.</string>
+    <plurals name="badges_card_many">
+        <item quantity="other">O ní àmì-ẹ̀yẹ %d tí ó ṣetán láti gbà.</item>
     </plurals>
+    <string name="badges_card_including">Pẹ̀lú %1$s</string>
+    <string name="badges_card_claim_now">Gbà á báyìí</string>
     <!-- Home-screen steps widget -->
     <string name="widget_name">Ìgbésẹ̀ Actifit</string>
     <string name="widget_description">Àwọn ìgbésẹ̀ òní, ìlọsíwájú àfojúsùn rẹ àti ọjọ́ tí o tẹ̀lé ara wọn ní ìwòye kan</string>
