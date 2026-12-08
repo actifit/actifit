@@ -929,9 +929,13 @@
     <plurals name="badge_desc_activity">
         <item quantity="other">보상받은 활동 보고서가 쌓일수록 획득합니다. 레벨 %1$d에는 보상받은 보고서 %2$d개가 필요합니다.</item>
     </plurals>
-    <plurals name="badges_home_nudge">
-        <item quantity="other">받을 수 있는 배지 %d개</item>
+    <string name="badges_card_title">받을 수 있는 배지</string>
+    <string name="badges_card_one">받을 수 있는 배지가 1개 있습니다.</string>
+    <plurals name="badges_card_many">
+        <item quantity="other">받을 수 있는 배지가 %d개 있습니다.</item>
     </plurals>
+    <string name="badges_card_including">%1$s 포함</string>
+    <string name="badges_card_claim_now">지금 받기</string>
     <!-- Home-screen steps widget -->
     <string name="widget_name">Actifit 걸음 수</string>
     <string name="widget_description">오늘의 걸음 수, 목표 진행률, 연속 기록을 한눈에</string>

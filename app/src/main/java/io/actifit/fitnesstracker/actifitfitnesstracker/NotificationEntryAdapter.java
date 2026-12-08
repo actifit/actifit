@@ -119,6 +119,13 @@ public class NotificationEntryAdapter extends ArrayAdapter<NotificationModel> {
                 return;
             }
 
+            // "Badges to claim" links to the own profile's badges: open them natively.
+            if (BadgeLogic.isOwnBadgesUrl(notifEntry.url, ctx.getSharedPreferences("actifitSets",
+                    Context.MODE_PRIVATE).getString("actifitUser", ""))) {
+                ctx.startActivity(ProfileActivity.badgesIntent(ctx));
+                return;
+            }
+
             CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
 
             builder.setToolbarColor(ctx.getResources().getColor(R.color.actifitRed));

@@ -214,4 +214,22 @@ public class BadgeLogicTest {
         Set<String> s = BadgesApi.parseClaimed(arr, "alice");
         assertEquals(Arrays.asList("iso", "rewarded_activity_lev_2"), new java.util.ArrayList<>(s));
     }
+
+    @Test
+    public void ownBadgesUrlOpensTheNativeBadgesOnlyForMe() {
+        assertTrue(BadgeLogic.isOwnBadgesUrl("https://actifit.io/alice?tab=badges", "alice"));
+        assertTrue(BadgeLogic.isOwnBadgesUrl("https://www.actifit.io/@Alice/?tab=badges", "alice"));
+        assertTrue(BadgeLogic.isOwnBadgesUrl("https://actifit.io/alice?x=1&tab=badges", "alice"));
+        // someone else's badges, another tab, another site, no user: a web link as before
+        assertFalse(BadgeLogic.isOwnBadgesUrl("https://actifit.io/bob?tab=badges", "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("https://actifit.io/alice?tab=badgesx", "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("https://actifit.io/alice", "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("https://actifit.io/alice/blog?tab=badges", "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("https://evil.io/alice?tab=badges", "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("https://actifit.io.evil.io/alice?tab=badges", "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("javascript:alert(1)//actifit.io/alice?tab=badges", "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("https://actifit.io/alice?tab=badges", ""));
+        assertFalse(BadgeLogic.isOwnBadgesUrl(null, "alice"));
+        assertFalse(BadgeLogic.isOwnBadgesUrl("not a url ^", "alice"));
+    }
 }

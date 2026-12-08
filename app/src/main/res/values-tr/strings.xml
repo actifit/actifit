@@ -941,10 +941,14 @@
         <item quantity="one">Ödüllendirilen aktivite raporların arttıkça kazanılır. Seviye %1$d için %2$d ödüllendirilmiş rapor gerekir.</item>
         <item quantity="other">Ödüllendirilen aktivite raporların arttıkça kazanılır. Seviye %1$d için %2$d ödüllendirilmiş rapor gerekir.</item>
     </plurals>
-    <plurals name="badges_home_nudge">
-        <item quantity="one">Alınacak %d rozet</item>
-        <item quantity="other">Alınacak %d rozet</item>
+    <string name="badges_card_title">Alınacak rozetler</string>
+    <string name="badges_card_one">Alınmaya hazır bir rozetin var.</string>
+    <plurals name="badges_card_many">
+        <item quantity="one">Alınmaya hazır %d rozetin var.</item>
+        <item quantity="other">Alınmaya hazır %d rozetin var.</item>
     </plurals>
+    <string name="badges_card_including">%1$s dahil</string>
+    <string name="badges_card_claim_now">Şimdi al</string>
     <!-- Home-screen steps widget -->
     <string name="widget_name">Actifit Adımlar</string>
     <string name="widget_description">Bugünkü adımların, hedef ilerlemen ve serin bir bakışta</string>

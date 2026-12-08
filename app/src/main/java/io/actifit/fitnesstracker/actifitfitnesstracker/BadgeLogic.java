@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -210,6 +211,34 @@ public final class BadgeLogic {
         AUTH,
         /** Anything else: treat like a network failure and offer a retry. */
         UNKNOWN
+    }
+
+    /**
+     * Whether {@code url} is the bot's "badges to claim" link for {@code me}
+     * (https://actifit.io/{user}?tab=badges, also /@user, www. and a trailing slash), so the
+     * app opens its own badges screen. Another user's link stays a web link.
+     */
+    public static boolean isOwnBadgesUrl(String url, String me) {
+        if (url == null || me == null || me.trim().isEmpty()) return false;
+        java.net.URI u;
+        try {
+            u = new java.net.URI(url.trim());
+        } catch (java.net.URISyntaxException e) {
+            return false;
+        }
+        String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
+        String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
+        if (!scheme.equals("https") && !scheme.equals("http")) return false;
+        if (!host.equals("actifit.io") && !host.equals("www.actifit.io")) return false;
+        String path = u.getPath() == null ? "" : u.getPath();
+        if (path.endsWith("/")) path = path.substring(0, path.length() - 1);
+        if (path.startsWith("/@")) path = "/" + path.substring(2);
+        String user = me.trim().toLowerCase(Locale.ROOT).replace("@", "");
+        if (!path.toLowerCase(Locale.ROOT).equals("/" + user)) return false;
+        String query = u.getRawQuery();
+        if (query == null) return false;
+        for (String kv : query.split("&")) if (kv.equals("tab=badges")) return true;
+        return false;
     }
 
     /**

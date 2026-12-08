@@ -245,6 +245,18 @@ public final class BadgesApi {
     /** The catalog changes only with a bot release: read once per app process. */
     private static BadgeWave.Catalog waveCatalog;
 
+    public interface ClaimableCallback {
+        /** null: an HTTP or network error, or not a /badgeClaimable reply (fall back). */
+        void onResult(BadgeWave.Claimable claimable);
+    }
+
+    /** The bot's count of badges ready to claim (GET /badgeClaimable/:user, public, #220). */
+    public static void loadClaimable(Context ctx, RequestQueue queue, String user, ClaimableCallback cb) {
+        addRead(queue, new StringRequest(Request.Method.GET,
+                Utils.apiUrl(ctx) + "badgeClaimable/" + enc(user),
+                body -> cb.onResult(BadgeWave.parseClaimable(body)), err -> cb.onResult(null)));
+    }
+
     public interface WaveCallback {
         /**
          * catalog null: it could not be read. progress null: not asked for (user null) or it

@@ -966,12 +966,16 @@
         <item quantity="many">Здобувається з ростом кількості ваших винагороджених звітів про активність. Для рівня %1$d потрібно %2$d винагороджених звітів.</item>
         <item quantity="other">Здобувається з ростом кількості ваших винагороджених звітів про активність. Для рівня %1$d потрібно %2$d винагородженого звіту.</item>
     </plurals>
-    <plurals name="badges_home_nudge">
-        <item quantity="one">%d значок можна отримати</item>
-        <item quantity="few">%d значки можна отримати</item>
-        <item quantity="many">%d значків можна отримати</item>
-        <item quantity="other">%d значка можна отримати</item>
+    <string name="badges_card_title">Значки, які можна отримати</string>
+    <string name="badges_card_one">У вас є значок, який можна отримати.</string>
+    <plurals name="badges_card_many">
+        <item quantity="one">У вас %d значок, який можна отримати.</item>
+        <item quantity="few">У вас %d значки, які можна отримати.</item>
+        <item quantity="many">У вас %d значків, які можна отримати.</item>
+        <item quantity="other">У вас %d значка, які можна отримати.</item>
     </plurals>
+    <string name="badges_card_including">Зокрема %1$s</string>
+    <string name="badges_card_claim_now">Отримати зараз</string>
     <!-- Home-screen steps widget -->
     <string name="widget_name">Кроки Actifit</string>
     <string name="widget_description">Сьогоднішні кроки, прогрес до мети та серія з першого погляду</string>

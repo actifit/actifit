@@ -48,6 +48,13 @@ import de.hdodenhof.circleimageview.CircleImageView;
 public class ProfileActivity extends BaseActivity {
 
     public static final String EXTRA_USERNAME = "username";
+    /** Boolean: open scrolled to the badges (the dashboard card, a badge notification). */
+    public static final String EXTRA_SHOW_BADGES = "show_badges";
+
+    /** The logged-in user's profile, scrolled to the badges (claim buttons). */
+    public static android.content.Intent badgesIntent(android.content.Context ctx) {
+        return new android.content.Intent(ctx, ProfileActivity.class).putExtra(EXTRA_SHOW_BADGES, true);
+    }
 
     private static final int DAILY_GOAL = 10000;
     private static final int ACTIVE_THRESHOLD = 5000;
@@ -92,7 +99,10 @@ public class ProfileActivity extends BaseActivity {
     // server-checked badges (wave 1): catalog for names/art, own progress for the entry's count
     private BadgeWave.Catalog waveCatalog;
     private BadgeWave.Progress waveProgress;
+    // the bot's /badgeClaimable list (own profile); null until read, or when it failed
+    private BadgeWave.Claimable waveClaimable;
     private boolean waveScreenOpened;
+    private boolean scrollToBadges;
     private BadgeLogic.Eligibility badgesEligibility = new BadgeLogic.Eligibility();
     // claims (possibly started by an earlier profile screen) whose reply this screen handles
     private final java.util.Set<String> awaitedClaims = new java.util.HashSet<>();
@@ -137,6 +147,8 @@ public class ProfileActivity extends BaseActivity {
         }
         username = username.trim().toLowerCase(Locale.ROOT).replace("@", "");
         isSelf = !username.isEmpty() && username.equalsIgnoreCase(loggedInUser);
+        scrollToBadges = isSelf && savedInstanceState == null
+                && getIntent().getBooleanExtra(EXTRA_SHOW_BADGES, false);
 
         // the logged-in user picks and keeps their companion; other users get a stable
         // element derived from their name so their identity is consistent across sessions
@@ -569,6 +581,13 @@ public class ProfileActivity extends BaseActivity {
             renderBadges(null);
             bindWaveEntry();
         });
+        if (isSelf) {
+            BadgesApi.loadClaimable(this, queue, username, c -> {
+                if (isFinishing() || isDestroyed()) return;
+                waveClaimable = c;
+                bindWaveEntry();
+            });
+        }
     }
 
     private void bindWaveEntry() {
@@ -577,7 +596,14 @@ public class ProfileActivity extends BaseActivity {
             entry.setVisibility(View.GONE);
             return;
         }
-        int count = waveProgress == null ? 0 : waveProgress.claimableCount();
+        // The bot's list of badges ready to claim (every level reached, as web and iOS count);
+        // until it is live (bot 0.3.20) the progress count, one per family.
+        int count = 0;
+        if (waveClaimable != null) {
+            for (String id : waveClaimable.ids) if (BadgeWave.isWaveBadge(waveCatalog, id)) count++;
+        } else if (waveProgress != null) {
+            count = waveProgress.claimableCount();
+        }
         String text = "🏅  " + getString(R.string.badges_progress_entry);
         if (count > 0) text += "  ·  " + getResources().getQuantityString(R.plurals.badges_to_claim, count, count);
         boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
@@ -618,7 +644,26 @@ public class ProfileActivity extends BaseActivity {
             if (snap.claimed != null) badgesHeld = snap.claimed;
             if (isSelf) badgesEligibility = snap.eligibility;
             renderBadges(null);
+            maybeScrollToBadges();
             if (then != null) then.run();
+        });
+    }
+
+    /** Opened for the badges (EXTRA_SHOW_BADGES): scroll to them once they are drawn. */
+    private void maybeScrollToBadges() {
+        if (!scrollToBadges) return;
+        scrollToBadges = false;   // one try: a later refresh must not scroll on its own
+        View header = findViewById(R.id.badges_header);
+        if (header.getVisibility() != View.VISIBLE) return;
+        androidx.core.widget.NestedScrollView scroll = findViewById(R.id.profile_scroll);
+        // after the layout pass that places the just-shown header (getTop() is 0 before it)
+        header.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                header.getViewTreeObserver().removeOnPreDrawListener(this);
+                scroll.smoothScrollTo(0, header.getTop());
+                return true;
+            }
         });
     }
 

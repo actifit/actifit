@@ -928,9 +928,13 @@
     <plurals name="badge_desc_activity">
         <item quantity="other">随着获得奖励的活动报告增加而获得。等级 %1$d 需要 %2$d 篇获得奖励的报告。</item>
     </plurals>
-    <plurals name="badges_home_nudge">
-        <item quantity="other">%d 个徽章待领取</item>
+    <string name="badges_card_title">待领取的徽章</string>
+    <string name="badges_card_one">你有 1 个徽章可以领取。</string>
+    <plurals name="badges_card_many">
+        <item quantity="other">你有 %d 个徽章可以领取。</item>
     </plurals>
+    <string name="badges_card_including">包括 %1$s</string>
+    <string name="badges_card_claim_now">立即领取</string>
     <!-- Home-screen steps widget -->
     <string name="widget_name">Actifit 步数</string>
     <string name="widget_description">一眼查看今日步数、目标进度和连续达标天数</string>
