@@ -64,8 +64,14 @@ public class ArenaChallengeActivity extends BaseActivity {
     private static final String STATE_FAILED = "arena_checkin_failed";
     private static final String STATE_PENDING_CHECKIN = "arena_pending_checkin";
     private String renderedDay = null;      // UTC day the routine UI was last drawn for
+    private boolean renderedCutoff = false; // whether the action bar was drawn in the last minute before 00:00 UTC
     private final android.os.Handler poller = new android.os.Handler(android.os.Looper.getMainLooper());
     private androidx.activity.result.ActivityResultLauncher<Intent> playerLauncher;
+    // Routine content (#203): what the routine section shows; null while a served routine
+    // has never loaded. routineFor names the challenge + routine it belongs to.
+    private ArenaRoutine routine;
+    private boolean routineFailed = false;
+    private String routineFor = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,7 +112,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             recordingStartedAt = savedInstanceState.getLong(STATE_RECORDING_AT, 0);
             checkinFailed = savedInstanceState.getBoolean(STATE_FAILED, false);
             pendingCheckin = savedInstanceState.getBoolean(STATE_PENDING_CHECKIN, false);
-            recording = recordingStartedAt > 0
+            recording = !checkinFailed && recordingStartedAt > 0
                     && System.currentTimeMillis() - recordingStartedAt < ArenaLogic.CHECKIN_POLL_LIMIT_MS;
         }
         challengeId = getIntent().getStringExtra(EXTRA_CHALLENGE_ID);
@@ -164,6 +170,10 @@ public class ArenaChallengeActivity extends BaseActivity {
                         && !renderedDay.equals(ArenaLogic.utcDay(System.currentTimeMillis()))) {
                     renderRoutine();
                     renderAction();
+                } else if (challenge.isRoutine()
+                        && renderedCutoff != ArenaLogic.inCheckinCutoff(System.currentTimeMillis())) {
+                    renderedCutoff = !renderedCutoff;
+                    renderAction();   // check-in closes for the last minute of the UTC day
                 }
                 // The moment the window closes, drop the Join/Leave button too.
                 if (!endedRendered && ArenaLogic.hasEnded(challenge.endMs, System.currentTimeMillis())) {
@@ -183,7 +193,7 @@ public class ArenaChallengeActivity extends BaseActivity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         // Also while still signing (acting): the broadcast may land after we are gone.
-        out.putLong(STATE_RECORDING_AT, (recording || acting) ? recordingStartedAt : 0);
+        out.putLong(STATE_RECORDING_AT, (recording || acting || checkinFailed) ? recordingStartedAt : 0);
         out.putBoolean(STATE_FAILED, checkinFailed);
         out.putBoolean(STATE_PENDING_CHECKIN, pendingCheckin);
     }
@@ -236,6 +246,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             render();
             if (challenge.isRoutine()) {
                 loadCheckinStatus();
+                loadRoutine();
                 resumeAfterRecreate();
             }
         });
@@ -538,8 +549,11 @@ public class ArenaChallengeActivity extends BaseActivity {
     private String routinePrizeText(ArenaChallenge c) {
         String badge = c.offeredBadges.isEmpty() ? getString(R.string.arena_routine_chip)
                 : ArenaLogic.badgeLabel(c.offeredBadges.get(0));
-        int days = ArenaLogic.dayCells(c.startMs, c.endMs, null, System.currentTimeMillis()).size();
-        return getString(R.string.arena_routine_prize, badge, (int) c.threshold, days)
+        int days = calendar(c, null, System.currentTimeMillis()).size();
+        String prize = c.isScheduled()
+                ? getString(R.string.arena_routine_prize_sessions, badge, (int) c.threshold, c.sessions > 0 ? c.sessions : days)
+                : getString(R.string.arena_routine_prize, badge, (int) c.threshold, days);
+        return prize
                 + "\n" + getString(R.string.arena_routine_prize_why)
                 + "\n" + getString(R.string.arena_routine_fair_play);
     }
@@ -583,23 +597,58 @@ public class ArenaChallengeActivity extends BaseActivity {
         chip.setVisibility(View.VISIBLE);
 
         // Today's routine (shown to everyone, joined or not)
-        ArenaRoutine routine = ArenaRoutine.forMetric(c.metric);
+        ensureRoutine(c);
         section.setVisibility(View.VISIBLE);
-        setText(R.id.arena_routine_minutes, getString(R.string.arena_routine_minutes, routine.minutes));
         LinearLayout moves = findViewById(R.id.arena_routine_moves);
         stopMoveLoops(moves);
         moves.removeAllViews();
-        for (int i = 0; i < routine.moves.size(); i++) {
-            ArenaRoutine.Move m = routine.moves.get(i);
-            View row = getLayoutInflater().inflate(R.layout.arena_routine_move_row, moves, false);
-            ArenaMoveArt.show(row.findViewById(R.id.arena_move_art), m.key);
-            ((TextView) row.findViewById(R.id.arena_move_name)).setText(getString(R.string.arena_move_numbered, i + 1, m.name));
-            ((TextView) row.findViewById(R.id.arena_move_reps)).setText(m.reps);
-            final int at = i;
-            row.setOnClickListener(v -> openPlayer(at));
-            moves.addView(row);
+        TextView unavailable = findViewById(R.id.arena_routine_unavailable);
+        LinearLayout levels = findViewById(R.id.arena_routine_levels);
+        TextView safety = findViewById(R.id.arena_routine_safety);
+        View start = findViewById(R.id.arena_routine_start);
+        if (routine == null) {
+            // A served routine that never loaded: say so (tap to retry), never show
+            // another routine's moves in its place.
+            setText(R.id.arena_routine_minutes, "");
+            levels.setVisibility(View.GONE);
+            safety.setVisibility(View.GONE);
+            start.setVisibility(View.GONE);
+            unavailable.setVisibility(routineFailed ? View.VISIBLE : View.GONE);
+            unavailable.setOnClickListener(v -> {
+                // nothing to fetch without a routine_id (misconfigured challenge): keep the message
+                if (challenge == null || challenge.routineId.isEmpty()) return;
+                routineFailed = false;
+                renderRoutine();
+                loadRoutine();
+            });
+        } else {
+            unavailable.setVisibility(View.GONE);
+            start.setVisibility(View.VISIBLE);
+            String level = level(c);
+            renderLevels(levels, c, level);
+            // A translated routine follows the phone's direction; English text stays left to right.
+            int dir = routine.isLocalized(level) ? View.TEXT_DIRECTION_FIRST_STRONG : View.TEXT_DIRECTION_LTR;
+            setText(R.id.arena_routine_minutes, getString(R.string.arena_routine_minutes, routine.minutes));
+            java.util.List<ArenaRoutine.Move> list = routine.moves(level);
+            for (int i = 0; i < list.size(); i++) {
+                ArenaRoutine.Move m = list.get(i);
+                View row = getLayoutInflater().inflate(R.layout.arena_routine_move_row, moves, false);
+                ArenaMoveArt.show(row.findViewById(R.id.arena_move_art), routine, m.key, true);
+                TextView name = row.findViewById(R.id.arena_move_name);
+                name.setTextDirection(dir);
+                name.setText(getString(R.string.arena_move_numbered, i + 1, m.name));
+                TextView reps = row.findViewById(R.id.arena_move_reps);
+                reps.setTextDirection(dir);
+                reps.setText(ArenaRoutinePlayerActivity.doseText(this, m));
+                final int at = i;
+                row.setOnClickListener(v -> openPlayer(at));
+                moves.addView(row);
+            }
+            safety.setTextDirection(dir);
+            String safetyText = routine.safety(level);
+            safety.setVisibility(safetyText.isEmpty() ? View.GONE : View.VISIBLE);
+            safety.setText(getString(R.string.arena_safety_line, safetyText));
         }
-        setText(R.id.arena_routine_safety, getString(R.string.arena_safety_line, routine.safety));
 
         // Your progress (joined only)
         boolean joined = ArenaCardAdapter.isJoined(this, me, c);
@@ -609,15 +658,40 @@ public class ArenaChallengeActivity extends BaseActivity {
             return;
         }
         java.util.List<String> done = myCompletedDays();
-        java.util.List<ArenaLogic.DayCell> cells = ArenaLogic.dayCells(c.startMs, c.endMs, done, now);
-        int dayIdx = ArenaLogic.dayIndex(c.startMs, c.endMs, now);
-        setText(R.id.arena_progress_day, dayIdx > 0 ? getString(R.string.arena_progress_day, dayIdx, cells.size())
-                : getString(R.string.arena_not_started));
+        boolean sched = c.isScheduled();
+        java.util.List<ArenaLogic.DayCell> cells = calendar(c, done, now);
+        if (sched) {
+            // Scheduled (#203): only session days are drawn, one row per week.
+            int week = ArenaLogic.weekIndex(c.startMs, c.endMs, now);
+            setText(R.id.arena_progress_day, week > 0
+                    ? getString(R.string.arena_week_of, week, ArenaLogic.weekCount(c.startMs, c.endMs))
+                    : getString(R.string.arena_not_started));
+        } else {
+            int dayIdx = ArenaLogic.dayIndex(c.startMs, c.endMs, now);
+            setText(R.id.arena_progress_day, dayIdx > 0 ? getString(R.string.arena_progress_day, dayIdx, cells.size())
+                    : getString(R.string.arena_not_started));
+        }
 
         android.widget.GridLayout grid = findViewById(R.id.arena_progress_grid);
         grid.removeAllViews();
+        java.util.List<Integer> weekdays = c.weekdays();
+        grid.setColumnCount(sched ? Math.max(1, weekdays.size()) : 7);
         float dp = getResources().getDisplayMetrics().density;
         int gap = Math.round(3 * dp);
+        // A window that starts mid-week: blank cells keep each weekday in its own column.
+        int lead = sched && !cells.isEmpty() ? Math.max(0, weekdays.indexOf(ArenaLogic.utcWeekday(cells.get(0).day))) : 0;
+        for (int i = 0; i < lead; i++) {
+            View blank = new View(this);
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
+            lp.height = Math.round(40 * dp);
+            lp.setMargins(gap, gap, gap, gap);
+            blank.setLayoutParams(lp);
+            blank.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            grid.addView(blank);
+        }
         for (ArenaLogic.DayCell cell : cells) {
             TextView tv = new TextView(this);
             android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
@@ -653,24 +727,37 @@ public class ArenaChallengeActivity extends BaseActivity {
                     tv.setText(formatNumber(cell.n));
             }
             int cd;
-            switch (cell.state) {
-                case ArenaLogic.DAY_DONE: cd = R.string.arena_day_cd_done; break;
-                case ArenaLogic.DAY_MISSED: cd = R.string.arena_day_cd_missed; break;
-                case ArenaLogic.DAY_TODAY: cd = R.string.arena_day_cd_today; break;
-                default: cd = R.string.arena_day_cd_future;
+            if (sched) {
+                switch (cell.state) {
+                    case ArenaLogic.DAY_DONE: cd = R.string.arena_session_cd_done; break;
+                    case ArenaLogic.DAY_MISSED: cd = R.string.arena_session_cd_missed; break;
+                    case ArenaLogic.DAY_TODAY: cd = R.string.arena_session_cd_today; break;
+                    default: cd = R.string.arena_session_cd_future;
+                }
+                tv.setContentDescription(getString(cd, cell.n, sessionDayLabel(cell.day)));
+            } else {
+                switch (cell.state) {
+                    case ArenaLogic.DAY_DONE: cd = R.string.arena_day_cd_done; break;
+                    case ArenaLogic.DAY_MISSED: cd = R.string.arena_day_cd_missed; break;
+                    case ArenaLogic.DAY_TODAY: cd = R.string.arena_day_cd_today; break;
+                    default: cd = R.string.arena_day_cd_future;
+                }
+                tv.setContentDescription(getString(cd, cell.n));
             }
-            tv.setContentDescription(getString(cd, cell.n));
             grid.addView(tv);
         }
 
         boolean today = ArenaLogic.checkedInToday(done, now);
         int left = ArenaLogic.daysLeft(cells);
         setText(R.id.arena_stat_done, formatNumber(done.size()));
-        setText(R.id.arena_stat_done_label, getResources().getQuantityString(R.plurals.arena_days_done, done.size()));
-        setText(R.id.arena_stat_streak, "🔥 " + formatNumber(ArenaLogic.currentStreak(done, ArenaLogic.streakClock(c.endMs, now))));
+        setText(R.id.arena_stat_done_label, getResources().getQuantityString(
+                sched ? R.plurals.arena_sessions_done : R.plurals.arena_days_done, done.size()));
+        setText(R.id.arena_stat_streak, "🔥 " + formatNumber(streakOf(c, done, now)));
+        setText(R.id.arena_stat_streak_label, getString(sched ? R.string.arena_session_streak : R.string.arena_day_streak));
         setText(R.id.arena_stat_left, formatNumber(left));
-        setText(R.id.arena_stat_left_label, getResources().getQuantityString(
-                today ? R.plurals.arena_days_to_go : R.plurals.arena_days_left, left));
+        setText(R.id.arena_stat_left_label, getResources().getQuantityString(sched
+                ? (today ? R.plurals.arena_sessions_to_go : R.plurals.arena_sessions_left)
+                : (today ? R.plurals.arena_days_to_go : R.plurals.arena_days_left), left));
         View leave = findViewById(R.id.arena_progress_leave);
         boolean live = ArenaLogic.isJoinable(c.state) && !ArenaLogic.hasEnded(c.endMs, now);
         leave.setVisibility(live ? View.VISIBLE : View.GONE);
@@ -685,16 +772,46 @@ public class ArenaChallengeActivity extends BaseActivity {
     private boolean renderRoutineAction(ArenaChallenge c) {
         if (c == null || !c.isRoutine() || !ArenaCardAdapter.isJoined(this, me, c)) return false;
         long now = System.currentTimeMillis();
+        // A check-in still signing or confirming keeps its spinner past the cutoff (and past
+        // midnight); one that failed keeps saying so once the session has closed.
+        boolean inFlight = acting || recording;
+        boolean failed = failedThisSession(now);
+        // where check-in is open (or closing this minute) only today's failure is this session's
+        boolean failedToday = failed && ArenaLogic.utcDay(recordingStartedAt).equals(ArenaLogic.utcDay(now));
         if (!ArenaLogic.checkinOpen(c.state, c.startMs, c.endMs, now)) {
             // Before the window opens or after it closes: no check-in, just say so.
             actionButton.setVisibility(View.GONE);
-            actionStatus.setText(ArenaLogic.hasEnded(c.endMs, now) || !ArenaLogic.isJoinable(c.state)
+            actionStatus.setText(inFlight ? getString(R.string.arena_recording)
+                    : failed ? getString(R.string.arena_checkin_failed)
+                    : ArenaLogic.hasEnded(c.endMs, now) || !ArenaLogic.isJoinable(c.state)
                     ? getString(R.string.arena_closed) : getString(R.string.arena_not_started));
             actionStatus.setVisibility(View.VISIBLE);
             actionBar.setVisibility(View.VISIBLE);
             return true;
         }
         boolean today = ArenaLogic.checkedInToday(myCompletedDays(), now);
+        renderedCutoff = ArenaLogic.inCheckinCutoff(now);
+        if (renderedCutoff && c.isScheduled() && !today && !inFlight
+                && ArenaLogic.isSessionDay(c.startMs, c.endMs, now, c.weekdays(), c.sessions)) {
+            // Last minute before 00:00 UTC on a session day: a check-in now could land on the next day.
+            actionButton.setVisibility(View.GONE);
+            actionStatus.setText(failedToday ? R.string.arena_checkin_failed : R.string.arena_status_cutoff);
+            actionStatus.setVisibility(View.VISIBLE);
+            actionBar.setVisibility(View.VISIBLE);
+            return true;
+        }
+        if (c.isScheduled() && !today && !inFlight
+                && !ArenaLogic.sessionOpen(c.state, c.startMs, c.endMs, now, c.weekdays(), c.sessions)) {
+            // Not a session day (#203): no check-in, just when the next session is.
+            ArenaLogic.DayCell next = ArenaLogic.nextSession(calendar(c, myCompletedDays(), now), false);
+            actionButton.setVisibility(View.GONE);
+            actionStatus.setText(failed ? getString(R.string.arena_checkin_failed)
+                    : next != null ? getString(R.string.arena_status_rest_day, sessionDayLabel(next.day))
+                    : getString(R.string.arena_status_no_sessions_left));
+            actionStatus.setVisibility(View.VISIBLE);
+            actionBar.setVisibility(View.VISIBLE);
+            return true;
+        }
         String reset = resetTimeText(now);
         actionButton.setVisibility(View.VISIBLE);
         actionStatus.setVisibility(View.VISIBLE);
@@ -709,13 +826,25 @@ public class ArenaChallengeActivity extends BaseActivity {
             actionStatus.setText(R.string.arena_recording);
             actionButton.setText(R.string.arena_recording);
             actionButton.setEnabled(false);
+        } else if (today && c.isScheduled()) {
+            ArenaLogic.DayCell next = ArenaLogic.nextSession(calendar(c, myCompletedDays(), now), false);
+            actionStatus.setText(next != null ? getString(R.string.arena_status_session_done, sessionDayLabel(next.day))
+                    : getString(R.string.arena_status_last_session_done));
+            actionButton.setText(R.string.arena_done_today);
+            actionButton.setEnabled(false);
         } else if (today) {
             actionStatus.setText(getString(R.string.arena_status_checked, reset));
             actionButton.setText(R.string.arena_done_today);
             actionButton.setEnabled(false);
-        } else if (checkinFailed) {
+        } else if (failedToday) {
             actionStatus.setText(R.string.arena_checkin_failed);
             actionButton.setText(R.string.arena_try_again);
+            actionButton.setEnabled(!acting);
+        } else if (c.isScheduled()) {
+            // A session day not done yet: say when it closes, and that it can't be made up.
+            actionStatus.setText(getString(R.string.arena_status_session_closes,
+                    "\u2068" + reset + " (00:00 UTC)\u2069"));
+            actionButton.setText(acting ? getString(R.string.arena_working) : getString(R.string.arena_mark_today_done));
             actionButton.setEnabled(!acting);
         } else {
             actionStatus.setText(getString(R.string.arena_status_not_checked, reset));
@@ -734,13 +863,126 @@ public class ArenaChallengeActivity extends BaseActivity {
     }
 
     private void openPlayer(int start) {
-        if (challenge == null || !challenge.isRoutine()) return;
+        if (challenge == null || !challenge.isRoutine() || routine == null) return;
         long now = System.currentTimeMillis();
         boolean canCheckIn = ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined)
                 == ArenaLogic.Membership.JOINED
-                && ArenaLogic.checkinOpen(challenge.state, challenge.startMs, challenge.endMs, now)
+                && ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, now, challenge.weekdays(), challenge.sessions)
                 && !ArenaLogic.checkedInToday(myCompletedDays(), now) && !recording && !acting;
-        playerLauncher.launch(ArenaRoutinePlayerActivity.intent(this, challenge.metric, start, canCheckIn));
+        playerLauncher.launch(ArenaRoutinePlayerActivity.intent(this, challenge.metric, challenge.routineId,
+                level(challenge), start, canCheckIn));
+    }
+
+    // ---- Served routines, levels and schedules (#203) ----------------------------------
+
+    /** Which routine a challenge uses: its routine_id, else the bundled one for its metric. */
+    private static String routineKey(ArenaChallenge c) {
+        return c.routineId.isEmpty() ? "metric:" + c.metric : c.routineId;
+    }
+
+    /** Point {@link #routine} at this challenge's routine (cached copy or bundled). */
+    private void ensureRoutine(ArenaChallenge c) {
+        String key = c.id + "|" + routineKey(c);
+        if (key.equals(routineFor)) return;
+        routineFor = key;
+        routine = ArenaRoutineStore.current(this, c.routineId, c.metric);
+        // no routine_id and no bundled routine for the metric: nothing will load, say so
+        routineFailed = routine == null && c.routineId.isEmpty();
+    }
+
+    /** Revalidate a served routine; the section redraws when it changes or fails to load. */
+    private void loadRoutine() {
+        ArenaChallenge c = challenge;
+        if (c == null || !c.isRoutine() || c.routineId.isEmpty()) return;
+        ensureRoutine(c);
+        final String key = routineFor;
+        ArenaRoutineStore.refresh(this, arenaQueue, c.routineId, r -> {
+            if (isFinishing() || isDestroyed() || !key.equals(routineFor)) return;
+            if (r != null) {
+                routine = r;
+                routineFailed = false;
+            } else if (routine == null) {
+                routineFailed = true;   // a cached copy, if any, stays on screen
+            } else {
+                return;
+            }
+            renderRoutine();
+        });
+    }
+
+    /** The level to show: the user's pick for this routine if it offers it, else its default. */
+    private String level(ArenaChallenge c) {
+        return routine == null ? null : routine.resolveLevel(ArenaRoutineStore.level(this, routineKey(c)));
+    }
+
+    private void renderLevels(LinearLayout box, ArenaChallenge c, String selected) {
+        box.removeAllViews();
+        if (!routine.hasLevels()) {
+            box.setVisibility(View.GONE);
+            return;
+        }
+        box.setVisibility(View.VISIBLE);
+        float dp = getResources().getDisplayMetrics().density;
+        for (String lv : ArenaRoutine.LEVEL_ORDER) {
+            if (!routine.levels.containsKey(lv)) continue;
+            TextView pill = new TextView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(48 * dp), 1f);
+            if (box.getChildCount() > 0) lp.setMarginStart(Math.round(6 * dp));
+            pill.setLayoutParams(lp);
+            pill.setGravity(android.view.Gravity.CENTER);
+            pill.setTextSize(14);
+            boolean on = lv.equals(selected);
+            pill.setBackgroundResource(on ? R.drawable.arena_day_done : R.drawable.arena_day_future);
+            pill.setTextColor(getResources().getColor(on ? R.color.colorWhite : R.color.md_theme_onSurface));
+            if (on) pill.setTypeface(Typeface.DEFAULT_BOLD);
+            String label = getString(levelLabel(lv));
+            pill.setText(label);
+            pill.setContentDescription(getString(R.string.arena_level_label) + ": " + label);
+            pill.setSelected(on);
+            pill.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.Button.class.getName());   // read as a button
+                }
+            });
+            pill.setOnClickListener(v -> {
+                if (on) return;
+                ArenaRoutineStore.saveLevel(this, routineKey(c), lv);
+                renderRoutine();
+            });
+            box.addView(pill);
+        }
+    }
+
+    private static int levelLabel(String level) {
+        switch (level) {
+            case ArenaRoutine.LEVEL_EASY: return R.string.arena_level_easy;
+            case ArenaRoutine.LEVEL_HARD: return R.string.arena_level_hard;
+            default: return R.string.arena_level_standard;
+        }
+    }
+
+    /** The challenge's calendar: session days on a schedule, every day otherwise. */
+    private static java.util.List<ArenaLogic.DayCell> calendar(ArenaChallenge c, java.util.Collection<String> done, long now) {
+        return ArenaLogic.sessionCells(c.startMs, c.endMs, done, now, c.weekdays(), c.sessions);
+    }
+
+    /** Streak in sessions on a schedule, in days otherwise. */
+    private static int streakOf(ArenaChallenge c, java.util.Collection<String> done, long now) {
+        return c.isScheduled() ? ArenaLogic.sessionStreak(calendar(c, done, now))
+                : ArenaLogic.currentStreak(done, ArenaLogic.streakClock(c.endMs, now));
+    }
+
+    /** "Wed, 6 Jan" in the phone's language for a UTC day key. */
+    private String sessionDayLabel(String day) {
+        try {
+            java.util.Locale loc = getResources().getConfiguration().getLocales().get(0);
+            String pattern = android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEdMMM");
+            return java.time.format.DateTimeFormatter.ofPattern(pattern, loc).format(java.time.LocalDate.parse(day));
+        } catch (Exception e) {
+            return day;
+        }
     }
 
     private void onLeaveRoutine() {
@@ -761,7 +1003,17 @@ public class ArenaChallengeActivity extends BaseActivity {
             startActivity(new Intent(this, LoginActivity.class));
             return;
         }
-        if (!ArenaLogic.checkinOpen(challenge.state, challenge.startMs, challenge.endMs, System.currentTimeMillis())) return;
+        long nowMs = System.currentTimeMillis();
+        if (!ArenaLogic.sessionOpen(challenge.state, challenge.startMs, challenge.endMs, nowMs,
+                challenge.weekdays(), challenge.sessions)) {
+            // e.g. the player was finished in the last minute of a session day: say why
+            if (challenge.isScheduled() && ArenaLogic.inCheckinCutoff(nowMs) && ArenaLogic.isSessionDay(
+                    challenge.startMs, challenge.endMs, nowMs, challenge.weekdays(), challenge.sessions)) {
+                android.widget.Toast.makeText(this, R.string.arena_status_cutoff, android.widget.Toast.LENGTH_LONG).show();
+            }
+            renderAction();
+            return;
+        }
         if (ArenaPendingStore.resolve(this, me, challenge.id, challenge.serverJoined)
                 == ArenaLogic.Membership.PENDING_JOIN) return;   // not a participant on chain yet
         final String id = challenge.id;
@@ -799,7 +1051,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                 checkin = st;
                 recording = false;
                 pollRun++;
-                showRecordedBanner();
+                showRecordedBanner(started);
                 load();   // refresh participants (standings); my row already uses live status
                 return;
             }
@@ -837,6 +1089,16 @@ public class ArenaChallengeActivity extends BaseActivity {
         poller.removeCallbacksAndMessages(null);
     }
 
+    /** A failed check-in from today or yesterday (UTC): the session that just closed. An
+     *  older failure isn't shown, e.g. on a later rest day, nor one the chain indexed after
+     *  we gave up polling. */
+    private boolean failedThisSession(long now) {
+        if (!checkinFailed || recordingStartedAt <= 0) return false;
+        String day = ArenaLogic.utcDay(recordingStartedAt);
+        if (myCompletedDays().contains(day)) return false;
+        return day.equals(ArenaLogic.utcDay(now)) || day.equals(ArenaLogic.utcDay(now - 86400000L));
+    }
+
     /** Design M3: an honest "recording" banner while the check-in is being confirmed. */
     private void showRecordingBanner() {
         TextView banner = findViewById(R.id.arena_checkin_banner);
@@ -844,12 +1106,25 @@ public class ArenaChallengeActivity extends BaseActivity {
         banner.setVisibility(View.VISIBLE);
     }
 
-    private void showRecordedBanner() {
+    /** {@code sentMs}: when the check-in was sent; its UTC day is the one recorded. */
+    private void showRecordedBanner(long sentMs) {
         long now = System.currentTimeMillis();
-        int day = ArenaLogic.dayIndex(challenge.startMs, challenge.endMs, now);
-        int streak = ArenaLogic.currentStreak(myCompletedDays(), ArenaLogic.streakClock(challenge.endMs, now));
+        int streak = streakOf(challenge, myCompletedDays(), now);
+        String recorded, streakLine;
+        if (challenge.isScheduled()) {
+            int session = 0;
+            String todayKey = ArenaLogic.utcDay(sentMs);
+            for (ArenaLogic.DayCell cell : calendar(challenge, myCompletedDays(), now)) {
+                if (cell.day.equals(todayKey)) session = cell.n;
+            }
+            recorded = getString(R.string.arena_session_recorded, session);
+            streakLine = getString(R.string.arena_session_streak_line, streak);
+        } else {
+            recorded = getString(R.string.arena_checkin_recorded, ArenaLogic.dayIndex(challenge.startMs, challenge.endMs, sentMs));
+            streakLine = getString(R.string.arena_streak_line, streak);
+        }
         TextView banner = findViewById(R.id.arena_checkin_banner);
-        banner.setText(getString(R.string.arena_two_lines, getString(R.string.arena_checkin_recorded, day), getString(R.string.arena_streak_line, streak)));
+        banner.setText(getString(R.string.arena_two_lines, recorded, streakLine));
         banner.setVisibility(View.VISIBLE);
         renderRoutine();
         renderAction();
@@ -858,7 +1133,6 @@ public class ArenaChallengeActivity extends BaseActivity {
     /** Ranked by days completed; ties share a rank; my row uses the live status. */
     private void renderRoutineStandings(LinearLayout container, TextView empty, TextView updated) {
         long now = System.currentTimeMillis();
-        long sClock = ArenaLogic.streakClock(challenge.endMs, now);
         java.util.List<ArenaChallenge.Participant> active = new java.util.ArrayList<>();
         for (ArenaChallenge.Participant p : challenge.participants) if (p.isActive()) active.add(p);
         final java.util.Map<String, java.util.List<String>> daysOf = new java.util.HashMap<>();
@@ -876,7 +1150,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             int cmp = Double.compare(scoreOf.get(b.entity), scoreOf.get(a.entity));
             return cmp != 0 ? cmp : a.entity.compareTo(b.entity);
         });
-        updated.setText(R.string.arena_ranked_by_days);
+        updated.setText(challenge.isScheduled() ? R.string.arena_ranked_by_sessions : R.string.arena_ranked_by_days);
         updated.setVisibility(View.VISIBLE);
         if (active.isEmpty()) {
             empty.setVisibility(View.VISIBLE);
@@ -903,7 +1177,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                 row.setBackgroundResource(R.drawable.profile_stat_tile);
             }
             ((TextView) row.findViewById(R.id.arena_rrow_days)).setText(formatNumber(scores[i]));
-            int streak = ArenaLogic.currentStreak(daysOf.get(p.entity), sClock);
+            int streak = streakOf(challenge, daysOf.get(p.entity), now);
             ((TextView) row.findViewById(R.id.arena_rrow_streak)).setText(streak > 0 ? "🔥 " + formatNumber(streak) : "–");
             final String entity = p.entity;
             row.setOnClickListener(v -> {
@@ -930,6 +1204,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             case "steps": return getString(R.string.arena_metric_steps);
             case "distance": return getString(R.string.arena_metric_distance);
             case ArenaLogic.METRIC_ROUTINE: return getString(R.string.arena_metric_days);
+            case ArenaLogic.METRIC_ROUTINE_SESSIONS: return getString(R.string.arena_metric_sessions);
             case "goal_hit":
                 // The target moves between instances, so it always comes from the challenge.
                 return c.threshold > 0

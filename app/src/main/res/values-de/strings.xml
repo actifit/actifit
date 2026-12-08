@@ -1020,6 +1020,58 @@
     <string name="arena_day_cd_future">Tag %1$d, kommt noch</string>
     <string name="arena_recording_banner_title">Dein Check-in wird auf Hive gespeichert…</string>
     <string name="arena_recording_banner_body">Mit deinem Posting-Key signiert · dauert meist nur Sekunden</string>
+    <!-- Arena scheduled routines (#203): levels, hold timer, sessions on set weekdays -->
+    <string name="arena_dose_reps">%1$d Wdh.</string>
+    <string name="arena_dose_reps_side">%1$d pro Seite</string>
+    <string name="arena_dose_hold">%1$d s halten</string>
+    <string name="arena_dose_hold_side">%1$d s halten, pro Seite</string>
+    <string name="arena_dose_rest">%1$d s Pause zwischen den Sätzen</string>
+    <string name="arena_level_label">Level</string>
+    <string name="arena_level_easy">Leicht</string>
+    <string name="arena_level_standard">Standard</string>
+    <string name="arena_level_hard">Schwer</string>
+    <string name="arena_hold_start">Halten starten</string>
+    <string name="arena_hold_pause">Pause</string>
+    <string name="arena_hold_resume">Weiter</string>
+    <string name="arena_hold_skip">Überspringen</string>
+    <string name="arena_hold_restart">Neu starten</string>
+    <string name="arena_hold_set">Satz %1$d von %2$d</string>
+    <string name="arena_hold_side_first">erste Seite</string>
+    <string name="arena_hold_side_second">zweite Seite</string>
+    <string name="arena_hold_phase_hold">Halten</string>
+    <string name="arena_hold_phase_rest">Pause</string>
+    <string name="arena_hold_phase_switch">Seite wechseln</string>
+    <string name="arena_hold_done">Alle Sätze geschafft</string>
+    <string name="arena_routine_unavailable">Diese Routine konnte nicht geladen werden. Tippe, um es erneut zu versuchen.</string>
+    <string name="arena_week_of">Woche %1$d von %2$d</string>
+    <string name="arena_status_rest_day">Ruhetag · nächste Einheit %1$s</string>
+    <string name="arena_status_session_done">Einheit erledigt · nächste Einheit %1$s</string>
+    <string name="arena_status_last_session_done">Einheit erledigt · das war die letzte</string>
+    <string name="arena_status_no_sessions_left">Keine Einheiten mehr übrig · Ergebnisse gibt es, wenn die Challenge endet</string>
+    <string name="arena_status_cutoff">Check-ins für die heutige Einheit sind geschlossen.</string>
+    <string name="arena_status_session_closes">Die heutige Einheit endet um %1$s. Eine verpasste Einheit kann am nächsten Tag nicht nachgeholt werden.</string>
+    <string name="arena_routine_prize_sessions">Abzeichen „%1$s“ für alle, die %2$d von %3$d Einheiten schaffen.</string>
+    <string name="arena_metric_sessions">Geschaffte Einheiten</string>
+    <string name="arena_ranked_by_sessions">nach geschafften Einheiten</string>
+    <string name="arena_session_streak">Einheiten Serie</string>
+    <string name="arena_session_streak_line">🔥 Serie: %1$d Einheiten</string>
+    <string name="arena_session_recorded">Einheit %1$d auf Hive gespeichert</string>
+    <plurals name="arena_sessions_done">
+        <item quantity="one">Einheit geschafft</item>
+        <item quantity="other">Einheiten geschafft</item>
+    </plurals>
+    <plurals name="arena_sessions_left">
+        <item quantity="one">Einheit übrig</item>
+        <item quantity="other">Einheiten übrig</item>
+    </plurals>
+    <plurals name="arena_sessions_to_go">
+        <item quantity="one">Einheit vor dir</item>
+        <item quantity="other">Einheiten vor dir</item>
+    </plurals>
+    <string name="arena_session_cd_done">Einheit %1$d, %2$s, erledigt</string>
+    <string name="arena_session_cd_missed">Einheit %1$d, %2$s, verpasst</string>
+    <string name="arena_session_cd_today">Einheit %1$d, heute, noch offen</string>
+    <string name="arena_session_cd_future">Einheit %1$d, %2$s, kommt noch</string>
     <!-- shared popups (ActifitDialog) -->
     <string name="dialog_title_success">Erfolg</string>
     <string name="dialog_title_error">Fehler</string>
