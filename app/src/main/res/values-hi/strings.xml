@@ -834,6 +834,10 @@
     <string name="arena_ends_in_minutes">%1$d मि में समाप्त</string>
     <string name="arena_ended">समाप्त</string>
     <string name="arena_ended_on">%1$s को समाप्त</string>
+    <string name="arena_upcoming">आगामी</string>
+    <string name="arena_starts_in_days">%1$d दि %2$d घं में शुरू</string>
+    <string name="arena_starts_in_hours">%1$d घं %2$d मि में शुरू</string>
+    <string name="arena_starts_in_minutes">%1$d मि में शुरू</string>
     <string name="arena_metric_goal_target">दैनिक लक्ष्य पूरे (%1$s)</string>
     <string name="arena_report_note">केवल पोस्ट की गई रिपोर्ट गिनी जाती हैं। अपनी दैनिक रिपोर्ट पोस्ट करें ताकि आज की गतिविधि यहाँ गिनी जाए।</string>
     <string name="arena_standings_updated">अपडेट किया गया %1$s</string>
@@ -905,6 +909,7 @@
     <string name="arena_featured_join">जॉइन करना मुफ़्त है। समय खत्म होने से पहले शामिल हों।</string>
     <string name="arena_featured_joined">आप शामिल हैं। आज की रिपोर्ट पोस्ट करें ताकि वह गिनी जाए।</string>
     <string name="arena_ends_in_clock">%1$s में समाप्त</string>
+    <string name="arena_starts_in_clock">%1$s में शुरू</string>
     <string name="arena_countdown_days">%1$d दि %2$02d:%3$02d:%4$02d</string>
     <string name="sync_from_health_connect_btn_lbl">Health Connect से सिंक करें</string>
     <string name="steps_synced_from_health_connect">Health Connect से कदम सिंक हो गए</string>
@@ -975,6 +980,7 @@
     <string name="arena_routine_chip">रूटीन</string>
     <string name="arena_every_2_weeks">हर 2 हफ़्ते</string>
     <string name="arena_todays_routine">आज का रूटीन</string>
+    <string name="arena_the_routine">रूटीन</string>
     <string name="arena_routine_minutes">≈ %1$d मिनट</string>
     <string name="arena_routine_start">गाइडेड रूटीन शुरू करें</string>
     <string name="arena_routine_move_of">मूव %1$d / %2$d</string>

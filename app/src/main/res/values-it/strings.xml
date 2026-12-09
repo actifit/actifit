@@ -834,6 +834,10 @@
     <string name="arena_ends_in_minutes">Termina tra %1$d min</string>
     <string name="arena_ended">Terminata</string>
     <string name="arena_ended_on">Terminata il %1$s</string>
+    <string name="arena_upcoming">In arrivo</string>
+    <string name="arena_starts_in_days">Inizia tra %1$d g %2$d h</string>
+    <string name="arena_starts_in_hours">Inizia tra %1$d h %2$d min</string>
+    <string name="arena_starts_in_minutes">Inizia tra %1$d min</string>
     <string name="arena_metric_goal_target">Obiettivi giornalieri raggiunti (%1$s)</string>
     <string name="arena_report_note">Contano solo i report pubblicati. Pubblica il report giornaliero perché l\'attività di oggi venga conteggiata qui.</string>
     <string name="arena_standings_updated">Aggiornato %1$s</string>
@@ -905,6 +909,7 @@
     <string name="arena_featured_join">Partecipazione gratuita. Entra prima che scada il tempo.</string>
     <string name="arena_featured_joined">Partecipi già. Pubblica il report di oggi perché conti.</string>
     <string name="arena_ends_in_clock">Termina tra %1$s</string>
+    <string name="arena_starts_in_clock">Inizia tra %1$s</string>
     <string name="arena_countdown_days">%1$d g %2$02d:%3$02d:%4$02d</string>
     <string name="sync_from_health_connect_btn_lbl">Sincronizza da Health Connect</string>
     <string name="steps_synced_from_health_connect">Passi sincronizzati da Health Connect</string>
@@ -975,6 +980,7 @@
     <string name="arena_routine_chip">Routine</string>
     <string name="arena_every_2_weeks">Ogni 2 settimane</string>
     <string name="arena_todays_routine">Routine di oggi</string>
+    <string name="arena_the_routine">La routine</string>
     <string name="arena_routine_minutes">≈ %1$d min</string>
     <string name="arena_routine_start">Avvia la routine guidata</string>
     <string name="arena_routine_move_of">Esercizio %1$d di %2$d</string>

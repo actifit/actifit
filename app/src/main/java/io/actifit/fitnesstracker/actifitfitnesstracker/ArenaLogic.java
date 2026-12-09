@@ -105,6 +105,15 @@ public final class ArenaLogic {
         return new int[]{(int) (s / 86400), (int) ((s % 86400) / 3600), (int) ((s % 3600) / 60), (int) (s % 60)};
     }
 
+    /**
+     * Open but not started yet. The API says "open" before the start too, so like the web
+     * and iOS the app works this out from window.start: it counts down to the start, takes
+     * joins, not check-ins, and is never "ending soon".
+     */
+    public static boolean isUpcoming(String state, long startMs, long nowMs) {
+        return isJoinable(state) && startMs >= 0 && nowMs < startMs;
+    }
+
     public static boolean hasEnded(long endMs, long nowMs) {
         return endMs >= 0 && nowMs >= endMs;
     }

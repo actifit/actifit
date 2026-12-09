@@ -819,6 +819,10 @@
     <string name="arena_ends_in_minutes">Закінчується через %1$d хв</string>
     <string name="arena_ended">Завершено</string>
     <string name="arena_ended_on">Завершено %1$s</string>
+    <string name="arena_upcoming">Незабаром</string>
+    <string name="arena_starts_in_days">Починається через %1$d д %2$d год</string>
+    <string name="arena_starts_in_hours">Починається через %1$d год %2$d хв</string>
+    <string name="arena_starts_in_minutes">Починається через %1$d хв</string>
     <string name="arena_metric_goal_target">Досягнуті щоденні цілі (%1$s)</string>
     <string name="arena_report_note">Зараховуються лише опубліковані звіти. Опублікуйте щоденний звіт, щоб сьогоднішня активність зарахувалася тут.</string>
     <string name="arena_standings_updated">Оновлено %1$s</string>
@@ -908,6 +912,7 @@
     <string name="arena_featured_join">Участь безкоштовна. Приєднуйтеся, поки є час.</string>
     <string name="arena_featured_joined">Ви берете участь. Опублікуйте сьогоднішній звіт, щоб він зарахувався.</string>
     <string name="arena_ends_in_clock">Закінчується через %1$s</string>
+    <string name="arena_starts_in_clock">Починається через %1$s</string>
     <string name="arena_countdown_days">%1$d д %2$02d:%3$02d:%4$02d</string>
     <string name="sync_from_health_connect_btn_lbl">Синхронізувати з Health Connect</string>
     <string name="steps_synced_from_health_connect">Кроки синхронізовано з Health Connect</string>
@@ -999,6 +1004,7 @@
     <string name="arena_routine_chip">Комплекс</string>
     <string name="arena_every_2_weeks">Кожні 2 тижні</string>
     <string name="arena_todays_routine">Комплекс на сьогодні</string>
+    <string name="arena_the_routine">Комплекс</string>
     <string name="arena_routine_minutes">≈ %1$d хв</string>
     <string name="arena_routine_start">Почати комплекс із підказками</string>
     <string name="arena_routine_move_of">Вправа %1$d з %2$d</string>

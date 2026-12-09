@@ -908,6 +908,10 @@
     <string name="arena_ends_in_minutes">Ends in %1$dm</string>
     <string name="arena_ended">Ended</string>
     <string name="arena_ended_on">Ended %1$s</string>
+    <string name="arena_upcoming">Upcoming</string>
+    <string name="arena_starts_in_days">Starts in %1$dd %2$dh</string>
+    <string name="arena_starts_in_hours">Starts in %1$dh %2$dm</string>
+    <string name="arena_starts_in_minutes">Starts in %1$dm</string>
     <plurals name="arena_participants">
         <item quantity="one">%d joined</item>
         <item quantity="other">%d joined</item>
@@ -986,6 +990,7 @@
     <string name="arena_countdown_days">%1$dd %2$02d:%3$02d:%4$02d</string>
     <string name="arena_countdown_clock" translatable="false">%1$02d:%2$02d:%3$02d</string>
     <string name="arena_ends_in_clock">Ends in %1$s</string>
+    <string name="arena_starts_in_clock">Starts in %1$s</string>
     <!-- On-device signing (since the server no longer signs for the app) -->
     <string name="signing_error_no_posting_key">Your posting key isn\'t saved on this phone. Log out and log in again to add it.</string>
     <string name="signing_error_no_active_key">This needs your active key. Add it under Settings first.</string>
@@ -1085,6 +1090,7 @@
     <string name="arena_routine_chip">Routine</string>
     <string name="arena_every_2_weeks">Every 2 weeks</string>
     <string name="arena_todays_routine">Today\'s routine</string>
+    <string name="arena_the_routine">The routine</string>
     <string name="arena_routine_minutes">≈ %1$d min</string>
     <string name="arena_routine_start">Start guided routine</string>
     <string name="arena_routine_move_of">Move %1$d of %2$d</string>
