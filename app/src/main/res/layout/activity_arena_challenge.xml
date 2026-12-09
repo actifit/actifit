@@ -508,6 +508,7 @@
                         android:gravity="center_vertical">
 
                         <TextView
+                            android:id="@+id/arena_routine_heading"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"

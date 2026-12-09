@@ -66,7 +66,11 @@ public class ArenaActivity extends BaseActivity {
                 }
             }
             // The cards show "Ends in 5d 3h": refresh them once a minute.
-            if (tickCount % 60 == 0) adapter.notifyDataSetChanged();
+            if (tickCount % 60 == 0) {
+                adapter.notifyDataSetChanged();
+                // an upcoming challenge may have started and can now be featured
+                if (featuredChallenge == null) renderFeatured();
+            }
             ticker.postDelayed(this, 1000);
         }
     };
@@ -354,7 +358,8 @@ public class ArenaActivity extends BaseActivity {
         }
         if (currentTab == TAB_OPEN) {
             for (ArenaChallenge c : running) {   // already sorted soonest-closing first
-                if (!ArenaLogic.isJoinable(c.state) || c.endMs < 0 || ArenaLogic.hasEnded(c.endMs, now)) continue;
+                if (!ArenaLogic.isJoinable(c.state) || c.endMs < 0 || ArenaLogic.hasEnded(c.endMs, now)
+                        || ArenaLogic.isUpcoming(c.state, c.startMs, now)) continue;   // not started: not "ending soon"
                 if (!ArenaCardAdapter.isJoined(this, me, c)) { pick = c; break; }
                 if (joinedPick == null) joinedPick = c;
             }

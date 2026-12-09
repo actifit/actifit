@@ -833,6 +833,10 @@
     <string name="arena_ends_in_minutes">%1$d dk sonra bitiyor</string>
     <string name="arena_ended">Bitti</string>
     <string name="arena_ended_on">%1$s tarihinde bitti</string>
+    <string name="arena_upcoming">Yakında</string>
+    <string name="arena_starts_in_days">%1$d g %2$d sa sonra başlıyor</string>
+    <string name="arena_starts_in_hours">%1$d sa %2$d dk sonra başlıyor</string>
+    <string name="arena_starts_in_minutes">%1$d dk sonra başlıyor</string>
     <string name="arena_metric_goal_target">Ulaşılan günlük hedefler (%1$s)</string>
     <string name="arena_report_note">Yalnızca paylaşılan raporlar sayılır. Bugünkü aktiviten burada sayılsın diye günlük raporunu paylaş.</string>
     <string name="arena_standings_updated">Güncellendi: %1$s</string>
@@ -904,6 +908,7 @@
     <string name="arena_featured_join">Katılım ücretsiz. Süre dolmadan katıl.</string>
     <string name="arena_featured_joined">Katıldın. Sayılması için bugünkü raporunu paylaş.</string>
     <string name="arena_ends_in_clock">%1$s sonra bitiyor</string>
+    <string name="arena_starts_in_clock">%1$s sonra başlıyor</string>
     <string name="arena_countdown_days">%1$d g %2$02d:%3$02d:%4$02d</string>
     <string name="sync_from_health_connect_btn_lbl">Health Connect\'ten senkronize et</string>
     <string name="steps_synced_from_health_connect">Adımlar Health Connect\'ten senkronize edildi</string>
@@ -974,6 +979,7 @@
     <string name="arena_routine_chip">Rutin</string>
     <string name="arena_every_2_weeks">2 haftada bir</string>
     <string name="arena_todays_routine">Bugünün rutini</string>
+    <string name="arena_the_routine">Rutin</string>
     <string name="arena_routine_minutes">≈ %1$d dk</string>
     <string name="arena_routine_start">Rehberli rutini başlat</string>
     <string name="arena_routine_move_of">Hareket %1$d/%2$d</string>

@@ -60,6 +60,20 @@ public class ArenaScheduledRoutineTest {
         return ArenaRoutine.fromJson(new JSONObject(ROUTINE), locale);
     }
 
+    @Test
+    public void upcomingUntilTheStartThenRunning() {
+        // the API says "open" before the start too: upcoming comes from window.start
+        assertTrue(ArenaLogic.isUpcoming("open", START, at("2026-12-09T17:40:00Z")));
+        assertTrue(ArenaLogic.isUpcoming("open", START, at("2027-01-03T23:59:59Z")));
+        assertFalse(ArenaLogic.isUpcoming("open", START, START));               // starts at 00:00 UTC
+        assertFalse(ArenaLogic.isUpcoming("active", START, at("2027-01-13T10:00:00Z")));
+        assertFalse(ArenaLogic.isUpcoming("closed", START, at("2026-12-09T17:40:00Z")));
+        assertFalse(ArenaLogic.isUpcoming("open", -1, at("2026-12-09T17:40:00Z"))); // no start known
+        // upcoming takes joins but no check-ins
+        assertTrue(ArenaLogic.isJoinable("open"));
+        assertFalse(ArenaLogic.checkinOpen("open", START, END, at("2027-01-03T12:00:00Z")));
+    }
+
     // ---- served routine parsing ---------------------------------------------------
 
     @Test

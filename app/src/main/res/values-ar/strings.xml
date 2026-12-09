@@ -844,6 +844,10 @@
     <string name="arena_ends_in_minutes">ينتهي خلال %1$d د</string>
     <string name="arena_ended">انتهى</string>
     <string name="arena_ended_on">انتهى في %1$s</string>
+    <string name="arena_upcoming">قادم</string>
+    <string name="arena_starts_in_days">يبدأ خلال %1$d ي %2$d س</string>
+    <string name="arena_starts_in_hours">يبدأ خلال %1$d س %2$d د</string>
+    <string name="arena_starts_in_minutes">يبدأ خلال %1$d د</string>
     <string name="arena_metric_goal_target">مرات تحقيق الهدف اليومي (%1$s)</string>
     <string name="arena_report_note">تُحتسب التقارير المنشورة فقط. انشر تقريرك اليومي لتُحتسب نشاطات اليوم هنا.</string>
     <string name="arena_standings_updated">حُدّث %1$s</string>
@@ -915,6 +919,7 @@
     <string name="arena_featured_join">الانضمام مجاني. انضم قبل نفاد الوقت.</string>
     <string name="arena_featured_joined">أنت مشارك. انشر تقرير اليوم ليُحتسب.</string>
     <string name="arena_ends_in_clock">ينتهي خلال %1$s</string>
+    <string name="arena_starts_in_clock">يبدأ خلال %1$s</string>
     <string name="arena_countdown_days">%1$d ي %2$02d:%3$02d:%4$02d</string>
     <string name="sync_from_health_connect_btn_lbl">المزامنة من Health Connect</string>
     <string name="steps_synced_from_health_connect">تمت مزامنة الخطوات من Health Connect</string>
@@ -1001,6 +1006,7 @@
     <string name="arena_routine_chip">روتين</string>
     <string name="arena_every_2_weeks">كل أسبوعين</string>
     <string name="arena_todays_routine">روتين اليوم</string>
+    <string name="arena_the_routine">الروتين</string>
     <string name="arena_routine_minutes">≈ %1$d دقائق</string>
     <string name="arena_routine_start">ابدأ الروتين الموجَّه</string>
     <string name="arena_routine_move_of">التمرين %1$d من %2$d</string>

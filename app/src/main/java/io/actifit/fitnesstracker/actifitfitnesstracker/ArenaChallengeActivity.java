@@ -155,18 +155,22 @@ public class ArenaChallengeActivity extends BaseActivity {
         finish();
     }
 
-    // The "Ends in …" chip counts down live while the challenge is still running.
+    // The "Starts in …" / "Ends in …" chip counts down live until the challenge closes.
     private final android.os.Handler clock = new android.os.Handler(android.os.Looper.getMainLooper());
     private TextView timeChip;
     private boolean endedRendered = false;
+    private boolean upcomingRendered = false;
     private final Runnable tickClock = new Runnable() {
         @Override
         public void run() {
             if (challenge != null) {
                 if (timeChip == null) timeChip = findViewById(R.id.arena_chip_time);
                 TextView chip = timeChip;
-                // A new UTC day: "done today", the calendar and the action reset (#189).
-                if (challenge.isRoutine() && renderedDay != null
+                if (upcomingRendered && !ArenaLogic.isUpcoming(challenge.state, challenge.startMs, System.currentTimeMillis())) {
+                    // The moment it starts: check-ins open, the routine becomes today's and
+                    // the report note shows today's steps.
+                    render();
+                } else if (challenge.isRoutine() && renderedDay != null   // a new UTC day (#189)
                         && !renderedDay.equals(ArenaLogic.utcDay(System.currentTimeMillis()))) {
                     renderRoutine();
                     renderAction();
@@ -180,10 +184,7 @@ public class ArenaChallengeActivity extends BaseActivity {
                     endedRendered = true;
                     renderAction();
                 }
-                String left = ArenaLogic.isJoinable(challenge.state)
-                        ? ArenaCardAdapter.countdownText(ArenaChallengeActivity.this, challenge.endMs) : "";
-                chip.setText(left.isEmpty() ? ArenaCardAdapter.timeText(ArenaChallengeActivity.this, challenge)
-                        : getString(R.string.arena_ends_in_clock, left));
+                chip.setText(chipTimeText(challenge));
             }
             clock.postDelayed(this, 1000);
         }
@@ -290,7 +291,8 @@ public class ArenaChallengeActivity extends BaseActivity {
         Glide.with(this).load(ArenaLogic.artUrl(c.art, c.type)).centerCrop().into(art);
 
         setText(R.id.arena_chip_recurrence, ArenaCardAdapter.recurrenceText(this, c));
-        setText(R.id.arena_chip_time, ArenaCardAdapter.timeText(this, c));
+        upcomingRendered = ArenaLogic.isUpcoming(c.state, c.startMs, System.currentTimeMillis());
+        setText(R.id.arena_chip_time, chipTimeText(c));
         setText(R.id.arena_detail_title, c.title);
         setText(R.id.arena_detail_tagline, ArenaCardAdapter.taglineText(this, c));
         setText(R.id.arena_detail_participants, getResources().getQuantityString(
@@ -315,7 +317,9 @@ public class ArenaChallengeActivity extends BaseActivity {
         // Step reports don't score a routine challenge, so the step reminder is hidden there.
         note.setVisibility(ArenaLogic.isJoinable(c.state) && !c.isRoutine() ? View.VISIBLE : View.GONE);
         findViewById(R.id.arena_fair_play).setVisibility(c.isRoutine() ? View.GONE : View.VISIBLE);
-        note.setText(ArenaCardAdapter.isJoined(this, me, c) ? todayText(c) : getString(R.string.arena_report_note));
+        // Before the start today's steps won't count, so only the general reminder.
+        note.setText(ArenaCardAdapter.isJoined(this, me, c) && !upcomingRendered
+                ? todayText(c) : getString(R.string.arena_report_note));
 
         renderOwnResult();
         renderRoutine();
@@ -580,6 +584,17 @@ public class ArenaChallengeActivity extends BaseActivity {
         });
     }
 
+    /** "Starts in 25d 06:20:00" before the start, "Ends in …" while running, else the card's text. */
+    private String chipTimeText(ArenaChallenge c) {
+        long now = System.currentTimeMillis();
+        if (ArenaLogic.isUpcoming(c.state, c.startMs, now) && !ArenaLogic.hasEnded(c.endMs, now)) {
+            String toStart = ArenaCardAdapter.countdownText(this, c.startMs);
+            if (!toStart.isEmpty()) return getString(R.string.arena_starts_in_clock, toStart);   // else it just started
+        }
+        String left = ArenaLogic.isJoinable(c.state) ? ArenaCardAdapter.countdownText(this, c.endMs) : "";
+        return left.isEmpty() ? ArenaCardAdapter.timeText(this, c) : getString(R.string.arena_ends_in_clock, left);
+    }
+
     private void renderRoutine() {
         ArenaChallenge c = challenge;
         View chip = findViewById(R.id.arena_chip_routine);
@@ -596,7 +611,9 @@ public class ArenaChallengeActivity extends BaseActivity {
         renderedDay = ArenaLogic.utcDay(now);
         chip.setVisibility(View.VISIBLE);
 
-        // Today's routine (shown to everyone, joined or not)
+        // Today's routine (shown to everyone, joined or not); before the start just "The routine"
+        setText(R.id.arena_routine_heading, getString(ArenaLogic.isUpcoming(c.state, c.startMs, now)
+                ? R.string.arena_the_routine : R.string.arena_todays_routine));
         ensureRoutine(c);
         section.setVisibility(View.VISIBLE);
         LinearLayout moves = findViewById(R.id.arena_routine_moves);

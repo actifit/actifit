@@ -819,6 +819,10 @@
     <string name="arena_ends_in_minutes">Eindigt over %1$d min</string>
     <string name="arena_ended">Afgelopen</string>
     <string name="arena_ended_on">Afgelopen op %1$s</string>
+    <string name="arena_upcoming">Binnenkort</string>
+    <string name="arena_starts_in_days">Begint over %1$d d %2$d u</string>
+    <string name="arena_starts_in_hours">Begint over %1$d u %2$d min</string>
+    <string name="arena_starts_in_minutes">Begint over %1$d min</string>
     <string name="arena_length">Duur</string>
     <string name="arena_starts">Start</string>
     <string name="arena_ends">Eindigt</string>
@@ -904,6 +908,7 @@
     <string name="arena_featured_join">Gratis meedoen. Doe mee voordat de tijd om is.</string>
     <string name="arena_featured_joined">Je doet mee. Plaats het verslag van vandaag zodat het meetelt.</string>
     <string name="arena_ends_in_clock">Eindigt over %1$s</string>
+    <string name="arena_starts_in_clock">Begint over %1$s</string>
     <string name="sync_from_health_connect_btn_lbl">Synchroniseren vanuit Health Connect</string>
     <string name="steps_synced_from_health_connect">Stappen gesynchroniseerd vanuit Health Connect</string>
     <!-- Profile badges (ISO, activity levels, lucky doubled-up, charity) -->
@@ -973,6 +978,7 @@
     <string name="arena_routine_chip">Routine</string>
     <string name="arena_every_2_weeks">Elke 2 weken</string>
     <string name="arena_todays_routine">Routine van vandaag</string>
+    <string name="arena_the_routine">De routine</string>
     <string name="arena_routine_minutes">≈ %1$d min</string>
     <string name="arena_routine_start">Begeleide routine starten</string>
     <string name="arena_routine_move_of">Oefening %1$d van %2$d</string>

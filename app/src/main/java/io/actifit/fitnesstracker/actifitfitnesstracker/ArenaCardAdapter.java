@@ -99,7 +99,7 @@ public class ArenaCardAdapter extends ArrayAdapter<ArenaChallenge> {
         return orFallback(ctx, c.prizeSummary, PRIZE, c);
     }
 
-    /** "Ends in 5h 12m" while running; "Ended 30 Sep 2026" once closed. */
+    /** "Upcoming  ·  Starts in 25d 6h" before the start; "Ends in 5h 12m" while running; "Ended 30 Sep 2026" once closed. */
     public static String timeText(Context ctx, ArenaChallenge c) {
         long now = System.currentTimeMillis();
         if (!ArenaLogic.isJoinable(c.state) || ArenaLogic.hasEnded(c.endMs, now)) {
@@ -107,11 +107,20 @@ public class ArenaCardAdapter extends ArrayAdapter<ArenaChallenge> {
             return date.isEmpty() ? ctx.getString(R.string.arena_ended)
                     : ctx.getString(R.string.arena_ended_on, date);
         }
-        int[] left = ArenaLogic.remaining(c.endMs, now);
+        if (ArenaLogic.isUpcoming(c.state, c.startMs, now)) {
+            return ctx.getString(R.string.arena_upcoming) + "  ·  " + timeLeftText(ctx, c.startMs, now,
+                    R.string.arena_starts_in_days, R.string.arena_starts_in_hours, R.string.arena_starts_in_minutes);
+        }
         if (c.endMs < 0) return "";
-        if (left[0] > 0) return ctx.getString(R.string.arena_ends_in_days, left[0], left[1]);
-        if (left[1] > 0) return ctx.getString(R.string.arena_ends_in_hours, left[1], left[2]);
-        return ctx.getString(R.string.arena_ends_in_minutes, Math.max(1, left[2]));
+        return timeLeftText(ctx, c.endMs, now,
+                R.string.arena_ends_in_days, R.string.arena_ends_in_hours, R.string.arena_ends_in_minutes);
+    }
+
+    private static String timeLeftText(Context ctx, long atMs, long now, int days, int hours, int minutes) {
+        int[] left = ArenaLogic.remaining(atMs, now);
+        if (left[0] > 0) return ctx.getString(days, left[0], left[1]);
+        if (left[1] > 0) return ctx.getString(hours, left[1], left[2]);
+        return ctx.getString(minutes, Math.max(1, left[2]));
     }
 
     /** Live countdown, e.g. "2d 04:12:09" or "04:12:09"; empty once closed or unknown. */

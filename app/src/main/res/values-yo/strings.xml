@@ -819,6 +819,10 @@
     <string name="arena_ends_in_minutes">Pari ni %1$dm</string>
     <string name="arena_ended">Òpin</string>
     <string name="arena_ended_on">Pari %1$s</string>
+    <string name="arena_upcoming">Ń bọ̀</string>
+    <string name="arena_starts_in_days">Bẹ̀rẹ̀ ní %1$dd %2$dh</string>
+    <string name="arena_starts_in_hours">Bẹ̀rẹ̀ ní %1$dh %2$dm</string>
+    <string name="arena_starts_in_minutes">Bẹ̀rẹ̀ ní %1$dm</string>
     <string name="arena_length">Gígùn</string>
     <string name="arena_starts">Bẹ̀rẹ̀</string>
     <string name="arena_ends">Ti parí</string>
@@ -959,6 +963,7 @@
     <string name="arena_routine_chip">Ìlànà ojoojúmọ́</string>
     <string name="arena_every_2_weeks">Ní gbogbo ọ̀sẹ̀ méjì</string>
     <string name="arena_todays_routine">Ìlànà ti òní</string>
+    <string name="arena_the_routine">Ìlànà náà</string>
     <string name="arena_routine_minutes">≈ ìṣẹ́jú %1$d</string>
     <string name="arena_routine_start">Bẹ̀rẹ̀ ìlànà pẹ̀lú ìtọ́sọ́nà</string>
     <string name="arena_routine_move_of">Ìṣe %1$d nínú %2$d</string>

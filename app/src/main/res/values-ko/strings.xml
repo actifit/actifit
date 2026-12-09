@@ -819,6 +819,10 @@
     <string name="arena_ends_in_minutes">%1$d분 후 종료</string>
     <string name="arena_ended">종료됨</string>
     <string name="arena_ended_on">%1$s 종료</string>
+    <string name="arena_upcoming">예정</string>
+    <string name="arena_starts_in_days">%1$d일 %2$d시간 후 시작</string>
+    <string name="arena_starts_in_hours">%1$d시간 %2$d분 후 시작</string>
+    <string name="arena_starts_in_minutes">%1$d분 후 시작</string>
     <string name="arena_length">기간</string>
     <string name="arena_starts">시작</string>
     <string name="arena_ends">종료</string>
@@ -895,6 +899,7 @@
     <string name="arena_featured_join">무료로 참여하세요. 시간이 끝나기 전에 들어오세요.</string>
     <string name="arena_featured_joined">참여 중입니다. 오늘 리포트를 게시해야 집계됩니다.</string>
     <string name="arena_ends_in_clock">%1$s 후 종료</string>
+    <string name="arena_starts_in_clock">%1$s 후 시작</string>
     <string name="arena_countdown_days">%1$d일 %2$02d:%3$02d:%4$02d</string>
     <string name="sync_from_health_connect_btn_lbl">Health Connect에서 동기화</string>
     <string name="steps_synced_from_health_connect">Health Connect에서 걸음 수를 동기화했습니다</string>
@@ -961,6 +966,7 @@
     <string name="arena_routine_chip">루틴</string>
     <string name="arena_every_2_weeks">2주마다</string>
     <string name="arena_todays_routine">오늘의 루틴</string>
+    <string name="arena_the_routine">루틴</string>
     <string name="arena_routine_minutes">≈ %1$d분</string>
     <string name="arena_routine_start">가이드 루틴 시작</string>
     <string name="arena_routine_move_of">동작 %1$d / %2$d</string>
