@@ -1153,7 +1153,6 @@ public class WalletActivity extends BaseActivity {
              * @Override
              * public void onResponse(JSONObject dynamicProps) {
              * // Step 5: Perform another API call
-             * //performAnotherAPIRequest(dynamicProps);
              * try {
              * System.out.println(">>>>> dyn props response:" + dynamicProps.toString());
              * //convert HP to VESTS to send power down request

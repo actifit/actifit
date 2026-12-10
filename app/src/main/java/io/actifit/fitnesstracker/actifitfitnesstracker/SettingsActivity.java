@@ -175,10 +175,7 @@ public class SettingsActivity extends BaseActivity {
 
         final Spinner languageSelected = findViewById(R.id.language_picker);
 
-        //final RadioButton hiveSteemOptionRadioBtn = findViewById(R.id.hive_steem_option);
-        //final RadioButton hiveOnlyOptionRadioBtn = findViewById(R.id.hive_only_option);
         final CheckBox hiveOptionCheckbox = findViewById(R.id.hive_option);
-        final CheckBox steemOptionCheckbox = findViewById(R.id.steem_option);
         final CheckBox blurtOptionCheckbox = findViewById(R.id.blurt_option);
 
         final CheckBox showPendingRewardsCheckbox = findViewById(R.id.show_pending_rewards_main);
@@ -285,6 +282,7 @@ public class SettingsActivity extends BaseActivity {
                                     editor.remove(CompanionApi.PREF_DIRTY);
 
                                     editor.apply();
+                                    CompanionApi.onLogout();
                                     LoginActivity.accessToken = "";
                                     MainActivity.username = "";
                                     MainActivity.userRank = "";
@@ -455,35 +453,10 @@ public class SettingsActivity extends BaseActivity {
                                                                     ex.printStackTrace();
                                                                 }
 
-                                                                try {
-                                                                    hiveOptionCheckbox.setChecked(true);
-
-                                                                    if (setgs.has("post_target_bchain") ){
-
-                                                                        if (setgs.getString("post_target_bchain").equals("BOTH")) {
-                                                                            steemOptionCheckbox.setChecked(true);
-                                                                            blurtOptionCheckbox.setChecked(true);
-                                                                        }else{
-                                                                            if (setgs.getString("post_target_bchain").contains("Steem")
-                                                                                || setgs.getString("post_target_bchain").contains("STEEM") ) {
-                                                                                steemOptionCheckbox.setChecked(true);
-                                                                            }else{
-                                                                                steemOptionCheckbox.setChecked(false);
-                                                                            }
-                                                                            if (setgs.getString("post_target_bchain").contains("Blurt")
-                                                                                    || setgs.getString("post_target_bchain").contains("BLURT") ) {
-                                                                                blurtOptionCheckbox.setChecked(true);
-                                                                            }else{
-                                                                                blurtOptionCheckbox.setChecked(false);
-                                                                            }
-                                                                        }
-                                                                    }else{
-                                                                        steemOptionCheckbox.setChecked(true);
-                                                                        blurtOptionCheckbox.setChecked(true);
-                                                                    }
-                                                                } catch (JSONException ex) {
-                                                                    ex.printStackTrace();
-                                                                }
+                                                                hiveOptionCheckbox.setChecked(true);
+                                                                // Steem is retired: only Blurt is optional ("BOTH" and no setting mean Blurt on)
+                                                                String target = setgs.optString("post_target_bchain", "BOTH");
+                                                                blurtOptionCheckbox.setChecked(target.equals("BOTH") || target.toUpperCase(java.util.Locale.ROOT).contains("BLURT"));
                                                             }
 
                                                             int desiredWidth = notifListView.getWidth();
@@ -976,9 +949,6 @@ public class SettingsActivity extends BaseActivity {
                 //check bchain posting preferences
                 try {
                     String chain_selection = "['HIVE'";
-                    if (steemOptionCheckbox.isChecked()){
-                        chain_selection += ",'STEEM'";
-                    }
                     if (blurtOptionCheckbox.isChecked()){
                         chain_selection += ",'BLURT'";
                     }

@@ -255,12 +255,6 @@
                             android:enabled="false" />
 
                         <CheckBox
-                            android:id="@+id/steem_option"
-                            android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:visibility="invisible" />
-
-                        <CheckBox
                             android:id="@+id/blurt_option"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
