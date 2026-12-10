@@ -135,4 +135,13 @@ public class CompanionApiTest {
             };
         }
     }
+
+    @Test
+    public void logoutForgetsTheSyncedAccount() throws Exception {
+        java.lang.reflect.Field f = CompanionApi.class.getDeclaredField("syncedUser");
+        f.setAccessible(true);
+        f.set(null, "alice");
+        CompanionApi.onLogout();
+        assertNull("the same account logging back in must sync again", f.get(null));
+    }
 }

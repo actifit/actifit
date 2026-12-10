@@ -23,7 +23,9 @@ import java.util.regex.Pattern;
  */
 public class NoApiKeysInAppTest {
 
-    private static final Pattern KEY = Pattern.compile("AIza[0-9A-Za-z_\\-]{35}|AQ\\.A[0-9A-Za-z_\\-]{40,}");
+    /** Google API keys, and Hive private keys (WIF: 51 base58 chars starting 5H/5J/5K). */
+    private static final Pattern KEY = Pattern.compile("AIza[0-9A-Za-z_\\-]{35}|AQ\\.A[0-9A-Za-z_\\-]{40,}"
+            + "|5[HJK][1-9A-HJ-NP-Za-km-z]{49}(?![1-9A-HJ-NP-Za-km-z])");
 
     @Test
     public void buildConfigHoldsNoApiKey() throws Exception {
@@ -54,6 +56,9 @@ public class NoApiKeysInAppTest {
         assertTrue("res folder not found from " + new File(".").getAbsolutePath(), res.isDirectory());
         List<String> bad = new ArrayList<>();
         scan(res, bad);
+        // a key pasted into code or assets ships just the same
+        scan(new File(res.getParentFile(), "java"), bad);
+        scan(new File(res.getParentFile(), "assets"), bad);
         assertTrue("API key in resources: " + bad + " - call it through the bot instead", bad.isEmpty());
     }
 
@@ -63,7 +68,7 @@ public class NoApiKeysInAppTest {
         for (File f : files) {
             if (f.isDirectory()) {
                 scan(f, bad);
-            } else if (f.getName().endsWith(".xml") || f.getName().endsWith(".json")) {
+            } else if (f.getName().endsWith(".xml") || f.getName().endsWith(".json") || f.getName().endsWith(".java")) {
                 String s = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
                 if (KEY.matcher(s).find()) bad.add(f.getPath());
             }

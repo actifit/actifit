@@ -19,7 +19,12 @@ import re
 import sys
 import zipfile
 
-KEY = re.compile(rb'AIza[0-9A-Za-z_\-]{35}|AQ\.A[0-9A-Za-z_\-]{40,}')
+# Google API keys, and Hive private keys (WIF: 51 base58 chars starting 5H/5J/5K)
+KEY = re.compile(rb'AIza[0-9A-Za-z_\-]{35}|AQ\.A[0-9A-Za-z_\-]{40,}'
+                 rb'|5[HJK][1-9A-HJ-NP-Za-km-z]{49}(?![1-9A-HJ-NP-Za-km-z])')
+
+# bitcoinj's bundled block checkpoints (base58 data that looks like WIF keys)
+BITCOINJ_CHECKPOINTS = {'org.bitcoin.production.checkpoints.txt', 'org.bitcoin.test.checkpoints.txt'}
 
 # Google's keys inside its SDKs, not ours (sha256 of the key)
 KNOWN_SDK_KEYS = {
@@ -45,6 +50,8 @@ def scan(apk):
     found = {}
     with zipfile.ZipFile(apk) as z:
         for name in z.namelist():
+            if name in BITCOINJ_CHECKPOINTS:
+                continue  # base58 block data, not keys
             data = z.read(name)
             for k in set(KEY.findall(data)):
                 found.setdefault(k, set()).add(name)

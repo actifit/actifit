@@ -42,6 +42,11 @@ final class CompanionApi {
     private CompanionApi() {
     }
 
+    /** On logout: the stored pick is wiped, so the next login (same account included) must sync again. */
+    static void onLogout() {
+        syncedUser = null;
+    }
+
     enum Action { NONE, ADOPT, PUSH }
 
     interface FetchCallback {
