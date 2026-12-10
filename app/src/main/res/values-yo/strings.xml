@@ -963,6 +963,14 @@
     <string name="arena_routine_chip">Ìlànà ojoojúmọ́</string>
     <string name="arena_every_2_weeks">Ní gbogbo ọ̀sẹ̀ méjì</string>
     <string name="arena_todays_routine">Ìlànà ti òní</string>
+    <string name="arena_share_button">Pín ìforúkọsílẹ̀ rẹ</string>
+    <string name="arena_share_head">Ọjọ́ %1$d/%2$d ti %3$s ✅</string>
+    <string name="arena_share_head_session">Ìpàdé %1$d/%2$d ti %3$s ✅</string>
+    <string name="arena_share_join">darapọ̀ mọ́ mi</string>
+    <string name="arena_share_where">Fi ránṣẹ́ sí</string>
+    <string name="arena_share_post">Fi ránṣẹ́</string>
+    <string name="arena_share_posted">A ti pín in! O ṣé fún títan ìròyìn kálẹ̀.</string>
+    <string name="arena_share_failed">A kò lè pín in báyìí. Ìforúkọsílẹ̀ rẹ wà láìléwu.</string>
     <string name="arena_the_routine">Ìlànà náà</string>
     <string name="arena_routine_minutes">≈ ìṣẹ́jú %1$d</string>
     <string name="arena_routine_start">Bẹ̀rẹ̀ ìlànà pẹ̀lú ìtọ́sọ́nà</string>

@@ -14,6 +14,8 @@ import java.util.List;
 public class ArenaChallenge {
 
     public String id = "";
+    /** The series this round belongs to (parent_id); empty on older docs. */
+    public String parentId = "";
     public String title = "";
     public String type = "";
     public String state = "";
@@ -96,6 +98,7 @@ public class ArenaChallenge {
         if (c.title.isEmpty()) c.title = c.id;
         c.art = o.isNull("art") ? null : o.optString("art", null);
         c.recurrence = str(o, "recurrence");
+        c.parentId = str(o, "parent_id");
         c.tagline = str(o, "tagline");
         c.howItWorks = str(o, "how_it_works");
         // Older docs may carry a single `description` instead of the split copy.

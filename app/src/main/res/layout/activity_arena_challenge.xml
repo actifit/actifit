@@ -193,6 +193,17 @@
                     android:background="@drawable/arena_banner_success"
                     android:visibility="gone" />
 
+                <!-- Optional "Share your check-in" short post, after today's check-in -->
+                <Button
+                    android:id="@+id/arena_share_button"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/arena_share_button"
+                    android:visibility="gone" />
+
                 <!-- Routine challenges (#189): Your progress (joined only) -->
                 <LinearLayout
                     android:id="@+id/arena_progress_card"

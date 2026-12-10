@@ -1004,6 +1004,14 @@
     <string name="arena_routine_chip">Комплекс</string>
     <string name="arena_every_2_weeks">Кожні 2 тижні</string>
     <string name="arena_todays_routine">Комплекс на сьогодні</string>
+    <string name="arena_share_button">Поділися своєю відміткою</string>
+    <string name="arena_share_head">День %1$d/%2$d: %3$s ✅</string>
+    <string name="arena_share_head_session">Заняття %1$d/%2$d: %3$s ✅</string>
+    <string name="arena_share_join">приєднуйся</string>
+    <string name="arena_share_where">Опублікувати в</string>
+    <string name="arena_share_post">Опублікувати</string>
+    <string name="arena_share_posted">Поширено! Дякуємо, що розповідаєш іншим.</string>
+    <string name="arena_share_failed">Зараз не вдалося поділитися. Твоя відмітка збережена.</string>
     <string name="arena_the_routine">Комплекс</string>
     <string name="arena_routine_minutes">≈ %1$d хв</string>
     <string name="arena_routine_start">Почати комплекс із підказками</string>

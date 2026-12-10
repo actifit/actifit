@@ -978,6 +978,14 @@
     <string name="arena_routine_chip">Routine</string>
     <string name="arena_every_2_weeks">Elke 2 weken</string>
     <string name="arena_todays_routine">Routine van vandaag</string>
+    <string name="arena_share_button">Deel je check-in</string>
+    <string name="arena_share_head">Dag %1$d/%2$d: %3$s ✅</string>
+    <string name="arena_share_head_session">Sessie %1$d/%2$d: %3$s ✅</string>
+    <string name="arena_share_join">doe mee</string>
+    <string name="arena_share_where">Plaatsen op</string>
+    <string name="arena_share_post">Plaatsen</string>
+    <string name="arena_share_posted">Gedeeld! Bedankt voor het verspreiden.</string>
+    <string name="arena_share_failed">Delen lukt nu niet. Je check-in is veilig.</string>
     <string name="arena_the_routine">De routine</string>
     <string name="arena_routine_minutes">≈ %1$d min</string>
     <string name="arena_routine_start">Begeleide routine starten</string>
