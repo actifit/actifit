@@ -966,6 +966,14 @@
     <string name="arena_routine_chip">루틴</string>
     <string name="arena_every_2_weeks">2주마다</string>
     <string name="arena_todays_routine">오늘의 루틴</string>
+    <string name="arena_share_button">체크인 공유하기</string>
+    <string name="arena_share_head">%3$s %1$d/%2$d일차 ✅</string>
+    <string name="arena_share_head_session">%3$s %1$d/%2$d회차 ✅</string>
+    <string name="arena_share_join">함께해요</string>
+    <string name="arena_share_where">게시할 곳</string>
+    <string name="arena_share_post">게시</string>
+    <string name="arena_share_posted">공유했어요! 널리 알려줘서 고마워요.</string>
+    <string name="arena_share_failed">지금은 공유할 수 없어요. 체크인은 안전하게 기록됐어요.</string>
     <string name="arena_the_routine">루틴</string>
     <string name="arena_routine_minutes">≈ %1$d분</string>
     <string name="arena_routine_start">가이드 루틴 시작</string>

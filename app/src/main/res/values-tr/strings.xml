@@ -979,6 +979,14 @@
     <string name="arena_routine_chip">Rutin</string>
     <string name="arena_every_2_weeks">2 haftada bir</string>
     <string name="arena_todays_routine">Bugünün rutini</string>
+    <string name="arena_share_button">Check-in\'ini paylaş</string>
+    <string name="arena_share_head">%3$s %1$d/%2$d. gün ✅</string>
+    <string name="arena_share_head_session">%3$s %1$d/%2$d. seans ✅</string>
+    <string name="arena_share_join">bana katıl</string>
+    <string name="arena_share_where">Şurada paylaş</string>
+    <string name="arena_share_post">Paylaş</string>
+    <string name="arena_share_posted">Paylaşıldı! Haberi yaydığın için teşekkürler.</string>
+    <string name="arena_share_failed">Şu anda paylaşılamadı. Check-in\'in güvende.</string>
     <string name="arena_the_routine">Rutin</string>
     <string name="arena_routine_minutes">≈ %1$d dk</string>
     <string name="arena_routine_start">Rehberli rutini başlat</string>

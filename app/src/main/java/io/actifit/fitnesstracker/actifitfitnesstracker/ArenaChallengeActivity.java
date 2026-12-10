@@ -1,5 +1,6 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -13,6 +14,8 @@ import android.widget.TextView;
 
 import com.android.volley.RequestQueue;
 import com.bumptech.glide.Glide;
+
+import org.json.JSONObject;
 
 import java.text.NumberFormat;
 import java.util.List;
@@ -605,6 +608,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             section.setVisibility(View.GONE);
             card.setVisibility(View.GONE);
             findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
+            findViewById(R.id.arena_share_button).setVisibility(View.GONE);
             return;
         }
         long now = System.currentTimeMillis();
@@ -672,11 +676,13 @@ public class ArenaChallengeActivity extends BaseActivity {
         card.setVisibility(joined ? View.VISIBLE : View.GONE);
         if (!joined) {
             findViewById(R.id.arena_checkin_banner).setVisibility(View.GONE);
+            findViewById(R.id.arena_share_button).setVisibility(View.GONE);
             return;
         }
         java.util.List<String> done = myCompletedDays();
         boolean sched = c.isScheduled();
         java.util.List<ArenaLogic.DayCell> cells = calendar(c, done, now);
+        renderShare(c, done, cells, now);
         if (sched) {
             // Scheduled (#203): only session days are drawn, one row per week.
             int week = ArenaLogic.weekIndex(c.startMs, c.endMs, now);
@@ -1145,6 +1151,127 @@ public class ArenaChallengeActivity extends BaseActivity {
         banner.setVisibility(View.VISIBLE);
         renderRoutine();
         renderAction();
+    }
+
+    // ---- Share your check-in (optional short post) -------------------------------------
+
+    /**
+     * Offer the share once today's check-in is on record (never before, so it can't hold the
+     * check-in up), until it's been shared. Day n/total: the session n of the scheduled
+     * sessions, or day n of the window.
+     */
+    /** A share is signing/broadcasting: no second one (no duplicate reply) until it settles. */
+    private boolean sharing = false;
+
+    private void renderShare(ArenaChallenge c, java.util.List<String> done, java.util.List<ArenaLogic.DayCell> cells, long now) {
+        Button share = findViewById(R.id.arena_share_button);
+        String today = ArenaLogic.utcDay(now);
+        int n = 0;
+        for (ArenaLogic.DayCell cell : cells) if (cell.day.equals(today)) n = cell.n;
+        boolean show = n > 0 && done.contains(today) && !recording && !sharing
+                && !sharePrefs().getBoolean(ArenaShare.sharedKey(me, c.id, today), false);
+        share.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) return;
+        final int day = n, total = cells.size();
+        share.setOnClickListener(v -> openShare(c, day, total, today));
+    }
+
+    private void openShare(ArenaChallenge c, int day, int total, String today) {
+        String level = level(c);
+        String detail = "";
+        if (routine != null) {
+            detail = routine.title(level);
+            if (routine.hasLevels() && level != null) detail += " \u00b7 " + getString(levelLabel(level));
+        }
+        String text = ArenaShare.body(getString(c.isScheduled() ? R.string.arena_share_head_session : R.string.arena_share_head,
+                        day, total, c.title),
+                detail, getString(R.string.arena_share_join));
+
+        View form = getLayoutInflater().inflate(R.layout.arena_share_dialog, null);
+        android.widget.EditText input = form.findViewById(R.id.arena_share_text);
+        input.setText(text);
+        android.widget.RadioButton waves = form.findViewById(R.id.arena_share_waves);
+        android.widget.ProgressBar progress = form.findViewById(R.id.arena_share_progress);
+
+        androidx.appcompat.app.AlertDialog dlg = ActifitDialog.builder(this)
+                .setTitle(R.string.arena_share_button)
+                .setView(form)
+                .setPositiveButton(R.string.arena_share_post, null)   // wired below so it stays open while posting
+                .setCloseButton(null)
+                .create();
+        dlg.setOnShowListener(d -> dlg.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(b -> {
+            String body = input.getText().toString().trim();
+            if (body.isEmpty()) {
+                android.widget.Toast.makeText(this, R.string.no_empty_comment, android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            sharing = true;
+            dlg.setCancelable(false);
+            b.setEnabled(false);
+            dlg.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(false);
+            progress.setVisibility(View.VISIBLE);
+            final String user = me;
+            postShare(c, day, body, waves.isChecked(), progress, ok -> {
+                sharing = false;
+                // saved before the UI checks: a share that lands after a rotate still counts
+                if (ok) sharePrefs().edit().putBoolean(ArenaShare.sharedKey(user, c.id, today), true).apply();
+                if (isFinishing() || isDestroyed()) return;
+                android.widget.Toast.makeText(this, ok ? R.string.arena_share_posted : R.string.arena_share_failed,
+                        android.widget.Toast.LENGTH_LONG).show();
+                if (ok) {
+                    dlg.dismiss();
+                    findViewById(R.id.arena_share_button).setVisibility(View.GONE);
+                    return;
+                }
+                progress.setVisibility(View.GONE);
+                dlg.setCancelable(true);
+                b.setEnabled(true);
+                dlg.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(true);
+            });
+        }));
+        dlg.show();
+    }
+
+    private android.content.SharedPreferences sharePrefs() {
+        return getApplicationContext().getSharedPreferences("actifitSets", MODE_PRIVATE);
+    }
+
+    /** Reply under the newest ecency.waves / peak.snaps container post, then sign + broadcast. */
+    private void postShare(ArenaChallenge c, int day, String body, boolean toWaves,
+                           android.widget.ProgressBar progress, java.util.function.Consumer<Boolean> done) {
+        final String user = me;
+        new Thread(() -> {
+            try {
+                JSONObject params = new JSONObject();
+                params.put("sort", "posts");
+                params.put("account", getString(toWaves ? R.string.ecency_waves_account : R.string.peakd_snaps_account));
+                params.put("limit", 1);
+                params.put("observer", "");
+                org.json.JSONArray posts = new HiveRequests(this).getAccountPosts(params);
+                if (posts.length() == 0) throw new IllegalStateException("no container post");
+                JSONObject container = posts.getJSONObject(0);
+
+                String version = null;
+                try { version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+                catch (Exception ignored) { }
+                JSONObject op = new JSONObject();
+                op.put("author", user);
+                op.put("permlink", ArenaShare.permlink(toWaves, user, System.currentTimeMillis()));
+                op.put("title", "");
+                op.put("body", body);
+                op.put("parent_author", container.getString("author"));
+                op.put("parent_permlink", container.getString("permlink"));
+                op.put("json_metadata", ArenaShare.metadata(
+                        ArenaShare.seriesId(c.parentId, c.id), c.id, day, version).toString());
+
+                Utils.queryAPI(this, user, "comment", op, progress, new Utils.APIResponseListener() {
+                    @Override public void onResponse(boolean success) { runOnUiThread(() -> done.accept(success)); }
+                    @Override public void onError(String errorMessage) { runOnUiThread(() -> done.accept(false)); }
+                }, this);
+            } catch (Exception e) {
+                runOnUiThread(() -> done.accept(false));
+            }
+        }).start();
     }
 
     /** Ranked by days completed; ties share a rank; my row uses the live status. */

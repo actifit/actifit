@@ -1006,6 +1006,14 @@
     <string name="arena_routine_chip">روتين</string>
     <string name="arena_every_2_weeks">كل أسبوعين</string>
     <string name="arena_todays_routine">روتين اليوم</string>
+    <string name="arena_share_button">شارك تسجيلك</string>
+    <string name="arena_share_head">اليوم %1$d/%2$d من %3$s ✅</string>
+    <string name="arena_share_head_session">الجلسة %1$d/%2$d من %3$s ✅</string>
+    <string name="arena_share_join">انضم إليّ</string>
+    <string name="arena_share_where">النشر على</string>
+    <string name="arena_share_post">نشر</string>
+    <string name="arena_share_posted">تمت المشاركة! شكراً لنشر الكلمة.</string>
+    <string name="arena_share_failed">تعذّرت المشاركة الآن. تسجيلك محفوظ.</string>
     <string name="arena_the_routine">الروتين</string>
     <string name="arena_routine_minutes">≈ %1$d دقائق</string>
     <string name="arena_routine_start">ابدأ الروتين الموجَّه</string>

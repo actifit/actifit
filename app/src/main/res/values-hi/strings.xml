@@ -980,6 +980,14 @@
     <string name="arena_routine_chip">रूटीन</string>
     <string name="arena_every_2_weeks">हर 2 हफ़्ते</string>
     <string name="arena_todays_routine">आज का रूटीन</string>
+    <string name="arena_share_button">अपना चेक-इन साझा करें</string>
+    <string name="arena_share_head">%3$s का दिन %1$d/%2$d ✅</string>
+    <string name="arena_share_head_session">%3$s का सत्र %1$d/%2$d ✅</string>
+    <string name="arena_share_join">मेरे साथ जुड़ें</string>
+    <string name="arena_share_where">यहाँ पोस्ट करें</string>
+    <string name="arena_share_post">पोस्ट करें</string>
+    <string name="arena_share_posted">साझा हो गया! बात फैलाने के लिए धन्यवाद।</string>
+    <string name="arena_share_failed">अभी साझा नहीं हो सका। आपका चेक-इन सुरक्षित है।</string>
     <string name="arena_the_routine">रूटीन</string>
     <string name="arena_routine_minutes">≈ %1$d मिनट</string>
     <string name="arena_routine_start">गाइडेड रूटीन शुरू करें</string>

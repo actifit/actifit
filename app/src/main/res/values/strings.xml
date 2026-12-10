@@ -1090,6 +1090,16 @@
     <string name="arena_routine_chip">Routine</string>
     <string name="arena_every_2_weeks">Every 2 weeks</string>
     <string name="arena_todays_routine">Today\'s routine</string>
+    <string name="arena_share_button">Share your check-in</string>
+    <string name="arena_share_head">Day %1$d/%2$d of the %3$s ✅</string>
+    <string name="arena_share_head_session">Session %1$d/%2$d of the %3$s ✅</string>
+    <string name="arena_share_join">join me</string>
+    <string name="arena_share_where">Post to</string>
+    <string name="arena_share_post">Post</string>
+    <string name="arena_share_posted">Shared! Thanks for spreading the word.</string>
+    <string name="arena_share_failed">Couldn\'t share right now. Your check-in is safe.</string>
+    <string name="arena_share_waves" translatable="false">Ecency Waves</string>
+    <string name="arena_share_snaps" translatable="false">PeakD Snaps</string>
     <string name="arena_the_routine">The routine</string>
     <string name="arena_routine_minutes">≈ %1$d min</string>
     <string name="arena_routine_start">Start guided routine</string>

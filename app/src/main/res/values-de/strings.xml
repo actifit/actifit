@@ -983,6 +983,14 @@
     <string name="arena_routine_chip">Routine</string>
     <string name="arena_every_2_weeks">Alle 2 Wochen</string>
     <string name="arena_todays_routine">Heutige Routine</string>
+    <string name="arena_share_button">Teile deinen Check-in</string>
+    <string name="arena_share_head">Tag %1$d/%2$d: %3$s ✅</string>
+    <string name="arena_share_head_session">Einheit %1$d/%2$d: %3$s ✅</string>
+    <string name="arena_share_join">mach mit</string>
+    <string name="arena_share_where">Posten auf</string>
+    <string name="arena_share_post">Posten</string>
+    <string name="arena_share_posted">Geteilt! Danke fürs Weitersagen.</string>
+    <string name="arena_share_failed">Teilen gerade nicht möglich. Dein Check-in ist sicher.</string>
     <string name="arena_the_routine">Die Routine</string>
     <string name="arena_routine_minutes">≈ %1$d Min.</string>
     <string name="arena_routine_start">Geführte Routine starten</string>
