@@ -4,6 +4,7 @@
     <string name="success_post">您的帖子已成功提交</string>
     <string name="failed_post">提交帖子时出错</string>
     <string name="connection_timeout">连接时间过长。请再试一次。</string>
+    <string name="post_may_have_published">你的报告可能已经发布了。再次发布前请先查看你的博客。</string>
     <string name="default_post_title">我的 Actifit 报告卡：</string>
     <string name="error_need_select_one_activity">您需要选择至少一种活动类型才能继续</string>
     <string name="fetching_leaderboard">正在更新排行榜...</string>

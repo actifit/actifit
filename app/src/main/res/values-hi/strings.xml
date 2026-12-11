@@ -5,6 +5,7 @@
     <string name="success_post">आपकी पोस्ट सफलतापूर्वक जमा कर दी गई है</string>
     <string name="failed_post">आपकी पोस्ट जमा करने में त्रुटि हुई</string>
     <string name="connection_timeout">कनेक्ट करने में बहुत समय लग रहा है। कृपया पुनः प्रयास करें।</string>
+    <string name="post_may_have_published">हो सकता है आपकी रिपोर्ट फिर भी प्रकाशित हो गई हो। दोबारा पोस्ट करने से पहले अपना ब्लॉग देखें।</string>
     <string name="default_post_title">मेरा एक्टिफिट रिपोर्ट कार्ड:</string>
     <string name="error_need_select_one_activity">आगे बढ़ने के लिए आपको कम से कम एक गतिविधि प्रकार चुननी होगी</string>
     <string name="fetching_leaderboard">लीडरबोर्ड अपडेट हो रहा है...</string>

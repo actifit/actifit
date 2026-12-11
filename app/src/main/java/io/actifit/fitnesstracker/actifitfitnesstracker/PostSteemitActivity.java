@@ -67,6 +67,8 @@ import androidx.lifecycle.LifecycleOwnerKt;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.NetworkError;
+import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.gson.Gson;
@@ -1211,17 +1213,15 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
     }
 
     /**
-     * function handling the display of popup notification
-     *
-     * @param notification
-     * @param permLink
-     */
-    /**
-     * What went wrong with the report request. Volley's timeout, no-connection and server errors
-     * usually carry no message, which showed an "Actifit Error" popup with no text at all: use the
-     * bot's own msg when it sent one, else the generic failure plus the HTTP status or error type.
+     * What went wrong with the report request. Volley's network and server errors usually carry
+     * no message, which showed an "Actifit Error" popup with no text at all. Use the bot's own
+     * msg when it sent one. A server error (e.g. Heroku's 30 s router limit), a timeout or a
+     * dropped connection can come after the post was already published, so say so instead of
+     * inviting a duplicate post.
      */
     private String postErrorText(VolleyError error) {
+        String text = getString(R.string.failed_post);
+        boolean maybePosted;
         if (error.networkResponse != null) {
             try {
                 String msg = new JSONObject(new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8)).optString("msg");
@@ -1229,11 +1229,24 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
             } catch (Exception ignored) {
                 // not the bot's JSON (e.g. a proxy error page)
             }
-            return getString(R.string.failed_post) + " (HTTP " + error.networkResponse.statusCode + ")";
+            text += " (HTTP " + error.networkResponse.statusCode + ")";
+            maybePosted = error.networkResponse.statusCode >= 500;
+        } else if (error instanceof TimeoutError) {
+            text = getString(R.string.connection_timeout);
+            maybePosted = true;
+        } else {
+            maybePosted = error instanceof NetworkError;   // includes NoConnectionError
         }
-        return getString(R.string.failed_post) + " (" + error.getClass().getSimpleName() + ")";
+        Log.d(MainActivity.TAG, "report post failed: " + error.getClass().getSimpleName());
+        return maybePosted ? text + "\n\n" + getString(R.string.post_may_have_published) : text;
     }
 
+    /**
+     * function handling the display of popup notification
+     *
+     * @param notification
+     * @param permLink
+     */
     void displayNotification(final String notification, final ActifitProgressDialog progress,
                              final Context context, final Activity currentActivity,
                              final String success, final String permLink) {
@@ -1753,11 +1766,9 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                     error.printStackTrace();
                 });
 
-                // make sure sent only once
-                sendPostRequest.setRetryPolicy(new DefaultRetryPolicy(
-                        0,
-                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                // sent only once (no retries); 45 s is past Heroku's 30 s router limit, and a stalled
+                // connection no longer leaves the "Sending" spinner up forever (0 meant no timeout)
+                sendPostRequest.setRetryPolicy(new DefaultRetryPolicy(45000, 0, 1f));
                 // Add balance request to be processed
                 queue.add(sendPostRequest);
 

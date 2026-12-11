@@ -5,6 +5,7 @@
 	<string name="success_post">Il tuo post è stato inviato con successo</string>
 	<string name="failed_post">Si è verificato un errore durante l\'invio del tuo post</string>
 	<string name="connection_timeout">Il tempo di connessione è scaduto. Per favore riprova.</string>
+	<string name="post_may_have_published">Il tuo report potrebbe essere stato pubblicato comunque. Controlla il tuo blog prima di pubblicare di nuovo.</string>
 	<string name="default_post_title">Il mio report Actifit:</string>
 	<string name="error_need_select_one_activity">Devi selezionare almeno un tipo di attività per procedere</string>
 	<string name="fetching_leaderboard">Aggiornamento della classifica...</string>
