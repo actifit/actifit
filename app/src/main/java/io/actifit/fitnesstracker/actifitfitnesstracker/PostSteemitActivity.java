@@ -67,6 +67,7 @@ import androidx.lifecycle.LifecycleOwnerKt;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.gson.Gson;
 import com.bumptech.glide.Glide;
@@ -1215,6 +1216,24 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
      * @param notification
      * @param permLink
      */
+    /**
+     * What went wrong with the report request. Volley's timeout, no-connection and server errors
+     * usually carry no message, which showed an "Actifit Error" popup with no text at all: use the
+     * bot's own msg when it sent one, else the generic failure plus the HTTP status or error type.
+     */
+    private String postErrorText(VolleyError error) {
+        if (error.networkResponse != null) {
+            try {
+                String msg = new JSONObject(new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8)).optString("msg");
+                if (!msg.trim().isEmpty()) return msg;
+            } catch (Exception ignored) {
+                // not the bot's JSON (e.g. a proxy error page)
+            }
+            return getString(R.string.failed_post) + " (HTTP " + error.networkResponse.statusCode + ")";
+        }
+        return getString(R.string.failed_post) + " (" + error.getClass().getSimpleName() + ")";
+    }
+
     void displayNotification(final String notification, final ActifitProgressDialog progress,
                              final Context context, final Activity currentActivity,
                              final String success, final String permLink) {
@@ -1234,7 +1253,8 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
              */
 
             final AlertDialog.Builder builder1 = ActifitDialog.builder(context);
-            builder1.setMessage(notification);
+            // never an empty error popup (an exception or a bot reply without a message)
+            builder1.setMessage(notification == null || notification.trim().isEmpty() ? getString(R.string.failed_post) : notification);
 
             if (success.equals("success")) {
                 // flag a successful post so MainActivity can prompt for the DHF vote on return
@@ -1728,8 +1748,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                     // hide dialog
                     // progress.hide();
                     // actifitBalance.setText(getString(R.string.unable_fetch_afit_balance));
-                    // notification = getString(R.string.failed_post);
-                    notification = error.getMessage();
+                    notification = postErrorText(error);
                     displayNotification(notification, progress, context, currentActivity, "", "");
                     error.printStackTrace();
                 });
