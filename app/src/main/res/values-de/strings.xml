@@ -991,6 +991,9 @@
     <string name="arena_share_post">Posten</string>
     <string name="arena_share_posted">Geteilt! Danke fürs Weitersagen.</string>
     <string name="arena_share_failed">Teilen gerade nicht möglich. Dein Check-in ist sicher.</string>
+    <string name="arena_share_hint_more">Schreib noch etwas mehr über dein Training, in deinen eigenen Worten.</string>
+    <string name="arena_share_hint_generic">Zu allgemein: Schreib etwas über dein Training.</string>
+    <string name="arena_share_hint_real">Das sieht nicht nach echten Wörtern aus. Schreib einen richtigen Satz.</string>
     <string name="arena_the_routine">Die Routine</string>
     <string name="arena_routine_minutes">≈ %1$d Min.</string>
     <string name="arena_routine_start">Geführte Routine starten</string>

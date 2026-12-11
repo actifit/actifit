@@ -971,6 +971,9 @@
     <string name="arena_share_post">Fi ránṣẹ́</string>
     <string name="arena_share_posted">A ti pín in! O ṣé fún títan ìròyìn kálẹ̀.</string>
     <string name="arena_share_failed">A kò lè pín in báyìí. Ìforúkọsílẹ̀ rẹ wà láìléwu.</string>
+    <string name="arena_share_hint_more">Kọ díẹ̀ sí i nípa eré ìdárayá rẹ, ní ọ̀rọ̀ ara rẹ.</string>
+    <string name="arena_share_hint_generic">Ó ti wọ́pọ̀ jù: sọ nǹkan kan nípa eré ìdárayá rẹ.</string>
+    <string name="arena_share_hint_real">Ìwọ̀nyí kò dà bí ọ̀rọ̀ gidi. Kọ gbólóhùn gidi kan.</string>
     <string name="arena_the_routine">Ìlànà náà</string>
     <string name="arena_routine_minutes">≈ ìṣẹ́jú %1$d</string>
     <string name="arena_routine_start">Bẹ̀rẹ̀ ìlànà pẹ̀lú ìtọ́sọ́nà</string>

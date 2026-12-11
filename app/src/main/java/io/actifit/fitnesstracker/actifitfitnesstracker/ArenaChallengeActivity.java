@@ -1192,6 +1192,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         input.setText(text);
         android.widget.RadioButton waves = form.findViewById(R.id.arena_share_waves);
         android.widget.ProgressBar progress = form.findViewById(R.id.arena_share_progress);
+        android.widget.TextView hint = form.findViewById(R.id.arena_share_hint);
 
         androidx.appcompat.app.AlertDialog dlg = ActifitDialog.builder(this)
                 .setTitle(R.string.arena_share_button)
@@ -1199,15 +1200,27 @@ public class ArenaChallengeActivity extends BaseActivity {
                 .setPositiveButton(R.string.arena_share_post, null)   // wired below so it stays open while posting
                 .setCloseButton(null)
                 .create();
-        dlg.setOnShowListener(d -> dlg.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(b -> {
+        dlg.show();
+        Button post = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
+        // Post only once the text would pass the Spotlight bot's quality check (the untouched prefill never does)
+        Runnable check = () -> {
+            ArenaSpotlightQuality.Hint h = ArenaSpotlightQuality.hint(input.getText().toString());
+            hint.setVisibility(h == null ? View.GONE : View.VISIBLE);
+            if (h != null) hint.setText(shareHint(h));
+            post.setEnabled(h == null && !sharing);
+        };
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable s) { check.run(); }
+        });
+        check.run();
+        post.setOnClickListener(b -> {
             String body = input.getText().toString().trim();
-            if (body.isEmpty()) {
-                android.widget.Toast.makeText(this, R.string.no_empty_comment, android.widget.Toast.LENGTH_SHORT).show();
-                return;
-            }
             sharing = true;
             dlg.setCancelable(false);
             b.setEnabled(false);
+            input.setEnabled(false);
             dlg.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(false);
             progress.setVisibility(View.VISIBLE);
             final String user = me;
@@ -1225,11 +1238,19 @@ public class ArenaChallengeActivity extends BaseActivity {
                 }
                 progress.setVisibility(View.GONE);
                 dlg.setCancelable(true);
-                b.setEnabled(true);
+                input.setEnabled(true);
+                check.run();
                 dlg.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(true);
             });
-        }));
-        dlg.show();
+        });
+    }
+
+    private static int shareHint(ArenaSpotlightQuality.Hint h) {
+        switch (h) {
+            case GENERIC: return R.string.arena_share_hint_generic;
+            case REAL: return R.string.arena_share_hint_real;
+            default: return R.string.arena_share_hint_more;
+        }
     }
 
     private android.content.SharedPreferences sharePrefs() {

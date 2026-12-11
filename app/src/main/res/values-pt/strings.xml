@@ -987,6 +987,9 @@
     <string name="arena_share_post">Publicar</string>
     <string name="arena_share_posted">Partilhado! Obrigado por espalhar a palavra.</string>
     <string name="arena_share_failed">Não foi possível partilhar agora. O seu check-in está seguro.</string>
+    <string name="arena_share_hint_more">Escreva um pouco mais sobre o seu treino, com as suas palavras.</string>
+    <string name="arena_share_hint_generic">Demasiado genérico: conte algo sobre o seu treino.</string>
+    <string name="arena_share_hint_real">Isso não parecem palavras reais. Escreva uma frase a sério.</string>
     <string name="arena_the_routine">A rotina</string>
     <string name="arena_routine_minutes">≈ %1$d min</string>
     <string name="arena_routine_start">Iniciar rotina guiada</string>

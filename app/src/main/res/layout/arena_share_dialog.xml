@@ -19,6 +19,15 @@
         android:hint="@string/arena_share_button" />
 
     <TextView
+        android:id="@+id/arena_share_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:textSize="13sp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:accessibilityLiveRegion="polite" />
+
+    <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_md"

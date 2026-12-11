@@ -988,6 +988,9 @@
     <string name="arena_share_post">पोस्ट करें</string>
     <string name="arena_share_posted">साझा हो गया! बात फैलाने के लिए धन्यवाद।</string>
     <string name="arena_share_failed">अभी साझा नहीं हो सका। आपका चेक-इन सुरक्षित है।</string>
+    <string name="arena_share_hint_more">अपनी ट्रेनिंग के बारे में अपने शब्दों में थोड़ा और लिखें।</string>
+    <string name="arena_share_hint_generic">बहुत सामान्य: अपनी ट्रेनिंग के बारे में कुछ बताएँ।</string>
+    <string name="arena_share_hint_real">यह असली शब्दों जैसा नहीं लगता। एक असली वाक्य लिखें।</string>
     <string name="arena_the_routine">रूटीन</string>
     <string name="arena_routine_minutes">≈ %1$d मिनट</string>
     <string name="arena_routine_start">गाइडेड रूटीन शुरू करें</string>
