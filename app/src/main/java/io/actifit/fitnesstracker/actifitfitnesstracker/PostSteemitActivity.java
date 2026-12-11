@@ -67,6 +67,9 @@ import androidx.lifecycle.LifecycleOwnerKt;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.NetworkError;
+import com.android.volley.TimeoutError;
+import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.gson.Gson;
 import com.bumptech.glide.Glide;
@@ -1210,6 +1213,42 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
     }
 
     /**
+     * What went wrong with the report request. Volley's network and server errors usually carry
+     * no message, which showed an "Actifit Error" popup with no text at all. Use the bot's own
+     * msg when it sent one. A server error (e.g. Heroku's 30 s router limit), a timeout or a
+     * dropped connection can come after the post was already published, so say so instead of
+     * inviting a duplicate post.
+     */
+    private String postErrorText(VolleyError error) {
+        String text = getString(R.string.failed_post);
+        boolean maybePosted;
+        Log.d(MainActivity.TAG, "report post failed: " + error.getClass().getSimpleName());
+        if (error.networkResponse != null) {
+            try {
+                String msg = new JSONObject(new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8)).optString("msg");
+                if (!msg.trim().isEmpty()) return msg;
+            } catch (Exception ignored) {
+                // not the bot's JSON (e.g. a proxy error page)
+            }
+            int status = error.networkResponse.statusCode;
+            text += " (HTTP " + status + ")";
+            if (status >= 500 && error.networkResponse.networkTimeMs < 3000) {
+                // a 5xx this fast never reached a running server (e.g. Heroku H10/H14), as a
+                // report takes several seconds to publish: nothing was posted, it's safe to retry
+                return text + "\n\n" + getString(R.string.post_server_unavailable);
+            }
+            // a slow 5xx (e.g. Heroku's 30 s H12) may come after the report was published
+            maybePosted = status >= 500;
+        } else if (error instanceof TimeoutError) {
+            text = getString(R.string.connection_timeout);
+            maybePosted = true;
+        } else {
+            maybePosted = error instanceof NetworkError;   // includes NoConnectionError
+        }
+        return maybePosted ? text + "\n\n" + getString(R.string.post_may_have_published) : text;
+    }
+
+    /**
      * function handling the display of popup notification
      *
      * @param notification
@@ -1234,7 +1273,8 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
              */
 
             final AlertDialog.Builder builder1 = ActifitDialog.builder(context);
-            builder1.setMessage(notification);
+            // never an empty error popup (an exception or a bot reply without a message)
+            builder1.setMessage(notification == null || notification.trim().isEmpty() ? getString(R.string.failed_post) : notification);
 
             if (success.equals("success")) {
                 // flag a successful post so MainActivity can prompt for the DHF vote on return
@@ -1728,17 +1768,14 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                     // hide dialog
                     // progress.hide();
                     // actifitBalance.setText(getString(R.string.unable_fetch_afit_balance));
-                    // notification = getString(R.string.failed_post);
-                    notification = error.getMessage();
+                    notification = postErrorText(error);
                     displayNotification(notification, progress, context, currentActivity, "", "");
                     error.printStackTrace();
                 });
 
-                // make sure sent only once
-                sendPostRequest.setRetryPolicy(new DefaultRetryPolicy(
-                        0,
-                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                // sent only once (no retries); 45 s is past Heroku's 30 s router limit, and a stalled
+                // connection no longer leaves the "Sending" spinner up forever (0 meant no timeout)
+                sendPostRequest.setRetryPolicy(new DefaultRetryPolicy(45000, 0, 1f));
                 // Add balance request to be processed
                 queue.add(sendPostRequest);
 
