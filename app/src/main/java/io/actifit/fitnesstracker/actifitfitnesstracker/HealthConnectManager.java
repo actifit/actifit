@@ -1,5 +1,6 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -127,22 +128,30 @@ public class HealthConnectManager {
 
     public void installHealthConnect() {
         String healthConnectPackage = "com.google.android.apps.healthdata";
-        if (HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
-            Intent intent = new Intent(Intent.ACTION_VIEW)
-                    .setPackage(healthConnectPackage)
-                    .setData(Uri.parse("market://details?id=" + healthConnectPackage));
-            if (intent.resolveActivity(context.getPackageManager()) != null) {
-                context.startActivity(intent);
-                return;
-            }
+        String storeLink = "market://details?id=" + healthConnectPackage;
+        // Play Store first (Google's documented update/onboarding intent), then any store
+        if (HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED
+                && tryStart(new Intent(Intent.ACTION_VIEW, Uri.parse(storeLink + "&url=healthconnect%3A%2F%2Fonboarding"))
+                        .setPackage("com.android.vending")
+                        .putExtra("overlay", true)
+                        .putExtra("callerId", context.getPackageName()))) {
+            return;
         }
-        Intent intent = new Intent(Intent.ACTION_VIEW)
-                .setData(Uri.parse("market://details?id=" + healthConnectPackage));
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (intent.resolveActivity(context.getPackageManager()) != null) {
-            context.startActivity(intent);
-        } else {
+        if (!tryStart(new Intent(Intent.ACTION_VIEW, Uri.parse(storeLink)))) {
             Log.w(TAG, "No app found to handle Play Store intent for Health Connect.");
+        }
+    }
+
+    // NEW_TASK: TrackingManager holds the application context, and starting an activity from a
+    // non-Activity context without it throws AndroidRuntimeException. No resolveActivity check:
+    // the store is not in <queries>, so on Android 11+ it would look missing when it isn't.
+    private boolean tryStart(Intent intent) {
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.w(TAG, "Could not open the store for Health Connect: " + e);
+            return false;
         }
     }
 
