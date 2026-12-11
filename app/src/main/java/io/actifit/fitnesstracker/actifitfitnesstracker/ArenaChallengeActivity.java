@@ -1203,10 +1203,15 @@ public class ArenaChallengeActivity extends BaseActivity {
         dlg.show();
         Button post = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
         // Post only once the text would pass the Spotlight bot's quality check (the untouched prefill never does)
+        // (checks the trimmed text, as posted; the hint only changes when it differs, so TalkBack isn't re-read per key)
         Runnable check = () -> {
-            ArenaSpotlightQuality.Hint h = ArenaSpotlightQuality.hint(input.getText().toString());
-            hint.setVisibility(h == null ? View.GONE : View.VISIBLE);
-            if (h != null) hint.setText(shareHint(h));
+            ArenaSpotlightQuality.Hint h = ArenaSpotlightQuality.hint(input.getText().toString().trim(), text);
+            int res = h == null ? 0 : shareHint(h);
+            if (!Integer.valueOf(res).equals(hint.getTag())) {
+                hint.setTag(res);
+                hint.setVisibility(h == null ? View.GONE : View.VISIBLE);
+                if (h != null) hint.setText(res);
+            }
             post.setEnabled(h == null && !sharing);
         };
         input.addTextChangedListener(new android.text.TextWatcher() {

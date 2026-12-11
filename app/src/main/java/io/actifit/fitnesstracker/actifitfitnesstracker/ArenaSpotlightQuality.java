@@ -54,22 +54,37 @@ public final class ArenaSpotlightQuality {
     private static final String B = "(?:(?<=" + W + ")(?!" + W + ")|(?<!" + W + ")(?=" + W + "))";
 
     private static final int CI = Pattern.CASE_INSENSITIVE;
+
+    /**
+     * ASCII-only case-insensitive text for a JS /i regex without the u flag. Android's ICU
+     * regex has no ASCII-only CASE_INSENSITIVE, so there [a-z] would also match U+017F and U+212A.
+     */
+    private static String ci(String ascii) {
+        StringBuilder sb = new StringBuilder();
+        for (char ch : ascii.toCharArray()) {
+            if (ch >= 'a' && ch <= 'z') sb.append('[').append(ch).append(Character.toUpperCase(ch)).append(']');
+            else sb.append(ch);
+        }
+        return sb.toString();
+    }
+    private static final String HTTP = ci("http") + "[sS]?://";
     private static final Pattern PREFILL = Pattern.compile(
             "[^\\n\u2705.!?\u3002\uff01\uff1f]{0,100}?\\p{Nd}+" + WS + "*/" + WS + "*\\p{Nd}+[^\\n\u2705]{0,100}\u2705"
                     + "([^\\n\u2705\u2014]{0,200}?)" + WS + "*\u2014" + WS + "*[^\u2014\\n]{0,40}?:" + WS
                     + "*(?:https?://)?(?:www\\.)?actifit\\.io/arena/?(?:" + WS + "*#actifit(?:arena)?(?![\\p{L}\\p{N}_]))*",
             CI | Pattern.UNICODE_CASE);
     private static final Pattern PREFILL_TAIL = Pattern.compile(
-            "\u2014" + WS + "*[^\u2014\\n]{0,40}?:" + WS + "*(?:https?://)?(?:www\\.)?actifit\\.io/arena/?", CI);
+            "\u2014" + WS + "*[^\u2014\\n]{0,40}?:" + WS + "*(?:" + HTTP + ")?(?:" + ci("www") + "\\.)?" + ci("actifit") + "\\."
+                    + ci("io") + "/" + ci("arena") + "/?");
     private static final int PREFILL_MAX_DETAIL = 60;
     private static final Pattern DETAIL_PUNCT = Pattern.compile("[.!?\u3002\uff01\uff1f\u061f]");
-    private static final Pattern TRIM = Pattern.compile("^" + WS + "+|" + WS + "+$");
+    private static final Pattern TRIM = Pattern.compile("^" + WS + "+|" + WS + "+\\z");
 
     private static final Pattern MD_IMAGE = Pattern.compile("!\\[[^\\]]*\\]\\([^)]*\\)");
     private static final Pattern MD_LINK = Pattern.compile("\\[([^\\]]*)\\]\\([^)]*\\)");
-    private static final Pattern URL = Pattern.compile(B + "https?://" + NWS + "+", CI);
+    private static final Pattern URL = Pattern.compile(B + HTTP + NWS + "+");
     private static final Pattern DOMAIN = Pattern.compile(
-            B + "(?:www\\.)?[a-z0-9-]+\\.(?:io|com|net|org|blog|app|me|tv|co)" + B + NWS + "*", CI);
+            B + "(?:" + ci("www") + "\\.)?[a-zA-Z0-9-]+\\.(?:" + ci("io|com|net|org|blog|app|me|tv|co") + ")" + B + NWS + "*");
     private static final Pattern TAG = Pattern.compile("(^|" + WS + ")[@#][\\p{L}\\p{N}_.-]+");
     private static final Pattern LETTER_RUN = Pattern.compile("(\\p{L})\\1{2,}");
 
@@ -77,9 +92,9 @@ public final class ArenaSpotlightQuality {
             "well done", "good job", "great work", "great job", "nice post", "great post", "thank you", "awesome", "amazing",
             "congrats", "my friend", "testing", "thanks", "buddy", "great", "hello", "nice", "good", "cool", "very", "test",
             "wow", "hey", "lol", "done", "hi", "gm", "gn", "ok", "yo"};
-    private static final Pattern GENERIC = Pattern.compile(B + "(?:" + String.join("|", GENERIC_WORDS) + ")" + B, CI);
+    private static final Pattern GENERIC = Pattern.compile(B + "(?:" + String.join("|", GENERIC_WORDS) + ")" + B);
     private static final Pattern LOREM = Pattern.compile(B + "lorem" + WS + "+ipsum" + B + "|" + B + "dolor" + WS + "+sit"
-            + WS + "+amet" + B + "|" + B + "(?:consectetur|adipiscing|perspiciatis)" + B, CI);
+            + WS + "+amet" + B + "|" + B + "(?:consectetur|adipiscing|perspiciatis)" + B);
     private static final String[] KEYBOARD_ROWS = {"qwertyuiop", "asdfghjkl", "zxcvbnm",
             "\u0439\u0446\u0443\u043a\u0435\u043d\u0433\u0448\u0449\u0437\u0445\u044a",
             "\u0444\u044b\u0432\u0430\u043f\u0440\u043e\u043b\u0434\u0436\u044d",
@@ -203,6 +218,17 @@ public final class ArenaSpotlightQuality {
 
     public static boolean passes(String body) {
         return reason(body) == null;
+    }
+
+    /**
+     * The composer's hint for {@code body}, which the app prefilled with {@code prefill}. The
+     * user's own text must pass on its own too: the bot keeps a long or punctuated routine
+     * detail of the prefill, so the untouched prefill could pass the bot's check by itself.
+     */
+    public static Hint hint(String body, String prefill) {
+        Hint h = hint(body);
+        if (h != null || prefill == null || prefill.trim().isEmpty() || body == null) return h;
+        return hint(body.replace(prefill.trim(), " "));
     }
 
     /**

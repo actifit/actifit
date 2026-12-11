@@ -31,7 +31,8 @@ public class ArenaSpotlightQualityTest {
      * (src/test/resources/arena_spotlight_corpus.jsonl, {"t": text, "r": reason or ""}) was
      * scored by the website's copy of the check (identical to the bot's): the shared spec
      * cases, Android prefills in every locale, app strings in every locale, real wave/snap
-     * replies and generated junk.
+     * replies and generated junk. Regenerate with scripts/arena_spotlight_corpus/ (see its README)
+     * when the bot's check changes.
      */
     @Test
     public void matchesTheBotOnTheCorpus() throws Exception {
@@ -76,6 +77,30 @@ public class ArenaSpotlightQualityTest {
             }
         }
         assertEquals(13, locales);
+    }
+
+    /**
+     * The bot keeps a routine detail over 60 chars or with . ! ? (it reads like the user's own
+     * words), so that prefill can pass the bot by itself; the composer still asks for more.
+     */
+    @Test
+    public void aLongOrPunctuatedRoutineDetailIsNotTheUsersOwnText() {
+        String mine = "My core is finally getting stronger after these two weeks of planks.";
+        for (String detail : new String[]{"Push It! Core Blast \u00b7 Standard",
+                "Full Body Strength Builder With Planks And Wall Sits For Everyone \u00b7 Hard"}) {
+            String p = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", detail, "join me");
+            assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p, p));
+            assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p + "\n" + p, p));
+            assertNull(p, ArenaSpotlightQuality.hint(p + " " + mine, p));
+        }
+    }
+
+    /** Android may format the day with the locale's digits (Arabic-Indic in ar). */
+    @Test
+    public void aPrefillWithArabicIndicDigitsIsStillThePrefill() {
+        String p = ArenaShare.body("\u0627\u0644\u064a\u0648\u0645 \u0663/\u0661\u0664 \u0645\u0646 Hold Strong \u2705", "", "\u0627\u0646\u0636\u0645 \u0625\u0644\u064a\u0651");
+        assertFalse(p, ArenaSpotlightQuality.passes(p));
+        assertTrue(p, ArenaSpotlightQuality.passes(p + " My hips feel so much looser after this week, really enjoying it."));
     }
 
     @Test
