@@ -31,7 +31,8 @@ const titles = ['14-Day Mobility Challenge', 'Hold Strong', 'Weekly Global Top-N
 const details = ['', 'Plank Ladder · Standard', 'Hip Flow', 'Wall Sit Hold · Hard', 'Core Basics · Easy', 'Hip Flow (Easy)',
   // routine titles (the bot's routine files): stripped whatever their punctuation or length
   'Hold Strong routine (Standard)', 'Hold Strong routine!', 'Hold Strong routine (Hard).', 'Rutina Hold Strong (Fácil)',
-  'Hold Strong 루틴!', '14-Day Mobility routine.', 'HOLD STRONG ROUTINE?!', 'Hold Strong routine' + '!'.repeat(80)]
+  'Hold Strong 루틴!', '14-Day Mobility routine.', 'HOLD STRONG ROUTINE?!', 'Hold Strong routine' + '!'.repeat(80),
+  'Hold Strong 练习（困难）。', 'Hold Strong routine (Hard)…']
 const days = [[1, 14], [3, 6], [14, 14], [12, 30]]
 for (const loc of Object.keys(S)) {
   const m = S[loc]; if (!m.arena_share_head) continue

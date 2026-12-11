@@ -103,7 +103,10 @@ public class ArenaSpotlightQualityTest {
         java.util.List<String> titles = java.util.Arrays.asList("Push It! Core Blast", "\u00a1Empuja! N\u00facleo");
         String p = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", "Push It! Core Blast (Standard)", "join me");
         assertNotNull(ArenaSpotlightQuality.reason(p, titles));
-        assertNotNull(ArenaSpotlightQuality.reason(ArenaShare.body("D\u00eda 3/14: Hold Strong \u2705", "\u00a1Empuja! N\u00facleo (F\u00e1cil).", "\u00fanete"), titles));
+        // with a few words of the user's own: passes only while the detail counts as the user's text
+        String es = ArenaShare.body("D\u00eda 3/14: Hold Strong \u2705", "\u00a1Empuja! N\u00facleo (F\u00e1cil).", "\u00fanete") + " Hoy me sent\u00ed bien";
+        assertNull(ArenaSpotlightQuality.reason(es, null));
+        assertNotNull(ArenaSpotlightQuality.reason(es, titles));
         // without the served title the bot's 60-char / punctuation rule keeps it: only the prefill guard catches it
         assertNull(ArenaSpotlightQuality.reason(p, null));
         assertNull(ArenaSpotlightQuality.reason(ArenaShare.body("Day 3/14 of the Hold Strong \u2705",
@@ -116,6 +119,15 @@ public class ArenaSpotlightQualityTest {
         String p = ArenaShare.body("\u0627\u0644\u064a\u0648\u0645 \u0663/\u0661\u0664 \u0645\u0646 Hold Strong \u2705", "", "\u0627\u0646\u0636\u0645 \u0625\u0644\u064a\u0651");
         assertFalse(p, ArenaSpotlightQuality.passes(p));
         assertTrue(p, ArenaSpotlightQuality.passes(p + " My hips feel so much looser after this week, really enjoying it."));
+    }
+
+    /** A known routine title is prefill even with punctuation, so a few words after it are still too few. */
+    @Test
+    public void aKnownRoutineTitleWithPunctuationIsPrefill() {
+        for (String detail : new String[]{"Hold Strong routine (Hard).", "Hold Strong routine!", "Hold Strong routine (Hard)\u2026"}) {
+            String p = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", detail, "join me") + " Felt good again today";
+            assertNotNull(p, ArenaSpotlightQuality.reason(p));
+        }
     }
 
     @Test
