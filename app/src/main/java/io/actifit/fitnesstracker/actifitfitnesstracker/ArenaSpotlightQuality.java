@@ -86,7 +86,8 @@ public final class ArenaSpotlightQuality {
      * next to them (LEVEL_NAMES; every Android arena_level_* label is one). A prefill detail whose
      * letters and digits are exactly a title, or a title plus a level name (either order), is
      * prefill whatever its brackets, separator, punctuation, emoji or length; anything else there
-     * is the user's text. KEEP IN STEP with actifit-bot knownRoutineTitle / LEVEL_NAMES.
+     * is the user's text when longer than 60 chars or punctuated (the rule in stripPrefill), as in
+     * the bot. Served routine titles are added on top: they come from the bot's routine files. KEEP IN STEP with actifit-bot knownRoutineTitle / LEVEL_NAMES.
      */
     private static final String[] ROUTINE_TITLES = {"Hold Strong routine",
             "\u0631\u0648\u062a\u064a\u0646 Hold Strong", "Hold Strong Routine", "Rutina Hold Strong", "Routine Hold Strong",
@@ -105,8 +106,10 @@ public final class ArenaSpotlightQuality {
             "\u0421\u043a\u043b\u0430\u0434\u043d\u0438\u0439", "\u7b80\u5355", "\u6807\u51c6", "\u56f0\u96be",
             "\uc26c\uc6c0", "\ubcf4\ud1b5", "\uc5b4\ub824\uc6c0", "Makkelijk", "Standaard", "Zwaar", "Normal",
             "R\u1ecdr\u00f9n", "\u00c0\u00e1r\u00edn", "Le"};
+    private static final List<String> LEVEL_KEYS = new ArrayList<>();
     private static final HashSet<String> ROUTINE_TITLE_KEYS = new HashSet<>();
     static {
+        for (String l : LEVEL_NAMES) LEVEL_KEYS.add(titleKey(l));
         addTitleKeys(ROUTINE_TITLE_KEYS, java.util.Arrays.asList(ROUTINE_TITLES));
     }
 
@@ -317,8 +320,7 @@ public final class ArenaSpotlightQuality {
             String k = titleKey(t);
             if (k.isEmpty()) continue;
             keys.add(k);
-            for (String l : LEVEL_NAMES) {
-                String lk = titleKey(l);
+            for (String lk : LEVEL_KEYS) {
                 keys.add(k + lk);
                 keys.add(lk + k);
             }

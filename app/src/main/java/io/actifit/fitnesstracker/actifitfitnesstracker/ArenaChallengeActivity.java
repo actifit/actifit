@@ -1179,7 +1179,7 @@ public class ArenaChallengeActivity extends BaseActivity {
     private void openShare(ArenaChallenge c, int day, int total, String today) {
         String level = level(c);
         String detail = "";
-        // the served routine's titles: the bot strips a detail that is one, optionally with "(level)"
+        // the served routine's titles: the bot strips a detail that is one, alone or with a level name
         java.util.List<String> titles = new java.util.ArrayList<>();
         if (routine != null) {
             detail = routine.title(level);

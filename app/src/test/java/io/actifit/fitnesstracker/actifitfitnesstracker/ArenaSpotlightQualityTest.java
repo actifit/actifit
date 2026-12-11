@@ -143,8 +143,9 @@ public class ArenaSpotlightQualityTest {
     @Test
     public void titlePlusLevelAnyFormIsPrefillButOwnTextIsNot() {
         String add = " Felt good again today";
-        for (String detail : new String[]{"Hold Strong routine \u00b7 Hard", "Hold Strong routine - Easy",
-                "Hard \u00b7 Hold Strong routine", "\ud83d\udcaa Hold Strong routine (Standard) \ud83d\udcaa"}) {
+        // punctuated or long: kept as the user's text by the 60-char / punctuation rule alone
+        for (String detail : new String[]{"Hold Strong routine \u00b7 Hard!", "Hold Strong routine - Easy.",
+                "Hard. Hold Strong routine", "\ud83d\udcaa\ud83d\udcaa\ud83d\udcaa Hold Strong routine (Standard)!!! \ud83d\udcaa\ud83d\udcaa\ud83d\udcaa"}) {
             String p = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", detail, "join me") + add;
             assertNotNull(p, ArenaSpotlightQuality.reason(p));
         }

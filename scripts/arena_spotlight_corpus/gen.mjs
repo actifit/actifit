@@ -35,7 +35,7 @@ const details = ['', 'Plank Ladder · Standard', 'Hip Flow', 'Wall Sit Hold · H
   'Hold Strong 练习（困难）。', 'Hold Strong routine (Hard)…',
   // title + level in any order and separator; user text inside the brackets is the user's
   'Hold Strong routine · Hard', 'Hold Strong routine - Easy', 'Hard · Hold Strong routine', '💪 Hold Strong routine (Standard) 💪',
-  'Hold Strong routine (my plank felt great today)', 'Hold Strong routine (Hard) my plank felt great today']
+  'Hold Strong routine (my plank felt great today, longest hold yet)', 'Hold Strong routine (Hard) my plank felt great today!']
 // the app's own level labels, as Android writes them next to the routine title
 const levelDetails = (m) => ['arena_level_easy', 'arena_level_standard', 'arena_level_hard'].filter((k) => m[k])
   .flatMap((k) => ['Hold Strong routine (' + m[k] + ')', 'Hold Strong routine · ' + m[k] + '!'])
