@@ -1229,8 +1229,15 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
             } catch (Exception ignored) {
                 // not the bot's JSON (e.g. a proxy error page)
             }
-            text += " (HTTP " + error.networkResponse.statusCode + ")";
-            maybePosted = error.networkResponse.statusCode >= 500;
+            int status = error.networkResponse.statusCode;
+            text += " (HTTP " + status + ")";
+            if (status >= 500 && error.networkResponse.networkTimeMs < 5000) {
+                // a 5xx this fast never reached a running server (e.g. Heroku H10/H14), as a
+                // report takes several seconds to publish: nothing was posted, it's safe to retry
+                return text + "\n\n" + getString(R.string.post_server_unavailable);
+            }
+            // a slow 5xx (e.g. Heroku's 30 s H12) may come after the report was published
+            maybePosted = status >= 500;
         } else if (error instanceof TimeoutError) {
             text = getString(R.string.connection_timeout);
             maybePosted = true;

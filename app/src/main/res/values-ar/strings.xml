@@ -6,6 +6,7 @@
     <string name="failed_post">حدث خطأ أثناء تقديم منشورك</string>
     <string name="connection_timeout">استغرق الاتصال وقتًا طويلاً. حاول مرة أخرى.</string>
     <string name="post_may_have_published">ربما نُشر تقريرك رغم ذلك. تحقق من مدونتك قبل النشر مرة أخرى.</string>
+    <string name="post_server_unavailable">خادم Actifit غير متاح حاليًا. يرجى المحاولة مرة أخرى بعد بضع دقائق.</string>
     <string name="default_post_title">بطاقة تقرير Actifit الخاصة بي:</string>
     <string name="error_need_select_one_activity">تحتاج إلى تحديد نوع نشاط واحد على الأقل للمتابعة</string>
     <string name="fetching_leaderboard">جارٍ تحديث لوحة المتصدرين...</string>

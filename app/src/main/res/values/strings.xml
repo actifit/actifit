@@ -26,6 +26,7 @@
     <string name="failed_post">There was an error submitting your post</string>
     <string name="connection_timeout">Connecting took too long. Please try again.</string>
     <string name="post_may_have_published">Your report may still have been published. Check your blog before posting again.</string>
+    <string name="post_server_unavailable">The Actifit server is unavailable right now. Please try again in a few minutes.</string>
     <string name="default_post_title">My Actifit Report Card:</string>
     <string name="error_need_select_one_activity">You need to select at least one Activity Type to proceed</string>
     <string name="fetching_leaderboard">Updating the leaderboard...</string>

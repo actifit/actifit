@@ -6,6 +6,7 @@
   <string name="failed_post">Er is een fout opgetreden bij het verzenden van je bericht</string>
   <string name="connection_timeout">Verbinding maken duurde te lang. Probeer het opnieuw.</string>
   <string name="post_may_have_published">Je rapport is misschien toch gepubliceerd. Kijk op je blog voordat je opnieuw post.</string>
+  <string name="post_server_unavailable">De Actifit-server is nu niet bereikbaar. Probeer het over een paar minuten opnieuw.</string>
   <string name="default_post_title">Mijn Actifit Rapportkaart:</string>
   <string name="error_need_select_one_activity">Je moet minstens één activiteitstype selecteren om verder te gaan</string>
   <string name="fetching_leaderboard">Leaderboard bijwerken...</string>

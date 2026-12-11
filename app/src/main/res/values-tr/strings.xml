@@ -5,6 +5,7 @@
     <string name="failed_post">Gönderinizi gönderirken bir hata oluştu</string>
     <string name="connection_timeout">Bağlantı çok uzun sürdü. Lütfen tekrar deneyin.</string>
     <string name="post_may_have_published">Raporun yine de yayınlanmış olabilir. Tekrar paylaşmadan önce blogunu kontrol et.</string>
+    <string name="post_server_unavailable">Actifit sunucusu şu anda kullanılamıyor. Lütfen birkaç dakika sonra tekrar dene.</string>
     <string name="default_post_title">Benim Actifit Rapor Kartım:</string>
     <string name="error_need_select_one_activity">Devam etmek için en az bir Aktivite Türü seçmelisiniz</string>
     <string name="fetching_leaderboard">Liderlik tablosu güncelleniyor...</string>

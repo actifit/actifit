@@ -5,6 +5,7 @@
     <string name="failed_post">Під час надсилання допису сталася помилка</string>
     <string name="connection_timeout">Зʼєднання тривало надто довго. Спробуйте ще раз.</string>
     <string name="post_may_have_published">Можливо, твій звіт усе одно опубліковано. Перевір свій блог, перш ніж публікувати знову.</string>
+    <string name="post_server_unavailable">Сервер Actifit зараз недоступний. Спробуй ще раз за кілька хвилин.</string>
     <string name="default_post_title">Мій звіт Actifit:</string>
     <string name="error_need_select_one_activity">Щоб продовжити, виберіть принаймні один тип активності</string>
     <string name="fetching_leaderboard">Оновлення таблиці лідерів...</string>

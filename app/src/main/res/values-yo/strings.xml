@@ -6,6 +6,7 @@
     <string name="failed_post">Aṣiṣe kan wa ninu fifiranṣẹ ifiranṣẹ rẹ</string>
     <string name="connection_timeout">Sisopọ gba igba pipẹ ju. Jọwọ gbiyanju lẹẹkansi.</string>
     <string name="post_may_have_published">Ó ṣeé ṣe kí ìjábọ̀ rẹ ti jáde ná. Ṣàyẹ̀wò búlọ́ọ̀gì rẹ kí o tó tún fi ránṣẹ́.</string>
+    <string name="post_server_unavailable">Sáfà Actifit kò sí lórí ayélujára báyìí. Jọ̀wọ́ tún gbìyànjú lẹ́yìn ìṣẹ́jú díẹ̀.</string>
     <string name="default_post_title">Kaadi Iroyin Actifit Mi:</string>
     <string name="error_need_select_one_activity">O nilo lati yan o kere ju iru Ṣiṣe kan lati tẹsiwaju</string>
     <string name="fetching_leaderboard">Mimu imudojuiwọn akọwe...</string>

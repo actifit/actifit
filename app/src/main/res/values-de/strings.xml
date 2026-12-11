@@ -7,6 +7,7 @@
     <string name="failed_post">Beim Senden deines Beitrags ist ein Fehler aufgetreten</string>
     <string name="connection_timeout">Die Verbindung hat zu lange gedauert. Bitte versuchen Sie es erneut.</string>
     <string name="post_may_have_published">Dein Bericht wurde vielleicht trotzdem veröffentlicht. Schau in deinem Blog nach, bevor du erneut postest.</string>
+    <string name="post_server_unavailable">Der Actifit-Server ist gerade nicht erreichbar. Bitte versuche es in ein paar Minuten erneut.</string>
     <string name="default_post_title">Mein Actifit-Bericht:</string>
     <string name="error_need_select_one_activity">Sie müssen mindestens einen Aktivitätstyp auswählen, um fortzufahren</string>
     <string name="fetching_leaderboard">Aktualisiere die Bestenliste...</string>

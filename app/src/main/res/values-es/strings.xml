@@ -7,6 +7,7 @@
     <string name="failed_post">Hubo un error al enviar tu publicación</string>
     <string name="connection_timeout">La conexión tardó demasiado. Inténtalo de nuevo.</string>
     <string name="post_may_have_published">Puede que tu informe se haya publicado igualmente. Revisa tu blog antes de publicar otra vez.</string>
+    <string name="post_server_unavailable">El servidor de Actifit no está disponible ahora. Inténtalo de nuevo en unos minutos.</string>
     <string name="default_post_title">Mi informe de Actifit:</string>
     <string name="error_need_select_one_activity">Necesitas seleccionar al menos un tipo de actividad para continuar</string>
     <string name="fetching_leaderboard">Actualizando la tabla de posiciones...</string>
