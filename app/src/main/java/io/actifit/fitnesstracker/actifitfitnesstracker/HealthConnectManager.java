@@ -128,14 +128,16 @@ public class HealthConnectManager {
 
     public void installHealthConnect() {
         String healthConnectPackage = "com.google.android.apps.healthdata";
-        Uri uri = Uri.parse("market://details?id=" + healthConnectPackage);
+        String storeLink = "market://details?id=" + healthConnectPackage;
         // Play Store first (Google's documented update/onboarding intent), then any store
         if (HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED
-                && tryStart(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + healthConnectPackage
-                        + "&url=healthconnect%3A%2F%2Fonboarding")).setPackage("com.android.vending"))) {
+                && tryStart(new Intent(Intent.ACTION_VIEW, Uri.parse(storeLink + "&url=healthconnect%3A%2F%2Fonboarding"))
+                        .setPackage("com.android.vending")
+                        .putExtra("overlay", true)
+                        .putExtra("callerId", context.getPackageName()))) {
             return;
         }
-        if (!tryStart(new Intent(Intent.ACTION_VIEW, uri))) {
+        if (!tryStart(new Intent(Intent.ACTION_VIEW, Uri.parse(storeLink)))) {
             Log.w(TAG, "No app found to handle Play Store intent for Health Connect.");
         }
     }
@@ -147,7 +149,8 @@ public class HealthConnectManager {
         try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
-        } catch (ActivityNotFoundException e) {
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.w(TAG, "Could not open the store for Health Connect: " + e);
             return false;
         }
     }
