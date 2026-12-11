@@ -1,6 +1,8 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -78,6 +80,25 @@ public final class ArenaSpotlightQuality {
                     + ci("io") + "/" + ci("arena") + "/?");
     private static final int PREFILL_MAX_DETAIL = 60;
     private static final Pattern DETAIL_PUNCT = Pattern.compile("[.!?\u3002\uff01\uff1f\u061f]");
+    /**
+     * Routine titles in every language, as the website's ROUTINE_TITLES (the bot reads them from
+     * arena_routines/*.json title + i18n.*.title). KEEP IN STEP: a prefill detail that IS a routine
+     * title, optionally with a "(level)", is always prefill, whatever its punctuation or length.
+     */
+    private static final String[] ROUTINE_TITLES = {"Hold Strong routine",
+            "\u0631\u0648\u062a\u064a\u0646 Hold Strong", "Hold Strong Routine", "Rutina Hold Strong", "Routine Hold Strong",
+            "Hold Strong \u0930\u0942\u091f\u0940\u0928", "Hold Strong \u30eb\u30fc\u30c6\u30a3\u30f3",
+            "Hold Strong \ub8e8\ud2f4", "Hold Strong-routine", "Trening Hold Strong", "Rotina Hold Strong",
+            "\u041a\u043e\u043c\u043f\u043b\u0435\u043a\u0441 Hold Strong", "Hold Strong rutini",
+            "\u00ccl\u00e0n\u00e0 Hold Strong", "Hold Strong \u7ec3\u4e60", "14-Day Mobility routine"};
+    private static final Pattern NOT_LETTER_OR_DIGIT = Pattern.compile("[^\\p{L}\\p{N}]+");
+    private static final HashSet<String> ROUTINE_TITLE_KEYS = new HashSet<>();
+    static {
+        for (String t : ROUTINE_TITLES) ROUTINE_TITLE_KEYS.add(titleKey(t));
+    }
+    private static final Pattern TRAILING_PUNCT = Pattern.compile("[" + WS_CHARS + ".!?\u3002\uff01\uff1f\u061f\u2026]+\\z");
+    private static final Pattern TRAILING_LEVEL = Pattern.compile(WS + "*[(\uff08][^()\uff08\uff09]*[)\uff09]\\z");
+
     private static final Pattern TRIM = Pattern.compile("^" + WS + "+|" + WS + "+\\z");
 
     private static final Pattern MD_IMAGE = Pattern.compile("!\\[[^\\]]*\\]\\([^)]*\\)");
@@ -156,7 +177,15 @@ public final class ArenaSpotlightQuality {
 
     /** The bot's reason this text would be refused, or null when it passes. */
     public static String reason(String body) {
-        String text = stripPrefill(body == null ? "" : body);
+        return reason(body, null);
+    }
+
+    /**
+     * As {@link #reason(String)}, also treating {@code titles} (the served routine's own titles,
+     * which the bot knows from its routine files) as routine titles.
+     */
+    static String reason(String body, Collection<String> titles) {
+        String text = stripPrefill(body == null ? "" : body, titleKeys(titles));
         text = MD_IMAGE.matcher(text).replaceAll(" ");
         text = MD_LINK.matcher(text).replaceAll("$1");
         text = URL.matcher(text).replaceAll(" ");
@@ -225,10 +254,10 @@ public final class ArenaSpotlightQuality {
      * user's own text must pass on its own too: the bot keeps a long or punctuated routine
      * detail of the prefill, so the untouched prefill could pass the bot's check by itself.
      */
-    public static Hint hint(String body, String prefill) {
-        Hint h = hint(body);
+    public static Hint hint(String body, String prefill, Collection<String> titles) {
+        Hint h = hint(body, titles);
         if (h != null || prefill == null || prefill.trim().isEmpty() || body == null) return h;
-        return hint(body.replace(prefill.trim(), " "));
+        return hint(body.replace(prefill.trim(), " "), titles);
     }
 
     /**
@@ -237,28 +266,49 @@ public final class ArenaSpotlightQuality {
      * GENERIC; anything else (keyboard mash, no vowels...) is REAL.
      */
     public static Hint hint(String body) {
-        String r = reason(body);
+        return hint(body, (Collection<String>) null);
+    }
+
+    private static Hint hint(String body, Collection<String> titles) {
+        HashSet<String> keys = titleKeys(titles);
+        String r = reason(body, titles);
         if (r == null) return null;
         if (r.equals(TOO_SHORT) || r.equals(TOO_FEW_WORDS)) return Hint.MORE;
         if (r.equals(NO_CONTENT)) {
             // still typing: few letters of the user's own beyond the prefill is "write more"
-            return count(LETTER, stripPrefill(body == null ? "" : body)) < MIN_LETTERS ? Hint.MORE : Hint.GENERIC;
+            return count(LETTER, stripPrefill(body == null ? "" : body, keys)) < MIN_LETTERS ? Hint.MORE : Hint.GENERIC;
         }
         if (r.equals(LOREM_IPSUM) || r.equals(REPEATED_WORDS)) return Hint.GENERIC;
         return Hint.REAL;
     }
 
-    static String stripPrefill(String text) {
+    static String stripPrefill(String text, HashSet<String> titleKeys) {
         Matcher m = PREFILL.matcher(text);
         StringBuffer sb = new StringBuffer();
         while (m.find()) {
             String detail = m.group(1);
             String d = TRIM.matcher(detail).replaceAll("");
-            String rep = d.length() <= PREFILL_MAX_DETAIL && !DETAIL_PUNCT.matcher(d).find() ? " " : " " + detail + " ";
+            String rep = knownRoutineTitle(d, titleKeys) || d.length() <= PREFILL_MAX_DETAIL && !DETAIL_PUNCT.matcher(d).find() ? " " : " " + detail + " ";
             m.appendReplacement(sb, Matcher.quoteReplacement(rep));
         }
         m.appendTail(sb);
         return PREFILL_TAIL.matcher(sb.toString()).replaceAll(" ");
+    }
+
+    private static String titleKey(String t) {
+        String n = Normalizer.normalize(t == null ? "" : t, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
+        return NOT_LETTER_OR_DIGIT.matcher(n).replaceAll("");
+    }
+
+    private static HashSet<String> titleKeys(Collection<String> titles) {
+        HashSet<String> keys = new HashSet<>(ROUTINE_TITLE_KEYS);
+        if (titles != null) for (String t : titles) if (!titleKey(t).isEmpty()) keys.add(titleKey(t));
+        return keys;
+    }
+
+    private static boolean knownRoutineTitle(String detail, HashSet<String> keys) {
+        String d = TRAILING_PUNCT.matcher(TRIM.matcher(detail).replaceAll("")).replaceAll("");
+        return keys.contains(titleKey(d)) || keys.contains(titleKey(TRAILING_LEVEL.matcher(d).replaceAll("")));
     }
 
     private static String dropPictographic(String text) {

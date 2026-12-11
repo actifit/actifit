@@ -1179,9 +1179,13 @@ public class ArenaChallengeActivity extends BaseActivity {
     private void openShare(ArenaChallenge c, int day, int total, String today) {
         String level = level(c);
         String detail = "";
+        // the served routine's titles: the bot strips a detail that is one, optionally with "(level)"
+        java.util.List<String> titles = new java.util.ArrayList<>();
         if (routine != null) {
             detail = routine.title(level);
-            if (routine.hasLevels() && level != null) detail += " \u00b7 " + getString(levelLabel(level));
+            titles.add(routine.title);
+            titles.add(detail);
+            if (routine.hasLevels() && level != null) detail += " (" + getString(levelLabel(level)) + ")";
         }
         String text = ArenaShare.body(getString(c.isScheduled() ? R.string.arena_share_head_session : R.string.arena_share_head,
                         day, total, c.title),
@@ -1205,7 +1209,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         // Post only once the text would pass the Spotlight bot's quality check (the untouched prefill never does)
         // (checks the trimmed text, as posted; the hint only changes when it differs, so TalkBack isn't re-read per key)
         Runnable check = () -> {
-            ArenaSpotlightQuality.Hint h = ArenaSpotlightQuality.hint(input.getText().toString().trim(), text);
+            ArenaSpotlightQuality.Hint h = ArenaSpotlightQuality.hint(input.getText().toString().trim(), text, titles);
             int res = h == null ? 0 : shareHint(h);
             if (!Integer.valueOf(res).equals(hint.getTag())) {
                 hint.setTag(res);

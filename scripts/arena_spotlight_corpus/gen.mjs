@@ -22,10 +22,16 @@ cases.spec.push(...[
   'nice good great cool thanks', 'it is me on it', 'go go go go go', 'asdf qwer zxcv hjkl uiop', '今天跑步十公里感觉很', '今天跑步十公里感觉很好',
   'Finished my 5k run this morning before work ✅ legs ok', 'ÉÉÉÉ İstanbul’da koştum bugün harika hissediyorum', 'ſtrong KELVIN test ǅ word', '', '   ',
   'Visit www.example.com/foo and https://x.io/a?b=c for more details about my run today', '[my run](https://x.com) ![img](https://i.imgur.com/a.png) was great fun today folks',
-  'a\u0301b\u0301c\u0301 d\u0301e\u0301 cafe\u0301 nai\u0308ve re\u0301sume\u0301 workout went well', '👋🏽 hello 👨‍👩‍👧 family walk in the park was really lovely today'])
+  'a\u0301b\u0301c\u0301 d\u0301e\u0301 cafe\u0301 nai\u0308ve re\u0301sume\u0301 workout went well', '👋🏽 hello 👨‍👩‍👧 family walk in the park was really lovely today',
+  'Day 3/14 ✅ Hold Strong routine. My plank went way longer today and I feel so much stronger now — Join me: actifit.io/arena #actifit #actifitarena',
+  'Day 3/14 ✅ Hold Strong routine (Hard) — Join me: actifit.io/arena #actifit #actifitarena My plank went way longer today and I feel stronger',
+  'Day 3/14 ✅ Комплекс Hold Strong. — Join me: actifit.io/arena #actifit #actifitarena'])
 const titles = ['14-Day Mobility Challenge', 'Hold Strong', 'Weekly Global Top-N', 'Daily Focus Goal', 'daily goal', 'Monthly Live-Ops Event', 'Weekend Warrior', 'Season Ladder',
   'Eighty Character Official Arena Title For Testing The Prefill Head Limits Ok Yes', 'Move More! Challenge', 'Stretch. Breathe. Repeat', 'Plank: 30 Days']
-const details = ['', 'Plank Ladder · Standard', 'Hip Flow', 'Wall Sit Hold · Hard', 'Core Basics · Easy']
+const details = ['', 'Plank Ladder · Standard', 'Hip Flow', 'Wall Sit Hold · Hard', 'Core Basics · Easy', 'Hip Flow (Easy)',
+  // routine titles (the bot's routine files): stripped whatever their punctuation or length
+  'Hold Strong routine (Standard)', 'Hold Strong routine!', 'Hold Strong routine (Hard).', 'Rutina Hold Strong (Fácil)',
+  'Hold Strong 루틴!', '14-Day Mobility routine.', 'HOLD STRONG ROUTINE?!', 'Hold Strong routine' + '!'.repeat(80)]
 const days = [[1, 14], [3, 6], [14, 14], [12, 30]]
 for (const loc of Object.keys(S)) {
   const m = S[loc]; if (!m.arena_share_head) continue
@@ -49,8 +55,8 @@ for (const [src, list] of Object.entries(cases)) for (const t of list) { const r
 fs.writeFileSync(outFull, rows.map((x) => JSON.stringify(x)).join('\n') + '\n')
 const stat = {}; for (const x of rows) { const k = x.s + ':' + (x.r || 'ok'); stat[k] = (stat[k] || 0) + 1 }
 console.log(rows.length, stat)
-// committed sample: all spec cases, 15% of the prefill cases, 6% of the rest (under 400 chars)
+// committed sample: all spec cases, 6% of the prefill cases, 6% of the rest (under 400 chars)
 seed = 7
-const small = rows.filter((x) => x.s === 'spec' || (x.s === 'prefill' && rnd() < 0.15) || (x.s !== 'prefill' && x.t.length < 400 && rnd() < 0.06))
+const small = rows.filter((x) => x.s === 'spec' || (x.s === 'prefill' && rnd() < 0.06) || (x.s !== 'prefill' && x.t.length < 400 && rnd() < 0.06))
 fs.writeFileSync(outSmall, small.map((x) => JSON.stringify({ t: x.t, r: x.r })).join('\n') + '\n')
 console.log('small', small.length, fs.statSync(outSmall).size)

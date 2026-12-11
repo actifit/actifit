@@ -9,7 +9,7 @@ actifit-bot's `arena_spotlight.js` qualityCheck changes, port the change to Java
 2. `python strings.py ../../app/src/main/res strings.json`: every app string, every locale.
 3. `python fetch.py replies.json`: real public replies under recent ecency.waves / peak.snaps posts.
 4. `node gen.mjs strings.json replies.json corpus_full.jsonl corpus_small.jsonl`: writes the
-   verdicts. The full file (about 32k cases) is for a one-off parity run; commit a sample
-   (the committed one keeps all spec cases, 15% of the prefill cases and 6% of the rest).
+   verdicts. The full file (about 49k cases) is for a one-off parity run; commit a sample
+   (the committed one keeps all spec cases, 6% of the prefill cases and 6% of the rest).
 
 Generated files (`quality.mjs`, `*.json`, `*.jsonl`) are not committed here.

@@ -66,12 +66,14 @@ public class ArenaSpotlightQualityTest {
             locales++;
             for (String key : new String[]{"arena_share_head", "arena_share_head_session"}) {
                 for (String title : TITLES) {
-                    for (String detail : new String[]{"", "Plank Ladder · " + s.get("arena_level_standard"),
-                            "Wall Sit · " + s.get("arena_level_hard"), "Hip Flow"}) {
+                    for (String detail : new String[]{"", "Plank Ladder (" + s.get("arena_level_standard") + ")",
+                            "Wall Sit (" + s.get("arena_level_hard") + ")", "Hip Flow", "Hold Strong routine!",
+                            "Hold Strong routine (" + s.get("arena_level_hard") + ")."}) {
                         String p = prefill(s, key, 3, 14, title, detail);
                         assertFalse(p, ArenaSpotlightQuality.passes(p));
                         assertFalse(p, ArenaSpotlightQuality.passes(p + "\n" + p));
                         assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p));
+                        assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p, p, null));
                     }
                 }
             }
@@ -86,13 +88,26 @@ public class ArenaSpotlightQualityTest {
     @Test
     public void aLongOrPunctuatedRoutineDetailIsNotTheUsersOwnText() {
         String mine = "My core is finally getting stronger after these two weeks of planks.";
-        for (String detail : new String[]{"Push It! Core Blast \u00b7 Standard",
-                "Full Body Strength Builder With Planks And Wall Sits For Everyone \u00b7 Hard"}) {
+        for (String detail : new String[]{"Push It! Core Blast (Standard)",
+                "Full Body Strength Builder With Planks And Wall Sits For Everyone (Hard)"}) {
             String p = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", detail, "join me");
-            assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p, p));
-            assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p + "\n" + p, p));
-            assertNull(p, ArenaSpotlightQuality.hint(p + " " + mine, p));
+            assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p, p, null));
+            assertEquals(p, ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p + "\n" + p, p, null));
+            assertNull(p, ArenaSpotlightQuality.hint(p + " " + mine, p, null));
         }
+    }
+
+    /** As the bot: a detail that is a served routine's title (with "(level)") is prefill, whatever its punctuation. */
+    @Test
+    public void aServedRoutineTitleIsPrefillLikeTheBotsRoutineFiles() {
+        java.util.List<String> titles = java.util.Arrays.asList("Push It! Core Blast", "\u00a1Empuja! N\u00facleo");
+        String p = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", "Push It! Core Blast (Standard)", "join me");
+        assertNotNull(ArenaSpotlightQuality.reason(p, titles));
+        assertNotNull(ArenaSpotlightQuality.reason(ArenaShare.body("D\u00eda 3/14: Hold Strong \u2705", "\u00a1Empuja! N\u00facleo (F\u00e1cil).", "\u00fanete"), titles));
+        // without the served title the bot's 60-char / punctuation rule keeps it: only the prefill guard catches it
+        assertNull(ArenaSpotlightQuality.reason(p, null));
+        assertNull(ArenaSpotlightQuality.reason(ArenaShare.body("Day 3/14 of the Hold Strong \u2705",
+                "Push It! Core Blast. My plank went way longer today and I feel so much stronger now", "join me"), titles));
     }
 
     /** Android may format the day with the locale's digits (Arabic-Indic in ar). */
@@ -116,7 +131,7 @@ public class ArenaSpotlightQualityTest {
 
     @Test
     public void hintsMapTheBotsReasons() {
-        String p = "Day 3/14 of the Hold Strong ✅ — join me: actifit.io/arena #actifit #actifitarena";
+        String p = "Day 3/14 of the Hold Strong \u2705 \u2014 join me: actifit.io/arena #actifit #actifitarena";
         assertNull(ArenaSpotlightQuality.hint("Planks felt much easier today, my core is finally getting stronger"));
         assertEquals(ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(""));
         assertEquals(ArenaSpotlightQuality.Hint.MORE, ArenaSpotlightQuality.hint(p));
