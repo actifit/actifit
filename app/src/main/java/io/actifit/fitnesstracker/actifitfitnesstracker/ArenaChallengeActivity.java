@@ -1179,9 +1179,13 @@ public class ArenaChallengeActivity extends BaseActivity {
     private void openShare(ArenaChallenge c, int day, int total, String today) {
         String level = level(c);
         String detail = "";
+        // the served routine's titles: the bot strips a detail that is one, optionally with "(level)"
+        java.util.List<String> titles = new java.util.ArrayList<>();
         if (routine != null) {
             detail = routine.title(level);
-            if (routine.hasLevels() && level != null) detail += " \u00b7 " + getString(levelLabel(level));
+            titles.add(routine.title);
+            titles.add(detail);
+            if (routine.hasLevels() && level != null) detail += " (" + getString(levelLabel(level)) + ")";
         }
         String text = ArenaShare.body(getString(c.isScheduled() ? R.string.arena_share_head_session : R.string.arena_share_head,
                         day, total, c.title),
@@ -1192,6 +1196,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         input.setText(text);
         android.widget.RadioButton waves = form.findViewById(R.id.arena_share_waves);
         android.widget.ProgressBar progress = form.findViewById(R.id.arena_share_progress);
+        android.widget.TextView hint = form.findViewById(R.id.arena_share_hint);
 
         androidx.appcompat.app.AlertDialog dlg = ActifitDialog.builder(this)
                 .setTitle(R.string.arena_share_button)
@@ -1199,15 +1204,32 @@ public class ArenaChallengeActivity extends BaseActivity {
                 .setPositiveButton(R.string.arena_share_post, null)   // wired below so it stays open while posting
                 .setCloseButton(null)
                 .create();
-        dlg.setOnShowListener(d -> dlg.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(b -> {
-            String body = input.getText().toString().trim();
-            if (body.isEmpty()) {
-                android.widget.Toast.makeText(this, R.string.no_empty_comment, android.widget.Toast.LENGTH_SHORT).show();
-                return;
+        dlg.show();
+        Button post = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
+        // Post only once the text would pass the Spotlight bot's quality check (the untouched prefill never does)
+        // (checks the trimmed text, as posted; the hint only changes when it differs, so TalkBack isn't re-read per key)
+        Runnable check = () -> {
+            ArenaSpotlightQuality.Hint h = ArenaSpotlightQuality.hint(input.getText().toString().trim(), text, titles);
+            int res = h == null ? 0 : shareHint(h);
+            if (!Integer.valueOf(res).equals(hint.getTag())) {
+                hint.setTag(res);
+                hint.setVisibility(h == null ? View.GONE : View.VISIBLE);
+                if (h != null) hint.setText(res);
             }
+            post.setEnabled(h == null && !sharing);
+        };
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable s) { check.run(); }
+        });
+        check.run();
+        post.setOnClickListener(b -> {
+            String body = input.getText().toString().trim();
             sharing = true;
             dlg.setCancelable(false);
             b.setEnabled(false);
+            input.setEnabled(false);
             dlg.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(false);
             progress.setVisibility(View.VISIBLE);
             final String user = me;
@@ -1225,11 +1247,19 @@ public class ArenaChallengeActivity extends BaseActivity {
                 }
                 progress.setVisibility(View.GONE);
                 dlg.setCancelable(true);
-                b.setEnabled(true);
+                input.setEnabled(true);
+                check.run();
                 dlg.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(true);
             });
-        }));
-        dlg.show();
+        });
+    }
+
+    private static int shareHint(ArenaSpotlightQuality.Hint h) {
+        switch (h) {
+            case GENERIC: return R.string.arena_share_hint_generic;
+            case REAL: return R.string.arena_share_hint_real;
+            default: return R.string.arena_share_hint_more;
+        }
     }
 
     private android.content.SharedPreferences sharePrefs() {

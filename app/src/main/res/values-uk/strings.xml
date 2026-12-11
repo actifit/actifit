@@ -1012,6 +1012,9 @@
     <string name="arena_share_post">Опублікувати</string>
     <string name="arena_share_posted">Поширено! Дякуємо, що розповідаєш іншим.</string>
     <string name="arena_share_failed">Зараз не вдалося поділитися. Твоя відмітка збережена.</string>
+    <string name="arena_share_hint_more">Напиши трохи більше про своє тренування своїми словами.</string>
+    <string name="arena_share_hint_generic">Занадто загально: розкажи щось про своє тренування.</string>
+    <string name="arena_share_hint_real">Це не схоже на справжні слова. Напиши справжнє речення.</string>
     <string name="arena_the_routine">Комплекс</string>
     <string name="arena_routine_minutes">≈ %1$d хв</string>
     <string name="arena_routine_start">Почати комплекс із підказками</string>

@@ -1098,6 +1098,9 @@
     <string name="arena_share_post">Post</string>
     <string name="arena_share_posted">Shared! Thanks for spreading the word.</string>
     <string name="arena_share_failed">Couldn\'t share right now. Your check-in is safe.</string>
+    <string name="arena_share_hint_more">Add a bit more about your training, in your own words.</string>
+    <string name="arena_share_hint_generic">Too generic: say something about your training.</string>
+    <string name="arena_share_hint_real">That doesn\'t look like real words. Write a real sentence.</string>
     <string name="arena_share_waves" translatable="false">Ecency Waves</string>
     <string name="arena_share_snaps" translatable="false">PeakD Snaps</string>
     <string name="arena_the_routine">The routine</string>

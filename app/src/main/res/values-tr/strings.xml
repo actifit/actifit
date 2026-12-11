@@ -987,6 +987,9 @@
     <string name="arena_share_post">Paylaş</string>
     <string name="arena_share_posted">Paylaşıldı! Haberi yaydığın için teşekkürler.</string>
     <string name="arena_share_failed">Şu anda paylaşılamadı. Check-in\'in güvende.</string>
+    <string name="arena_share_hint_more">Antrenmanın hakkında kendi sözlerinle biraz daha yaz.</string>
+    <string name="arena_share_hint_generic">Çok genel: antrenmanın hakkında bir şeyler söyle.</string>
+    <string name="arena_share_hint_real">Bu gerçek kelimelere benzemiyor. Gerçek bir cümle yaz.</string>
     <string name="arena_the_routine">Rutin</string>
     <string name="arena_routine_minutes">≈ %1$d dk</string>
     <string name="arena_routine_start">Rehberli rutini başlat</string>

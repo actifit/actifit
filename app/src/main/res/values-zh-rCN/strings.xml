@@ -973,6 +973,9 @@
     <string name="arena_share_post">发布</string>
     <string name="arena_share_posted">已分享！感谢你帮忙宣传。</string>
     <string name="arena_share_failed">暂时无法分享。你的打卡已安全记录。</string>
+    <string name="arena_share_hint_more">用你自己的话多写一点你的训练吧。</string>
+    <string name="arena_share_hint_generic">太笼统了：说说你的训练吧。</string>
+    <string name="arena_share_hint_real">这看起来不像真实的文字。请写一句真正的话。</string>
     <string name="arena_the_routine">练习内容</string>
     <string name="arena_routine_minutes">约 %1$d 分钟</string>
     <string name="arena_routine_start">开始引导练习</string>

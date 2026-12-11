@@ -1014,6 +1014,9 @@
     <string name="arena_share_post">نشر</string>
     <string name="arena_share_posted">تمت المشاركة! شكراً لنشر الكلمة.</string>
     <string name="arena_share_failed">تعذّرت المشاركة الآن. تسجيلك محفوظ.</string>
+    <string name="arena_share_hint_more">أضف المزيد عن تمرينك بكلماتك الخاصة.</string>
+    <string name="arena_share_hint_generic">عام جدًا: قل شيئًا عن تمرينك.</string>
+    <string name="arena_share_hint_real">لا يبدو هذا كلمات حقيقية. اكتب جملة حقيقية.</string>
     <string name="arena_the_routine">الروتين</string>
     <string name="arena_routine_minutes">≈ %1$d دقائق</string>
     <string name="arena_routine_start">ابدأ الروتين الموجَّه</string>

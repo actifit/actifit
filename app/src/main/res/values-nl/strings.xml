@@ -986,6 +986,9 @@
     <string name="arena_share_post">Plaatsen</string>
     <string name="arena_share_posted">Gedeeld! Bedankt voor het verspreiden.</string>
     <string name="arena_share_failed">Delen lukt nu niet. Je check-in is veilig.</string>
+    <string name="arena_share_hint_more">Vertel iets meer over je training, in je eigen woorden.</string>
+    <string name="arena_share_hint_generic">Te algemeen: vertel iets over je training.</string>
+    <string name="arena_share_hint_real">Dat lijken geen echte woorden. Schrijf een echte zin.</string>
     <string name="arena_the_routine">De routine</string>
     <string name="arena_routine_minutes">≈ %1$d min</string>
     <string name="arena_routine_start">Begeleide routine starten</string>
