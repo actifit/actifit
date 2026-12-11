@@ -1222,6 +1222,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
     private String postErrorText(VolleyError error) {
         String text = getString(R.string.failed_post);
         boolean maybePosted;
+        Log.d(MainActivity.TAG, "report post failed: " + error.getClass().getSimpleName());
         if (error.networkResponse != null) {
             try {
                 String msg = new JSONObject(new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8)).optString("msg");
@@ -1231,7 +1232,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
             }
             int status = error.networkResponse.statusCode;
             text += " (HTTP " + status + ")";
-            if (status >= 500 && error.networkResponse.networkTimeMs < 5000) {
+            if (status >= 500 && error.networkResponse.networkTimeMs < 3000) {
                 // a 5xx this fast never reached a running server (e.g. Heroku H10/H14), as a
                 // report takes several seconds to publish: nothing was posted, it's safe to retry
                 return text + "\n\n" + getString(R.string.post_server_unavailable);
@@ -1244,7 +1245,6 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         } else {
             maybePosted = error instanceof NetworkError;   // includes NoConnectionError
         }
-        Log.d(MainActivity.TAG, "report post failed: " + error.getClass().getSimpleName());
         return maybePosted ? text + "\n\n" + getString(R.string.post_may_have_published) : text;
     }
 
