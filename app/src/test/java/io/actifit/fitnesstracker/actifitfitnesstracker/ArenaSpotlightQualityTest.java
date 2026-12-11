@@ -130,6 +130,28 @@ public class ArenaSpotlightQualityTest {
         }
     }
 
+    /** The bot strips "title + level" only for the level names it knows: every app label must be one. */
+    @Test
+    public void everyAppLevelLabelIsABotLevelName() throws Exception {
+        java.util.Set<String> bot = new java.util.HashSet<>(java.util.Arrays.asList(ArenaSpotlightQuality.LEVEL_NAMES));
+        for (Map<String, String> s : localeStrings())
+            for (String k : new String[]{"arena_level_easy", "arena_level_standard", "arena_level_hard"})
+                assertTrue(k + " = " + s.get(k), bot.contains(s.get(k)));
+    }
+
+    /** Title plus level in any order or separator is prefill; text of the user's own in the brackets is not. */
+    @Test
+    public void titlePlusLevelAnyFormIsPrefillButOwnTextIsNot() {
+        String add = " Felt good again today";
+        for (String detail : new String[]{"Hold Strong routine \u00b7 Hard", "Hold Strong routine - Easy",
+                "Hard \u00b7 Hold Strong routine", "\ud83d\udcaa Hold Strong routine (Standard) \ud83d\udcaa"}) {
+            String p = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", detail, "join me") + add;
+            assertNotNull(p, ArenaSpotlightQuality.reason(p));
+        }
+        String own = ArenaShare.body("Day 3/14 of the Hold Strong \u2705", "Hold Strong routine (my plank felt great today, longest hold yet)", "join me");
+        assertNull(own, ArenaSpotlightQuality.reason(own));
+    }
+
     @Test
     public void thePrefillPlusARealSentencePasses() throws Exception {
         String mine = "My hips feel so much looser after this week, really enjoying it.";

@@ -32,12 +32,18 @@ const details = ['', 'Plank Ladder · Standard', 'Hip Flow', 'Wall Sit Hold · H
   // routine titles (the bot's routine files): stripped whatever their punctuation or length
   'Hold Strong routine (Standard)', 'Hold Strong routine!', 'Hold Strong routine (Hard).', 'Rutina Hold Strong (Fácil)',
   'Hold Strong 루틴!', '14-Day Mobility routine.', 'HOLD STRONG ROUTINE?!', 'Hold Strong routine' + '!'.repeat(80),
-  'Hold Strong 练习（困难）。', 'Hold Strong routine (Hard)…']
+  'Hold Strong 练习（困难）。', 'Hold Strong routine (Hard)…',
+  // title + level in any order and separator; user text inside the brackets is the user's
+  'Hold Strong routine · Hard', 'Hold Strong routine - Easy', 'Hard · Hold Strong routine', '💪 Hold Strong routine (Standard) 💪',
+  'Hold Strong routine (my plank felt great today)', 'Hold Strong routine (Hard) my plank felt great today']
+// the app's own level labels, as Android writes them next to the routine title
+const levelDetails = (m) => ['arena_level_easy', 'arena_level_standard', 'arena_level_hard'].filter((k) => m[k])
+  .flatMap((k) => ['Hold Strong routine (' + m[k] + ')', 'Hold Strong routine · ' + m[k] + '!'])
 const days = [[1, 14], [3, 6], [14, 14], [12, 30]]
 for (const loc of Object.keys(S)) {
   const m = S[loc]; if (!m.arena_share_head) continue
   const pool = Object.values(m).filter((t) => t.length > 15 && t.length < 200)
-  for (const key of ['arena_share_head', 'arena_share_head_session']) for (const t of titles) for (const d of details) {
+  for (const key of ['arena_share_head', 'arena_share_head_session']) for (const t of titles) for (const d of [...details, ...levelDetails(m)]) {
     const [n, tot] = pick(days); const P = body(fmt(m[key], [n, tot, t]), d, m.arena_share_join)
     cases.prefill.push(P, P + '\n' + P, P + ' ' + pick(pool), pick(pool) + '\n' + P, pick(pool) + ' ' + P, P + '\n' + pick(['hi', 'great', 'done today', 'Nice', '💪💪', '#fitness']))
   }
@@ -56,8 +62,8 @@ for (const [src, list] of Object.entries(cases)) for (const t of list) { const r
 fs.writeFileSync(outFull, rows.map((x) => JSON.stringify(x)).join('\n') + '\n')
 const stat = {}; for (const x of rows) { const k = x.s + ':' + (x.r || 'ok'); stat[k] = (stat[k] || 0) + 1 }
 console.log(rows.length, stat)
-// committed sample: all spec cases, 6% of the prefill cases, 6% of the rest (under 400 chars)
+// committed sample: all spec cases, 2.5% of the prefill cases, 6% of the rest (under 400 chars)
 seed = 7
-const small = rows.filter((x) => x.s === 'spec' || (x.s === 'prefill' && rnd() < 0.06) || (x.s !== 'prefill' && x.t.length < 400 && rnd() < 0.06))
+const small = rows.filter((x) => x.s === 'spec' || (x.s === 'prefill' && rnd() < 0.025) || (x.s !== 'prefill' && x.t.length < 400 && rnd() < 0.06))
 fs.writeFileSync(outSmall, small.map((x) => JSON.stringify({ t: x.t, r: x.r })).join('\n') + '\n')
 console.log('small', small.length, fs.statSync(outSmall).size)

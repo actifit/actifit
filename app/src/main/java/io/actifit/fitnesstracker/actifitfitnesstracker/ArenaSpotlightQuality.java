@@ -82,8 +82,11 @@ public final class ArenaSpotlightQuality {
     private static final Pattern DETAIL_PUNCT = Pattern.compile("[.!?\u3002\uff01\uff1f\u061f]");
     /**
      * Routine titles in every language, as the website's ROUTINE_TITLES (the bot reads them from
-     * arena_routines/*.json title + i18n.*.title). KEEP IN STEP: a prefill detail that IS a routine
-     * title, optionally with a "(level)", is always prefill, whatever its punctuation or length.
+     * arena_routines/*.json title + i18n.*.title), and the level names the site and apps write
+     * next to them (LEVEL_NAMES; every Android arena_level_* label is one). A prefill detail whose
+     * letters and digits are exactly a title, or a title plus a level name (either order), is
+     * prefill whatever its brackets, separator, punctuation, emoji or length; anything else there
+     * is the user's text. KEEP IN STEP with actifit-bot knownRoutineTitle / LEVEL_NAMES.
      */
     private static final String[] ROUTINE_TITLES = {"Hold Strong routine",
             "\u0631\u0648\u062a\u064a\u0646 Hold Strong", "Hold Strong Routine", "Rutina Hold Strong", "Routine Hold Strong",
@@ -92,12 +95,20 @@ public final class ArenaSpotlightQuality {
             "\u041a\u043e\u043c\u043f\u043b\u0435\u043a\u0441 Hold Strong", "Hold Strong rutini",
             "\u00ccl\u00e0n\u00e0 Hold Strong", "Hold Strong \u7ec3\u4e60", "14-Day Mobility routine"};
     private static final Pattern NOT_LETTER_OR_DIGIT = Pattern.compile("[^\\p{L}\\p{N}]+");
+    static final String[] LEVEL_NAMES = {
+            "Easy", "Standard", "Hard", "\u0633\u0647\u0644", "\u0639\u0627\u062f\u064a", "\u0635\u0639\u0628",
+            "Leicht", "Schwer", "F\u00e1cil", "Est\u00e1ndar", "Dif\u00edcil", "Facile", "Difficile", "\u0906\u0938\u093e\u0928",
+            "\u0938\u093e\u092e\u093e\u0928\u094d\u092f", "\u0915\u0920\u093f\u0928", "\u3084\u3055\u3057\u3044",
+            "\u6a19\u6e96", "\u304d\u3064\u3044", "\u0141atwy", "Standardowy", "Trudny", "Padr\u00e3o", "\u041b\u0451\u0433\u043a\u0438\u0439",
+            "\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u043d\u044b\u0439", "\u0421\u043b\u043e\u0436\u043d\u044b\u0439",
+            "Kolay", "Standart", "Zor", "\u041b\u0435\u0433\u043a\u0438\u0439", "\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u043d\u0438\u0439",
+            "\u0421\u043a\u043b\u0430\u0434\u043d\u0438\u0439", "\u7b80\u5355", "\u6807\u51c6", "\u56f0\u96be",
+            "\uc26c\uc6c0", "\ubcf4\ud1b5", "\uc5b4\ub824\uc6c0", "Makkelijk", "Standaard", "Zwaar", "Normal",
+            "R\u1ecdr\u00f9n", "\u00c0\u00e1r\u00edn", "Le"};
     private static final HashSet<String> ROUTINE_TITLE_KEYS = new HashSet<>();
     static {
-        for (String t : ROUTINE_TITLES) ROUTINE_TITLE_KEYS.add(titleKey(t));
+        addTitleKeys(ROUTINE_TITLE_KEYS, java.util.Arrays.asList(ROUTINE_TITLES));
     }
-    private static final Pattern TRAILING_PUNCT = Pattern.compile("[" + WS_CHARS + ".!?\u3002\uff01\uff1f\u061f\u2026]+\\z");
-    private static final Pattern TRAILING_LEVEL = Pattern.compile(WS + "*[(\uff08][^()\uff08\uff09]*[)\uff09]\\z");
 
     private static final Pattern TRIM = Pattern.compile("^" + WS + "+|" + WS + "+\\z");
 
@@ -300,15 +311,30 @@ public final class ArenaSpotlightQuality {
         return NOT_LETTER_OR_DIGIT.matcher(n).replaceAll("");
     }
 
+    /** Each title's key, and the key of the title plus each level name, either order. */
+    private static void addTitleKeys(HashSet<String> keys, Collection<String> titles) {
+        for (String t : titles) {
+            String k = titleKey(t);
+            if (k.isEmpty()) continue;
+            keys.add(k);
+            for (String l : LEVEL_NAMES) {
+                String lk = titleKey(l);
+                keys.add(k + lk);
+                keys.add(lk + k);
+            }
+        }
+    }
+
     private static HashSet<String> titleKeys(Collection<String> titles) {
+        if (titles == null || titles.isEmpty()) return ROUTINE_TITLE_KEYS;
         HashSet<String> keys = new HashSet<>(ROUTINE_TITLE_KEYS);
-        if (titles != null) for (String t : titles) if (!titleKey(t).isEmpty()) keys.add(titleKey(t));
+        addTitleKeys(keys, titles);
         return keys;
     }
 
     private static boolean knownRoutineTitle(String detail, HashSet<String> keys) {
-        String d = TRAILING_PUNCT.matcher(TRIM.matcher(detail).replaceAll("")).replaceAll("");
-        return keys.contains(titleKey(d)) || keys.contains(titleKey(TRAILING_LEVEL.matcher(d).replaceAll("")));
+        String d = titleKey(detail);
+        return !d.isEmpty() && keys.contains(d);
     }
 
     private static String dropPictographic(String text) {
