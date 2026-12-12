@@ -259,7 +259,7 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                 upvoteButton.setTextColor(getContext().getResources().getColor(R.color.actifitDarkGreen));
             } else {
                 // upvoteButton.setBackgroundColor(getContext().getResources().getColor(R.color.actifitRed));
-                upvoteButton.setTextColor(getContext().getResources().getColor(R.color.colorWhite));
+                upvoteButton.setTextColor(getContext().getResources().getColor(R.color.text_on_actifit_red));
             }
 
             if (postEntry.commentsExpanded) {

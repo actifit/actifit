@@ -145,7 +145,7 @@ public class FriendsActivity extends BaseActivity {
 
     private void selectTab(int tab) {
         currentTab = tab;
-        int white = getResources().getColor(R.color.colorWhite);
+        int white = getResources().getColor(R.color.text_on_actifit_red);
         int idleText = getResources().getColor(R.color.md_theme_textSecondary);
         // Selected segment = rounded red pill thumb; idle = transparent (shows the track).
         styleTab(tabFriends, tab == TAB_FRIENDS, white, idleText);
