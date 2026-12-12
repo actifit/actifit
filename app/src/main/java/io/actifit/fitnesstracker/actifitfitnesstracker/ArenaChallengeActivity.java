@@ -730,7 +730,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             switch (cell.state) {
                 case ArenaLogic.DAY_DONE:
                     tv.setBackgroundResource(R.drawable.arena_day_done);
-                    tv.setTextColor(getResources().getColor(R.color.colorWhite));
+                    tv.setTextColor(getResources().getColor(R.color.text_on_actifit_red));
                     tv.setText("✓");
                     break;
                 case ArenaLogic.DAY_TODAY:
@@ -956,7 +956,7 @@ public class ArenaChallengeActivity extends BaseActivity {
             pill.setTextSize(14);
             boolean on = lv.equals(selected);
             pill.setBackgroundResource(on ? R.drawable.arena_day_done : R.drawable.arena_day_future);
-            pill.setTextColor(getResources().getColor(on ? R.color.colorWhite : R.color.md_theme_onSurface));
+            pill.setTextColor(getResources().getColor(on ? R.color.text_on_actifit_red : R.color.md_theme_onSurface));
             if (on) pill.setTypeface(Typeface.DEFAULT_BOLD);
             String label = getString(levelLabel(lv));
             pill.setText(label);

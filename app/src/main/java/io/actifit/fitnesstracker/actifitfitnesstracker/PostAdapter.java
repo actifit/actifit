@@ -5,6 +5,7 @@ import static android.view.View.VISIBLE;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.ContextWrapper;
 import android.content.Intent;
 import android.net.Uri;
@@ -29,6 +30,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.view.ViewCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -254,13 +256,11 @@ public class PostAdapter extends ArrayAdapter<SingleHivePostModel> {
                     && userNewlyVotedPost(MainActivity.username, postEntry.permlink); // postEntry.post_id);
 
             // check if user has voted for this post
-            if (alreadyVotedOnChain || isExtraVote) {
-                // upvoteButton.setBackgroundColor(getContext().getResources().getColor(R.color.actifitDarkGreen));
-                upvoteButton.setTextColor(getContext().getResources().getColor(R.color.actifitDarkGreen));
-            } else {
-                // upvoteButton.setBackgroundColor(getContext().getResources().getColor(R.color.actifitRed));
-                upvoteButton.setTextColor(getContext().getResources().getColor(R.color.colorWhite));
-            }
+            // voted = white thumb on a green fill (a green thumb on the red fill was ~1.2:1 at night)
+            upvoteButton.setTextColor(getContext().getResources().getColor(R.color.text_on_actifit_red));
+            ViewCompat.setBackgroundTintList(upvoteButton, (alreadyVotedOnChain || isExtraVote)
+                    ? ColorStateList.valueOf(getContext().getResources().getColor(R.color.upvoted_button_bg))
+                    : null);
 
             if (postEntry.commentsExpanded) {
                 commentsList.setVisibility(VISIBLE);

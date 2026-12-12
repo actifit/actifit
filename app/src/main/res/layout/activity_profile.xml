@@ -268,7 +268,7 @@
                 android:layout_marginEnd="@dimen/spacing_md"
                 android:layout_marginTop="@dimen/spacing_md"
                 android:text="@string/profile_share_card"
-                android:textColor="@color/colorWhite"
+                android:textColor="@color/text_on_actifit_red"
                 android:backgroundTint="@color/md_theme_primary"
                 android:visibility="gone" />
 
@@ -280,7 +280,7 @@
                 android:layout_marginStart="@dimen/spacing_md"
                 android:layout_marginEnd="@dimen/spacing_md"
                 android:layout_marginTop="@dimen/spacing_md"
-                android:textColor="@color/colorWhite"
+                android:textColor="@color/text_on_actifit_red"
                 android:backgroundTint="@color/md_theme_primary"
                 android:visibility="gone" />
 

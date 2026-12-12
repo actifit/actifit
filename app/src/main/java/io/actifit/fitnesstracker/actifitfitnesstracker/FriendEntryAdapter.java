@@ -105,7 +105,7 @@ public class FriendEntryAdapter extends ArrayAdapter<FriendModel> {
         switch (m.type) {
             case RECEIVED:
                 labelRes = R.string.friends_action_accept;
-                tint = R.color.actifitDarkGreen;
+                tint = R.color.upvoted_button_bg;   // night actifitDarkGreen is too light for white text
                 break;
             case SENT:
                 labelRes = R.string.friends_action_cancel;
@@ -125,6 +125,10 @@ public class FriendEntryAdapter extends ArrayAdapter<FriendModel> {
         action.setContentDescription(getContext().getString(labelRes) + " @" + m.username);
         action.setBackgroundTintList(
                 android.content.res.ColorStateList.valueOf(getContext().getResources().getColor(tint)));
+        // white on the red and green fills; the grey fill (textSecondary) flips light at night,
+        // so it takes colorWhite, which flips dark with it
+        action.setTextColor(getContext().getResources().getColor(
+                tint == R.color.md_theme_textSecondary ? R.color.colorWhite : R.color.text_on_actifit_red));
 
         final View progressRef = progress;
         final Button actionRef = action;

@@ -744,7 +744,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
-            android:textColor="@color/colorWhite"
+            android:textColor="@color/text_on_actifit_red"
             android:backgroundTint="@color/md_theme_primary" />
 
     </LinearLayout>

@@ -47,6 +47,8 @@
 
     <!-- Specific colors -->
     <color name="text_on_actifit_red">#FFFFFF</color>
+    <!-- upvote button fill once voted; white icon on it is 5.1:1 -->
+    <color name="upvoted_button_bg">#2E7D32</color>
 
     <!-- Positive/negative colors for transaction list -->
     <color name="positive_amount_color">#66FF66</color>

@@ -119,7 +119,7 @@ public class ShareAchievementActivity extends BaseActivity {
     /** Style the segmented toggle for the selected period and refresh the card. */
     private void selectPeriod(boolean weekly) {
         int red = getResources().getColor(R.color.actifitRed);
-        int white = getResources().getColor(R.color.colorWhite);
+        int white = getResources().getColor(R.color.text_on_actifit_red);
         int idleBg = 0xFFEEEEEE;
         int idleText = 0xFF444444;
         periodToday.setBackgroundColor(weekly ? idleBg : red);

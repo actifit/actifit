@@ -155,7 +155,7 @@ public class ArenaActivity extends BaseActivity {
 
     private void selectTab(int tab) {
         currentTab = tab;
-        int white = getResources().getColor(R.color.colorWhite);
+        int white = getResources().getColor(R.color.text_on_actifit_red);
         int idleText = getResources().getColor(R.color.md_theme_textSecondary);
         styleTab(tabOpen, tab == TAB_OPEN, white, idleText);
         styleTab(tabMine, tab == TAB_MINE, white, idleText);

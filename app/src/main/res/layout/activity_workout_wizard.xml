@@ -346,7 +346,7 @@
                 android:layout_marginTop="8dp"
                 style="@style/Widget.AppCompat.Button.Colored"
                 android:backgroundTint="@color/actifitRed"
-                android:textColor="@color/colorWhite"/>
+                android:textColor="@color/text_on_actifit_red"/>
 
             <!-- Progress bar specific to generation (optional) -->
             <ProgressBar

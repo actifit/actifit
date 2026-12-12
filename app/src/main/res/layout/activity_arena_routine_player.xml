@@ -151,7 +151,7 @@
                             android:layout_weight="2"
                             android:layout_marginEnd="@dimen/spacing_sm"
                             android:minHeight="48dp"
-                            android:textColor="@color/colorWhite"
+                            android:textColor="@color/text_on_actifit_red"
                             android:backgroundTint="@color/md_theme_primary" />
 
                         <Button
@@ -212,7 +212,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="2"
             android:minHeight="48dp"
-            android:textColor="@color/colorWhite"
+            android:textColor="@color/text_on_actifit_red"
             android:backgroundTint="@color/md_theme_primary" />
     </LinearLayout>
 </LinearLayout>
