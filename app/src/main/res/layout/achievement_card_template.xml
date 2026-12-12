@@ -46,7 +46,7 @@
                 android:layout_height="35dp"
                 android:src="@drawable/actifit_logo"
                 app:civ_border_width="1dp"
-                app:civ_border_color="@color/colorWhite" />
+                app:civ_border_color="@color/text_on_dark_overlay" />
 
             <TextView
                 android:id="@+id/user_handle_card"
@@ -57,7 +57,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="@USERNAME"
-                android:textColor="@color/colorWhite"
+                android:textColor="@color/text_on_dark_overlay"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -67,7 +67,7 @@
                 android:layout_height="30dp"
                 android:src="@drawable/actifit_logo"
                 android:scaleType="fitCenter"
-                android:tint="@color/colorWhite" />
+                android:tint="@color/text_on_dark_overlay" />
         </LinearLayout>
 
         <TextView
@@ -93,7 +93,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:text="12,450"
-            android:textColor="@color/colorWhite"
+            android:textColor="@color/text_on_dark_overlay"
             android:textStyle="bold"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="28sp"
@@ -139,7 +139,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0 AFIT"
-                android:textColor="@color/colorWhite"
+                android:textColor="@color/text_on_dark_overlay"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -155,7 +155,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="It pays to be fit!"
-            android:textColor="@color/colorWhite"
+            android:textColor="@color/text_on_dark_overlay"
             android:textSize="18sp"
             android:textStyle="italic|bold" />
 
@@ -184,7 +184,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="Rank: 75/100"
-                android:textColor="@color/colorWhite"
+                android:textColor="@color/text_on_dark_overlay"
                 android:textSize="14sp"
                 android:textStyle="italic|bold" />
 

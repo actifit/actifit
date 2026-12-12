@@ -47,6 +47,10 @@
 
     <!-- Specific colors -->
     <color name="text_on_actifit_red">#FFFFFF</color>
+    <!-- white in both themes: text/icons on a fixed dark overlay (colorWhite flips to #121212 at night) -->
+    <color name="text_on_dark_overlay">#FFFFFF</color>
+    <!-- upvote button fill once voted; white icon on it is 7.4:1 -->
+    <color name="upvoted_button_bg">#006400</color>
 
     <!-- Positive/negative colors for transaction list -->
     <color name="positive_amount_color">#00AA00</color>

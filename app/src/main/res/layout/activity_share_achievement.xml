@@ -107,7 +107,7 @@
         android:layout_marginTop="16dp"
         android:background="@drawable/button_background"
         android:text="SHARE ACHIEVEMENT"
-        android:textColor="@color/colorWhite"
+        android:textColor="@color/text_on_actifit_red"
         android:textStyle="bold" />
 
     <ProgressBar

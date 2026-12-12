@@ -150,7 +150,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="4dp"
                     android:paddingVertical="1dp"
-                    android:textColor="@color/colorWhite"
+                    android:textColor="@color/text_on_dark_overlay"
                     android:textSize="@dimen/badge_text_size"
                     android:visibility="gone" />
             </FrameLayout>
@@ -2078,7 +2078,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/font_awesome_6_solid"
                     android:text="\uf44b"
-                    android:textColor="@color/colorWhite"
+                    android:textColor="@color/text_on_actifit_red"
                     android:textSize="24sp"
                     android:layout_marginEnd="@dimen/spacing_md"
                     tools:ignore="HardcodedText" />
@@ -2088,7 +2088,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/manage_workouts"
-                    android:textColor="@color/colorWhite"
+                    android:textColor="@color/text_on_actifit_red"
                     android:textSize="@dimen/text_title"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -2107,7 +2107,7 @@
             android:text="@string/post_to_steem_btn_txt"
             android:textAllCaps="false"
             app:icon="@drawable/ic_edit_black_24dp"
-            app:iconTint="@color/colorWhite"
+            app:iconTint="@color/text_on_actifit_red"
             app:backgroundTint="@color/actifitRed"
             app:elevation="6dp" />
 

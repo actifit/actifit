@@ -179,7 +179,7 @@
                 android:layout_margin="10dp"
                 android:background="@drawable/counter_background"
                 android:padding="5dp"
-                android:textColor="@color/colorWhite"
+                android:textColor="@color/text_on_dark_overlay"
                 android:textSize="12sp"
                 android:visibility="gone" />
 
