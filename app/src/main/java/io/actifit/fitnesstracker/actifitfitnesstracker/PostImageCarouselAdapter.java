@@ -44,7 +44,8 @@ public class PostImageCarouselAdapter extends RecyclerView.Adapter<PostImageCaro
         // Show loader initially
         holder.progressBar.setVisibility(View.VISIBLE);
 
-        // Ensure proper scaling for the logo placeholder
+        // fitCenter for the placeholder and the image: the whole image shows, scaled into the
+        // box. centerCrop cut the sides off wide images such as the tracker report header
         holder.imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
         Glide.with(context)
@@ -54,14 +55,12 @@ public class PostImageCarouselAdapter extends RecyclerView.Adapter<PostImageCaro
                 .listener(new RequestListener<Drawable>() {
                     @Override
                     public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
-                        holder.imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
                         holder.progressBar.setVisibility(View.GONE);
                         return false;
                     }
 
                     @Override
                     public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
-                        holder.imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
                         holder.progressBar.setVisibility(View.GONE);
                         return false;
                     }
