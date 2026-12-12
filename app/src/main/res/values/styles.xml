@@ -4,6 +4,8 @@
     <!-- Base application theme - Material 3 -->
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
+        <!-- white in both themes: Material3's night default is dark purple on our red -->
+        <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryDark">@color/md_theme_primaryVariant</item>
         <item name="colorAccent">@color/md_theme_secondary</item>
         <item name="colorSurface">@color/md_theme_surface</item>
@@ -18,6 +20,8 @@
 
     <style name="NoToolbarTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
+        <!-- white in both themes: Material3's night default is dark purple on our red -->
+        <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryDark">@color/md_theme_primaryVariant</item>
         <item name="colorAccent">@color/md_theme_secondary</item>
         <item name="colorSurface">@color/md_theme_surface</item>
