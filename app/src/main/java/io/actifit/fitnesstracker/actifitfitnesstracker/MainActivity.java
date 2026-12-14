@@ -3381,13 +3381,15 @@ public class MainActivity extends BaseActivity {
         final View layout = referLayout;
         if (layout == null) return;
         RequestQueue queue = ActifitQueue.scoped(this);
-        final int[] pending = {2};
-        Runnable oneDone = () -> {
-            if (--pending[0] > 0) return;
-            if (!isFinishing() && !isDestroyed() && referLayout == layout) loadAndUpdateSignupData();
-        };
-        apiManager.loadClaimableSignupLinks(queue, oneDone);
-        apiManager.loadSignupLinks(queue, oneDone);
+        // one after the other: with no token yet each would log in, and the bot keeps one
+        // session per user, so two parallel logins could leave the app with a replaced token
+        apiManager.loadClaimableSignupLinks(queue, () -> apiManager.loadSignupLinks(queue, () -> {
+            if (isFinishing() || isDestroyed() || referLayout != layout) return;
+            loadAndUpdateSignupData();
+            if (apiManager.isSignupSessionLost()) {
+                Toast.makeText(MainActivity.this, getString(R.string.badges_login_again), Toast.LENGTH_LONG).show();
+            }
+        }));
     }
 
     private void displayDailyTip() {

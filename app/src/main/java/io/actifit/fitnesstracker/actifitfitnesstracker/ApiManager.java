@@ -511,6 +511,11 @@ public class ApiManager {
 
     public boolean isClaimInFlight() { return claimInFlight; }
 
+    /** The last eligibility check ended without a session (no stored key, or it no longer works). */
+    private boolean signupSessionLost = false;
+
+    public boolean isSignupSessionLost() { return signupSessionLost; }
+
     /** The user's free signup links; {@code onDone} (optional) runs on the main thread once loaded. */
     public void loadSignupLinks(RequestQueue queue, Runnable onDone) {
         String url = Utils.apiUrl(context) + context.getString(R.string.my_free_signup_links) + "?user=" + MainActivity.username;
@@ -530,9 +535,11 @@ public class ApiManager {
         String url = Utils.apiUrl(context) + context.getString(R.string.claimable_free_signup_links) + MainActivity.username;
         sessionRequest(queue, Request.Method.GET, url, null, response -> {
             userCanClaimSignupLinks = response.optBoolean("status", false);
+            signupSessionLost = BadgesApi.isSessionError(response);
             if (onDone != null) onDone.run();
         }, error -> {
             userCanClaimSignupLinks = false;
+            signupSessionLost = false;
             Log.e(TAG, "ERROR");
             if (onDone != null) onDone.run();
         });
@@ -605,11 +612,19 @@ public class ApiManager {
         if (token == null || token.isEmpty()) {
             BadgesApi.refreshToken(app, user, ok -> {
                 if (ok) sendWithSession(queue, method, url, body, onOk, onError);
-                else send.run();   // still no session: the reply is a session error, handled as a failure
+                else onOk.onResponse(noSession());   // the server would refuse it: a session error
             });
         } else {
             send.run();
         }
+    }
+
+    private static JSONObject noSession() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("success", false);
+        } catch (Exception ignored) {}
+        return o;
     }
 
     private void sendWithSession(RequestQueue queue, int method, String url, JSONObject body,
