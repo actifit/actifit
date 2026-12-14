@@ -16,6 +16,8 @@
         <item name="android:statusBarColor">@color/md_theme_primaryVariant</item>
         <item name="android:navigationBarColor">@color/md_theme_surface</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Actifit.AlertDialog</item>
+        <!-- bold labels: white on the brand red only reaches AA contrast as large (14sp+ bold) text -->
+        <item name="materialButtonStyle">@style/AppTheme.FilledButton</item>
     </style>
 
     <style name="NoToolbarTheme" parent="Theme.Material3.DayNight.NoActionBar">
@@ -32,9 +34,16 @@
         <item name="android:statusBarColor">@color/md_theme_primaryVariant</item>
         <item name="android:navigationBarColor">@color/md_theme_surface</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Actifit.AlertDialog</item>
+        <!-- bold labels: white on the brand red only reaches AA contrast as large (14sp+ bold) text -->
+        <item name="materialButtonStyle">@style/AppTheme.FilledButton</item>
+    </style>
+
+    <style name="AppTheme.FilledButton" parent="Widget.Material3.Button">
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="AppTheme.ActifitButton" parent="Widget.Material3.Button">
+        <item name="android:textStyle">bold</item>
         <item name="backgroundTint">@color/actifitRed</item>
         <item name="android:textColor">@color/text_on_actifit_red</item>
         <item name="cornerRadius">@dimen/button_corner_radius</item>
@@ -113,6 +122,7 @@
     </style>
 
     <style name="Actifit.DialogButton.Main" parent="Widget.Material3.Button">
+        <item name="android:textStyle">bold</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:minWidth">0dp</item>

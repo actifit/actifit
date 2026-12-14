@@ -81,7 +81,7 @@
         android:paddingEnd="@dimen/spacing_md"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
-        android:textSize="13sp"
+        android:textSize="14sp"
         android:textColor="@color/text_on_actifit_red"
         android:backgroundTint="@color/md_theme_primary" />
 
