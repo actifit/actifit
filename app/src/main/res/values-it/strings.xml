@@ -986,6 +986,9 @@
     <string name="arena_share_head">Giorno %1$d/%2$d: %3$s ✅</string>
     <string name="arena_share_head_session">Sessione %1$d/%2$d: %3$s ✅</string>
     <string name="arena_share_join">unisciti a me</string>
+    <string name="arena_invite_button">Invita gli amici</string>
+    <string name="arena_invite_hint">Se i tuoi amici creano un account Actifit tramite il tuo link, contano come tuo referral.</string>
+    <string name="arena_invite_text">Unisciti a me nella sfida \"%1$s\" su Actifit!</string>
     <string name="arena_share_where">Pubblica su</string>
     <string name="arena_share_post">Pubblica</string>
     <string name="arena_share_posted">Condiviso! Grazie per il passaparola.</string>

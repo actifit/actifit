@@ -972,6 +972,9 @@
     <string name="arena_share_head">%3$s %1$d/%2$d일차 ✅</string>
     <string name="arena_share_head_session">%3$s %1$d/%2$d회차 ✅</string>
     <string name="arena_share_join">함께해요</string>
+    <string name="arena_invite_button">친구 초대</string>
+    <string name="arena_invite_hint">친구가 내 링크로 Actifit 계정을 만들면 내 추천으로 집계됩니다.</string>
+    <string name="arena_invite_text">Actifit에서 \"%1$s\" 챌린지에 함께해요!</string>
     <string name="arena_share_where">게시할 곳</string>
     <string name="arena_share_post">게시</string>
     <string name="arena_share_posted">공유했어요! 널리 알려줘서 고마워요.</string>

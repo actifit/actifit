@@ -986,6 +986,9 @@
     <string name="arena_share_head">%3$s का दिन %1$d/%2$d ✅</string>
     <string name="arena_share_head_session">%3$s का सत्र %1$d/%2$d ✅</string>
     <string name="arena_share_join">मेरे साथ जुड़ें</string>
+    <string name="arena_invite_button">दोस्तों को आमंत्रित करें</string>
+    <string name="arena_invite_hint">अगर दोस्त आपके लिंक से Actifit खाता बनाते हैं, तो वे आपके रेफ़रल गिने जाएंगे।</string>
+    <string name="arena_invite_text">Actifit पर \"%1$s\" चुनौती में मेरे साथ जुड़ें!</string>
     <string name="arena_share_where">यहाँ पोस्ट करें</string>
     <string name="arena_share_post">पोस्ट करें</string>
     <string name="arena_share_posted">साझा हो गया! बात फैलाने के लिए धन्यवाद।</string>

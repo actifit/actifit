@@ -971,6 +971,9 @@
     <string name="arena_share_head">%3$s 第 %1$d/%2$d 天 ✅</string>
     <string name="arena_share_head_session">%3$s 第 %1$d/%2$d 次 ✅</string>
     <string name="arena_share_join">一起来</string>
+    <string name="arena_invite_button">邀请好友</string>
+    <string name="arena_invite_hint">好友通过你的链接创建 Actifit 账户后，就算作你的推荐。</string>
+    <string name="arena_invite_text">和我一起参加 Actifit 上的“%1$s”挑战！</string>
     <string name="arena_share_where">发布到</string>
     <string name="arena_share_post">发布</string>
     <string name="arena_share_posted">已分享！感谢你帮忙宣传。</string>

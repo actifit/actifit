@@ -985,6 +985,9 @@
     <string name="arena_share_head">%3$s %1$d/%2$d. gün ✅</string>
     <string name="arena_share_head_session">%3$s %1$d/%2$d. seans ✅</string>
     <string name="arena_share_join">bana katıl</string>
+    <string name="arena_invite_button">Arkadaşlarını davet et</string>
+    <string name="arena_invite_hint">Arkadaşların senin bağlantınla Actifit hesabı açarsa, senin referansın sayılır.</string>
+    <string name="arena_invite_text">Actifit\'teki \"%1$s\" meydan okumasında bana katıl!</string>
     <string name="arena_share_where">Şurada paylaş</string>
     <string name="arena_share_post">Paylaş</string>
     <string name="arena_share_posted">Paylaşıldı! Haberi yaydığın için teşekkürler.</string>

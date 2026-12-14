@@ -984,6 +984,9 @@
     <string name="arena_share_head">Dag %1$d/%2$d: %3$s ✅</string>
     <string name="arena_share_head_session">Sessie %1$d/%2$d: %3$s ✅</string>
     <string name="arena_share_join">doe mee</string>
+    <string name="arena_invite_button">Vrienden uitnodigen</string>
+    <string name="arena_invite_hint">Als vrienden via jouw link een Actifit-account aanmaken, tellen ze als jouw doorverwijzing.</string>
+    <string name="arena_invite_text">Doe met me mee aan de uitdaging \"%1$s\" op Actifit!</string>
     <string name="arena_share_where">Plaatsen op</string>
     <string name="arena_share_post">Plaatsen</string>
     <string name="arena_share_posted">Gedeeld! Bedankt voor het verspreiden.</string>
