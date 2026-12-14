@@ -291,6 +291,7 @@
 
                     <Button
                         android:id="@+id/hc_banner_grant"
+                        android:textStyle="bold"
                         android:theme="@style/AppTheme.ActifitButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -405,6 +406,7 @@
 
                         <Button
                             android:id="@+id/dhf_vote_action"
+                            android:textStyle="bold"
                             android:theme="@style/AppTheme.ActifitButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1213,6 +1215,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/badges_home_card_claim"
+                        android:textStyle="bold"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/spacing_sm"
@@ -1980,6 +1983,7 @@
 
                 <Button
                     android:id="@+id/daily_chart_btn"
+                    android:textStyle="bold"
                     android:theme="@style/AppTheme.ActifitButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -1987,6 +1991,7 @@
 
                 <Button
                     android:id="@+id/hourly_chart_btn"
+                    android:textStyle="bold"
                     android:theme="@style/AppTheme.ActifitButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

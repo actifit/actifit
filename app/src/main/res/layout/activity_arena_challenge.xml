@@ -741,6 +741,7 @@
 
         <Button
             android:id="@+id/arena_action_button"
+            android:textStyle="bold"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"

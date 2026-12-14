@@ -146,6 +146,7 @@
 
                         <Button
                             android:id="@+id/arena_timer_toggle"
+                            android:textStyle="bold"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="2"
@@ -208,6 +209,7 @@
 
         <Button
             android:id="@+id/arena_player_next"
+            android:textStyle="bold"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"

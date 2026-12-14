@@ -65,6 +65,8 @@
         <com.google.android.material.button.MaterialButton
             style="@style/AppTheme.ActifitButton"
             android:id="@+id/sub_10"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:layout_width="70sp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -99,6 +101,8 @@
         <com.google.android.material.button.MaterialButton
             style="@style/AppTheme.ActifitButton"
             android:id="@+id/add_10"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:layout_width="70sp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

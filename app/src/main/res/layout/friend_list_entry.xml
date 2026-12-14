@@ -73,6 +73,7 @@
     <!-- Action button (Add / Accept / Cancel / Unfriend) -->
     <Button
         android:id="@+id/friend_action_btn"
+        android:textStyle="bold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:minWidth="80dp"

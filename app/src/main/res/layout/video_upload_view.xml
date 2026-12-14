@@ -175,6 +175,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/vidSelector"
+                android:textStyle="bold"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_marginEnd="6dp"
