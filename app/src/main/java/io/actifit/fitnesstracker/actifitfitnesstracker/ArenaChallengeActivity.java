@@ -393,17 +393,23 @@ public class ArenaChallengeActivity extends BaseActivity {
             boolean joined = m == ArenaLogic.Membership.JOINED || m == ArenaLogic.Membership.PENDING_JOIN;
             boolean joinable = ArenaLogic.isJoinable(c.state)
                     && !ArenaLogic.hasEnded(c.endMs, System.currentTimeMillis());
-            show = joined && joinable && !ArenaInvite.url(ArenaShare.seriesId(c.parentId, c.id), me).isEmpty();
+            show = joined && joinable && !ArenaInvite.url(inviteId(c), me).isEmpty();
         }
         View button = findViewById(R.id.arena_invite_button);
         button.setVisibility(show ? View.VISIBLE : View.GONE);
         findViewById(R.id.arena_invite_hint).setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) button.setOnClickListener(v -> shareInvite(challenge));
+        // the account the button was drawn for, not whoever is logged in when it's tapped
+        final String sharer = me;
+        if (show) button.setOnClickListener(v -> shareInvite(challenge, sharer));
     }
 
-    private void shareInvite(ArenaChallenge c) {
+    private static String inviteId(ArenaChallenge c) {
+        return ArenaInvite.inviteId(c.parentId, c.recurrence, c.id);
+    }
+
+    private void shareInvite(ArenaChallenge c, String sharer) {
         if (c == null) return;
-        String link = ArenaInvite.url(ArenaShare.seriesId(c.parentId, c.id), me);
+        String link = ArenaInvite.url(inviteId(c), sharer);
         if (link.isEmpty()) return;
         String title = c.title == null || c.title.trim().isEmpty() ? c.id : c.title.trim();
         Intent send = new Intent(Intent.ACTION_SEND)

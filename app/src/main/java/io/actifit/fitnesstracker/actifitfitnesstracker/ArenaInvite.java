@@ -39,6 +39,23 @@ public final class ArenaInvite {
         return true;
     }
 
+    /**
+     * The id an invite points at, as the website picks it: a recurring challenge (it has a
+     * parent_id or a recurrence) links to its series, the parent's or its own id before "@";
+     * a one-off links to its own id, even if that contains "@".
+     */
+    public static String inviteId(String parentId, String recurrence, String id) {
+        boolean series = !isEmpty(parentId) || !isEmpty(recurrence);
+        if (!series) return id == null ? "" : id;
+        String base = isEmpty(parentId) ? (id == null ? "" : id) : parentId;
+        int at = base.indexOf('@');
+        return at >= 0 ? base.substring(0, at) : base;
+    }
+
+    private static boolean isEmpty(String s) {
+        return s == null || s.isEmpty();
+    }
+
     /** The invite link, or "" when the id or the sharer is not valid (no broken link is offered). */
     public static String url(String challengeId, String sharer) {
         String ref = sharer == null ? "" : sharer.trim().toLowerCase(java.util.Locale.ROOT);
@@ -52,7 +69,7 @@ public final class ArenaInvite {
                 + "&utm_content=" + id;
     }
 
-    // Ids only hold [A-Za-z0-9._-@], so this matches the website's encodeURIComponent ("@" -> %40).
+    // Ids only hold letters, digits, '.', '_', '-' and '@', so this matches the website's encodeURIComponent ("@" -> %40).
     private static String encode(String s) {
         try {
             return URLEncoder.encode(s, "UTF-8");

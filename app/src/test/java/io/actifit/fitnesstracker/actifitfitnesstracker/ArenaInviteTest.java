@@ -51,6 +51,21 @@ public class ArenaInviteTest {
     }
 
     @Test
+    public void inviteIdFollowsTheWebsite() {
+        // a round of a series: its parent
+        assertEquals("def_x", ArenaInvite.inviteId("def_x", "daily", "def_x@2026-12-12"));
+        // first round of a recurring challenge, no parent yet: its own id before "@"
+        assertEquals("hold-strong", ArenaInvite.inviteId("", "weekly", "hold-strong@2026-01-04"));
+        assertEquals("hold-strong", ArenaInvite.inviteId(null, "weekly", "hold-strong"));
+        // a parent id that carries a round is cut to the series
+        assertEquals("def_x", ArenaInvite.inviteId("def_x@2026-12-01", "", "def_x@2026-12-12"));
+        // a one-off keeps its whole id, "@" included
+        assertEquals("foo@2026-01-04", ArenaInvite.inviteId("", "", "foo@2026-01-04"));
+        assertEquals("plain", ArenaInvite.inviteId(null, null, "plain"));
+        assertEquals("", ArenaInvite.inviteId(null, null, null));
+    }
+
+    @Test
     public void hiveNameRules() {
         assertTrue(ArenaInvite.isHiveName("actifit"));
         assertTrue(ArenaInvite.isHiveName("mcfarhat"));
