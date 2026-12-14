@@ -100,7 +100,6 @@
             />
         <!--<Button
             android:id="@+id/copyButton"
-            android:textStyle="bold"
             android:theme="@style/AppTheme.ActifitButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

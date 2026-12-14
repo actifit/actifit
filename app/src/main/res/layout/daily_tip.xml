@@ -33,7 +33,6 @@
 
         <Button
             android:id="@+id/previousButton"
-            android:textStyle="bold"
             android:theme="@style/AppTheme.ActifitButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -41,7 +40,6 @@
             android:text="\uf0d9"/>
         <Button
             android:id="@+id/nextButton"
-            android:textStyle="bold"
             android:theme="@style/AppTheme.ActifitButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
