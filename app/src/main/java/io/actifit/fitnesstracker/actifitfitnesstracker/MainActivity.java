@@ -1288,8 +1288,9 @@ public class MainActivity extends BaseActivity {
 
             });
 
-            // also load data relating to free signups
+            // also load data relating to free signups: what we have now, then fresh from the server
             loadAndUpdateSignupData();
+            refreshSignupData();
 
             // display referrals count
             // Html.fromHtml(checkMark +userReferrals.length());
@@ -1854,11 +1855,6 @@ public class MainActivity extends BaseActivity {
         // load referral count
         loadReferrals(queue);
 
-        // load claimable signups
-        loadClaimableSignupLinks(queue);
-
-        // load signup links
-        loadSignupLinks(queue);
 
         BtnBuyAFIT.setOnClickListener(arg0 -> {
 
@@ -2181,7 +2177,7 @@ public class MainActivity extends BaseActivity {
         userCanClaimSignupLinks = apiManager.isUserCanClaimSignupLinks();
         freeSignupLinks = apiManager.getFreeSignupLinks();
         Button claimSignups = referLayout.findViewById(R.id.claimFreeSignups);
-        if (userCanClaimSignupLinks) {
+        if (userCanClaimSignupLinks && !apiManager.isClaimInFlight()) {
             claimSignups.setVisibility(View.VISIBLE);
         } else {
             claimSignups.setVisibility(GONE);
@@ -2582,10 +2578,6 @@ public class MainActivity extends BaseActivity {
         RequestQueue queue = ActifitQueue.scoped(this);
         TextView tvEstimatedAfit = findViewById(R.id.tv_estimated_afit);
         apiManager.displayEstimatedReward(queue, tvEstimatedAfit, currentDisplayedStepCount);
-    }
-
-    private void loadSignupLinks(RequestQueue queue) {
-        apiManager.loadSignupLinks(queue);
     }
 
     private boolean isRewardClaimedToday(String prefKey) {
@@ -3373,20 +3365,29 @@ public class MainActivity extends BaseActivity {
     }
 
     private void claimFreeSignupLinks(RequestQueue queue) {
-        Button claimSignups = referLayout.findViewById(R.id.claimFreeSignups);
-        claimSignups.setEnabled(false);
-        apiManager.claimFreeSignupLinks(queue, ok -> {
+        if (apiManager.isClaimInFlight()) return;
+        referLayout.findViewById(R.id.claimFreeSignups).setVisibility(GONE);
+        apiManager.claimFreeSignupLinks(queue, error -> {
             if (isFinishing() || isDestroyed()) return;
-            claimSignups.setEnabled(true);
-            if (!ok) {
-                Toast.makeText(MainActivity.this, getString(R.string.error_transaction), Toast.LENGTH_SHORT).show();
-                return;
-            }
-            // claimed: show the new links in the open dialog
-            apiManager.loadSignupLinks(queue, () -> {
-                if (!isFinishing() && !isDestroyed() && referLayout != null) loadAndUpdateSignupData();
-            });
+            if (error != null) Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
+            // whatever happened (also a lost reply to a claim that went through): show the server's state
+            loadAndUpdateSignupData();
+            refreshSignupData();
         });
+    }
+
+    /** Reloads eligibility and links, then re-renders the refer dialog it was started for. */
+    private void refreshSignupData() {
+        final View layout = referLayout;
+        if (layout == null) return;
+        RequestQueue queue = ActifitQueue.scoped(this);
+        final int[] pending = {2};
+        Runnable oneDone = () -> {
+            if (--pending[0] > 0) return;
+            if (!isFinishing() && !isDestroyed() && referLayout == layout) loadAndUpdateSignupData();
+        };
+        apiManager.loadClaimableSignupLinks(queue, oneDone);
+        apiManager.loadSignupLinks(queue, oneDone);
     }
 
     private void displayDailyTip() {
@@ -3396,10 +3397,6 @@ public class MainActivity extends BaseActivity {
 
     private void loadReferrals(RequestQueue queue) {
         apiManager.loadReferrals(queue);
-    }
-
-    private void loadClaimableSignupLinks(RequestQueue queue) {
-        apiManager.loadClaimableSignupLinks(queue);
     }
 
     // handles fetching and displaying current user and rank

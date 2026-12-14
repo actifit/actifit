@@ -504,80 +504,131 @@ public class ApiManager {
         queue.add(referralDataRequest);
     }
 
-    public void loadSignupLinks(RequestQueue queue) {
-        loadSignupLinks(queue, null);
-    }
+    // ---- Earned free-signup links (bot 0.3.30+): every call needs the user's session ----
+
+    /** True while a claim POST is out: the dialog must not offer a second one. */
+    private boolean claimInFlight = false;
+
+    public boolean isClaimInFlight() { return claimInFlight; }
 
     /** The user's free signup links; {@code onDone} (optional) runs on the main thread once loaded. */
     public void loadSignupLinks(RequestQueue queue, Runnable onDone) {
-        String signupLinksUrl = Utils.apiUrl(context) + context.getString(R.string.my_free_signup_links) + "?user=" + MainActivity.username;
-        JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, signupLinksUrl, null, response -> {
-            if (response.has("result")) {
-                try {
-                    freeSignupLinks = response.getJSONArray("result");
-                } catch (Exception e) {
-                    Log.e(TAG, "ERROR");
-                }
-            }
+        String url = Utils.apiUrl(context) + context.getString(R.string.my_free_signup_links) + "?user=" + MainActivity.username;
+        sessionRequest(queue, Request.Method.GET, url, null, response -> {
+            JSONArray rows = response.optJSONArray("result");
+            // no "result" = no current links (or no session): don't keep showing old ones
+            freeSignupLinks = rows;
             if (onDone != null) onDone.run();
         }, error -> {
+            Log.e(TAG, "ERROR");   // network: keep the last list
+            if (onDone != null) onDone.run();
+        });
+    }
+
+    /** Whether the user may claim a batch now; {@code onDone} (optional) runs once known. */
+    public void loadClaimableSignupLinks(RequestQueue queue, Runnable onDone) {
+        String url = Utils.apiUrl(context) + context.getString(R.string.claimable_free_signup_links) + MainActivity.username;
+        sessionRequest(queue, Request.Method.GET, url, null, response -> {
+            userCanClaimSignupLinks = response.optBoolean("status", false);
+            if (onDone != null) onDone.run();
+        }, error -> {
+            userCanClaimSignupLinks = false;
             Log.e(TAG, "ERROR");
             if (onDone != null) onDone.run();
-        }) {
+        });
+    }
+
+    /**
+     * Claims a batch of free signup links (POST, never retried by Volley). {@code done} gets null
+     * on success, else a message to show. On success the returned codes become the link list.
+     */
+    public void claimFreeSignupLinks(RequestQueue queue, java.util.function.Consumer<String> done) {
+        if (claimInFlight) return;
+        claimInFlight = true;
+        String url = Utils.apiUrl(context) + context.getString(R.string.claim_free_signup_links) + MainActivity.username;
+        sessionRequest(queue, Request.Method.POST, url, new JSONObject(), response -> {
+            claimInFlight = false;
+            if ("success".equals(response.optString("status"))) {
+                userCanClaimSignupLinks = false;
+                JSONArray codes = response.optJSONArray("codes");
+                if (codes != null) freeSignupLinks = codes;
+                done.accept(null);
+            } else {
+                done.accept(errorMessage(response));
+            }
+        }, error -> {
+            claimInFlight = false;
+            Log.e(TAG, "ERROR");
+            done.accept(errorMessage(error));
+        });
+    }
+
+    /** The server's own message for a key-rotation / log-in-again answer, else the generic error. */
+    private String errorMessage(JSONObject body) {
+        String code = body == null ? "" : body.optString("code");
+        String message = body == null ? "" : body.optString("message");
+        if (!code.isEmpty() && !message.isEmpty()) return message;
+        return context.getString(R.string.error_transaction);
+    }
+
+    private String errorMessage(com.android.volley.VolleyError error) {
+        JSONObject body = null;
+        try {
+            if (error != null && error.networkResponse != null && error.networkResponse.data != null) {
+                body = new JSONObject(new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Exception ignored) {}
+        return errorMessage(body);
+    }
+
+    /**
+     * A request with the session header. MainActivity has no session of its own: with no token yet,
+     * or a session error back, the token is re-issued from the stored posting key (as the badge
+     * and ad-reward calls do) and the request sent once more. The server refuses a request without
+     * a valid session before doing anything, so resending a POST then is safe.
+     */
+    private void sessionRequest(RequestQueue queue, int method, String url, JSONObject body,
+                                Response.Listener<JSONObject> onOk, Response.ErrorListener onError) {
+        Context app = context.getApplicationContext();
+        String user = MainActivity.username;
+        Runnable send = () -> sendWithSession(queue, method, url, body, response -> {
+            if (!BadgesApi.isSessionError(response)) {
+                onOk.onResponse(response);
+                return;
+            }
+            BadgesApi.refreshToken(app, user, ok -> {
+                if (ok) sendWithSession(queue, method, url, body, onOk, onError);
+                else onOk.onResponse(response);
+            });
+        }, onError);
+        String token = LoginActivity.accessToken;
+        if (token == null || token.isEmpty()) {
+            BadgesApi.refreshToken(app, user, ok -> {
+                if (ok) sendWithSession(queue, method, url, body, onOk, onError);
+                else send.run();   // still no session: the reply is a session error, handled as a failure
+            });
+        } else {
+            send.run();
+        }
+    }
+
+    private void sendWithSession(RequestQueue queue, int method, String url, JSONObject body,
+                                 Response.Listener<JSONObject> onOk, Response.ErrorListener onError) {
+        JsonObjectRequest req = new JsonObjectRequest(method, url, body, onOk, onError) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
                 final Map<String, String> params = new HashMap<>();
                 params.put("Content-Type", "application/json");
-                params.put(context.getString(R.string.validation_header), context.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken);
+                params.put(context.getString(R.string.validation_header),
+                        context.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken);
                 return params;
             }
         };
+        if (method != Request.Method.GET) {
+            // a claim must not be sent twice by Volley
+            req.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(20000, 0, 1f));
+        }
         queue.add(req);
-    }
-
-    // Earned free-signup links (bot 0.3.30+): both calls need the user's session.
-    public void loadClaimableSignupLinks(RequestQueue queue) {
-        String claimableSignups = Utils.apiUrl(context) + context.getString(R.string.claimable_free_signup_links) + MainActivity.username;
-        JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, claimableSignups, null, response -> {
-            userCanClaimSignupLinks = response.optBoolean("status", false);
-        }, e -> {
-            userCanClaimSignupLinks = false;
-            Log.e(TAG, "ERROR");
-        }) {
-            @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
-                return sessionHeaders();
-            }
-        };
-        queue.add(req);
-    }
-
-    /** Claims a batch of free signup links: POST with the session. {@code done} gets true on success. */
-    public void claimFreeSignupLinks(RequestQueue queue, java.util.function.Consumer<Boolean> done) {
-        String claimLink = Utils.apiUrl(context) + context.getString(R.string.claim_free_signup_links) + MainActivity.username;
-        JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST, claimLink, new JSONObject(), response -> {
-            boolean ok = "success".equals(response.optString("status"));
-            if (ok) userCanClaimSignupLinks = false;
-            done.accept(ok);
-        }, e -> {
-            Log.e(TAG, "ERROR");
-            done.accept(false);
-        }) {
-            @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
-                return sessionHeaders();
-            }
-        };
-        // a claim must not be sent twice
-        req.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(20000, 0, 1f));
-        queue.add(req);
-    }
-
-    private Map<String, String> sessionHeaders() {
-        final Map<String, String> params = new HashMap<>();
-        params.put("Content-Type", "application/json");
-        params.put(context.getString(R.string.validation_header), context.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken);
-        return params;
     }
 
     public void displayDailyTip(RequestQueue queue) {
