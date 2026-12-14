@@ -505,6 +505,11 @@ public class ApiManager {
     }
 
     public void loadSignupLinks(RequestQueue queue) {
+        loadSignupLinks(queue, null);
+    }
+
+    /** The user's free signup links; {@code onDone} (optional) runs on the main thread once loaded. */
+    public void loadSignupLinks(RequestQueue queue, Runnable onDone) {
         String signupLinksUrl = Utils.apiUrl(context) + context.getString(R.string.my_free_signup_links) + "?user=" + MainActivity.username;
         JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, signupLinksUrl, null, response -> {
             if (response.has("result")) {
@@ -514,7 +519,11 @@ public class ApiManager {
                     Log.e(TAG, "ERROR");
                 }
             }
-        }, error -> Log.e(TAG, "ERROR")) {
+            if (onDone != null) onDone.run();
+        }, error -> {
+            Log.e(TAG, "ERROR");
+            if (onDone != null) onDone.run();
+        }) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
                 final Map<String, String> params = new HashMap<>();
@@ -526,14 +535,49 @@ public class ApiManager {
         queue.add(req);
     }
 
+    // Earned free-signup links (bot 0.3.30+): both calls need the user's session.
     public void loadClaimableSignupLinks(RequestQueue queue) {
         String claimableSignups = Utils.apiUrl(context) + context.getString(R.string.claimable_free_signup_links) + MainActivity.username;
         JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, claimableSignups, null, response -> {
-            try {
-                if (response.has("status") && response.getBoolean("status")) userCanClaimSignupLinks = true;
-            } catch (Exception ignored) {}
-        }, e -> Log.e(TAG, "ERROR"));
+            userCanClaimSignupLinks = response.optBoolean("status", false);
+        }, e -> {
+            userCanClaimSignupLinks = false;
+            Log.e(TAG, "ERROR");
+        }) {
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                return sessionHeaders();
+            }
+        };
         queue.add(req);
+    }
+
+    /** Claims a batch of free signup links: POST with the session. {@code done} gets true on success. */
+    public void claimFreeSignupLinks(RequestQueue queue, java.util.function.Consumer<Boolean> done) {
+        String claimLink = Utils.apiUrl(context) + context.getString(R.string.claim_free_signup_links) + MainActivity.username;
+        JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST, claimLink, new JSONObject(), response -> {
+            boolean ok = "success".equals(response.optString("status"));
+            if (ok) userCanClaimSignupLinks = false;
+            done.accept(ok);
+        }, e -> {
+            Log.e(TAG, "ERROR");
+            done.accept(false);
+        }) {
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                return sessionHeaders();
+            }
+        };
+        // a claim must not be sent twice
+        req.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(20000, 0, 1f));
+        queue.add(req);
+    }
+
+    private Map<String, String> sessionHeaders() {
+        final Map<String, String> params = new HashMap<>();
+        params.put("Content-Type", "application/json");
+        params.put(context.getString(R.string.validation_header), context.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken);
+        return params;
     }
 
     public void displayDailyTip(RequestQueue queue) {

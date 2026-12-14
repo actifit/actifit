@@ -2177,6 +2177,9 @@ public class MainActivity extends BaseActivity {
     }
 
     private void loadAndUpdateSignupData() {
+        // the requests run in ApiManager: take its current results
+        userCanClaimSignupLinks = apiManager.isUserCanClaimSignupLinks();
+        freeSignupLinks = apiManager.getFreeSignupLinks();
         Button claimSignups = referLayout.findViewById(R.id.claimFreeSignups);
         if (userCanClaimSignupLinks) {
             claimSignups.setVisibility(View.VISIBLE);
@@ -2190,6 +2193,7 @@ public class MainActivity extends BaseActivity {
         });
 
         LinearLayout linksView = referLayout.findViewById(R.id.signupLinksContainer);
+        linksView.removeAllViews();   // re-rendered after a claim
         TextView linksHeader = referLayout.findViewById(R.id.available_free_signups_notice);
 
         // loop through signup links and display them
@@ -3369,32 +3373,20 @@ public class MainActivity extends BaseActivity {
     }
 
     private void claimFreeSignupLinks(RequestQueue queue) {
-        String claimLink = Utils.apiUrl(this) + getString(R.string.claim_free_signup_links) + username;
-        // Request the user's active gadgets list
-        JsonObjectRequest claimableSignupsRequest = new JsonObjectRequest(Request.Method.GET, claimLink, null,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
-
-                        // grab result
-                        try {
-
-                            if (response.has("status") && response.getString("status").equals("success")) {
-                                // claimed already
-                                userCanClaimSignupLinks = false;
-                                loadSignupLinks(queue);
-                            }
-                        } catch (Exception exc) {
-
-                        }
-                    }
-                }, e -> {
-            // Log.e(TAG, Objects.requireNonNull(e.getMessage()));
-            Log.e(TAG, "ERROR");
+        Button claimSignups = referLayout.findViewById(R.id.claimFreeSignups);
+        claimSignups.setEnabled(false);
+        apiManager.claimFreeSignupLinks(queue, ok -> {
+            if (isFinishing() || isDestroyed()) return;
+            claimSignups.setEnabled(true);
+            if (!ok) {
+                Toast.makeText(MainActivity.this, getString(R.string.error_transaction), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            // claimed: show the new links in the open dialog
+            apiManager.loadSignupLinks(queue, () -> {
+                if (!isFinishing() && !isDestroyed() && referLayout != null) loadAndUpdateSignupData();
+            });
         });
-
-        queue.add(claimableSignupsRequest);
-
     }
 
     private void displayDailyTip() {
