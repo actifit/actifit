@@ -1010,6 +1010,9 @@
     <string name="arena_share_head">День %1$d/%2$d: %3$s ✅</string>
     <string name="arena_share_head_session">Заняття %1$d/%2$d: %3$s ✅</string>
     <string name="arena_share_join">приєднуйся</string>
+    <string name="arena_invite_button">Запросити друзів</string>
+    <string name="arena_invite_hint">Якщо друзі створять акаунт Actifit за вашим посиланням, вони зарахуються як ваші реферали.</string>
+    <string name="arena_invite_text">Приєднуйтеся до мене в челенджі «%1$s» на Actifit!</string>
     <string name="arena_share_where">Опублікувати в</string>
     <string name="arena_share_post">Опублікувати</string>
     <string name="arena_share_posted">Поширено! Дякуємо, що розповідаєш іншим.</string>

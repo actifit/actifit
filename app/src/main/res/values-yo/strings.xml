@@ -969,6 +969,9 @@
     <string name="arena_share_head">Ọjọ́ %1$d/%2$d ti %3$s ✅</string>
     <string name="arena_share_head_session">Ìpàdé %1$d/%2$d ti %3$s ✅</string>
     <string name="arena_share_join">darapọ̀ mọ́ mi</string>
+    <string name="arena_invite_button">Pe àwọn ọ̀rẹ́</string>
+    <string name="arena_invite_hint">Bí àwọn ọ̀rẹ́ rẹ bá ṣí àkọọ́lẹ̀ Actifit nípasẹ̀ ìjápọ̀ rẹ, wọ́n á kà wọ́n sí ẹni tí o tọ́ka.</string>
+    <string name="arena_invite_text">Darapọ̀ mọ́ mi nínú ìpèníjà \"%1$s\" lórí Actifit!</string>
     <string name="arena_share_where">Fi ránṣẹ́ sí</string>
     <string name="arena_share_post">Fi ránṣẹ́</string>
     <string name="arena_share_posted">A ti pín in! O ṣé fún títan ìròyìn kálẹ̀.</string>

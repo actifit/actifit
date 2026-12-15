@@ -204,6 +204,30 @@
                     android:text="@string/arena_share_button"
                     android:visibility="gone" />
 
+                <!-- "Join me in this challenge": the athlete's referral link to this challenge -->
+                <Button
+                    android:id="@+id/arena_invite_button"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/arena_invite_button"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/arena_invite_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_md"
+                    android:layout_marginEnd="@dimen/spacing_md"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:gravity="center_horizontal"
+                    android:text="@string/arena_invite_hint"
+                    android:textColor="@color/md_theme_textSecondary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
                 <!-- Routine challenges (#189): Your progress (joined only) -->
                 <LinearLayout
                     android:id="@+id/arena_progress_card"

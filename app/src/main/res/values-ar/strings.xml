@@ -1012,6 +1012,9 @@
     <string name="arena_share_head">اليوم %1$d/%2$d من %3$s ✅</string>
     <string name="arena_share_head_session">الجلسة %1$d/%2$d من %3$s ✅</string>
     <string name="arena_share_join">انضم إليّ</string>
+    <string name="arena_invite_button">ادعُ أصدقاءك</string>
+    <string name="arena_invite_hint">إذا أنشأ أصدقاؤك حساب Actifit من خلال رابطك، يُحتسبون ضمن إحالاتك.</string>
+    <string name="arena_invite_text">انضم إليّ في تحدي \"%1$s\" على Actifit!</string>
     <string name="arena_share_where">النشر على</string>
     <string name="arena_share_post">نشر</string>
     <string name="arena_share_posted">تمت المشاركة! شكراً لنشر الكلمة.</string>

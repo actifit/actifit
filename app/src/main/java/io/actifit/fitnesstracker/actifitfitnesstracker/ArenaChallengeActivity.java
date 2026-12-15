@@ -345,6 +345,7 @@ public class ArenaChallengeActivity extends BaseActivity {
 
     private void renderAction() {
         ArenaChallenge c = challenge;
+        renderInvite(c);
         if (renderRoutineAction(c)) return;
         boolean loggedIn = me != null && !me.isEmpty();
         ArenaLogic.Membership m = ArenaPendingStore.resolve(this, me, c.id, c.serverJoined);
@@ -379,6 +380,46 @@ public class ArenaChallengeActivity extends BaseActivity {
         }
         actionBar.setVisibility(actionButton.getVisibility() == View.VISIBLE || status != 0
                 ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * "Invite friends": only for an athlete in the challenge while it can still be joined, the
+     * same rule as the website. The link carries their account as the referrer.
+     */
+    private void renderInvite(ArenaChallenge c) {
+        boolean show = false;
+        if (c != null && me != null && !me.isEmpty()) {
+            ArenaLogic.Membership m = ArenaPendingStore.resolve(this, me, c.id, c.serverJoined);
+            boolean joined = m == ArenaLogic.Membership.JOINED || m == ArenaLogic.Membership.PENDING_JOIN;
+            boolean joinable = ArenaLogic.isJoinable(c.state)
+                    && !ArenaLogic.hasEnded(c.endMs, System.currentTimeMillis());
+            show = joined && joinable && !ArenaInvite.url(inviteId(c), me).isEmpty();
+        }
+        View button = findViewById(R.id.arena_invite_button);
+        button.setVisibility(show ? View.VISIBLE : View.GONE);
+        findViewById(R.id.arena_invite_hint).setVisibility(show ? View.VISIBLE : View.GONE);
+        // the account the button was drawn for, not whoever is logged in when it's tapped
+        final String sharer = me;
+        if (show) button.setOnClickListener(v -> shareInvite(challenge, sharer));
+    }
+
+    private static String inviteId(ArenaChallenge c) {
+        return ArenaInvite.inviteId(c.parentId, c.recurrence, c.id);
+    }
+
+    private void shareInvite(ArenaChallenge c, String sharer) {
+        if (c == null) return;
+        String link = ArenaInvite.url(inviteId(c), sharer);
+        if (link.isEmpty()) return;
+        String title = c.title == null || c.title.trim().isEmpty() ? c.id : c.title.trim();
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, getString(R.string.arena_invite_text, title) + "\n" + link);
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.arena_invite_button)));
+        } catch (android.content.ActivityNotFoundException e) {
+            android.widget.Toast.makeText(this, link, android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     private void onActionClicked() {
