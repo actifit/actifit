@@ -245,7 +245,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:baselineAligned="true">
 
                         <!-- the title keeps its width; a long status ("Check-ins open when the
                              challenge starts.") wraps beside it instead of squeezing it -->
@@ -264,6 +264,7 @@
                             android:layout_weight="1"
                             android:layout_marginStart="@dimen/spacing_sm"
                             android:gravity="end"
+                            android:breakStrategy="balanced"
                             android:textColor="@color/md_theme_textSecondary"
                             android:textSize="@dimen/text_body"
                             android:textStyle="bold" />
