@@ -124,6 +124,7 @@
             <!-- NEW: Retry Button -->
             <Button
                 android:id="@+id/retryFetchWorkoutsButton"
+                android:textStyle="bold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
@@ -339,6 +340,7 @@
             <!-- Generate Button -->
             <Button
                 android:id="@+id/generateButton"
+                android:textStyle="bold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/generate_workout_plan"

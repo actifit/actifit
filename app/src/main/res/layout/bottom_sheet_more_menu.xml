@@ -107,7 +107,7 @@
             android:paddingEnd="6dp"
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:textColor="@color/text_on_actifit_red"
             android:background="@drawable/badge_circle_bg"

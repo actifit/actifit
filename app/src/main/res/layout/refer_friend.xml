@@ -107,6 +107,7 @@
             android:text="@string/Copy"/>
         <Button
             android:id="@+id/shareButton"
+            android:textStyle="bold"
             android:theme="@style/AppTheme.ActifitButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -155,6 +156,7 @@
 
         <Button
             android:id="@+id/claimFreeSignups"
+            android:textStyle="bold"
             android:theme="@style/AppTheme.ActifitButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

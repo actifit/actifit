@@ -9,5 +9,5 @@
     android:paddingTop="4dp"
     android:paddingBottom="4dp"
     android:textColor="@android:color/white"
-    android:textSize="11sp"
+    android:textSize="14sp"
     android:textStyle="bold" />

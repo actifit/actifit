@@ -262,6 +262,7 @@
 
             <Button
                 android:id="@+id/btn_share_card"
+                android:textStyle="bold"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_md"
@@ -275,6 +276,7 @@
             <!-- Friend action button (other users only; state set at runtime) -->
             <Button
                 android:id="@+id/btn_friend_action"
+                android:textStyle="bold"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_md"
