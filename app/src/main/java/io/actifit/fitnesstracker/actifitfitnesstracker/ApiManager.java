@@ -576,16 +576,22 @@ public class ApiManager {
         String votingStatusUrl = Utils.apiUrl(context) + context.getString(R.string.voting_api_url);
         JsonObjectRequest votingStatusRequest = new JsonObjectRequest(Request.Method.GET, votingStatusUrl, null, response -> {
             try {
+                // Delivered on the main thread, possibly after the screen has gone: skip
+                // detached views, and skip the relayout when nothing changed (this runs on
+                // every resume of the dashboard).
+                if (!votingStatusText.isAttachedToWindow()) return;
                 if (response.has("status")) {
                     JSONObject status = response.getJSONObject("status");
                     if (status.has("is_voting")) {
                         if (!status.getBoolean("is_voting") && response.has("reward_start")) {
-                            votingStatusText.setText(response.getString("reward_start"));
+                            setTextIfChanged(votingStatusText, response.getString("reward_start"));
                             votingStatusText.setSelected(false);
                         } else if (status.getBoolean("is_voting")) {
-                            votingStatusText.setText(context.getString(R.string.rewards_processing));
-                            votingStatusText.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-                            votingStatusText.setMarqueeRepeatLimit(-1);
+                            setTextIfChanged(votingStatusText, context.getString(R.string.rewards_processing));
+                            if (votingStatusText.getEllipsize() != TextUtils.TruncateAt.MARQUEE) {
+                                votingStatusText.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+                                votingStatusText.setMarqueeRepeatLimit(-1);
+                            }
                             votingStatusText.setSelected(true);
                         }
                     }
@@ -593,6 +599,10 @@ public class ApiManager {
             } catch (Exception ignored) {}
         }, error -> {});
         queue.add(votingStatusRequest);
+    }
+
+    private static void setTextIfChanged(TextView view, String text) {
+        if (!TextUtils.equals(view.getText(), text)) view.setText(text);
     }
 
     public static String parseRewards(JSONObject innerRewards, String chain, String currency, Double price) {
