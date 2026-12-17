@@ -1204,6 +1204,12 @@
     <string name="phishing_hide_text">Приховати текст</string>
     <string name="gadget_limited_until">Обмежено, до %1$s</string>
     <string name="gadget_bundle_includes">Містить: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Заверши %d виклик Арени</item>
+        <item quantity="few">Заверши %d виклики Арени</item>
+        <item quantity="many">Заверши %d викликів Арени</item>
+        <item quantity="other">Заверши %d виклику Арени</item>
+    </plurals>
 </resources>
 
 

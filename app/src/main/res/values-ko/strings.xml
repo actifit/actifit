@@ -1145,6 +1145,9 @@
     <string name="phishing_hide_text">텍스트 숨기기</string>
     <string name="gadget_limited_until">한정판, %1$s까지</string>
     <string name="gadget_bundle_includes">포함: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="other">아레나 챌린지 %d개 완료하기</item>
+    </plurals>
 </resources>
 
 

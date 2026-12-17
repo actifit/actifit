@@ -1142,6 +1142,10 @@
     <string name="phishing_hide_text">Fi ọ̀rọ̀ pamọ́</string>
     <string name="gadget_limited_until">Fún ìgbà díẹ̀, títí di %1$s</string>
     <string name="gadget_bundle_includes">Ó ní: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Parí ìpèníjà Arena %d</item>
+        <item quantity="other">Parí àwọn ìpèníjà Arena %d</item>
+    </plurals>
 </resources>
 
 

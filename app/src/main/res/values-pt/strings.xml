@@ -1166,6 +1166,11 @@
     <string name="phishing_hide_text">Ocultar texto</string>
     <string name="gadget_limited_until">Edição limitada, até %1$s</string>
     <string name="gadget_bundle_includes">Inclui: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Conclua %d desafio da Arena</item>
+        <item quantity="many">Conclua %d desafios da Arena</item>
+        <item quantity="other">Conclua %d desafios da Arena</item>
+    </plurals>
 </resources>
 
 

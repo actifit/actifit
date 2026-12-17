@@ -1169,6 +1169,10 @@
     <string name="phishing_hide_text">Text ausblenden</string>
     <string name="gadget_limited_until">Limitiert, bis %1$s</string>
     <string name="gadget_bundle_includes">Enthält: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Schließe %d Arena-Challenge ab</item>
+        <item quantity="other">Schließe %d Arena-Challenges ab</item>
+    </plurals>
 </resources>
 
 

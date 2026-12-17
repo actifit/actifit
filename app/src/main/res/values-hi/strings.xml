@@ -1166,6 +1166,10 @@
     <string name="phishing_hide_text">टेक्स्ट छिपाएँ</string>
     <string name="gadget_limited_until">सीमित, %1$s तक</string>
     <string name="gadget_bundle_includes">शामिल: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">%d एरीना चैलेंज पूरा करें</item>
+        <item quantity="other">%d एरीना चैलेंज पूरे करें</item>
+    </plurals>
 </resources>
 
 

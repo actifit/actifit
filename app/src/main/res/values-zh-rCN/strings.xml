@@ -1144,6 +1144,9 @@
     <string name="phishing_hide_text">隐藏文字</string>
     <string name="gadget_limited_until">限时供应，截至 %1$s</string>
     <string name="gadget_bundle_includes">包含：%1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="other">完成 %d 个竞技场挑战</item>
+    </plurals>
 </resources>
 
 

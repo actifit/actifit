@@ -58,6 +58,13 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         return out.toString();
     }
 
+    /** Requirement item the app cannot count: the server checks it on buy (#78 Hold Strong Belt). */
+    static final String ARENA_CHALLENGE = "Arena Challenge";
+
+    static boolean isServerChecked(JSONObject req) {
+        return req != null && ARENA_CHALLENGE.equals(req.optString("item"));
+    }
+
     public final static int NOCOPY = 0;
     public final static int BOUGHTCOPY = 1;
     public final static int ACTIVECOPY = 2;

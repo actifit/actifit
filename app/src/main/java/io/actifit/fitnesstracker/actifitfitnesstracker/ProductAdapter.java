@@ -140,8 +140,15 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                     int colorChoice = colorSuccess;
 
                     // process requirement
-                    if (reqEntry.has("item")) {
-                        if (reqEntry.getBoolean("reqtMet")) {
+                    if (SingleProductModel.isServerChecked(reqEntry)) {
+                        int n = reqEntry.optInt("count", 1);
+                        TextView reqLine = new TextView(getContext());
+                        reqLine.setText("• " + getContext().getResources()
+                                .getQuantityString(R.plurals.reqt_finish_arena_challenges, n, n));
+                        reqLine.setPadding(0, 0, 0, 5);
+                        requirements.addView(reqLine);
+                    } else if (reqEntry.has("item")) {
+                        if (reqEntry.optBoolean("reqtMet")) {
                             reqsText += checkMark;
                         } else {
                             reqsText += xMark;
@@ -202,8 +209,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
                             reqsText += getContext().getString(R.string.at_Least_consumed_reqt)
                                     .replace("_AMOUNT_", reqEntry.getString("count"))
-                                    .replace("_ITEM_",
-                                            reqEntry.getString("item") + " - L" + reqEntry.getString("level"))
+                                    .replace("_ITEM_", reqEntry.getString("item")
+                                            + (reqEntry.optString("level").isEmpty() ? "" : " - L" + reqEntry.optString("level")))
                                     + "<br/>";
 
                         }

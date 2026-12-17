@@ -293,7 +293,9 @@ public class MarketActivity extends BaseActivity {
 
 
                                     //fill in requirements status
-                                    if (reqEntry.has("item")) {
+                                    if (SingleProductModel.isServerChecked(reqEntry)) {
+                                        // the app can't count these; Buy stays on and the server's buy check decides
+                                    } else if (reqEntry.has("item")) {
                                         if (reqEntry.getString("item").equals("User Rank")) {
                                             if (Double.parseDouble(userRank) >= Integer.parseInt(reqEntry.getString("level"))) {
                                                 reqEntry.put("reqtMet", true);
@@ -317,7 +319,7 @@ public class MarketActivity extends BaseActivity {
                                                     JSONObject jsObject = consumedProducts.getJSONObject(k);
                                                     //validate this is a matching consumed gadget
                                                     if (reqEntry.getString("item").equals(jsObject.getString("gadget_name"))
-                                                            && reqEntry.getString("level").equals(jsObject.getString("gadget_level"))) {
+                                                            && reqEntry.optString("level").equals(jsObject.optString("gadget_level"))) {
                                                         consumed_count += 1;
                                                     }
                                                 }

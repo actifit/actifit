@@ -38,9 +38,10 @@ final class HolidayTheme {
         return false;
     }
 
+    /** Any season (holiday_2026, winter_2026, ...): never keyed on one event id. */
     private static boolean isSeasonal(JSONObject product) {
         return product.optBoolean("specialevent", false)
-                && !product.optString("event", "").trim().isEmpty();
+                && !(product.optString("event", "") + product.optString("event_id", "")).trim().isEmpty();
     }
 
     private static JSONObject findProduct(JSONArray products, String id) {

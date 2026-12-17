@@ -1220,6 +1220,14 @@
     <string name="phishing_hide_text">إخفاء النص</string>
     <string name="gadget_limited_until">لفترة محدودة، حتى %1$s</string>
     <string name="gadget_bundle_includes">يتضمن: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="zero">أكمل %d تحديات في الساحة</item>
+        <item quantity="one">أكمل تحديًا واحدًا في الساحة</item>
+        <item quantity="two">أكمل تحديين في الساحة</item>
+        <item quantity="few">أكمل %d تحديات في الساحة</item>
+        <item quantity="many">أكمل %d تحديًا في الساحة</item>
+        <item quantity="other">أكمل %d تحدٍّ في الساحة</item>
+    </plurals>
 </resources>
 
 

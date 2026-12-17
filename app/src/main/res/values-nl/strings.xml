@@ -1164,6 +1164,10 @@
     <string name="phishing_hide_text">Tekst verbergen</string>
     <string name="gadget_limited_until">Beperkt, tot %1$s</string>
     <string name="gadget_bundle_includes">Bevat: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Voltooi %d Arena-uitdaging</item>
+        <item quantity="other">Voltooi %d Arena-uitdagingen</item>
+    </plurals>
 </resources>
 
 

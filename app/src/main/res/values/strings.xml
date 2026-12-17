@@ -1283,4 +1283,8 @@
     <string name="phishing_hide_text">Hide text</string>
     <string name="gadget_limited_until">Limited, until %1$s</string>
     <string name="gadget_bundle_includes">Includes: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Finish %d Arena challenge</item>
+        <item quantity="other">Finish %d Arena challenges</item>
+    </plurals>
 </resources>

@@ -1159,5 +1159,9 @@
     <string name="phishing_hide_text">Metni gizle</string>
     <string name="gadget_limited_until">Sınırlı, %1$s tarihine kadar</string>
     <string name="gadget_bundle_includes">İçerik: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">%d Arena meydan okumasını tamamla</item>
+        <item quantity="other">%d Arena meydan okumasını tamamla</item>
+    </plurals>
 </resources>
 

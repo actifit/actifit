@@ -34,6 +34,13 @@ public class HolidayThemeTest {
     }
 
     @Test
+    public void anySeasonCountsNotJustTheHolidayEvent() throws Exception {
+        JSONArray products = new JSONArray().put(new JSONObject()
+                .put("_id", "skis").put("specialevent", true).put("event_id", "winter_2026"));
+        assertTrue(HolidayTheme.isFestive(active("skis"), products));
+    }
+
+    @Test
     public void specialEventWithoutAnEventNameDoesNotCount() throws Exception {
         assertFalse(HolidayTheme.isFestive(active("noevent"), catalogue()));
     }
