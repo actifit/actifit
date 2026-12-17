@@ -832,6 +832,20 @@ public class MainActivity extends BaseActivity {
 
     /*******************************************/
 
+    /** Opens the Refer dialog (More menu → Invite friends); its old dashboard button is hidden. */
+    static final String EXTRA_OPEN_REFER = "open_refer";
+    private Button referFriendButton;
+
+    void openReferDialog() {
+        if (referFriendButton != null && !isFinishing()) referFriendButton.performClick();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra(EXTRA_OPEN_REFER, false)) openReferDialog();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -1057,6 +1071,7 @@ public class MainActivity extends BaseActivity {
 
         Button BtnBuyAFIT = findViewById(R.id.btn_buy_afit);
         Button BtnReferFriend = findViewById(R.id.refer_friend_button);
+        referFriendButton = BtnReferFriend;
 
         scaler = new ScaleAnimation(1f, 0.95f, 1f, 0.95f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF,
                 0.5f);
@@ -1310,6 +1325,10 @@ public class MainActivity extends BaseActivity {
              */
 
         });
+        if (getIntent().getBooleanExtra(EXTRA_OPEN_REFER, false)) {
+            getIntent().removeExtra(EXTRA_OPEN_REFER);
+            BtnReferFriend.post(this::openReferDialog);
+        }
 
         LinearLayout EarningsPanel = findViewById(R.id.earnings_panel);
 

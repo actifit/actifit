@@ -1215,6 +1215,7 @@
     <string name="phishing_hidden_notice">مخفي: يدرج ‎@hiveio الحساب ‎@%1$s ضمن الحسابات التي تنشر روابط تصيد أو احتيال. ربما تم اختراق الحساب.</string>
     <string name="phishing_show_text">عرض النص (الروابط معطلة)</string>
     <string name="phishing_hide_text">إخفاء النص</string>
+    <string name="more_menu_invite">ادعُ أصدقاءك</string>
 </resources>
 
 

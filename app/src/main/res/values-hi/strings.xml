@@ -1161,6 +1161,7 @@
     <string name="phishing_hidden_notice">छिपाया गया: @hiveio ने @%1$s को फ़िशिंग या धोखाधड़ी वाले लिंक फैलाने वाले खातों में रखा है। हो सकता है यह खाता हैक हुआ हो।</string>
     <string name="phishing_show_text">टेक्स्ट दिखाएँ (लिंक बंद)</string>
     <string name="phishing_hide_text">टेक्स्ट छिपाएँ</string>
+    <string name="more_menu_invite">दोस्तों को आमंत्रित करें</string>
 </resources>
 
 
