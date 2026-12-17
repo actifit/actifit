@@ -3542,7 +3542,7 @@ public class MainActivity extends BaseActivity {
                                 int gadgetSizePx = (int) (gadgetSizeDp * getResources().getDisplayMetrics().density);
 
                                 Glide.with(MainActivity.this)
-                                        .load(getString(R.string.actifit_gadget_image) + imgUrl)
+                                        .load(SingleProductModel.imageUrl(getString(R.string.actifit_gadget_image), imgUrl))
                                         .override(gadgetSizePx, gadgetSizePx) // Explicitly override with calculated DP size
                                         .addListener(new RequestListener<Drawable>() {
                                             @Override

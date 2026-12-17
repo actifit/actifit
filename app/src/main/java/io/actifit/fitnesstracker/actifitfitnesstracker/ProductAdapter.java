@@ -366,7 +366,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 public void run() {
                     // Picasso.with(ctx)
                     Glide.with(ctx)
-                            .load(imgPath + postEntry.image)
+                            .load(SingleProductModel.imageUrl(imgPath, postEntry.image))
                             .override(200, 200) // Resize to prevent "too large" images
                             .fitCenter() // Maintain aspect ratio
                             .into(image);
@@ -663,7 +663,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             // the end is exclusive: name the last day it is still on sale (UTC)
             java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
             df.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
-            note.append(getContext().getString(R.string.gadget_limited_until, df.format(new java.util.Date(end - 1))));
+            note.append("❄️ ").append(getContext().getString(R.string.gadget_limited_until, df.format(new java.util.Date(end - 1))));
         }
         if (!p.bundleNames.isEmpty()) {
             if (note.length() > 0) note.append('\n');

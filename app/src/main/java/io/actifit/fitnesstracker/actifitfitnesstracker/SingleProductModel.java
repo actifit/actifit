@@ -65,6 +65,12 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         return req != null && ARENA_CHALLENGE.equals(req.optString("item"));
     }
 
+    /** Image fields are either a file under the gadgets folder or a full URL (holiday_2026 icons). */
+    static String imageUrl(String base, String image) {
+        if (image == null) return base;
+        return image.startsWith("http://") || image.startsWith("https://") ? image : base + image;
+    }
+
     public final static int NOCOPY = 0;
     public final static int BOUGHTCOPY = 1;
     public final static int ACTIVECOPY = 2;
