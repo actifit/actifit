@@ -224,4 +224,24 @@ public class BadgeWaveTest {
         assertEquals("", noCount.names.get(0));
         assertEquals(0, BadgeWave.parseClaimable("{\"status\":\"success\",\"count\":-2}").count);
     }
+
+    @Test
+    public void purchasedLimitedBadgeIsKeptEvenWithoutDates() {
+        BadgeWave.Catalog c = BadgeWave.parseCatalog("{\"families\":[],\"limited\":["
+                + "{\"id\":\"yule_log_2026\",\"name\":\"Yule Log\",\"art\":\"/img/badges/yule_log_2026.png\","
+                + "\"granted\":\"purchase\"},"
+                + "{\"id\":\"no_dates\",\"name\":\"Broken\",\"art\":\"/img/badges/no_dates.png\"}]}");
+        BadgeWave.Limited yule = c.limited("yule_log_2026");
+        assertNotNull(yule);
+        assertTrue(yule.purchased);
+        assertNull("a challenge badge without dates is still skipped", c.limited("no_dates"));
+        assertFalse("no progress card without dates", BadgeWave.showLimited(yule, System.currentTimeMillis()));
+        assertEquals(java.util.Collections.singletonList("yule_log_2026"),
+                BadgeWave.heldInOrder(c, java.util.Collections.singleton("yule_log_2026")));
+    }
+
+    @Test
+    public void challengeLimitedBadgeIsNotPurchased() {
+        assertFalse(BadgeWave.parseCatalog(CATALOG).limited("endorphin_rush").purchased);
+    }
 }
