@@ -1171,6 +1171,10 @@
         <item quantity="other">%d एरीना चैलेंज पूरे करें</item>
     </plurals>
     <string name="gadget_gift_self">आप इसे खुद को उपहार नहीं दे सकते: किसी दोस्त का यूज़रनेम डालें</string>
+    <string name="market_sort_seasonal">मौसमी पहले</string>
+    <string name="market_sort_price_low">सबसे कम कीमत</string>
+    <string name="market_sort_price_high">सबसे ज़्यादा कीमत</string>
+    <string name="market_sort_name">A–Z</string>
 </resources>
 
 

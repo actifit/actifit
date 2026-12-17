@@ -97,6 +97,27 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         return image.startsWith("http://") || image.startsWith("https://") ? image : base + image;
     }
 
+    /** Market sort orders (the chip row); SORT_SEASONAL is the default. */
+    static final int SORT_SEASONAL = 0, SORT_PRICE_LOW = 1, SORT_PRICE_HIGH = 2, SORT_NAME = 3;
+
+    static java.util.Comparator<SingleProductModel> sortBy(int mode) {
+        java.util.Comparator<SingleProductModel> byLevel = (a, b) -> a.level - b.level;
+        java.util.Comparator<SingleProductModel> byName =
+                (a, b) -> String.valueOf(a.name).compareToIgnoreCase(String.valueOf(b.name));
+        java.util.Comparator<SingleProductModel> byPrice = (a, b) -> Double.compare(
+                a.priceAFIT == null ? 0 : a.priceAFIT, b.priceAFIT == null ? 0 : b.priceAFIT);
+        switch (mode) {
+            case SORT_PRICE_LOW: return byPrice.thenComparing(byLevel);
+            case SORT_PRICE_HIGH: return byPrice.reversed().thenComparing(byLevel);
+            case SORT_NAME: return byName.thenComparing(byLevel);
+            default:
+                // gadgets on a seasonal sale first, then the usual order (by level)
+                java.util.Comparator<SingleProductModel> seasonal =
+                        (a, b) -> Boolean.compare(b.specialevent && b.onSale, a.specialevent && a.onSale);
+                return seasonal.thenComparing(byLevel).thenComparing(byName);
+        }
+    }
+
     public final static int NOCOPY = 0;
     public final static int BOUGHTCOPY = 1;
     public final static int ACTIVECOPY = 2;

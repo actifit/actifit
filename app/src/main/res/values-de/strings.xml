@@ -1174,6 +1174,10 @@
         <item quantity="other">Schließe %d Arena-Challenges ab</item>
     </plurals>
     <string name="gadget_gift_self">Du kannst dir das nicht selbst schenken: Gib den Benutzernamen eines Freundes ein</string>
+    <string name="market_sort_seasonal">Saisonal zuerst</string>
+    <string name="market_sort_price_low">Niedrigster Preis</string>
+    <string name="market_sort_price_high">Höchster Preis</string>
+    <string name="market_sort_name">A–Z</string>
 </resources>
 
 

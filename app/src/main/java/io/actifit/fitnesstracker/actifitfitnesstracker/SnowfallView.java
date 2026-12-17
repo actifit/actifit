@@ -27,9 +27,6 @@ public class SnowfallView extends View {
             fv = new float[FLAKES], fp = new float[FLAKES], fo = new float[FLAKES], fs = new float[FLAKES];
     // six arms, each with a small V near its tip: 3 segments of 4 coordinates per arm
     private final float[] lines = new float[6 * 3 * 4];
-    // the smallest flakes are soft dots far behind: depth without clutter
-    private final boolean[] dot = new boolean[FLAKES];
-    private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float minStroke;
     private final int[] fa = new int[FLAKES];
     private long lastFrameMs = 0;
@@ -47,11 +44,11 @@ public class SnowfallView extends View {
         minStroke = dp;
         Random r = new Random(SEED);
         for (int i = 0; i < FLAKES; i++) {
-            fx[i] = r.nextFloat();
+            // one flake per column slice, so the whole width gets snow (pure random left gaps)
+            fx[i] = (i + r.nextFloat()) / FLAKES;
             fy[i] = r.nextFloat();
             float size = r.nextFloat();
-            dot[i] = size < 0.35f;
-            fr[i] = dot[i] ? (1.2f + size * 2f) * dp : (3.5f + size * 4.5f) * dp;
+            fr[i] = (3.5f + size * 4.5f) * dp;
             // smaller flakes are fainter, so the snow reads as depth rather than noise
             fa[i] = 120 + (int) (size * 100);
             fv[i] = 0.04f + r.nextFloat() * 0.06f;
@@ -62,7 +59,6 @@ public class SnowfallView extends View {
         paint.setColor(0xFFFFFFFF);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
-        dotPaint.setColor(0xFFFFFFFF);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -70,7 +66,6 @@ public class SnowfallView extends View {
     public void setFlakeColor(int color) {
         baseAlpha = android.graphics.Color.alpha(color);
         paint.setColor(color);
-        dotPaint.setColor(color);
         invalidate();
     }
 
@@ -150,11 +145,6 @@ public class SnowfallView extends View {
                 fo[i] += fs[i] * dt;
             }
             float x = fx[i] * w + (float) Math.sin(fp[i]) * fr[i];
-            if (dot[i]) {
-                dotPaint.setAlpha(fa[i] * baseAlpha / 255 * 2 / 3);
-                canvas.drawCircle(x, fy[i] * h, fr[i], dotPaint);
-                continue;
-            }
             paint.setAlpha(fa[i] * baseAlpha / 255);
             paint.setStrokeWidth(Math.max(minStroke, fr[i] * 0.16f));
             drawFlake(canvas, x, fy[i] * h, fr[i], fo[i]);

@@ -105,6 +105,29 @@ public class MarketActivity extends BaseActivity {
         snow.setVisibility(holidaySale ? View.VISIBLE : View.GONE);
     }
 
+    private static final String SORT_PREF = "market_sort";
+    private int sortMode = SingleProductModel.SORT_SEASONAL;
+
+    /** Sort chips under the header; the choice is remembered, seasonal first by default. */
+    private void setupSortChips() {
+        android.content.SharedPreferences prefs = getSharedPreferences("actifitSets", MODE_PRIVATE);
+        sortMode = prefs.getInt(SORT_PREF, SingleProductModel.SORT_SEASONAL);
+        int[] chips = {R.id.market_sort_seasonal, R.id.market_sort_price_low,
+                R.id.market_sort_price_high, R.id.market_sort_name};
+        com.google.android.material.chip.ChipGroup group = findViewById(R.id.market_sort_chips);
+        group.check(chips[Math.max(0, Math.min(chips.length - 1, sortMode))]);
+        group.setOnCheckedChangeListener((g, checkedId) -> {
+            int mode = java.util.Arrays.asList(R.id.market_sort_seasonal, R.id.market_sort_price_low,
+                    R.id.market_sort_price_high, R.id.market_sort_name).indexOf(checkedId);
+            if (mode < 0 || mode == sortMode) return;
+            sortMode = mode;
+            prefs.edit().putInt(SORT_PREF, mode).apply();
+            Collections.sort(productList, SingleProductModel.sortBy(mode));
+            if (productAdapter != null) productAdapter.notifyDataSetChanged();
+            marketView.setSelection(0);
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -112,6 +135,7 @@ public class MarketActivity extends BaseActivity {
 
         marketView = findViewById(R.id.productList);
         productList = new ArrayList<SingleProductModel>();
+        setupSortChips();
 
         // Instantiate the RequestQueue.
         queue = ActifitQueue.scoped(this);
@@ -371,7 +395,7 @@ public class MarketActivity extends BaseActivity {
                         }
                     }
 
-                    Collections.sort(productList);
+                    Collections.sort(productList, SingleProductModel.sortBy(sortMode));
                     // Create the adapter to convert the array to views
                     String pkey = sharedPreferences.getString("actifitPst", "");
                     productAdapter = new ProductAdapter(MarketActivity.this, productList,

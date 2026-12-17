@@ -1169,6 +1169,10 @@
         <item quantity="other">Voltooi %d Arena-uitdagingen</item>
     </plurals>
     <string name="gadget_gift_self">Je kunt dit niet aan jezelf geven: vul de gebruikersnaam van een vriend in</string>
+    <string name="market_sort_seasonal">Seizoensgebonden eerst</string>
+    <string name="market_sort_price_low">Laagste prijs</string>
+    <string name="market_sort_price_high">Hoogste prijs</string>
+    <string name="market_sort_name">A–Z</string>
 </resources>
 
 

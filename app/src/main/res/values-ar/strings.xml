@@ -1229,6 +1229,10 @@
         <item quantity="other">أكمل %d تحدٍّ في الساحة</item>
     </plurals>
     <string name="gadget_gift_self">لا يمكنك إهداء هذا لنفسك: أدخل اسم مستخدم صديق</string>
+    <string name="market_sort_seasonal">الموسمية أولاً</string>
+    <string name="market_sort_price_low">الأقل سعراً</string>
+    <string name="market_sort_price_high">الأعلى سعراً</string>
+    <string name="market_sort_name">أ–ي</string>
 </resources>
 
 

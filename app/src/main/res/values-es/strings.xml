@@ -1174,6 +1174,10 @@
         <item quantity="other">Completa %d retos de la Arena</item>
     </plurals>
     <string name="gadget_gift_self">No puedes regalártelo a ti mismo: introduce el usuario de un amigo</string>
+    <string name="market_sort_seasonal">De temporada primero</string>
+    <string name="market_sort_price_low">Precio más bajo</string>
+    <string name="market_sort_price_high">Precio más alto</string>
+    <string name="market_sort_name">A–Z</string>
 </resources>
 
 

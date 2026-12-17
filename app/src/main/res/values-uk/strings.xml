@@ -1211,6 +1211,10 @@
         <item quantity="other">Заверши %d виклику Арени</item>
     </plurals>
     <string name="gadget_gift_self">Не можна подарувати це собі: введи ім\'я користувача друга</string>
+    <string name="market_sort_seasonal">Сезонні спершу</string>
+    <string name="market_sort_price_low">Найнижча ціна</string>
+    <string name="market_sort_price_high">Найвища ціна</string>
+    <string name="market_sort_name">А–Я</string>
 </resources>
 
 
