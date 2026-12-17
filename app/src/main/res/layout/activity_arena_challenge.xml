@@ -245,10 +245,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:baselineAligned="true">
+                        android:baselineAligned="false"
+                        android:gravity="top">
 
                         <!-- the title keeps its width; a long status ("Check-ins open when the
-                             challenge starts.") wraps beside it instead of squeezing it -->
+                             challenge starts.") wraps beside it instead of squeezing it.
+                             Top-aligned, not baseline: baseline alignment shifts a wrapped
+                             status down without growing the row, cutting its last line. -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -263,6 +266,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginStart="@dimen/spacing_sm"
+                            android:paddingTop="5dp"
                             android:gravity="end"
                             android:breakStrategy="balanced"
                             android:textColor="@color/md_theme_textSecondary"
