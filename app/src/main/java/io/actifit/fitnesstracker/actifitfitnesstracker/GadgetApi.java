@@ -495,6 +495,28 @@ public final class GadgetApi {
         }
     }
 
+    /**
+     * For gadgets that can be bought while a copy is owned (Frosty Friend), owning one proves
+     * nothing. Instead, note how many copies the user had bought when they paid...
+     */
+    public static void noteOwnCopies(Context ctx, String user, String gadgetId, int ownCopies) {
+        ownCounts(ctx).edit().putInt(user + "|" + gadgetId, ownCopies).apply();
+    }
+
+    /** ...and once the Market shows more than that, the payment went through: stop re-confirming it. */
+    public static void clearIfOwnCopiesGrew(Context ctx, String user, String gadgetId, int ownCopies) {
+        String k = user + "|" + gadgetId;
+        int atPayment = ownCounts(ctx).getInt(k, Integer.MAX_VALUE);
+        if (ownCopies > atPayment && !isBusy(user, gadgetId)) {
+            clearSettledPurchase(ctx, user, gadgetId);
+            ownCounts(ctx).edit().remove(k).apply();
+        }
+    }
+
+    private static SharedPreferences ownCounts(Context ctx) {
+        return ctx.getApplicationContext().getSharedPreferences("gadgetOwnCopies", Context.MODE_PRIVATE);
+    }
+
     private static SharedPreferences prefs(Context ctx) {
         return ctx.getSharedPreferences("gadgetPending", Context.MODE_PRIVATE);
     }

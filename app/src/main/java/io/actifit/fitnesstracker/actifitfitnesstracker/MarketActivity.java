@@ -229,6 +229,7 @@ public class MarketActivity extends BaseActivity {
 
                         postEntry.nonConsumedCopy = SingleProductModel.NOCOPY;
                         int totalBought = 0;
+                        int ownCopies = 0;
 
                         //intialize remainingboosts
                         postEntry.remainingBoosts = postEntry.validityVal;
@@ -264,10 +265,12 @@ public class MarketActivity extends BaseActivity {
                                     }
                                     //break;
                                     totalBought += 1;
+                                    if (!"gift".equals(nonConsumedEntry.optString("source"))) ownCopies += 1;
                                 }
                             }
                         }
                         postEntry.totalBought = totalBought;
+                        postEntry.ownCopies = ownCopies;
 
                         int consumed_cnt = 0;
 

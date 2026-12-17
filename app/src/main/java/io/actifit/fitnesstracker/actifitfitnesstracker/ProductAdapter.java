@@ -283,9 +283,11 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
             // Buttons stay off while an action for this gadget is running (also after the
             // row is recycled), so one tap can't turn into two purchases.
-            // Frosty Friend can be bought while a copy is owned, so owning one proves nothing there.
-            if (!postEntry.giftPair && (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
-                    || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY)) {
+            if (postEntry.giftPair) {
+                // can be bought while a copy is owned: only a new own copy proves the payment landed
+                GadgetApi.clearIfOwnCopiesGrew(getContext(), MainActivity.username, postEntry.id, postEntry.ownCopies);
+            } else if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
+                    || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY) {
                 // Owned, so a purchase still on record went through: stop re-confirming it.
                 GadgetApi.clearSettledPurchase(getContext(), MainActivity.username, postEntry.id);
             }
@@ -547,6 +549,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                                     toast(getContext().getString(R.string.gadget_action_in_progress));
                                     return;
                                 }
+                                GadgetApi.noteOwnCopies(getContext(), MainActivity.username, postEntry.id,
+                                        postEntry.ownCopies);
                                 GadgetApi.buyWithHive(getContext(), MainActivity.username, postEntry.id, quote, onBought);
                             })
                             .setNegativeButton(R.string.cancel_button, null)
@@ -573,6 +577,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY; // an active copy stays shown
         }
         product.totalBought += 1;
+        product.ownCopies += 1;
         product.remainingBoosts = product.validityVal;
     }
 
