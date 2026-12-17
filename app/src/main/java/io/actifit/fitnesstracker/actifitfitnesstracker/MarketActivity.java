@@ -349,8 +349,8 @@ public class MarketActivity extends BaseActivity {
                                     postEntry.isFriendRewarding = true;
                                 }
                             }
-                            // Frosty Friend (#78): always needs a friend, both get an active copy
-                            if (postEntry.giftPair) postEntry.isFriendRewarding = true;
+                            // Frosty Friend (#78): bought copies need a friend, gift copies activate alone
+                            postEntry.recountCopies(nonConsumedProducts);
 
                             //check whether product is purchasable or not
 

@@ -42,6 +42,30 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public boolean onSale = true;
     /** Not-yet-consumed copies (active or not) the user bought themselves; gift copies not counted. */
     public int ownCopies;
+    /** Copies waiting to be activated: bought by the user vs. received as a gift. */
+    public int ownUnusedCopies;
+    public int giftUnusedCopies;
+
+    /** Recounts waiting copies from the user's non-consumed gadget list, then applies the gift rule. */
+    void recountCopies(JSONArray nonConsumed) {
+        ownUnusedCopies = 0;
+        giftUnusedCopies = 0;
+        for (int i = 0; nonConsumed != null && i < nonConsumed.length(); i++) {
+            JSONObject e = nonConsumed.optJSONObject(i);
+            if (e == null || !id.equals(e.optString("gadget")) || "active".equals(e.optString("status"))) continue;
+            if ("gift".equals(e.optString("source"))) giftUnusedCopies++; else ownUnusedCopies++;
+        }
+        applyGiftRule();
+    }
+
+    /**
+     * A bought Frosty Friend copy always needs a friend; a received gift copy activates alone
+     * (it is already the friend's half and can't be given on). With a friend the server uses an
+     * own copy, without one a gift copy, so the friend is asked for unless only gift copies wait.
+     */
+    void applyGiftRule() {
+        if (giftPair) isFriendRewarding = !(giftUnusedCopies > 0 && ownUnusedCopies == 0);
+    }
 
     /** "Name L1, Name L2" for the bundle's product ids, read from the full catalogue. */
     static String bundleNames(JSONArray ids, JSONArray catalogue) {

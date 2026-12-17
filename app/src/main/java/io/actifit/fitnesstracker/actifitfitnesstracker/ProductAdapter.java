@@ -457,6 +457,13 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                             if (ok) {
                                 postEntry.nonConsumedCopy = SingleProductModel.ACTIVECOPY;
                                 postEntry.beneficiary = postEntry.isFriendRewarding ? activationBeneficiary : "";
+                                // with a friend the server used an own copy, without one a gift copy
+                                if (postEntry.isFriendRewarding) {
+                                    postEntry.ownUnusedCopies = Math.max(0, postEntry.ownUnusedCopies - 1);
+                                } else {
+                                    postEntry.giftUnusedCopies = Math.max(0, postEntry.giftUnusedCopies - 1);
+                                }
+                                postEntry.applyGiftRule();
                                 toast(getContext().getString(R.string.success_activate_product) + " " + postEntry.name);
                             } else {
                                 toast(message);
@@ -578,6 +585,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
         }
         product.totalBought += 1;
         product.ownCopies += 1;
+        product.ownUnusedCopies += 1;
+        product.applyGiftRule();
         product.remainingBoosts = product.validityVal;
     }
 
@@ -591,6 +600,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
         String url = Utils.apiUrl(getContext())
                 + getContext().getString(R.string.non_consumed_gadgets_link) + username;
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, response -> {
+            product.recountCopies(response);
             product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY;
             product.beneficiary = "";
             product.remainingBoosts = product.validityVal;
