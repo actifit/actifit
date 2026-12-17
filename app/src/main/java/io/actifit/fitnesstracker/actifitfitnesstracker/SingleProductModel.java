@@ -39,6 +39,7 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public boolean giftPair;
     public JSONArray bundleItems = new JSONArray();
     public String bundleNames = "";
+    public boolean onSale = true;
 
     /** "Name L1, Name L2" for the bundle's product ids, read from the full catalogue. */
     static String bundleNames(JSONArray ids, JSONArray catalogue) {

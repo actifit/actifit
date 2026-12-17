@@ -18,6 +18,7 @@ public class SnowfallView extends View {
 
     private static final int FLAKES = 28;
     private static final long SEED = 1225L;
+    private static final long FRAME_MS = 33;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     // per flake: x and y as fractions of the view, radius in px, fall speed in fractions/s, drift phase
@@ -27,6 +28,9 @@ public class SnowfallView extends View {
     private long lastFrameMs = 0;
     private boolean animate;
     private int baseAlpha = 255;
+    private final android.graphics.Rect visibleRect = new android.graphics.Rect();
+    private final Runnable tick = this::invalidate;
+    private final android.view.ViewTreeObserver.OnScrollChangedListener onScroll = this::resume;
 
     public SnowfallView(Context ctx) { this(ctx, null); }
 
@@ -60,6 +64,42 @@ public class SnowfallView extends View {
         super.onAttachedToWindow();
         animate = !ArenaMoveArt.reduceMotion(getContext());
         lastFrameMs = 0;
+        // the frame loop stops while scrolled out of sight; a scroll brings it back
+        getViewTreeObserver().addOnScrollChangedListener(onScroll);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnScrollChangedListener(onScroll);
+        removeCallbacks(tick);
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE) {
+            // pick up a reduce-motion change made while the screen was in the background
+            animate = !ArenaMoveArt.reduceMotion(getContext());
+            resume();
+        } else {
+            removeCallbacks(tick);
+        }
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (visibility == VISIBLE) resume(); else removeCallbacks(tick);
+    }
+
+    private boolean onScreen() {
+        // visibleRect is null if a visibility callback arrives from the super constructor
+        return visibleRect != null && isShown() && getGlobalVisibleRect(visibleRect);
+    }
+
+    private void resume() {
+        if (animate && onScreen()) invalidate();
     }
 
     @Override
@@ -79,7 +119,8 @@ public class SnowfallView extends View {
             paint.setAlpha(fa[i] * baseAlpha / 255);
             canvas.drawCircle(x, fy[i] * h, fr[i], paint);
         }
-        // only keep the frame loop going while visible on screen
-        if (animate && isShown()) postInvalidateOnAnimation();
+        // one pending frame at most, ~30 fps (plenty for snow), and only while on screen
+        removeCallbacks(tick);
+        if (animate && onScreen()) postDelayed(tick, FRAME_MS);
     }
 }

@@ -96,10 +96,10 @@ public class MarketActivity extends BaseActivity {
         queue.add(balanceRequest);
     }
 
-        /** Light snow over the market while any holiday gadget is on sale (#78); the list holds only on-sale items. */
+    /** Light snow over the market while any holiday gadget is on sale (#78). */
     private void showSaleSnow() {
         boolean holidaySale = false;
-        for (SingleProductModel p : productList) if (p.specialevent) { holidaySale = true; break; }
+        for (SingleProductModel p : productList) if (p.specialevent && p.onSale) { holidaySale = true; break; }
         SnowfallView snow = findViewById(R.id.market_snowfall);
         if (holidaySale) snow.setFlakeColor(ContextCompat.getColor(this, R.color.holiday_snow_on_surface));
         snow.setVisibility(holidaySale ? View.VISIBLE : View.GONE);
@@ -353,10 +353,12 @@ public class MarketActivity extends BaseActivity {
                             //only append product if it is active and is a gaming product
                             //if (postEntry.active && postEntry.type.equals(getString(R.string.gameGadget))) {
 
-                            //skip event products that are switched off, and anything outside its sale window
-                            if ((postEntry.specialevent && !postEntry.active)
-                                    || !SaleWindow.isOpen(postEntry.specialevent, postEntry.saleStart,
-                                            postEntry.saleEnd, System.currentTimeMillis())) {
+                            //skip event products that are switched off, and anything outside its sale
+                            //window, unless the user holds a copy: the market is where it is activated
+                            postEntry.onSale = SaleWindow.isOpen(postEntry.specialevent, postEntry.saleStart,
+                                    postEntry.saleEnd, System.currentTimeMillis());
+                            boolean owned = postEntry.nonConsumedCopy != SingleProductModel.NOCOPY;
+                            if (!owned && ((postEntry.specialevent && !postEntry.active) || !postEntry.onSale)) {
                                 //skip it
                             }else{
                                 productList.add(postEntry);

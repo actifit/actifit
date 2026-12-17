@@ -47,4 +47,9 @@ public class SaleWindowTest {
         assertNull(SaleWindow.parseMs("next tuesday"));
         assertFalse(SaleWindow.isOpen(false, "next tuesday", "", at("2026-12-25T00:00:00Z")));
     }
+
+    @Test
+    public void offsetTimestampsAreReadToo() {
+        assertEquals(at("2026-12-19T22:00:00Z"), (long) SaleWindow.parseMs("2026-12-20T00:00:00+02:00"));
+    }
 }

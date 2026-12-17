@@ -650,7 +650,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
     /** "Limited, until <last day>" for windowed items and "Includes: …" for bundles (#78). */
     private String saleNote(SingleProductModel p) {
         StringBuilder note = new StringBuilder();
-        Long end = p.saleEnd.isEmpty() ? null : SaleWindow.parseMs(p.saleEnd);
+        // an owned copy kept after its sale ended gets no "Limited, until" line
+        Long end = p.saleEnd.isEmpty() || !p.onSale ? null : SaleWindow.parseMs(p.saleEnd);
         if (end != null) {
             // the end is exclusive: name the last day it is still on sale (UTC)
             java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);

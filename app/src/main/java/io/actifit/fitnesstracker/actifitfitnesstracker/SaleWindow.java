@@ -32,6 +32,9 @@ final class SaleWindow {
             return Instant.parse(iso).toEpochMilli();
         } catch (Exception ignored) { }
         try {
+            return java.time.OffsetDateTime.parse(iso).toInstant().toEpochMilli();
+        } catch (Exception ignored) { }
+        try {
             return LocalDate.parse(iso).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
         } catch (Exception ignored) { }
         return null;
