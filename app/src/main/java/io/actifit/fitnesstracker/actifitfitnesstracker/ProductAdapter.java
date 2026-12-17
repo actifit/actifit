@@ -283,8 +283,9 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
             // Buttons stay off while an action for this gadget is running (also after the
             // row is recycled), so one tap can't turn into two purchases.
-            if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
-                    || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY) {
+            // Frosty Friend can be bought while a copy is owned, so owning one proves nothing there.
+            if (!postEntry.giftPair && (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
+                    || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY)) {
                 // Owned, so a purchase still on record went through: stop re-confirming it.
                 GadgetApi.clearSettledPurchase(getContext(), MainActivity.username, postEntry.id);
             }
@@ -299,9 +300,12 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             deactivateGadget.setEnabled(!busy);
             deactivateGadget.setAlpha(busy ? 0.4f : 1.0f);
 
+            // Gift copies don't count toward the per-user limit, so Frosty Friend keeps Buy
+            // while a copy is owned; the server's buy check decides.
+            final int ownedBuy = postEntry.giftPair ? View.VISIBLE : View.GONE;
             if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY) {
-                buyAFIT.setVisibility(View.GONE);
-                buyHIVE.setVisibility(View.GONE);
+                buyAFIT.setVisibility(ownedBuy);
+                buyHIVE.setVisibility(ownedBuy);
                 if (postEntry.isFriendRewarding) {
                     // also show friend beneficiary to direct rewards over
                     friendBeneficiary.setVisibility(View.VISIBLE);
@@ -313,8 +317,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 deactivateGadget.setVisibility(View.GONE);
                 boughtInfo.setVisibility(View.VISIBLE);
             } else if (postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY) {
-                buyAFIT.setVisibility(View.GONE);
-                buyHIVE.setVisibility(View.GONE);
+                buyAFIT.setVisibility(ownedBuy);
+                buyHIVE.setVisibility(ownedBuy);
                 activateGadget.setVisibility(View.GONE);
                 friendBeneficiary.setVisibility(View.GONE);
                 deactivateGadget.setVisibility(View.VISIBLE);
@@ -451,13 +455,6 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                             if (ok) {
                                 postEntry.nonConsumedCopy = SingleProductModel.ACTIVECOPY;
                                 postEntry.beneficiary = postEntry.isFriendRewarding ? activationBeneficiary : "";
-                                // a gift copy is only used when no friend was asked for
-                                if (postEntry.isFriendRewarding || postEntry.giftUnusedCopies == 0) {
-                                    postEntry.ownUnusedCopies = Math.max(0, postEntry.ownUnusedCopies - 1);
-                                } else {
-                                    postEntry.giftUnusedCopies -= 1;
-                                }
-                                postEntry.applyGiftRule();
                                 toast(getContext().getString(R.string.success_activate_product) + " " + postEntry.name);
                             } else {
                                 toast(message);
@@ -523,6 +520,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                     return;
                 }
                 if (!quoting.add(postEntry.id)) return; // a quote or a Pay dialog is already up
+                final int boughtBefore = postEntry.totalBought;
 
                 // Price it now from the confirming server and show the exact amount before paying.
                 notifyDataSetChanged();
@@ -539,8 +537,11 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                             .setMessage(getContext().getString(R.string.gadget_hive_confirm_msg, quote.amount, postEntry.name))
                             .setPositiveButton(R.string.gadget_hive_confirm_pay, (d, w) -> {
                                 // Things may have changed while the dialog was up.
-                                if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
-                                        || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY
+                                boolean boughtMeanwhile = postEntry.giftPair
+                                        ? postEntry.totalBought != boughtBefore
+                                        : postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
+                                        || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY;
+                                if (boughtMeanwhile
                                         || GadgetApi.isBusy(MainActivity.username, postEntry.id)
                                         || GadgetApi.hasUnresolvedPurchase(getContext(), MainActivity.username, postEntry.id)) {
                                     toast(getContext().getString(R.string.gadget_action_in_progress));
@@ -568,11 +569,11 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
     /** Shows a new copy the way the next Market load would: one more bought, full boosts. */
     private static void markBought(SingleProductModel product) {
-        product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY;
+        if (product.nonConsumedCopy == SingleProductModel.NOCOPY) {
+            product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY; // an active copy stays shown
+        }
         product.totalBought += 1;
         product.remainingBoosts = product.validityVal;
-        product.ownUnusedCopies += 1;
-        product.applyGiftRule();
     }
 
     private void toast(String message) {
@@ -585,7 +586,6 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
         String url = Utils.apiUrl(getContext())
                 + getContext().getString(R.string.non_consumed_gadgets_link) + username;
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, response -> {
-            product.recountCopies(response);
             product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY;
             product.beneficiary = "";
             product.remainingBoosts = product.validityVal;
