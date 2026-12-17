@@ -46,14 +46,18 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public int ownUnusedCopies;
     public int giftUnusedCopies;
 
-    /** Recounts waiting copies from the user's non-consumed gadget list, then applies the gift rule. */
+    /** Recounts copies from the user's non-consumed gadget list, then applies the gift rule. */
     void recountCopies(JSONArray nonConsumed) {
+        ownCopies = 0;
         ownUnusedCopies = 0;
         giftUnusedCopies = 0;
         for (int i = 0; nonConsumed != null && i < nonConsumed.length(); i++) {
             JSONObject e = nonConsumed.optJSONObject(i);
-            if (e == null || !id.equals(e.optString("gadget")) || "active".equals(e.optString("status"))) continue;
-            if ("gift".equals(e.optString("source"))) giftUnusedCopies++; else ownUnusedCopies++;
+            if (e == null || !id.equals(e.optString("gadget"))) continue;
+            boolean gift = "gift".equals(e.optString("source"));
+            if (!gift) ownCopies++; // the lost-reply HIVE settle compares against this
+            if ("active".equals(e.optString("status"))) continue;
+            if (gift) giftUnusedCopies++; else ownUnusedCopies++;
         }
         applyGiftRule();
     }

@@ -65,4 +65,12 @@ public class ProductRequirementTest {
         p.applyGiftRule();
         assertTrue(p.isFriendRewarding);
     }
+
+    @Test
+    public void recountKeepsTheOwnCopyCountForTheLostReplySettle() throws Exception {
+        SingleProductModel p = frostyFriend();
+        p.ownCopies = 2;                                                 // stale: one own copy was used up
+        p.recountCopies(new org.json.JSONArray().put(copy("active", null)).put(copy("bought", "gift")));
+        org.junit.Assert.assertEquals(1, p.ownCopies);                   // gift copies never count
+    }
 }

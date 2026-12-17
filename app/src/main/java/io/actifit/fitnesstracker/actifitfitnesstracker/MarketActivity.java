@@ -111,14 +111,14 @@ public class MarketActivity extends BaseActivity {
     /** Sort chips under the header; the choice is remembered, seasonal first by default. */
     private void setupSortChips() {
         android.content.SharedPreferences prefs = getSharedPreferences("actifitSets", MODE_PRIVATE);
+        java.util.List<Integer> chips = java.util.Arrays.asList(R.id.market_sort_seasonal,
+                R.id.market_sort_price_low, R.id.market_sort_price_high, R.id.market_sort_name);
         sortMode = prefs.getInt(SORT_PREF, SingleProductModel.SORT_SEASONAL);
-        int[] chips = {R.id.market_sort_seasonal, R.id.market_sort_price_low,
-                R.id.market_sort_price_high, R.id.market_sort_name};
+        if (sortMode < 0 || sortMode >= chips.size()) sortMode = SingleProductModel.SORT_SEASONAL;
         com.google.android.material.chip.ChipGroup group = findViewById(R.id.market_sort_chips);
-        group.check(chips[Math.max(0, Math.min(chips.length - 1, sortMode))]);
-        group.setOnCheckedChangeListener((g, checkedId) -> {
-            int mode = java.util.Arrays.asList(R.id.market_sort_seasonal, R.id.market_sort_price_low,
-                    R.id.market_sort_price_high, R.id.market_sort_name).indexOf(checkedId);
+        group.check(chips.get(sortMode));
+        group.setOnCheckedStateChangeListener((g, checkedIds) -> {
+            int mode = checkedIds.isEmpty() ? -1 : chips.indexOf(checkedIds.get(0));
             if (mode < 0 || mode == sortMode) return;
             sortMode = mode;
             prefs.edit().putInt(SORT_PREF, mode).apply();
@@ -253,7 +253,6 @@ public class MarketActivity extends BaseActivity {
 
                         postEntry.nonConsumedCopy = SingleProductModel.NOCOPY;
                         int totalBought = 0;
-                        int ownCopies = 0;
 
                         //intialize remainingboosts
                         postEntry.remainingBoosts = postEntry.validityVal;
@@ -289,12 +288,10 @@ public class MarketActivity extends BaseActivity {
                                     }
                                     //break;
                                     totalBought += 1;
-                                    if (!"gift".equals(nonConsumedEntry.optString("source"))) ownCopies += 1;
                                 }
                             }
                         }
                         postEntry.totalBought = totalBought;
-                        postEntry.ownCopies = ownCopies;
 
                         int consumed_cnt = 0;
 
