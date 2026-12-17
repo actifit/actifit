@@ -1142,6 +1142,7 @@
     <string name="phishing_hidden_notice">已隐藏：@hiveio 将 @%1$s 列为传播钓鱼或诈骗链接的账户。该账户可能已被盗。</string>
     <string name="phishing_show_text">显示文字（链接已禁用）</string>
     <string name="phishing_hide_text">隐藏文字</string>
+    <string name="more_menu_invite">邀请好友</string>
 </resources>
 
 

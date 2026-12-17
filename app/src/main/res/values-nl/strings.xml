@@ -1162,6 +1162,7 @@
     <string name="phishing_hidden_notice">Verborgen: @hiveio vermeldt @%1$s als een account dat phishing- of oplichtingslinks verspreidt. Het account is mogelijk gehackt.</string>
     <string name="phishing_show_text">Tekst tonen (links uitgeschakeld)</string>
     <string name="phishing_hide_text">Tekst verbergen</string>
+    <string name="more_menu_invite">Vrienden uitnodigen</string>
 </resources>
 
 

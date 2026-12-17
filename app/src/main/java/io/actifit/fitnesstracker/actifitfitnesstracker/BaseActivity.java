@@ -374,6 +374,16 @@ public class BaseActivity extends AppCompatActivity {
                 startActivity(new Intent(this, FriendsActivity.class));
         });
         loadFriendsBadge((TextView) sheetView.findViewById(R.id.more_item_friends_badge));
+        sheetView.findViewById(R.id.more_item_invite).setOnClickListener(v -> {
+            sheet.dismiss();
+            if (this instanceof MainActivity) {
+                ((MainActivity) this).openReferDialog();
+            } else {
+                startActivity(new Intent(this, MainActivity.class)
+                        .putExtra(MainActivity.EXTRA_OPEN_REFER, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            }
+        });
         View leaderboardItem = sheetView.findViewById(R.id.more_item_leaderboard);
         if (this instanceof LeaderboardActivity) {
             leaderboardItem.setBackgroundColor(0x1AFF112D);
