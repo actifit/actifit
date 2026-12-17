@@ -32,6 +32,30 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public int remainingBoosts;
     public boolean specialevent;
     public String event;
+    // holiday contract (#78): sale window (ISO, UTC; start inclusive, end exclusive),
+    // gift pair (buyer and friend both get a copy) and bundle contents (product ids)
+    public String saleStart = "";
+    public String saleEnd = "";
+    public boolean giftPair;
+    public JSONArray bundleItems = new JSONArray();
+    public String bundleNames = "";
+
+    /** "Name L1, Name L2" for the bundle's product ids, read from the full catalogue. */
+    static String bundleNames(JSONArray ids, JSONArray catalogue) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < ids.length(); i++) {
+            String id = ids.optString(i);
+            for (int j = 0; j < catalogue.length(); j++) {
+                JSONObject p = catalogue.optJSONObject(j);
+                if (p == null || !id.equals(p.optString("_id"))) continue;
+                if (out.length() > 0) out.append(", ");
+                out.append(p.optString("name"));
+                if (p.optInt("level", 0) > 0) out.append(" L").append(p.optInt("level"));
+                break;
+            }
+        }
+        return out.toString();
+    }
 
     public final static int NOCOPY = 0;
     public final static int BOUGHTCOPY = 1;
@@ -69,6 +93,11 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
 
             this.specialevent = jsonObject.has("specialevent") ? jsonObject.getBoolean("specialevent"):false;
             this.event = jsonObject.has("event") ? jsonObject.getString("event"):"";
+            this.saleStart = jsonObject.optString("sale_start", "");
+            this.saleEnd = jsonObject.optString("sale_end", "");
+            this.giftPair = jsonObject.optBoolean("gift_pair", false);
+            JSONArray bundle = jsonObject.optJSONArray("bundle_items");
+            if (bundle != null) this.bundleItems = bundle;
 
         } catch (JSONException e) {
             e.printStackTrace();

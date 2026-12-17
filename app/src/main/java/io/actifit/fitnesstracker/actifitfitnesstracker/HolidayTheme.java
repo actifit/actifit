@@ -5,6 +5,7 @@ import android.content.Context;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 
 import org.json.JSONArray;
@@ -15,7 +16,8 @@ import java.util.function.Consumer;
 /**
  * Holiday look (Mobile 1 #78): the snow frame shows while the user has an active seasonal
  * gadget, i.e. one whose product is marked {@code specialevent} with an {@code event} name.
- * It is decoration only; rewards are decided by the bot.
+ * The Snow Globe frame follows the bot's active cosmetics instead ({@code /activeCosmetics}),
+ * matched on the cosmetic id, never on a gadget name. All of it is decoration only.
  */
 final class HolidayTheme {
 
@@ -68,6 +70,35 @@ final class HolidayTheme {
         queue.add(new JsonArrayRequest(Request.Method.GET,
                 base + app.getString(R.string.products_link), null,
                 list -> { rememberProducts(list); loadActive.run(); },
+                e -> done.accept(false)));
+    }
+
+    static final String SNOW_GLOBE = "snow_globe";
+
+    /** True when {@code list} (/activeCosmetics reply) holds {@code id} and its {@code until} is still ahead. */
+    static boolean hasCosmetic(JSONArray list, String id, long nowMs) {
+        if (list == null) return false;
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject c = list.optJSONObject(i);
+            if (c == null || !id.equals(c.optString("id"))) continue;
+            String until = c.optString("until", "");
+            Long end = until.isEmpty() ? null : SaleWindow.parseMs(until);
+            if (end != null && nowMs < end) return true;
+        }
+        return false;
+    }
+
+    /** Ask the bot whether {@code user} has the cosmetic {@code id} active; false on any error. */
+    static void checkCosmetic(Context ctx, RequestQueue queue, String user, String id, Consumer<Boolean> done) {
+        if (user == null || user.isEmpty()) { done.accept(false); return; }
+        Context app = ctx.getApplicationContext();
+        queue.add(new StringRequest(Request.Method.GET, Utils.apiUrl(app) + "activeCosmetics/" + user,
+                body -> {
+                    boolean on = false;
+                    try { on = hasCosmetic(new JSONArray(body), id, System.currentTimeMillis()); }
+                    catch (Exception ignored) { }
+                    done.accept(on);
+                },
                 e -> done.accept(false)));
     }
 }

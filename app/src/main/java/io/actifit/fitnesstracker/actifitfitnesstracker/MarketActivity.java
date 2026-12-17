@@ -214,6 +214,7 @@ public class MarketActivity extends BaseActivity {
                         JSONObject jsonObject = productListArray.getJSONObject(i);
 
                         SingleProductModel postEntry = new SingleProductModel(jsonObject, afitPrice);
+                        postEntry.bundleNames = SingleProductModel.bundleNames(postEntry.bundleItems, productListArray);
 
                         postEntry.nonConsumedCopy = SingleProductModel.NOCOPY;
                         int totalBought = 0;
@@ -332,6 +333,8 @@ public class MarketActivity extends BaseActivity {
                                     postEntry.isFriendRewarding = true;
                                 }
                             }
+                            // Frosty Friend (#78): picks a friend, and both get an active copy
+                            if (postEntry.giftPair) postEntry.isFriendRewarding = true;
 
                             //check whether product is purchasable or not
 
@@ -339,8 +342,10 @@ public class MarketActivity extends BaseActivity {
                             //only append product if it is active and is a gaming product
                             //if (postEntry.active && postEntry.type.equals(getString(R.string.gameGadget))) {
 
-                            //skip products that are event specific
-                            if (postEntry.specialevent && !postEntry.active) {
+                            //skip event products that are switched off, and anything outside its sale window
+                            if ((postEntry.specialevent && !postEntry.active)
+                                    || !SaleWindow.isOpen(postEntry.specialevent, postEntry.saleStart,
+                                            postEntry.saleEnd, System.currentTimeMillis())) {
                                 //skip it
                             }else{
                                 productList.add(postEntry);

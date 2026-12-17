@@ -45,4 +45,22 @@ public class HolidayThemeTest {
         assertFalse(HolidayTheme.isFestive(active("globe"), null));
         assertFalse(HolidayTheme.isFestive(new JSONArray().put(new JSONObject()), catalogue()));
     }
+
+    @Test
+    public void snowGlobeFrameOnlyWhileTheCosmeticIsUnexpired() throws Exception {
+        long now = SaleWindow.parseMs("2026-12-25T00:00:00Z");
+        JSONArray list = new JSONArray()
+                .put(new JSONObject().put("id", "snow_globe").put("kind", "frame").put("until", "2026-12-28T00:00:00Z"));
+        assertTrue(HolidayTheme.hasCosmetic(list, HolidayTheme.SNOW_GLOBE, now));
+        assertFalse(HolidayTheme.hasCosmetic(list, HolidayTheme.SNOW_GLOBE, SaleWindow.parseMs("2026-12-28T00:00:00Z")));
+        assertFalse(HolidayTheme.hasCosmetic(list, "other", now));
+    }
+
+    @Test
+    public void cosmeticWithoutAReadableUntilDoesNotShow() throws Exception {
+        long now = SaleWindow.parseMs("2026-12-25T00:00:00Z");
+        assertFalse(HolidayTheme.hasCosmetic(new JSONArray().put(new JSONObject().put("id", "snow_globe")),
+                HolidayTheme.SNOW_GLOBE, now));
+        assertFalse(HolidayTheme.hasCosmetic(null, HolidayTheme.SNOW_GLOBE, now));
+    }
 }

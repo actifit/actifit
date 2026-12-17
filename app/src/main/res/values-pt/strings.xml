@@ -1164,6 +1164,8 @@
     <string name="phishing_hidden_notice">Oculto: a @hiveio indica @%1$s como uma conta que espalha links de phishing ou burla. A conta pode ter sido pirateada.</string>
     <string name="phishing_show_text">Mostrar texto (links desativados)</string>
     <string name="phishing_hide_text">Ocultar texto</string>
+    <string name="gadget_limited_until">Edição limitada, até %1$s</string>
+    <string name="gadget_bundle_includes">Inclui: %1$s</string>
 </resources>
 
 

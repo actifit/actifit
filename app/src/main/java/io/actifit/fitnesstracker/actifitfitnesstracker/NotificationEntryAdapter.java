@@ -110,6 +110,12 @@ public class NotificationEntryAdapter extends ArrayAdapter<NotificationModel> {
                 return;
             }
 
+            // A gifted gadget (Frosty Friend, #78) is already active: open the market natively.
+            if ("gadget_gift".equals(notifEntry.type)) {
+                ctx.startActivity(new Intent(ctx, MarketActivity.class));
+                return;
+            }
+
             // Arena notifications (results, closing-soon) open the native challenge screen.
             String arenaId = ArenaLogic.challengeIdFromUrl(notifEntry.url);
             if (arenaId != null) {

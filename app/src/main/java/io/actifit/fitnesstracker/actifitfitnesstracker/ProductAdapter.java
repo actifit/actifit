@@ -84,6 +84,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             CardView entryContainer = convertView.findViewById(R.id.entryContainer);
             TextView name = convertView.findViewById(R.id.name);
             TextView level = convertView.findViewById(R.id.level);
+            TextView saleNote = convertView.findViewById(R.id.saleNote);
             TextView count = convertView.findViewById(R.id.count);
             TextView type = convertView.findViewById(R.id.type);
             TextView validity = convertView.findViewById(R.id.validity);
@@ -337,6 +338,9 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 stars += ' ';
             }
             level.setText(stars);
+            String note = saleNote(postEntry);
+            saleNote.setText(note);
+            saleNote.setVisibility(note.isEmpty() ? View.GONE : View.VISIBLE);
             count.setText("" + postEntry.count);
             type.setText(postEntry.type);
 
@@ -642,4 +646,21 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 .into(avatar);
     }
 
+
+    /** "Limited, until <last day>" for windowed items and "Includes: …" for bundles (#78). */
+    private String saleNote(SingleProductModel p) {
+        StringBuilder note = new StringBuilder();
+        Long end = p.saleEnd.isEmpty() ? null : SaleWindow.parseMs(p.saleEnd);
+        if (end != null) {
+            // the end is exclusive: name the last day it is still on sale (UTC)
+            java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
+            df.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            note.append(getContext().getString(R.string.gadget_limited_until, df.format(new java.util.Date(end - 1))));
+        }
+        if (!p.bundleNames.isEmpty()) {
+            if (note.length() > 0) note.append('\n');
+            note.append(getContext().getString(R.string.gadget_bundle_includes, p.bundleNames));
+        }
+        return note.toString();
+    }
 }

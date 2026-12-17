@@ -1165,5 +1165,7 @@
     <string name="phishing_hidden_notice">Nascosto: @hiveio segnala @%1$s come account che diffonde link di phishing o truffe. L\'account potrebbe essere stato violato.</string>
     <string name="phishing_show_text">Mostra testo (link disattivati)</string>
     <string name="phishing_hide_text">Nascondi testo</string>
+    <string name="gadget_limited_until">Edizione limitata, fino al %1$s</string>
+    <string name="gadget_bundle_includes">Include: %1$s</string>
 </resources>
 

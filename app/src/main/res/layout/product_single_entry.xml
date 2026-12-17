@@ -53,6 +53,18 @@
             android:textColor="@color/actifitRed"
             />
 
+        <!-- holiday items (#78): "Limited, until …" and a bundle's contents -->
+        <TextView
+            android:id="@+id/saleNote"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textColor="@color/md_theme_primary"
+            android:visibility="gone"
+            />
+
         <LinearLayout
             android:id="@+id/beneficiaryIdentity"
             android:layout_width="wrap_content"

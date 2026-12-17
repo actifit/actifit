@@ -1157,5 +1157,7 @@
     <string name="phishing_hidden_notice">Gizlendi: @hiveio, @%1$s hesabını kimlik avı veya dolandırıcılık bağlantıları yayan hesaplar arasında listeliyor. Hesap ele geçirilmiş olabilir.</string>
     <string name="phishing_show_text">Metni göster (bağlantılar devre dışı)</string>
     <string name="phishing_hide_text">Metni gizle</string>
+    <string name="gadget_limited_until">Sınırlı, %1$s tarihine kadar</string>
+    <string name="gadget_bundle_includes">İçerik: %1$s</string>
 </resources>
 
