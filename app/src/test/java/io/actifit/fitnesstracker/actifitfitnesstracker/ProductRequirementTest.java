@@ -13,6 +13,9 @@ public class ProductRequirementTest {
     public void arenaChallengeRequirementIsLeftToTheServer() throws Exception {
         assertTrue(SingleProductModel.isServerChecked(
                 new JSONObject("{\"item\":\"Arena Challenge\",\"count\":1}")));
+        // live record carries level:1 only so v0.18.0 doesn't fail on it
+        assertTrue(SingleProductModel.isServerChecked(
+                new JSONObject("{\"item\":\"Arena Challenge\",\"level\":1,\"count\":1}")));
     }
 
     @Test
