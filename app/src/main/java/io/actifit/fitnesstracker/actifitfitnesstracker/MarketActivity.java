@@ -1,5 +1,7 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
+import android.view.View;
+import androidx.core.content.ContextCompat;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -94,7 +96,16 @@ public class MarketActivity extends BaseActivity {
         queue.add(balanceRequest);
     }
 
-        @Override
+        /** Light snow over the market while any holiday gadget is on sale (#78); the list holds only on-sale items. */
+    private void showSaleSnow() {
+        boolean holidaySale = false;
+        for (SingleProductModel p : productList) if (p.specialevent) { holidaySale = true; break; }
+        SnowfallView snow = findViewById(R.id.market_snowfall);
+        if (holidaySale) snow.setFlakeColor(ContextCompat.getColor(this, R.color.holiday_snow_on_surface));
+        snow.setVisibility(holidaySale ? View.VISIBLE : View.GONE);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.market_page);
@@ -360,6 +371,7 @@ public class MarketActivity extends BaseActivity {
                             MainActivity.username, pkey);
 
                     marketView.setAdapter(productAdapter);
+                    showSaleSnow();
 
                     //hide dialog
                     progress.hide();
