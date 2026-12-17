@@ -837,7 +837,16 @@ public class MainActivity extends BaseActivity {
     private Button referFriendButton;
 
     void openReferDialog() {
-        if (referFriendButton != null && !isFinishing()) referFriendButton.performClick();
+        if (referFriendButton == null || isFinishing()) return;
+        // Opened from the menu it can come before onResume has loaded the account (cold start)
+        if (username == null || username.isEmpty()) {
+            username = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
+        }
+        if (username.isEmpty()) {
+            Toast.makeText(this, getString(R.string.username_missing), Toast.LENGTH_LONG).show();
+            return;
+        }
+        referFriendButton.performClick();
     }
 
     @Override
@@ -1325,7 +1334,8 @@ public class MainActivity extends BaseActivity {
              */
 
         });
-        if (getIntent().getBooleanExtra(EXTRA_OPEN_REFER, false)) {
+        // not again when the system recreates the screen from its original intent
+        if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_OPEN_REFER, false)) {
             getIntent().removeExtra(EXTRA_OPEN_REFER);
             BtnReferFriend.post(this::openReferDialog);
         }
