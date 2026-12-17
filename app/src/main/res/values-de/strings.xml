@@ -1173,6 +1173,7 @@
         <item quantity="one">Schließe %d Arena-Challenge ab</item>
         <item quantity="other">Schließe %d Arena-Challenges ab</item>
     </plurals>
+    <string name="gadget_gift_self">Du kannst dir das nicht selbst schenken: Gib den Benutzernamen eines Freundes ein</string>
 </resources>
 
 

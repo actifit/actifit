@@ -1173,6 +1173,7 @@
         <item quantity="many">Completa %d retos de la Arena</item>
         <item quantity="other">Completa %d retos de la Arena</item>
     </plurals>
+    <string name="gadget_gift_self">No puedes regalártelo a ti mismo: introduce el usuario de un amigo</string>
 </resources>
 
 

@@ -441,6 +441,10 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                             Toast.LENGTH_LONG).show();
                     return;
                 }
+                if (postEntry.giftPair && activationBeneficiary.equalsIgnoreCase(MainActivity.username)) {
+                    toast(getContext().getString(R.string.gadget_gift_self));
+                    return;
+                }
 
                 GadgetApi.activate(getContext(), MainActivity.username, postEntry.id,
                         postEntry.isFriendRewarding ? activationBeneficiary : null, (ok, message) -> {
@@ -515,7 +519,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
                 // Price it now from the confirming server and show the exact amount before paying.
                 notifyDataSetChanged();
-                GadgetApi.quoteHive(getContext(), postEntry.priceAFIT, (quote, error) -> {
+                GadgetApi.quoteHive(getContext(), MainActivity.username, postEntry.id, postEntry.priceAFIT, (quote, error) -> {
                     if (quote == null || !(ctx instanceof Activity)
                             || ((Activity) ctx).isFinishing() || ((Activity) ctx).isDestroyed()) {
                         quoting.remove(postEntry.id);

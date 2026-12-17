@@ -1171,6 +1171,7 @@
         <item quantity="many">Conclua %d desafios da Arena</item>
         <item quantity="other">Conclua %d desafios da Arena</item>
     </plurals>
+    <string name="gadget_gift_self">Você não pode presentear a si mesmo: digite o nome de usuário de um amigo</string>
 </resources>
 
 

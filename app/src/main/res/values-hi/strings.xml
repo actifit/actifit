@@ -1170,6 +1170,7 @@
         <item quantity="one">%d एरीना चैलेंज पूरा करें</item>
         <item quantity="other">%d एरीना चैलेंज पूरे करें</item>
     </plurals>
+    <string name="gadget_gift_self">आप इसे खुद को उपहार नहीं दे सकते: किसी दोस्त का यूज़रनेम डालें</string>
 </resources>
 
 

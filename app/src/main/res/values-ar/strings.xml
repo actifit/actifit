@@ -1228,6 +1228,7 @@
         <item quantity="many">أكمل %d تحديًا في الساحة</item>
         <item quantity="other">أكمل %d تحدٍّ في الساحة</item>
     </plurals>
+    <string name="gadget_gift_self">لا يمكنك إهداء هذا لنفسك: أدخل اسم مستخدم صديق</string>
 </resources>
 
 

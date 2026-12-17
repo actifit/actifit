@@ -1210,6 +1210,7 @@
         <item quantity="many">Заверши %d викликів Арени</item>
         <item quantity="other">Заверши %d виклику Арени</item>
     </plurals>
+    <string name="gadget_gift_self">Не можна подарувати це собі: введи ім\'я користувача друга</string>
 </resources>
 
 

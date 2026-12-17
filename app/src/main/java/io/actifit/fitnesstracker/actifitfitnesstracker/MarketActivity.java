@@ -229,6 +229,7 @@ public class MarketActivity extends BaseActivity {
 
                         postEntry.nonConsumedCopy = SingleProductModel.NOCOPY;
                         int totalBought = 0;
+                        int giftCopies = 0;
 
                         //intialize remainingboosts
                         postEntry.remainingBoosts = postEntry.validityVal;
@@ -264,10 +265,12 @@ public class MarketActivity extends BaseActivity {
                                     }
                                     //break;
                                     totalBought += 1;
+                                    if ("gift".equals(nonConsumedEntry.optString("source"))) giftCopies += 1;
                                 }
                             }
                         }
                         postEntry.totalBought = totalBought;
+                        postEntry.giftCopiesOnly = totalBought > 0 && giftCopies == totalBought;
 
                         int consumed_cnt = 0;
 
@@ -347,7 +350,7 @@ public class MarketActivity extends BaseActivity {
                                 }
                             }
                             // Frosty Friend (#78): picks a friend, and both get an active copy
-                            if (postEntry.giftPair) postEntry.isFriendRewarding = true;
+                            if (postEntry.giftPair && !postEntry.giftCopiesOnly) postEntry.isFriendRewarding = true;
 
                             //check whether product is purchasable or not
 

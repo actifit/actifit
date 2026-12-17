@@ -1148,6 +1148,7 @@
     <plurals name="reqt_finish_arena_challenges">
         <item quantity="other">아레나 챌린지 %d개 완료하기</item>
     </plurals>
+    <string name="gadget_gift_self">자신에게는 선물할 수 없어요: 친구의 사용자 이름을 입력하세요</string>
 </resources>
 
 

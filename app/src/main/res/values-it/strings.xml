@@ -1172,5 +1172,6 @@
         <item quantity="many">Completa %d sfide dell\'Arena</item>
         <item quantity="other">Completa %d sfide dell\'Arena</item>
     </plurals>
+    <string name="gadget_gift_self">Non puoi regalarlo a te stesso: inserisci il nome utente di un amico</string>
 </resources>
 

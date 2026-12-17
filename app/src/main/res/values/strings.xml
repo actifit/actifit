@@ -1287,4 +1287,5 @@
         <item quantity="one">Finish %d Arena challenge</item>
         <item quantity="other">Finish %d Arena challenges</item>
     </plurals>
+    <string name="gadget_gift_self">You can\'t gift this to yourself: enter a friend\'s username</string>
 </resources>

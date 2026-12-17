@@ -1168,6 +1168,7 @@
         <item quantity="one">Voltooi %d Arena-uitdaging</item>
         <item quantity="other">Voltooi %d Arena-uitdagingen</item>
     </plurals>
+    <string name="gadget_gift_self">Je kunt dit niet aan jezelf geven: vul de gebruikersnaam van een vriend in</string>
 </resources>
 
 

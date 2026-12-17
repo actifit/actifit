@@ -1163,5 +1163,6 @@
         <item quantity="one">%d Arena meydan okumasını tamamla</item>
         <item quantity="other">%d Arena meydan okumasını tamamla</item>
     </plurals>
+    <string name="gadget_gift_self">Bunu kendine hediye edemezsin: bir arkadaşının kullanıcı adını gir</string>
 </resources>
 

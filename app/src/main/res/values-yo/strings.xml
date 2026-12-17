@@ -1146,6 +1146,7 @@
         <item quantity="one">Parí ìpèníjà Arena %d</item>
         <item quantity="other">Parí àwọn ìpèníjà Arena %d</item>
     </plurals>
+    <string name="gadget_gift_self">O ò lè fi èyí ta ara rẹ lọ́rẹ: tẹ orúkọ olùmúlò ọ̀rẹ́ kan</string>
 </resources>
 
 

@@ -1147,6 +1147,7 @@
     <plurals name="reqt_finish_arena_challenges">
         <item quantity="other">完成 %d 个竞技场挑战</item>
     </plurals>
+    <string name="gadget_gift_self">不能送给自己：请输入好友的用户名</string>
 </resources>
 
 

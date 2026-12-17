@@ -40,6 +40,8 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public JSONArray bundleItems = new JSONArray();
     public String bundleNames = "";
     public boolean onSale = true;
+    /** Every unused copy the user holds was given to them (source:"gift"): it can't be gifted on. */
+    public boolean giftCopiesOnly;
 
     /** "Name L1, Name L2" for the bundle's product ids, read from the full catalogue. */
     static String bundleNames(JSONArray ids, JSONArray catalogue) {
