@@ -457,7 +457,19 @@ public class ApiManager {
         queue.add(activeGadgetsRequest);
     }
 
+    /** Snow behind the gadget tiles while a seasonal gadget is active (#78); decoration only. */
+    private void showHolidaySnow(LinearLayout userGadgets) {
+        HolidayTheme.rememberProducts(productsList);
+        View parent = (View) userGadgets.getParent();
+        SnowfallView snow = parent == null ? null : parent.findViewById(R.id.dashboard_snowfall);
+        if (snow == null) return;
+        boolean festive = HolidayTheme.isFestive(activeProducts, productsList);
+        if (festive) snow.setFlakeColor(ContextCompat.getColor(context, R.color.holiday_snow_on_surface));
+        snow.setVisibility(festive ? View.VISIBLE : View.GONE);
+    }
+
     private void populateActiveProducts(LinearLayout userGadgets, TextView noActiveGadgets) {
+        showHolidaySnow(userGadgets);
         if (activeProducts == null || productsList == null || activeProducts.length() == 0 || productsList.length() == 0) return;
         noActiveGadgets.setVisibility(View.GONE);
 

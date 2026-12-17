@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Snow Globe frame on the shareable card (#78): red outer ring, green inner ring. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="5dp" android:color="@color/holiday_frame_outer" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+    <item android:left="5dp" android:top="5dp" android:right="5dp" android:bottom="5dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="2dp" android:color="@color/holiday_frame_inner" />
+        </shape>
+    </item>
+</layer-list>

@@ -23,6 +23,15 @@
         android:layout_alignBottom="@id/content_layer"
         android:background="#B3000000" />
 
+    <!-- Snow Globe (#78): snow over the photo, under the text; shown while a seasonal gadget is active -->
+    <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
+        android:id="@+id/card_snowfall"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@id/content_layer"
+        android:layout_alignBottom="@id/content_layer"
+        android:visibility="gone" />
+
     <!-- Content flows top-to-bottom so nothing overlaps regardless of value size -->
     <LinearLayout
         android:id="@+id/content_layer"
@@ -199,5 +208,16 @@
         </LinearLayout>
 
     </LinearLayout>
+
+    <!-- Snow Globe frame (#78), drawn on top so it is part of the shared image -->
+    <View
+        android:id="@+id/card_holiday_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@id/content_layer"
+        android:layout_alignBottom="@id/content_layer"
+        android:background="@drawable/holiday_card_frame"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
 
 </RelativeLayout>

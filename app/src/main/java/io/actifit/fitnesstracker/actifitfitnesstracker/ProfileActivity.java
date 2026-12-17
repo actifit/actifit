@@ -11,6 +11,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 import com.android.volley.Request;
@@ -159,6 +160,7 @@ public class ProfileActivity extends BaseActivity {
         loadAvatar();
 
         queue = ActifitQueue.scoped(this);
+        showHolidaySnow();
 
         if (isSelf) {
             bindSelfStats();
@@ -541,6 +543,17 @@ public class ProfileActivity extends BaseActivity {
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────────
+
+    /** Snow over the hero while this profile's user has a seasonal gadget active (#78). */
+    private void showHolidaySnow() {
+        SnowfallView snow = findViewById(R.id.profile_snowfall);
+        if (snow == null) return;
+        HolidayTheme.check(this, queue, username, festive -> {
+            if (isFinishing() || isDestroyed() || !festive) return;
+            snow.setFlakeColor(ContextCompat.getColor(this, R.color.holiday_snow_on_surface));
+            snow.setVisibility(View.VISIBLE);
+        });
+    }
 
     private void shareCard() {
         // Only reachable on the self profile (share button is gated by isSelf), so local

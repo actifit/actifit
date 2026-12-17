@@ -114,6 +114,16 @@ public class ShareAchievementActivity extends BaseActivity {
         }
 
         shareButton.setOnClickListener(v -> shareAsImage());
+        showHolidayFrame(username);
+    }
+
+    /** Snow Globe (#78): snow and a festive frame on the card while a seasonal gadget is active. */
+    private void showHolidayFrame(String username) {
+        HolidayTheme.check(this, ActifitQueue.scoped(this), username, festive -> {
+            if (isFinishing() || isDestroyed() || !festive) return;
+            findViewById(R.id.card_snowfall).setVisibility(View.VISIBLE);
+            findViewById(R.id.card_holiday_frame).setVisibility(View.VISIBLE);
+        });
     }
 
     /** Style the segmented toggle for the selected period and refresh the card. */

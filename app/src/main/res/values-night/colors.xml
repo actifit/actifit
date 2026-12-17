@@ -59,4 +59,6 @@
     <color name="phishingGuardBg">#3D3214</color>
     <color name="phishingGuardBorder">#C99700</color>
     <color name="phishingGuardText">#FFE7A3</color>
+    <!-- holiday look (#78): snow on dark surfaces (the card frame keeps its day colours: it is part of the shared image) -->
+    <color name="holiday_snow_on_surface">#CCE3F2FD</color>
 </resources>
