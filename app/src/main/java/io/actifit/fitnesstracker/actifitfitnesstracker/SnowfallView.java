@@ -21,9 +21,16 @@ public class SnowfallView extends View {
     private static final long FRAME_MS = 33;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    // per flake: x and y as fractions of the view, radius in px, fall speed in fractions/s, drift phase
+    // per flake: x and y as fractions of the view, radius in px, fall speed in fractions/s, drift
+    // phase, rotation and spin (radians, radians/s)
     private final float[] fx = new float[FLAKES], fy = new float[FLAKES], fr = new float[FLAKES],
-            fv = new float[FLAKES], fp = new float[FLAKES];
+            fv = new float[FLAKES], fp = new float[FLAKES], fo = new float[FLAKES], fs = new float[FLAKES];
+    // six arms, each with a small V near its tip: 3 segments of 4 coordinates per arm
+    private final float[] lines = new float[6 * 3 * 4];
+    // the smallest flakes are soft dots far behind: depth without clutter
+    private final boolean[] dot = new boolean[FLAKES];
+    private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float minStroke;
     private final int[] fa = new int[FLAKES];
     private long lastFrameMs = 0;
     private boolean animate;
@@ -37,18 +44,25 @@ public class SnowfallView extends View {
     public SnowfallView(Context ctx, AttributeSet attrs) {
         super(ctx, attrs);
         float dp = getResources().getDisplayMetrics().density;
+        minStroke = dp;
         Random r = new Random(SEED);
         for (int i = 0; i < FLAKES; i++) {
             fx[i] = r.nextFloat();
             fy[i] = r.nextFloat();
             float size = r.nextFloat();
-            fr[i] = (1.5f + size * 2f) * dp;
+            dot[i] = size < 0.35f;
+            fr[i] = dot[i] ? (1.2f + size * 2f) * dp : (3.5f + size * 4.5f) * dp;
             // smaller flakes are fainter, so the snow reads as depth rather than noise
             fa[i] = 120 + (int) (size * 100);
             fv[i] = 0.04f + r.nextFloat() * 0.06f;
             fp[i] = r.nextFloat() * 6.28f;
+            fo[i] = r.nextFloat() * 1.05f;
+            fs[i] = (r.nextFloat() - 0.5f) * 0.8f;
         }
         paint.setColor(0xFFFFFFFF);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        dotPaint.setColor(0xFFFFFFFF);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -56,6 +70,7 @@ public class SnowfallView extends View {
     public void setFlakeColor(int color) {
         baseAlpha = android.graphics.Color.alpha(color);
         paint.setColor(color);
+        dotPaint.setColor(color);
         invalidate();
     }
 
@@ -102,6 +117,24 @@ public class SnowfallView extends View {
         if (animate && onScreen()) invalidate();
     }
 
+    /** A six-armed crystal: arms of length r, each with a V-shaped branch 60% of the way out. */
+    private void drawFlake(Canvas canvas, float cx, float cy, float r, float rotation) {
+        int k = 0;
+        for (int arm = 0; arm < 6; arm++) {
+            double a = rotation + arm * Math.PI / 3;
+            float ax = (float) Math.cos(a), ay = (float) Math.sin(a);
+            lines[k++] = cx; lines[k++] = cy; lines[k++] = cx + ax * r; lines[k++] = cy + ay * r;
+            float bx = cx + ax * r * 0.6f, by = cy + ay * r * 0.6f;
+            for (int side = -1; side <= 1; side += 2) {
+                double b = a + side * Math.PI / 4;
+                lines[k++] = bx; lines[k++] = by;
+                lines[k++] = bx + (float) Math.cos(b) * r * 0.35f;
+                lines[k++] = by + (float) Math.sin(b) * r * 0.35f;
+            }
+        }
+        canvas.drawLines(lines, paint);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
@@ -114,10 +147,17 @@ public class SnowfallView extends View {
                 fy[i] += fv[i] * dt;
                 if (fy[i] > 1.05f) { fy[i] = -0.05f; }
                 fp[i] += dt;
+                fo[i] += fs[i] * dt;
             }
-            float x = fx[i] * w + (float) Math.sin(fp[i]) * fr[i] * 2f;
+            float x = fx[i] * w + (float) Math.sin(fp[i]) * fr[i];
+            if (dot[i]) {
+                dotPaint.setAlpha(fa[i] * baseAlpha / 255 * 2 / 3);
+                canvas.drawCircle(x, fy[i] * h, fr[i], dotPaint);
+                continue;
+            }
             paint.setAlpha(fa[i] * baseAlpha / 255);
-            canvas.drawCircle(x, fy[i] * h, fr[i], paint);
+            paint.setStrokeWidth(Math.max(minStroke, fr[i] * 0.16f));
+            drawFlake(canvas, x, fy[i] * h, fr[i], fo[i]);
         }
         // one pending frame at most, ~30 fps (plenty for snow), and only while on screen
         removeCallbacks(tick);
