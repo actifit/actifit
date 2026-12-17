@@ -40,8 +40,29 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public JSONArray bundleItems = new JSONArray();
     public String bundleNames = "";
     public boolean onSale = true;
-    /** Every unused copy the user holds was given to them (source:"gift"): it can't be gifted on. */
-    public boolean giftCopiesOnly;
+    /** Unused (not active) copies of this gadget: bought by the user vs. given to them. */
+    public int ownUnusedCopies;
+    public int giftUnusedCopies;
+
+    /** Recounts unused copies from the user's non-consumed gadget list, then applies the gift rule. */
+    void recountCopies(JSONArray nonConsumed) {
+        ownUnusedCopies = 0;
+        giftUnusedCopies = 0;
+        for (int i = 0; nonConsumed != null && i < nonConsumed.length(); i++) {
+            JSONObject e = nonConsumed.optJSONObject(i);
+            if (e == null || !id.equals(e.optString("gadget")) || "active".equals(e.optString("status"))) continue;
+            if ("gift".equals(e.optString("source"))) giftUnusedCopies++; else ownUnusedCopies++;
+        }
+        applyGiftRule();
+    }
+
+    /**
+     * Frosty Friend asks for a friend, except when the only copies left were themselves gifts:
+     * those can't be gifted on (the server refuses), so they activate without one.
+     */
+    void applyGiftRule() {
+        if (giftPair) isFriendRewarding = !(giftUnusedCopies > 0 && ownUnusedCopies == 0);
+    }
 
     /** "Name L1, Name L2" for the bundle's product ids, read from the full catalogue. */
     static String bundleNames(JSONArray ids, JSONArray catalogue) {
