@@ -1152,6 +1152,7 @@
     <string name="market_sort_price_low">价格从低到高</string>
     <string name="market_sort_price_high">价格从高到低</string>
     <string name="market_sort_name">按名称</string>
+    <string name="more_menu_invite">邀请好友</string>
 </resources>
 
 

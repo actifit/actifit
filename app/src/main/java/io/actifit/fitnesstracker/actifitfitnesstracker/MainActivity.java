@@ -832,6 +832,29 @@ public class MainActivity extends BaseActivity {
 
     /*******************************************/
 
+    /** Opens the Refer dialog (More menu → Invite friends); its old dashboard button is hidden. */
+    static final String EXTRA_OPEN_REFER = "open_refer";
+    private Button referFriendButton;
+
+    void openReferDialog() {
+        if (referFriendButton == null || isFinishing()) return;
+        // Opened from the menu it can come before onResume has loaded the account (cold start)
+        if (username == null || username.isEmpty()) {
+            username = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
+        }
+        if (username.isEmpty()) {
+            Toast.makeText(this, getString(R.string.username_missing), Toast.LENGTH_LONG).show();
+            return;
+        }
+        referFriendButton.performClick();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra(EXTRA_OPEN_REFER, false)) openReferDialog();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -1057,6 +1080,7 @@ public class MainActivity extends BaseActivity {
 
         Button BtnBuyAFIT = findViewById(R.id.btn_buy_afit);
         Button BtnReferFriend = findViewById(R.id.refer_friend_button);
+        referFriendButton = BtnReferFriend;
 
         scaler = new ScaleAnimation(1f, 0.95f, 1f, 0.95f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF,
                 0.5f);
@@ -1288,8 +1312,9 @@ public class MainActivity extends BaseActivity {
 
             });
 
-            // also load data relating to free signups
+            // also load data relating to free signups: what we have now, then fresh from the server
             loadAndUpdateSignupData();
+            refreshSignupData();
 
             // display referrals count
             // Html.fromHtml(checkMark +userReferrals.length());
@@ -1309,6 +1334,11 @@ public class MainActivity extends BaseActivity {
              */
 
         });
+        // not again when the system recreates the screen from its original intent
+        if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_OPEN_REFER, false)) {
+            getIntent().removeExtra(EXTRA_OPEN_REFER);
+            BtnReferFriend.post(this::openReferDialog);
+        }
 
         LinearLayout EarningsPanel = findViewById(R.id.earnings_panel);
 
@@ -1854,11 +1884,6 @@ public class MainActivity extends BaseActivity {
         // load referral count
         loadReferrals(queue);
 
-        // load claimable signups
-        loadClaimableSignupLinks(queue);
-
-        // load signup links
-        loadSignupLinks(queue);
 
         BtnBuyAFIT.setOnClickListener(arg0 -> {
 
@@ -2177,8 +2202,11 @@ public class MainActivity extends BaseActivity {
     }
 
     private void loadAndUpdateSignupData() {
+        // the requests run in ApiManager: take its current results
+        userCanClaimSignupLinks = apiManager.isUserCanClaimSignupLinks();
+        freeSignupLinks = apiManager.getFreeSignupLinks();
         Button claimSignups = referLayout.findViewById(R.id.claimFreeSignups);
-        if (userCanClaimSignupLinks) {
+        if (userCanClaimSignupLinks && !apiManager.isClaimInFlight()) {
             claimSignups.setVisibility(View.VISIBLE);
         } else {
             claimSignups.setVisibility(GONE);
@@ -2190,6 +2218,7 @@ public class MainActivity extends BaseActivity {
         });
 
         LinearLayout linksView = referLayout.findViewById(R.id.signupLinksContainer);
+        linksView.removeAllViews();   // re-rendered after a claim
         TextView linksHeader = referLayout.findViewById(R.id.available_free_signups_notice);
 
         // loop through signup links and display them
@@ -2578,10 +2607,6 @@ public class MainActivity extends BaseActivity {
         RequestQueue queue = ActifitQueue.scoped(this);
         TextView tvEstimatedAfit = findViewById(R.id.tv_estimated_afit);
         apiManager.displayEstimatedReward(queue, tvEstimatedAfit, currentDisplayedStepCount);
-    }
-
-    private void loadSignupLinks(RequestQueue queue) {
-        apiManager.loadSignupLinks(queue);
     }
 
     private boolean isRewardClaimedToday(String prefKey) {
@@ -3369,32 +3394,31 @@ public class MainActivity extends BaseActivity {
     }
 
     private void claimFreeSignupLinks(RequestQueue queue) {
-        String claimLink = Utils.apiUrl(this) + getString(R.string.claim_free_signup_links) + username;
-        // Request the user's active gadgets list
-        JsonObjectRequest claimableSignupsRequest = new JsonObjectRequest(Request.Method.GET, claimLink, null,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
-
-                        // grab result
-                        try {
-
-                            if (response.has("status") && response.getString("status").equals("success")) {
-                                // claimed already
-                                userCanClaimSignupLinks = false;
-                                loadSignupLinks(queue);
-                            }
-                        } catch (Exception exc) {
-
-                        }
-                    }
-                }, e -> {
-            // Log.e(TAG, Objects.requireNonNull(e.getMessage()));
-            Log.e(TAG, "ERROR");
+        if (apiManager.isClaimInFlight()) return;
+        referLayout.findViewById(R.id.claimFreeSignups).setVisibility(GONE);
+        apiManager.claimFreeSignupLinks(queue, error -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (error != null) Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
+            // whatever happened (also a lost reply to a claim that went through): show the server's state
+            loadAndUpdateSignupData();
+            refreshSignupData();
         });
+    }
 
-        queue.add(claimableSignupsRequest);
-
+    /** Reloads eligibility and links, then re-renders the refer dialog it was started for. */
+    private void refreshSignupData() {
+        final View layout = referLayout;
+        if (layout == null) return;
+        RequestQueue queue = ActifitQueue.scoped(this);
+        // one after the other: with no token yet each would log in, and the bot keeps one
+        // session per user, so two parallel logins could leave the app with a replaced token
+        apiManager.loadClaimableSignupLinks(queue, () -> apiManager.loadSignupLinks(queue, () -> {
+            if (isFinishing() || isDestroyed() || referLayout != layout) return;
+            loadAndUpdateSignupData();
+            if (apiManager.isSignupSessionLost()) {
+                Toast.makeText(MainActivity.this, getString(R.string.badges_login_again), Toast.LENGTH_LONG).show();
+            }
+        }));
     }
 
     private void displayDailyTip() {
@@ -3404,10 +3428,6 @@ public class MainActivity extends BaseActivity {
 
     private void loadReferrals(RequestQueue queue) {
         apiManager.loadReferrals(queue);
-    }
-
-    private void loadClaimableSignupLinks(RequestQueue queue) {
-        apiManager.loadClaimableSignupLinks(queue);
     }
 
     // handles fetching and displaying current user and rank
