@@ -1165,6 +1165,24 @@
     <string name="phishing_hidden_notice">Nascosto: @hiveio segnala @%1$s come account che diffonde link di phishing o truffe. L\'account potrebbe essere stato violato.</string>
     <string name="phishing_show_text">Mostra testo (link disattivati)</string>
     <string name="phishing_hide_text">Nascondi testo</string>
+    <string name="gadget_limited_until">Edizione limitata, fino al %1$s</string>
+    <string name="gadget_bundle_includes">Include: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Completa %d sfida dell\'Arena</item>
+        <item quantity="many">Completa %d sfide dell\'Arena</item>
+        <item quantity="other">Completa %d sfide dell\'Arena</item>
+    </plurals>
+    <string name="gadget_gift_self">Non puoi regalarlo a te stesso: inserisci il nome utente di un amico</string>
+    <string name="gadget_gift_pair_note">Regalo: quando attivi una copia che hai comprato, l\'amico che indichi riceve una sua copia</string>
+    <string name="gadget_grants_badge">Include il badge limitato %1$s</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">Limite: %d a persona</item>
+        <item quantity="other">Limite: %d a persona</item>
+    </plurals>
+    <string name="market_sort_seasonal">Stagionali prima</string>
+    <string name="market_sort_price_low">Prezzo più basso</string>
+    <string name="market_sort_price_high">Prezzo più alto</string>
+    <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Invita amici</string>
 </resources>
 

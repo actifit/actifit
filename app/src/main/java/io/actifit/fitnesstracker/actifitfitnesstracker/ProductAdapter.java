@@ -84,6 +84,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             CardView entryContainer = convertView.findViewById(R.id.entryContainer);
             TextView name = convertView.findViewById(R.id.name);
             TextView level = convertView.findViewById(R.id.level);
+            TextView saleNote = convertView.findViewById(R.id.saleNote);
             TextView count = convertView.findViewById(R.id.count);
             TextView type = convertView.findViewById(R.id.type);
             TextView validity = convertView.findViewById(R.id.validity);
@@ -139,8 +140,15 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                     int colorChoice = colorSuccess;
 
                     // process requirement
-                    if (reqEntry.has("item")) {
-                        if (reqEntry.getBoolean("reqtMet")) {
+                    if (SingleProductModel.isServerChecked(reqEntry)) {
+                        int n = reqEntry.optInt("count", 1);
+                        TextView reqLine = new TextView(getContext());
+                        reqLine.setText("• " + getContext().getResources()
+                                .getQuantityString(R.plurals.reqt_finish_arena_challenges, n, n));
+                        reqLine.setPadding(0, 0, 0, 5);
+                        requirements.addView(reqLine);
+                    } else if (reqEntry.has("item")) {
+                        if (reqEntry.optBoolean("reqtMet")) {
                             reqsText += checkMark;
                         } else {
                             reqsText += xMark;
@@ -201,8 +209,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
                             reqsText += getContext().getString(R.string.at_Least_consumed_reqt)
                                     .replace("_AMOUNT_", reqEntry.getString("count"))
-                                    .replace("_ITEM_",
-                                            reqEntry.getString("item") + " - L" + reqEntry.getString("level"))
+                                    .replace("_ITEM_", reqEntry.getString("item")
+                                            + (reqEntry.optString("level").isEmpty() ? "" : " - L" + reqEntry.optString("level")))
                                     + "<br/>";
 
                         }
@@ -275,7 +283,10 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
             // Buttons stay off while an action for this gadget is running (also after the
             // row is recycled), so one tap can't turn into two purchases.
-            if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
+            if (postEntry.giftPair) {
+                // can be bought while a copy is owned: only a new own copy proves the payment landed
+                GadgetApi.clearIfOwnCopiesGrew(getContext(), MainActivity.username, postEntry.id, postEntry.ownCopies);
+            } else if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
                     || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY) {
                 // Owned, so a purchase still on record went through: stop re-confirming it.
                 GadgetApi.clearSettledPurchase(getContext(), MainActivity.username, postEntry.id);
@@ -291,9 +302,12 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             deactivateGadget.setEnabled(!busy);
             deactivateGadget.setAlpha(busy ? 0.4f : 1.0f);
 
+            // Gift copies don't count toward the per-user limit, so Frosty Friend keeps Buy
+            // while a copy is owned; the server's buy check decides.
+            final int ownedBuy = postEntry.giftPair ? View.VISIBLE : View.GONE;
             if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY) {
-                buyAFIT.setVisibility(View.GONE);
-                buyHIVE.setVisibility(View.GONE);
+                buyAFIT.setVisibility(ownedBuy);
+                buyHIVE.setVisibility(ownedBuy);
                 if (postEntry.isFriendRewarding) {
                     // also show friend beneficiary to direct rewards over
                     friendBeneficiary.setVisibility(View.VISIBLE);
@@ -305,8 +319,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 deactivateGadget.setVisibility(View.GONE);
                 boughtInfo.setVisibility(View.VISIBLE);
             } else if (postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY) {
-                buyAFIT.setVisibility(View.GONE);
-                buyHIVE.setVisibility(View.GONE);
+                buyAFIT.setVisibility(ownedBuy);
+                buyHIVE.setVisibility(ownedBuy);
                 activateGadget.setVisibility(View.GONE);
                 friendBeneficiary.setVisibility(View.GONE);
                 deactivateGadget.setVisibility(View.VISIBLE);
@@ -337,6 +351,9 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 stars += ' ';
             }
             level.setText(stars);
+            String note = saleNote(postEntry);
+            saleNote.setText(note);
+            saleNote.setVisibility(note.isEmpty() ? View.GONE : View.VISIBLE);
             count.setText("" + postEntry.count);
             type.setText(postEntry.type);
 
@@ -355,7 +372,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 public void run() {
                     // Picasso.with(ctx)
                     Glide.with(ctx)
-                            .load(imgPath + postEntry.image)
+                            .load(SingleProductModel.imageUrl(imgPath, postEntry.image))
                             .override(200, 200) // Resize to prevent "too large" images
                             .fitCenter() // Maintain aspect ratio
                             .into(image);
@@ -430,12 +447,23 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                             Toast.LENGTH_LONG).show();
                     return;
                 }
+                if (postEntry.giftPair && activationBeneficiary.equalsIgnoreCase(MainActivity.username)) {
+                    toast(getContext().getString(R.string.gadget_gift_self));
+                    return;
+                }
 
                 GadgetApi.activate(getContext(), MainActivity.username, postEntry.id,
                         postEntry.isFriendRewarding ? activationBeneficiary : null, (ok, message) -> {
                             if (ok) {
                                 postEntry.nonConsumedCopy = SingleProductModel.ACTIVECOPY;
                                 postEntry.beneficiary = postEntry.isFriendRewarding ? activationBeneficiary : "";
+                                // with a friend the server used an own copy, without one a gift copy
+                                if (postEntry.isFriendRewarding) {
+                                    postEntry.ownUnusedCopies = Math.max(0, postEntry.ownUnusedCopies - 1);
+                                } else {
+                                    postEntry.giftUnusedCopies = Math.max(0, postEntry.giftUnusedCopies - 1);
+                                }
+                                postEntry.applyGiftRule();
                                 toast(getContext().getString(R.string.success_activate_product) + " " + postEntry.name);
                             } else {
                                 toast(message);
@@ -501,10 +529,11 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                     return;
                 }
                 if (!quoting.add(postEntry.id)) return; // a quote or a Pay dialog is already up
+                final int boughtBefore = postEntry.totalBought;
 
                 // Price it now from the confirming server and show the exact amount before paying.
                 notifyDataSetChanged();
-                GadgetApi.quoteHive(getContext(), postEntry.priceAFIT, (quote, error) -> {
+                GadgetApi.quoteHive(getContext(), MainActivity.username, postEntry.id, postEntry.priceAFIT, (quote, error) -> {
                     if (quote == null || !(ctx instanceof Activity)
                             || ((Activity) ctx).isFinishing() || ((Activity) ctx).isDestroyed()) {
                         quoting.remove(postEntry.id);
@@ -517,13 +546,18 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                             .setMessage(getContext().getString(R.string.gadget_hive_confirm_msg, quote.amount, postEntry.name))
                             .setPositiveButton(R.string.gadget_hive_confirm_pay, (d, w) -> {
                                 // Things may have changed while the dialog was up.
-                                if (postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
-                                        || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY
+                                boolean boughtMeanwhile = postEntry.giftPair
+                                        ? postEntry.totalBought != boughtBefore
+                                        : postEntry.nonConsumedCopy == SingleProductModel.BOUGHTCOPY
+                                        || postEntry.nonConsumedCopy == SingleProductModel.ACTIVECOPY;
+                                if (boughtMeanwhile
                                         || GadgetApi.isBusy(MainActivity.username, postEntry.id)
                                         || GadgetApi.hasUnresolvedPurchase(getContext(), MainActivity.username, postEntry.id)) {
                                     toast(getContext().getString(R.string.gadget_action_in_progress));
                                     return;
                                 }
+                                GadgetApi.noteOwnCopies(getContext(), MainActivity.username, postEntry.id,
+                                        postEntry.ownCopies);
                                 GadgetApi.buyWithHive(getContext(), MainActivity.username, postEntry.id, quote, onBought);
                             })
                             .setNegativeButton(R.string.cancel_button, null)
@@ -546,8 +580,13 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
 
     /** Shows a new copy the way the next Market load would: one more bought, full boosts. */
     private static void markBought(SingleProductModel product) {
-        product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY;
+        if (product.nonConsumedCopy == SingleProductModel.NOCOPY) {
+            product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY; // an active copy stays shown
+        }
         product.totalBought += 1;
+        product.ownCopies += 1;
+        product.ownUnusedCopies += 1;
+        product.applyGiftRule();
         product.remainingBoosts = product.validityVal;
     }
 
@@ -561,6 +600,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
         String url = Utils.apiUrl(getContext())
                 + getContext().getString(R.string.non_consumed_gadgets_link) + username;
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, response -> {
+            product.recountCopies(response);
             product.nonConsumedCopy = SingleProductModel.BOUGHTCOPY;
             product.beneficiary = "";
             product.remainingBoosts = product.validityVal;
@@ -642,4 +682,35 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 .into(avatar);
     }
 
+
+    /** "Limited, until <last day>", the per-person limit, the Frosty Friend gift line, the purchase badge line and "Includes: …" for bundles (#78). */
+    private String saleNote(SingleProductModel p) {
+        StringBuilder note = new StringBuilder();
+        // an owned copy kept after its sale ended gets no "Limited, until" line
+        Long end = p.saleEnd.isEmpty() || !p.onSale ? null : SaleWindow.parseMs(p.saleEnd);
+        if (end != null) {
+            // the end is exclusive: name the last day it is still on sale (UTC)
+            java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
+            df.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            note.append("❄️ ").append(getContext().getString(R.string.gadget_limited_until, df.format(new java.util.Date(end - 1))));
+        }
+        if (p.maxPerUser > 0) {
+            if (note.length() > 0) note.append('\n');
+            note.append("👤 ").append(getContext().getResources()
+                    .getQuantityString(R.plurals.gadget_max_per_user, p.maxPerUser, p.maxPerUser));
+        }
+        if (p.giftPair) {
+            if (note.length() > 0) note.append('\n');
+            note.append("🎁 ").append(getContext().getString(R.string.gadget_gift_pair_note));
+        }
+        if (!p.grantsBadge.isEmpty()) {
+            if (note.length() > 0) note.append('\n');
+            note.append("🏅 ").append(getContext().getString(R.string.gadget_grants_badge, p.name));
+        }
+        if (!p.bundleNames.isEmpty()) {
+            if (note.length() > 0) note.append('\n');
+            note.append(getContext().getString(R.string.gadget_bundle_includes, p.bundleNames));
+        }
+        return note.toString();
+    }
 }

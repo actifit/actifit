@@ -1,5 +1,7 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
+import android.view.View;
+import androidx.core.content.ContextCompat;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -94,13 +96,46 @@ public class MarketActivity extends BaseActivity {
         queue.add(balanceRequest);
     }
 
-        @Override
+    /** Light snow over the market while any holiday gadget is on sale (#78). */
+    private void showSaleSnow() {
+        boolean holidaySale = false;
+        for (SingleProductModel p : productList) if (p.specialevent && p.onSale) { holidaySale = true; break; }
+        SnowfallView snow = findViewById(R.id.market_snowfall);
+        if (holidaySale) snow.setFlakeColor(ContextCompat.getColor(this, R.color.holiday_snow_on_surface));
+        snow.setVisibility(holidaySale ? View.VISIBLE : View.GONE);
+    }
+
+    private static final String SORT_PREF = "market_sort";
+    private int sortMode = SingleProductModel.SORT_SEASONAL;
+
+    /** Sort chips under the header; the choice is remembered, seasonal first by default. */
+    private void setupSortChips() {
+        android.content.SharedPreferences prefs = getSharedPreferences("actifitSets", MODE_PRIVATE);
+        java.util.List<Integer> chips = java.util.Arrays.asList(R.id.market_sort_seasonal,
+                R.id.market_sort_price_low, R.id.market_sort_price_high, R.id.market_sort_name);
+        sortMode = prefs.getInt(SORT_PREF, SingleProductModel.SORT_SEASONAL);
+        if (sortMode < 0 || sortMode >= chips.size()) sortMode = SingleProductModel.SORT_SEASONAL;
+        com.google.android.material.chip.ChipGroup group = findViewById(R.id.market_sort_chips);
+        group.check(chips.get(sortMode));
+        group.setOnCheckedStateChangeListener((g, checkedIds) -> {
+            int mode = checkedIds.isEmpty() ? -1 : chips.indexOf(checkedIds.get(0));
+            if (mode < 0 || mode == sortMode) return;
+            sortMode = mode;
+            prefs.edit().putInt(SORT_PREF, mode).apply();
+            Collections.sort(productList, SingleProductModel.sortBy(mode));
+            if (productAdapter != null) productAdapter.notifyDataSetChanged();
+            marketView.setSelection(0);
+        });
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.market_page);
 
         marketView = findViewById(R.id.productList);
         productList = new ArrayList<SingleProductModel>();
+        setupSortChips();
 
         // Instantiate the RequestQueue.
         queue = ActifitQueue.scoped(this);
@@ -214,6 +249,7 @@ public class MarketActivity extends BaseActivity {
                         JSONObject jsonObject = productListArray.getJSONObject(i);
 
                         SingleProductModel postEntry = new SingleProductModel(jsonObject, afitPrice);
+                        postEntry.bundleNames = SingleProductModel.bundleNames(postEntry.bundleItems, productListArray);
 
                         postEntry.nonConsumedCopy = SingleProductModel.NOCOPY;
                         int totalBought = 0;
@@ -281,7 +317,9 @@ public class MarketActivity extends BaseActivity {
 
 
                                     //fill in requirements status
-                                    if (reqEntry.has("item")) {
+                                    if (SingleProductModel.isServerChecked(reqEntry)) {
+                                        // the app can't count these; Buy stays on and the server's buy check decides
+                                    } else if (reqEntry.has("item")) {
                                         if (reqEntry.getString("item").equals("User Rank")) {
                                             if (Double.parseDouble(userRank) >= Integer.parseInt(reqEntry.getString("level"))) {
                                                 reqEntry.put("reqtMet", true);
@@ -305,7 +343,7 @@ public class MarketActivity extends BaseActivity {
                                                     JSONObject jsObject = consumedProducts.getJSONObject(k);
                                                     //validate this is a matching consumed gadget
                                                     if (reqEntry.getString("item").equals(jsObject.getString("gadget_name"))
-                                                            && reqEntry.getString("level").equals(jsObject.getString("gadget_level"))) {
+                                                            && reqEntry.optString("level").equals(jsObject.optString("gadget_level"))) {
                                                         consumed_count += 1;
                                                     }
                                                 }
@@ -332,6 +370,8 @@ public class MarketActivity extends BaseActivity {
                                     postEntry.isFriendRewarding = true;
                                 }
                             }
+                            // Frosty Friend (#78): bought copies need a friend, gift copies activate alone
+                            postEntry.recountCopies(nonConsumedProducts);
 
                             //check whether product is purchasable or not
 
@@ -339,8 +379,12 @@ public class MarketActivity extends BaseActivity {
                             //only append product if it is active and is a gaming product
                             //if (postEntry.active && postEntry.type.equals(getString(R.string.gameGadget))) {
 
-                            //skip products that are event specific
-                            if (postEntry.specialevent && !postEntry.active) {
+                            //skip event products that are switched off, and anything outside its sale
+                            //window, unless the user holds a copy: the market is where it is activated
+                            postEntry.onSale = SaleWindow.isOpen(postEntry.specialevent, postEntry.saleStart,
+                                    postEntry.saleEnd, System.currentTimeMillis());
+                            boolean owned = postEntry.nonConsumedCopy != SingleProductModel.NOCOPY;
+                            if (!owned && ((postEntry.specialevent && !postEntry.active) || !postEntry.onSale)) {
                                 //skip it
                             }else{
                                 productList.add(postEntry);
@@ -348,13 +392,14 @@ public class MarketActivity extends BaseActivity {
                         }
                     }
 
-                    Collections.sort(productList);
+                    Collections.sort(productList, SingleProductModel.sortBy(sortMode));
                     // Create the adapter to convert the array to views
                     String pkey = sharedPreferences.getString("actifitPst", "");
                     productAdapter = new ProductAdapter(MarketActivity.this, productList,
                             MainActivity.username, pkey);
 
                     marketView.setAdapter(productAdapter);
+                    showSaleSnow();
 
                     //hide dialog
                     progress.hide();

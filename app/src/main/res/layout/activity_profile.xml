@@ -90,6 +90,13 @@
                     app:civ_border_width="2dp"
                     app:civ_border_color="@color/md_theme_surface" />
 
+                <!-- holiday snow over the hero while this user has a seasonal gadget active (#78) -->
+                <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
+                    android:id="@+id/profile_snowfall"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
             </FrameLayout>
 
             <TextView

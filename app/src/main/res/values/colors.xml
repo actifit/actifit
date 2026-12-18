@@ -81,4 +81,8 @@
     <color name="phishingGuardBg">#FFF8E1</color>
     <color name="phishingGuardBorder">#B38600</color>
     <color name="phishingGuardText">#5C4400</color>
+    <!-- holiday look (#78): snow on light/dark surfaces and the two-tone card frame -->
+    <color name="holiday_snow_on_surface">#B37FA8D1</color>
+    <color name="holiday_frame_outer">#C62828</color>
+    <color name="holiday_frame_inner">#2E7D32</color>
 </resources>

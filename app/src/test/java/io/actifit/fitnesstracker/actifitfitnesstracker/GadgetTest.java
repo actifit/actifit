@@ -108,4 +108,24 @@ public class GadgetTest {
                 "Workout generation is temporarily unavailable", "", null, ""));
         assertEquals(GadgetReply.Kind.FAILED, GadgetReply.classify(true, "error verifying trx", "", null, ""));
     }
+
+    // actifit-bot #285 refusals: {error: human text, reason: code}; the app shows error as is.
+    @Test
+    public void refusalsFromBot285ShowTheirErrorText() throws Exception {
+        org.json.JSONObject active = new org.json.JSONObject(
+                "{\"error\":\"This gadget is already active\",\"reason\":\"already_active\"}");
+        assertEquals(GadgetReply.Kind.FAILED, GadgetReply.classify(true, GadgetReply.errorText(active), "", null, ""));
+        assertEquals("This gadget is already active", GadgetReply.errorText(active));
+        assertEquals("A gadget you were given cannot be gifted on", GadgetReply.errorText(new org.json.JSONObject(
+                "{\"error\":\" A gadget you were given cannot be gifted on \",\"reason\":\"invalid\"}")));
+        assertEquals("Product not found", GadgetReply.errorText(new org.json.JSONObject(
+                "{\"ok\":false,\"reason\":\"not_found\",\"error\":\"Product not found\"}")));
+    }
+
+    @Test
+    public void noErrorTextMeansTheGenericMessage() throws Exception {
+        assertEquals("", GadgetReply.errorText(new org.json.JSONObject("{\"ok\":false,\"reason\":\"ended\"}")));
+        assertEquals("", GadgetReply.errorText(new org.json.JSONObject("{\"error\":true}")));
+        assertEquals("", GadgetReply.errorText(null));
+    }
 }

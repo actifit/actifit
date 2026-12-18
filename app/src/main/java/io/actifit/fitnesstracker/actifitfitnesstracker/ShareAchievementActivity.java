@@ -114,6 +114,20 @@ public class ShareAchievementActivity extends BaseActivity {
         }
 
         shareButton.setOnClickListener(v -> shareAsImage());
+        showHolidayFrame(username);
+    }
+
+    /** Holiday card (#78): snow while a seasonal gadget is active, the frame while Snow Globe is. */
+    private void showHolidayFrame(String username) {
+        com.android.volley.RequestQueue queue = ActifitQueue.scoped(this);
+        HolidayTheme.check(this, queue, username, festive -> {
+            if (isFinishing() || isDestroyed() || !festive) return;
+            findViewById(R.id.card_snowfall).setVisibility(View.VISIBLE);
+        });
+        HolidayTheme.checkCosmetic(this, queue, username, HolidayTheme.SNOW_GLOBE, on -> {
+            if (isFinishing() || isDestroyed() || !on) return;
+            findViewById(R.id.card_holiday_frame).setVisibility(View.VISIBLE);
+        });
     }
 
     /** Style the segmented toggle for the selected period and refresh the card. */

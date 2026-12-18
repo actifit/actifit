@@ -1142,6 +1142,22 @@
     <string name="phishing_hidden_notice">已隐藏：@hiveio 将 @%1$s 列为传播钓鱼或诈骗链接的账户。该账户可能已被盗。</string>
     <string name="phishing_show_text">显示文字（链接已禁用）</string>
     <string name="phishing_hide_text">隐藏文字</string>
+    <string name="gadget_limited_until">限时供应，截至 %1$s</string>
+    <string name="gadget_bundle_includes">包含：%1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="other">完成 %d 个竞技场挑战</item>
+    </plurals>
+    <string name="gadget_gift_self">不能送给自己：请输入好友的用户名</string>
+    <string name="gadget_gift_pair_note">礼物：激活你购买的副本时，你填写的好友也会获得一份自己的副本</string>
+    <string name="gadget_grants_badge">附赠限定徽章 %1$s</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">限购：每人 %d 个</item>
+        <item quantity="other">限购：每人 %d 个</item>
+    </plurals>
+    <string name="market_sort_seasonal">季节限定优先</string>
+    <string name="market_sort_price_low">价格从低到高</string>
+    <string name="market_sort_price_high">价格从高到低</string>
+    <string name="market_sort_name">按名称</string>
     <string name="more_menu_invite">邀请好友</string>
 </resources>
 

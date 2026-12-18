@@ -1765,6 +1765,17 @@
             </LinearLayout>
 
             <!-- User Gadgets -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <!-- holiday snow behind the gadget tiles while a seasonal gadget is active (#78) -->
+                <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
+                    android:id="@+id/dashboard_snowfall"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/user_gadgets"
                 android:layout_width="match_parent"
@@ -1836,6 +1847,7 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+            </FrameLayout>
 
             <!-- Wallet Alt Container (hidden, for compatibility) -->
             <LinearLayout

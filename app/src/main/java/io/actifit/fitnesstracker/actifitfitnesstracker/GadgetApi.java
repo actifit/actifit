@@ -121,28 +121,40 @@ public final class GadgetApi {
     }
 
     /**
-     * Reads the current AFIT→HIVE rate (from the server that will confirm the payment) and
-     * prices the gadget, so the user can see the exact amount before paying.
+     * Asks the server whether this user may buy the gadget now (sale window, limits,
+     * requirements), then reads the current AFIT→HIVE rate from the same server and prices
+     * it, so the user sees the exact amount before paying. Nothing is quoted unless the
+     * server says yes: a HIVE refusal after payment needs a manual refund.
      */
-    public static void quoteHive(Context ctx, double priceAfit, QuoteCallback cb) {
+    public static void quoteHive(Context ctx, String user, String gadgetId, double priceAfit, QuoteCallback cb) {
         final Context app = ctx.getApplicationContext();
         final String base = Utils.apiUrl(app);
         EXECUTOR.execute(() -> {
             HiveQuote q = null;
+            String refusal = null;
             try {
-                Request req = new Request.Builder().url(base + app.getString(R.string.afit_price_he)).get().build();
-                try (Response resp = QUICK_HTTP.newCall(req).execute()) {
-                    JSONObject o = new JSONObject(resp.body() == null ? "" : resp.body().string());
-                    double rate = o.getDouble("afitHiveLastPrice");
-                    BigDecimal amount = BigDecimal.valueOf(priceAfit).multiply(BigDecimal.valueOf(rate))
-                            .multiply(HIVE_PRICE_BUFFER).setScale(3, RoundingMode.CEILING);
-                    if (amount.signum() > 0) q = new HiveQuote(amount.toPlainString() + " HIVE", base);
+                Request check = new Request.Builder()
+                        .url(base + "productBuyCheck/" + enc(user) + "/" + enc(gadgetId)).get().build();
+                try (Response resp = QUICK_HTTP.newCall(check).execute()) {
+                    JSONObject verdict = new JSONObject(resp.body() == null ? "" : resp.body().string());
+                    if (!verdict.optBoolean("ok", false)) refusal = errorText(app, verdict);
+                }
+                if (refusal == null) {
+                    Request req = new Request.Builder().url(base + app.getString(R.string.afit_price_he)).get().build();
+                    try (Response resp = QUICK_HTTP.newCall(req).execute()) {
+                        JSONObject o = new JSONObject(resp.body() == null ? "" : resp.body().string());
+                        double rate = o.getDouble("afitHiveLastPrice");
+                        BigDecimal amount = BigDecimal.valueOf(priceAfit).multiply(BigDecimal.valueOf(rate))
+                                .multiply(HIVE_PRICE_BUFFER).setScale(3, RoundingMode.CEILING);
+                        if (amount.signum() > 0) q = new HiveQuote(amount.toPlainString() + " HIVE", base);
+                    }
                 }
             } catch (Exception ignored) {
                 // q stays null
             }
             final HiveQuote fq = q;
-            MAIN.post(() -> cb.onQuote(fq, fq == null ? app.getString(R.string.signing_error_network) : null));
+            final String why = refusal != null ? refusal : app.getString(R.string.signing_error_network);
+            MAIN.post(() -> cb.onQuote(fq, fq == null ? why : null));
         });
     }
 
@@ -369,6 +381,12 @@ public final class GadgetApi {
             // bought with this payment" from "failed after taking it", so keep the payment on
             // record (until the server's window closes) and never let the user pay again.
             if (kind == GadgetReply.Kind.GATE) return gateMessage(ctx, reply);
+            if (reply.optBoolean("refund_pending", false)) {
+                // The server took the payment, refused the buy and logged the refund: this
+                // payment is settled, so stop re-confirming it.
+                forget(ctx, key);
+                return errorText(ctx, reply);
+            }
             return ctx.getString(resumed || retried ? R.string.gadget_hive_needs_support
                     : R.string.gadget_hive_unconfirmed, p.signed.txId);
         }
@@ -397,7 +415,7 @@ public final class GadgetApi {
                     : key.startsWith(ACT_ACTIVATE + "|") ? R.string.gadget_activate_unavailable
                     : R.string.gadget_buy_unavailable);
             case SESSION: return ctx.getString(R.string.gadget_session_expired);
-            default: return ctx.getString(R.string.error_performing_operation);
+            default: return errorText(ctx, reply); // e.g. already_active, invalid friend
         }
     }
 
@@ -408,6 +426,12 @@ public final class GadgetApi {
             if (prefs(app).contains(key)) return key;
         }
         return null;
+    }
+
+    /** Every gadget refusal carries human text in "error": show it as it is. */
+    private static String errorText(Context ctx, JSONObject reply) {
+        String m = GadgetReply.errorText(reply);
+        return m.isEmpty() ? ctx.getString(R.string.error_performing_operation) : m;
     }
 
     private static String gateMessage(Context ctx, JSONObject reply) {
@@ -469,6 +493,28 @@ public final class GadgetApi {
             if (p != null) HiveBroadcaster.forget(roleOf(key), p.signed.opsJson);
             prefs(app).edit().remove(key).apply(); // called while drawing the list: no disk wait
         }
+    }
+
+    /**
+     * For gadgets that can be bought while a copy is owned (Frosty Friend), owning one proves
+     * nothing. Instead, note how many copies the user had bought when they paid...
+     */
+    public static void noteOwnCopies(Context ctx, String user, String gadgetId, int ownCopies) {
+        ownCounts(ctx).edit().putInt(user + "|" + gadgetId, ownCopies).apply();
+    }
+
+    /** ...and once the Market shows more than that, the payment went through: stop re-confirming it. */
+    public static void clearIfOwnCopiesGrew(Context ctx, String user, String gadgetId, int ownCopies) {
+        String k = user + "|" + gadgetId;
+        int atPayment = ownCounts(ctx).getInt(k, Integer.MAX_VALUE);
+        if (ownCopies > atPayment && !isBusy(user, gadgetId)) {
+            clearSettledPurchase(ctx, user, gadgetId);
+            ownCounts(ctx).edit().remove(k).apply();
+        }
+    }
+
+    private static SharedPreferences ownCounts(Context ctx) {
+        return ctx.getApplicationContext().getSharedPreferences("gadgetOwnCopies", Context.MODE_PRIVATE);
     }
 
     private static SharedPreferences prefs(Context ctx) {

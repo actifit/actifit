@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/marketContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -31,6 +32,48 @@
             android:textSize="@dimen/text_body"
             android:paddingTop="@dimen/spacing_xs" />
 
+        <!-- sort order; seasonal gadgets first by default -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/market_sort_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true"
+                app:singleSelection="true"
+                app:selectionRequired="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/market_sort_seasonal"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/market_sort_seasonal" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/market_sort_price_low"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/market_sort_price_low" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/market_sort_price_high"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/market_sort_price_high" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/market_sort_name"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/market_sort_name" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
     </LinearLayout>
 
     <View
@@ -38,15 +81,27 @@
         android:layout_height="1dp"
         android:background="@color/md_theme_separator" />
 
-    <ListView
-        android:id="@+id/productList"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:dividerHeight="0dp"
-        android:divider="@android:color/transparent"
-        android:layout_weight="1"
-        android:padding="@dimen/spacing_sm"
-        android:clipToPadding="false" />
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/productList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:dividerHeight="0dp"
+            android:divider="@android:color/transparent"
+            android:padding="@dimen/spacing_sm"
+            android:clipToPadding="false" />
+
+        <!-- light snow over the market while a holiday gadget is on sale (#78); takes no touches -->
+        <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
+            android:id="@+id/market_snowfall"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <include
         android:id="@+id/bottom_menu_container"

@@ -1140,6 +1140,23 @@
     <string name="phishing_hidden_notice">A ti fi pamọ́: @hiveio ka @%1$s sí àkọọ́lẹ̀ tí ń tan àwọn ìjápọ̀ jìbìtì tàbí ẹ̀tàn kálẹ̀. Ó ṣeé ṣe kí wọ́n ti jí àkọọ́lẹ̀ náà gbà.</string>
     <string name="phishing_show_text">Fi ọ̀rọ̀ hàn (àwọn ìjápọ̀ kò ṣiṣẹ́)</string>
     <string name="phishing_hide_text">Fi ọ̀rọ̀ pamọ́</string>
+    <string name="gadget_limited_until">Fún ìgbà díẹ̀, títí di %1$s</string>
+    <string name="gadget_bundle_includes">Ó ní: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Parí ìpèníjà Arena %d</item>
+        <item quantity="other">Parí àwọn ìpèníjà Arena %d</item>
+    </plurals>
+    <string name="gadget_gift_self">O ò lè fi èyí ta ara rẹ lọ́rẹ: tẹ orúkọ olùmúlò ọ̀rẹ́ kan</string>
+    <string name="gadget_gift_pair_note">Ẹ̀bùn: nígbà tí o bá mú ẹ̀dà tí o rà ṣiṣẹ́, ọ̀rẹ́ tí o dárúkọ yóò gba ẹ̀dà tirẹ̀</string>
+    <string name="gadget_grants_badge">Ó wá pẹ̀lú àmì-ẹ̀yẹ %1$s tó lópin</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">Òpin: %d fún ẹnì kọ̀ọ̀kan</item>
+        <item quantity="other">Òpin: %d fún ẹnì kọ̀ọ̀kan</item>
+    </plurals>
+    <string name="market_sort_seasonal">Ti àsìkò kọ́kọ́</string>
+    <string name="market_sort_price_low">Iye tó kéré jù</string>
+    <string name="market_sort_price_high">Iye tó ga jù</string>
+    <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Pe àwọn ọ̀rẹ́</string>
 </resources>
 

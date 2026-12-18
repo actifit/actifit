@@ -1157,6 +1157,23 @@
     <string name="phishing_hidden_notice">Gizlendi: @hiveio, @%1$s hesabını kimlik avı veya dolandırıcılık bağlantıları yayan hesaplar arasında listeliyor. Hesap ele geçirilmiş olabilir.</string>
     <string name="phishing_show_text">Metni göster (bağlantılar devre dışı)</string>
     <string name="phishing_hide_text">Metni gizle</string>
+    <string name="gadget_limited_until">Sınırlı, %1$s tarihine kadar</string>
+    <string name="gadget_bundle_includes">İçerik: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">%d Arena meydan okumasını tamamla</item>
+        <item quantity="other">%d Arena meydan okumasını tamamla</item>
+    </plurals>
+    <string name="gadget_gift_self">Bunu kendine hediye edemezsin: bir arkadaşının kullanıcı adını gir</string>
+    <string name="gadget_gift_pair_note">Hediye: Satın aldığın bir kopyayı etkinleştirdiğinde, adını yazdığın arkadaşın da kendi kopyasını alır</string>
+    <string name="gadget_grants_badge">Sınırlı %1$s rozetiyle birlikte gelir</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">Sınır: kişi başı %d</item>
+        <item quantity="other">Sınır: kişi başı %d</item>
+    </plurals>
+    <string name="market_sort_seasonal">Önce sezonluk</string>
+    <string name="market_sort_price_low">En düşük fiyat</string>
+    <string name="market_sort_price_high">En yüksek fiyat</string>
+    <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Arkadaşlarını davet et</string>
 </resources>
 

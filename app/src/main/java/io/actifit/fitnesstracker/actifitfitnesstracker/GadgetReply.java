@@ -57,6 +57,12 @@ public final class GadgetReply {
         return Kind.FAILED;
     }
 
+    /** The "error" text of a refusal (trimmed), or "" when there is none. */
+    public static String errorText(org.json.JSONObject reply) {
+        Object e = reply == null ? null : reply.opt("error");
+        return e instanceof String ? ((String) e).trim() : "";
+    }
+
     private static final Pattern ALREADY = Pattern.compile("trx already exists|Transaction already verified",
             Pattern.CASE_INSENSITIVE);
 

@@ -64,9 +64,11 @@ public final class BadgeWave {
     public static final class Limited {
         public final String id, badge, name, desc, unit, art;
         public final long target, fromMs, untilMs, claimUntilMs;
+        /** Comes with a purchase (Yule Log, #78): no target, nothing to claim. */
+        public final boolean purchased;
 
         Limited(String id, String badge, String name, String desc, String unit, String art,
-                long target, long fromMs, long untilMs, long claimUntilMs) {
+                long target, long fromMs, long untilMs, long claimUntilMs, boolean purchased) {
             this.id = id;
             this.badge = badge;
             this.name = name;
@@ -77,6 +79,7 @@ public final class BadgeWave {
             this.fromMs = fromMs;
             this.untilMs = untilMs;
             this.claimUntilMs = claimUntilMs;
+            this.purchased = purchased;
         }
     }
 
@@ -213,13 +216,18 @@ public final class BadgeWave {
             for (int i = 0; lims != null && i < lims.length(); i++) {
                 JSONObject l = lims.optJSONObject(i);
                 if (l == null || l.optString("id").isEmpty() || !isArtPath(l.optString("art"))) continue;
+                boolean purchased = "purchase".equals(l.optString("granted"));
                 long from = parseIso(l.optString("from"));
                 long until = parseIso(l.optString("until"));
                 long claimUntil = parseIso(l.optString("claim_until"));
-                if (from < 0 || until < 0 || claimUntil < 0) continue;
+                if (from < 0 || until < 0 || claimUntil < 0) {
+                    // a bought badge still has to show once held; without dates it just has no card
+                    if (!purchased) continue;
+                    from = until = claimUntil = 0;
+                }
                 limited.add(new Limited(l.getString("id"), l.optString("badge", l.getString("id")),
                         l.optString("name"), l.optString("desc"), l.optString("unit"), l.optString("art"),
-                        l.optLong("target"), from, until, claimUntil));
+                        l.optLong("target"), from, until, claimUntil, purchased));
             }
             if (families.isEmpty() && limited.isEmpty()) return null;
             return new Catalog(Collections.unmodifiableList(families), Collections.unmodifiableList(limited));

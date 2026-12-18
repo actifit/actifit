@@ -53,6 +53,18 @@
             android:textColor="@color/actifitRed"
             />
 
+        <!-- holiday items (#78): "Limited, until …" and a bundle's contents -->
+        <TextView
+            android:id="@+id/saleNote"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textColor="@color/md_theme_primary"
+            android:visibility="gone"
+            />
+
         <LinearLayout
             android:id="@+id/beneficiaryIdentity"
             android:layout_width="wrap_content"
@@ -278,23 +290,23 @@ android:paddingLeft="10dp"
 
         </LinearLayout>
 
+        <!-- own line: next to Activate and both Buy buttons it had no room left -->
+        <AutoCompleteTextView
+            android:id="@+id/friendBeneficiary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/friend_beneficiary"
+            android:visibility="gone"
+            android:inputType="text"
+            android:maxLines="1"
+            android:completionThreshold="1" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center">
 
-
-            <AutoCompleteTextView
-                android:id="@+id/friendBeneficiary"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:hint="@string/friend_beneficiary"
-                android:visibility="gone"
-                android:inputType="text"
-                android:maxLines="1"
-                android:completionThreshold="1" />
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/activateGadget"

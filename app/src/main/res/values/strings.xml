@@ -1281,5 +1281,22 @@
     <string name="phishing_hidden_notice">Hidden: @hiveio lists @%1$s as an account spreading phishing or scam links. The account may have been hacked.</string>
     <string name="phishing_show_text">Show text (links disabled)</string>
     <string name="phishing_hide_text">Hide text</string>
+    <string name="gadget_limited_until">Limited, until %1$s</string>
+    <string name="gadget_bundle_includes">Includes: %1$s</string>
+    <plurals name="reqt_finish_arena_challenges">
+        <item quantity="one">Finish %d Arena challenge</item>
+        <item quantity="other">Finish %d Arena challenges</item>
+    </plurals>
+    <string name="gadget_gift_self">You can\'t gift this to yourself: enter a friend\'s username</string>
+    <string name="gadget_gift_pair_note">Gift: when you activate a copy you bought, the friend you name gets their own copy</string>
+    <string name="gadget_grants_badge">Comes with the limited %1$s badge</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">Limit: %d per person</item>
+        <item quantity="other">Limit: %d per person</item>
+    </plurals>
+    <string name="market_sort_seasonal">Seasonal first</string>
+    <string name="market_sort_price_low">Lowest price</string>
+    <string name="market_sort_price_high">Highest price</string>
+    <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Invite friends</string>
 </resources>

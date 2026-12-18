@@ -165,14 +165,20 @@ public class BadgeProgressActivity extends BaseActivity {
                 ? getString(R.string.badges_limited_ends, BadgeWave.utcDay(l.untilMs, Locale.getDefault()))
                 : getString(R.string.badges_limited_claim_by, BadgeWave.utcDay(l.claimUntilMs, Locale.getDefault()));
         TextView value = card.findViewById(R.id.badge_card_value);
-        value.setText(valueText(lp.value, lp.target, l.id, l.unit) + "  ·  " + when);
+        if (l.purchased) {
+            // bought with its gadget: no progress to show, only the dates
+            bar.setVisibility(View.GONE);
+            value.setText(when);
+        } else {
+            value.setText(valueText(lp.value, lp.target, l.id, l.unit) + "  ·  " + when);
+        }
         card.findViewById(R.id.badge_card_tiers).setVisibility(View.GONE);
         if (lp.claimed) {
             TextView status = card.findViewById(R.id.badge_card_status);
             status.setText("✓ " + getString(R.string.badges_claimed));
             status.setTextColor(getColor(R.color.md_theme_success));
             status.setVisibility(View.VISIBLE);
-        } else if (lp.claimable) {
+        } else if (lp.claimable && !l.purchased) {
             bindClaim(card, l.badge, l.name);
         }
         return card;

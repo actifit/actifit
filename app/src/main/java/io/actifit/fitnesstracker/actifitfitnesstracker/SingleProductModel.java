@@ -32,6 +32,99 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public int remainingBoosts;
     public boolean specialevent;
     public String event;
+    // holiday contract (#78): sale window (ISO, UTC; start inclusive, end exclusive),
+    // gift pair (buyer and friend both get a copy) and bundle contents (product ids)
+    public String saleStart = "";
+    public String saleEnd = "";
+    public boolean giftPair;
+    /** Buying it grants a limited badge (Yule Log); the badge id, or "" */
+    public String grantsBadge = "";
+    /** Most copies one user may buy (server max_per_user); 0 = no limit given */
+    public int maxPerUser;
+    public JSONArray bundleItems = new JSONArray();
+    public String bundleNames = "";
+    public boolean onSale = true;
+    /** Not-yet-consumed copies (active or not) the user bought themselves; gift copies not counted. */
+    public int ownCopies;
+    /** Copies waiting to be activated: bought by the user vs. received as a gift. */
+    public int ownUnusedCopies;
+    public int giftUnusedCopies;
+
+    /** Recounts copies from the user's non-consumed gadget list, then applies the gift rule. */
+    void recountCopies(JSONArray nonConsumed) {
+        ownCopies = 0;
+        ownUnusedCopies = 0;
+        giftUnusedCopies = 0;
+        for (int i = 0; nonConsumed != null && i < nonConsumed.length(); i++) {
+            JSONObject e = nonConsumed.optJSONObject(i);
+            if (e == null || !id.equals(e.optString("gadget"))) continue;
+            boolean gift = "gift".equals(e.optString("source"));
+            if (!gift) ownCopies++; // the lost-reply HIVE settle compares against this
+            if ("active".equals(e.optString("status"))) continue;
+            if (gift) giftUnusedCopies++; else ownUnusedCopies++;
+        }
+        applyGiftRule();
+    }
+
+    /**
+     * A bought Frosty Friend copy always needs a friend; a received gift copy activates alone
+     * (it is already the friend's half and can't be given on). With a friend the server uses an
+     * own copy, without one a gift copy, so the friend is asked for unless only gift copies wait.
+     */
+    void applyGiftRule() {
+        if (giftPair) isFriendRewarding = !(giftUnusedCopies > 0 && ownUnusedCopies == 0);
+    }
+
+    /** "Name L1, Name L2" for the bundle's product ids, read from the full catalogue. */
+    static String bundleNames(JSONArray ids, JSONArray catalogue) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < ids.length(); i++) {
+            String id = ids.optString(i);
+            for (int j = 0; j < catalogue.length(); j++) {
+                JSONObject p = catalogue.optJSONObject(j);
+                if (p == null || !id.equals(p.optString("_id"))) continue;
+                if (out.length() > 0) out.append(", ");
+                out.append(p.optString("name"));
+                if (p.optInt("level", 0) > 0) out.append(" L").append(p.optInt("level"));
+                break;
+            }
+        }
+        return out.toString();
+    }
+
+    /** Requirement item the app cannot count: the server checks it on buy (#78 Hold Strong Belt). */
+    static final String ARENA_CHALLENGE = "Arena Challenge";
+
+    static boolean isServerChecked(JSONObject req) {
+        return req != null && ARENA_CHALLENGE.equals(req.optString("item"));
+    }
+
+    /** Image fields are either a file under the gadgets folder or a full URL (holiday_2026 icons). */
+    static String imageUrl(String base, String image) {
+        if (image == null) return base;
+        return image.startsWith("http://") || image.startsWith("https://") ? image : base + image;
+    }
+
+    /** Market sort orders (the chip row); SORT_SEASONAL is the default. */
+    static final int SORT_SEASONAL = 0, SORT_PRICE_LOW = 1, SORT_PRICE_HIGH = 2, SORT_NAME = 3;
+
+    static java.util.Comparator<SingleProductModel> sortBy(int mode) {
+        java.util.Comparator<SingleProductModel> byLevel = (a, b) -> a.level - b.level;
+        java.util.Comparator<SingleProductModel> byName =
+                (a, b) -> String.valueOf(a.name).compareToIgnoreCase(String.valueOf(b.name));
+        java.util.Comparator<SingleProductModel> byPrice = (a, b) -> Double.compare(
+                a.priceAFIT == null ? 0 : a.priceAFIT, b.priceAFIT == null ? 0 : b.priceAFIT);
+        switch (mode) {
+            case SORT_PRICE_LOW: return byPrice.thenComparing(byLevel);
+            case SORT_PRICE_HIGH: return byPrice.reversed().thenComparing(byLevel);
+            case SORT_NAME: return byName.thenComparing(byLevel);
+            default:
+                // gadgets on a seasonal sale first, then the usual order (by level)
+                java.util.Comparator<SingleProductModel> seasonal =
+                        (a, b) -> Boolean.compare(b.specialevent && b.onSale, a.specialevent && a.onSale);
+                return seasonal.thenComparing(byLevel).thenComparing(byName);
+        }
+    }
 
     public final static int NOCOPY = 0;
     public final static int BOUGHTCOPY = 1;
@@ -69,6 +162,13 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
 
             this.specialevent = jsonObject.has("specialevent") ? jsonObject.getBoolean("specialevent"):false;
             this.event = jsonObject.has("event") ? jsonObject.getString("event"):"";
+            this.saleStart = jsonObject.optString("sale_start", "");
+            this.saleEnd = jsonObject.optString("sale_end", "");
+            this.giftPair = jsonObject.optBoolean("gift_pair", false);
+            this.grantsBadge = jsonObject.optString("grants_badge", "").trim();
+            this.maxPerUser = Math.max(0, jsonObject.optInt("max_per_user", 0));
+            JSONArray bundle = jsonObject.optJSONArray("bundle_items");
+            if (bundle != null) this.bundleItems = bundle;
 
         } catch (JSONException e) {
             e.printStackTrace();
