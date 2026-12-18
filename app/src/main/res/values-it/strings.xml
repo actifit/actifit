@@ -1173,6 +1173,8 @@
         <item quantity="other">Completa %d sfide dell\'Arena</item>
     </plurals>
     <string name="gadget_gift_self">Non puoi regalarlo a te stesso: inserisci il nome utente di un amico</string>
+    <string name="gadget_gift_pair_note">Regalo: quando attivi una copia che hai comprato, l\'amico che indichi riceve una sua copia</string>
+    <string name="gadget_grants_badge">Include il badge limitato %1$s</string>
     <string name="market_sort_seasonal">Stagionali prima</string>
     <string name="market_sort_price_low">Prezzo più basso</string>
     <string name="market_sort_price_high">Prezzo più alto</string>

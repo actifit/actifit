@@ -1148,6 +1148,8 @@
         <item quantity="other">完成 %d 个竞技场挑战</item>
     </plurals>
     <string name="gadget_gift_self">不能送给自己：请输入好友的用户名</string>
+    <string name="gadget_gift_pair_note">礼物：激活你购买的副本时，你填写的好友也会获得一份自己的副本</string>
+    <string name="gadget_grants_badge">附赠限定徽章 %1$s</string>
     <string name="market_sort_seasonal">季节限定优先</string>
     <string name="market_sort_price_low">价格从低到高</string>
     <string name="market_sort_price_high">价格从高到低</string>

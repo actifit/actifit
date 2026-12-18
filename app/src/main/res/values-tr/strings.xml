@@ -1164,6 +1164,8 @@
         <item quantity="other">%d Arena meydan okumasını tamamla</item>
     </plurals>
     <string name="gadget_gift_self">Bunu kendine hediye edemezsin: bir arkadaşının kullanıcı adını gir</string>
+    <string name="gadget_gift_pair_note">Hediye: Satın aldığın bir kopyayı etkinleştirdiğinde, adını yazdığın arkadaşın da kendi kopyasını alır</string>
+    <string name="gadget_grants_badge">Sınırlı %1$s rozetiyle birlikte gelir</string>
     <string name="market_sort_seasonal">Önce sezonluk</string>
     <string name="market_sort_price_low">En düşük fiyat</string>
     <string name="market_sort_price_high">En yüksek fiyat</string>

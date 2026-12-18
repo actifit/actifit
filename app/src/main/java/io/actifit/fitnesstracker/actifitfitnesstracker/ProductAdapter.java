@@ -683,7 +683,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
     }
 
 
-    /** "Limited, until <last day>" for windowed items and "Includes: …" for bundles (#78). */
+    /** "Limited, until <last day>", the Frosty Friend gift line, the purchase badge line and "Includes: …" for bundles (#78). */
     private String saleNote(SingleProductModel p) {
         StringBuilder note = new StringBuilder();
         // an owned copy kept after its sale ended gets no "Limited, until" line
@@ -693,6 +693,14 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
             df.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
             note.append("❄️ ").append(getContext().getString(R.string.gadget_limited_until, df.format(new java.util.Date(end - 1))));
+        }
+        if (p.giftPair) {
+            if (note.length() > 0) note.append('\n');
+            note.append("🎁 ").append(getContext().getString(R.string.gadget_gift_pair_note));
+        }
+        if (!p.grantsBadge.isEmpty()) {
+            if (note.length() > 0) note.append('\n');
+            note.append("🏅 ").append(getContext().getString(R.string.gadget_grants_badge, p.name));
         }
         if (!p.bundleNames.isEmpty()) {
             if (note.length() > 0) note.append('\n');

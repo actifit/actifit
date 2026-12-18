@@ -1174,6 +1174,8 @@
         <item quantity="other">Completa %d retos de la Arena</item>
     </plurals>
     <string name="gadget_gift_self">No puedes regalártelo a ti mismo: introduce el usuario de un amigo</string>
+    <string name="gadget_gift_pair_note">Regalo: cuando activas una copia que compraste, el amigo que indiques recibe su propia copia</string>
+    <string name="gadget_grants_badge">Incluye la insignia limitada %1$s</string>
     <string name="market_sort_seasonal">De temporada primero</string>
     <string name="market_sort_price_low">Precio más bajo</string>
     <string name="market_sort_price_high">Precio más alto</string>
