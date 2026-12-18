@@ -14,8 +14,8 @@ Users never see the Play Console release name. They only see the codename in the
 | v0.17.0 | Adrenaline | Fight-or-flight energy |
 | v0.17.1 | Dopamine | Reward and motivation |
 | v0.18.0 | Serotonin | Mood and calm |
-| next | Oxytocin | Bonding, the social side of fitness |
-| | Irisin | The hormone muscles release during exercise |
+| v0.18.1 | Oxytocin | Bonding, the social side of fitness |
+| next | Irisin | The hormone muscles release during exercise |
 | | Lactate | The burn in a hard set |
 | | Glycogen | Stored fuel |
 | | Creatine | Quick-burst energy |
