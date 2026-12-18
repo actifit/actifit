@@ -1151,6 +1151,10 @@
     <string name="gadget_gift_self">자신에게는 선물할 수 없어요: 친구의 사용자 이름을 입력하세요</string>
     <string name="gadget_gift_pair_note">선물: 구매한 사본을 활성화하면 입력한 친구도 자신의 사본을 받습니다</string>
     <string name="gadget_grants_badge">한정 %1$s 배지가 함께 제공됩니다</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">한도: 1인당 %d개</item>
+        <item quantity="other">한도: 1인당 %d개</item>
+    </plurals>
     <string name="market_sort_seasonal">시즌 한정 먼저</string>
     <string name="market_sort_price_low">낮은 가격순</string>
     <string name="market_sort_price_high">높은 가격순</string>

@@ -39,6 +39,8 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public boolean giftPair;
     /** Buying it grants a limited badge (Yule Log); the badge id, or "" */
     public String grantsBadge = "";
+    /** Most copies one user may buy (server max_per_user); 0 = no limit given */
+    public int maxPerUser;
     public JSONArray bundleItems = new JSONArray();
     public String bundleNames = "";
     public boolean onSale = true;
@@ -164,6 +166,7 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
             this.saleEnd = jsonObject.optString("sale_end", "");
             this.giftPair = jsonObject.optBoolean("gift_pair", false);
             this.grantsBadge = jsonObject.optString("grants_badge", "").trim();
+            this.maxPerUser = Math.max(0, jsonObject.optInt("max_per_user", 0));
             JSONArray bundle = jsonObject.optJSONArray("bundle_items");
             if (bundle != null) this.bundleItems = bundle;
 

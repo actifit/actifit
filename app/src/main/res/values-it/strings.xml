@@ -1175,6 +1175,10 @@
     <string name="gadget_gift_self">Non puoi regalarlo a te stesso: inserisci il nome utente di un amico</string>
     <string name="gadget_gift_pair_note">Regalo: quando attivi una copia che hai comprato, l\'amico che indichi riceve una sua copia</string>
     <string name="gadget_grants_badge">Include il badge limitato %1$s</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">Limite: %d a persona</item>
+        <item quantity="other">Limite: %d a persona</item>
+    </plurals>
     <string name="market_sort_seasonal">Stagionali prima</string>
     <string name="market_sort_price_low">Prezzo più basso</string>
     <string name="market_sort_price_high">Prezzo più alto</string>

@@ -1213,6 +1213,12 @@
     <string name="gadget_gift_self">Не можна подарувати це собі: введи ім\'я користувача друга</string>
     <string name="gadget_gift_pair_note">Подарунок: коли ви активуєте куплену копію, вказаний друг отримує власну копію</string>
     <string name="gadget_grants_badge">Разом з лімітованим значком %1$s</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">Ліміт: %d на особу</item>
+        <item quantity="few">Ліміт: %d на особу</item>
+        <item quantity="many">Ліміт: %d на особу</item>
+        <item quantity="other">Ліміт: %d на особу</item>
+    </plurals>
     <string name="market_sort_seasonal">Сезонні спершу</string>
     <string name="market_sort_price_low">Найнижча ціна</string>
     <string name="market_sort_price_high">Найвища ціна</string>

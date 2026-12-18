@@ -1176,6 +1176,10 @@
     <string name="gadget_gift_self">Du kannst dir das nicht selbst schenken: Gib den Benutzernamen eines Freundes ein</string>
     <string name="gadget_gift_pair_note">Geschenk: Wenn du eine gekaufte Kopie aktivierst, bekommt der genannte Freund eine eigene Kopie</string>
     <string name="gadget_grants_badge">Mit dem limitierten Abzeichen %1$s</string>
+    <plurals name="gadget_max_per_user">
+        <item quantity="one">Limit: %d pro Person</item>
+        <item quantity="other">Limit: %d pro Person</item>
+    </plurals>
     <string name="market_sort_seasonal">Saisonal zuerst</string>
     <string name="market_sort_price_low">Niedrigster Preis</string>
     <string name="market_sort_price_high">Höchster Preis</string>
