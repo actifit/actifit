@@ -3417,6 +3417,9 @@ public class MainActivity extends BaseActivity {
             loadAndUpdateSignupData();
             if (apiManager.isSignupSessionLost()) {
                 Toast.makeText(MainActivity.this, getString(R.string.badges_login_again), Toast.LENGTH_LONG).show();
+            } else if (apiManager.getSignupNotice() != null) {
+                // e.g. rotate the key first: without this the Claim button just isn't there
+                Toast.makeText(MainActivity.this, apiManager.getSignupNotice(), Toast.LENGTH_LONG).show();
             }
         }));
     }

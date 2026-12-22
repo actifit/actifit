@@ -1010,6 +1010,8 @@ public class SignupActivity extends BaseActivity {
                     restorePersistedCurrencySelection();
                     break;
                 case PROMO_INVALID: onQuoteFailed(getString(R.string.error_invalid_promo)); break;
+                case PROMO_WEB_ONLY: onQuoteFailed(getString(R.string.signup_promo_web_only)); break;
+                case PROMO_LIMIT: onQuoteFailed(getString(R.string.signup_promo_limit)); break;
                 case INVALID_REFERRER: onQuoteFailed(getString(R.string.signup_invalid_referrer)); break;
                 case INVALID_EMAIL: onQuoteFailed(getString(R.string.error_email_invalid)); break;
                 case RATE_LIMITED: onQuoteFailed(getString(R.string.signup_rate_limited)); break;
@@ -1126,11 +1128,15 @@ public class SignupActivity extends BaseActivity {
                     refreshLockedAmount(this::showUnderpaidDialog);
                     break;
                 case PROMO_INVALID:
+                case PROMO_WEB_ONLY:
+                case PROMO_LIMIT:
                     finishCurrentConfirmRequest(requestGeneration);
                     resetToPaymentEntry();
                     // clear it, or the next tap quotes the same rejected code again
                     promoInput.setText("");
-                    showError(getString(R.string.error_invalid_promo));
+                    showError(getString(kind == SignupOutcome.Kind.PROMO_WEB_ONLY ? R.string.signup_promo_web_only
+                            : kind == SignupOutcome.Kind.PROMO_LIMIT ? R.string.signup_promo_limit
+                            : R.string.error_invalid_promo));
                     // the memo on screen was for that code: show the paid details again
                     requestQuote(selectedCurrency, "", this::persistCurrentRecoveryStateIfPresent);
                     break;

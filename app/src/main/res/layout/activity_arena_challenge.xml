@@ -250,11 +250,14 @@
 
                         <!-- the title keeps its width; a long status ("Check-ins open when the
                              challenge starts.") wraps beside it instead of squeezing it.
+                             maxWidth: a long title ("I tuoi progressi") at a large font scale
+                             wraps onto a second line rather than leaving the status no room.
                              Top-aligned, not baseline: baseline alignment shifts a wrapped
                              status down without growing the row, cutting its last line. -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:maxWidth="200dp"
                             android:text="@string/arena_your_progress"
                             android:textColor="@color/md_theme_onSurface"
                             android:textSize="@dimen/text_title"
