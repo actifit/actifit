@@ -28,11 +28,33 @@ public class SaleWindowTest {
     }
 
     @Test
-    public void seasonalWithoutAFullWindowIsNotOnSale() {
+    public void seasonalWithoutAnEndIsNotOnSale() {
         long now = at("2026-12-25T00:00:00Z");
         assertFalse(SaleWindow.isOpen(true, "", "", now));
         assertFalse(SaleWindow.isOpen(true, null, null, now));
         assertFalse(SaleWindow.isOpen(true, "2026-12-01", "", now));
+    }
+
+    @Test
+    public void seasonalWithOnlyAnEndIsOnSaleUntilThen() {
+        // as the bot's saleCheck: sale_end alone is a window, a start is optional
+        assertTrue(SaleWindow.isOpen(true, "", "2027-01-06", at("2026-12-25T00:00:00Z")));
+        assertTrue(SaleWindow.isOpen(true, null, "2027-01-06", at("2026-12-25T00:00:00Z")));
+        assertFalse(SaleWindow.isOpen(true, "", "2027-01-06", at("2027-01-06T00:00:00Z")));
+    }
+
+    @Test
+    public void readsTheLooserFormsTheBotAccepts() {
+        long utc = at("2026-12-20T10:30:00Z");
+        assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20T10:30:00"));        // no zone: UTC
+        assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20 10:30:00"));        // space for T
+        assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20T10:30:00+0000"));   // offset without colon
+        assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20T12:30:00+0200"));
+        assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20T10:30:00.000Z"));  // Mongo Date as JSON
+        assertEquals(utc, (long) SaleWindow.parseMs(" 2026-12-20T10:30:00Z "));
+        assertEquals(at("2026-12-20T00:00:00Z"), (long) SaleWindow.parseMs("2026-12-20"));
+        assertNull(SaleWindow.parseMs(null));
+        assertNull(SaleWindow.parseMs("2026-13-40"));
     }
 
     @Test

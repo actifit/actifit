@@ -97,6 +97,16 @@ public class SnowfallView extends View {
         }
     }
 
+    /**
+     * The window loses focus when the screen is paused but still visible: a dialog over it,
+     * split screen, the notification shade. Snow nobody is looking at stops; focus resumes it.
+     */
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (hasWindowFocus) resume(); else removeCallbacks(tick);
+    }
+
     @Override
     protected void onVisibilityChanged(View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
@@ -105,7 +115,7 @@ public class SnowfallView extends View {
 
     private boolean onScreen() {
         // visibleRect is null if a visibility callback arrives from the super constructor
-        return visibleRect != null && isShown() && getGlobalVisibleRect(visibleRect);
+        return visibleRect != null && isShown() && hasWindowFocus() && getGlobalVisibleRect(visibleRect);
     }
 
     private void resume() {
@@ -149,7 +159,7 @@ public class SnowfallView extends View {
             paint.setStrokeWidth(Math.max(minStroke, fr[i] * 0.16f));
             drawFlake(canvas, x, fy[i] * h, fr[i], fo[i]);
         }
-        // one pending frame at most, ~30 fps (plenty for snow), and only while on screen
+        // one pending frame at most, ~30 fps (plenty for snow), and only while on screen and focused
         removeCallbacks(tick);
         if (animate && onScreen()) postDelayed(tick, FRAME_MS);
     }

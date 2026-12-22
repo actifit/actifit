@@ -89,9 +89,15 @@ final class HolidayTheme {
         return false;
     }
 
+    /**
+     * The bot has no /activeCosmetics route yet (actifit-bot #285 part 2): until it does, the
+     * frame stays off and no request is sent, as every call would only get a 404.
+     */
+    static final boolean COSMETICS_ROUTE_LIVE = false;
+
     /** Ask the bot whether {@code user} has the cosmetic {@code id} active; false on any error. */
     static void checkCosmetic(Context ctx, RequestQueue queue, String user, String id, Consumer<Boolean> done) {
-        if (user == null || user.isEmpty()) { done.accept(false); return; }
+        if (!COSMETICS_ROUTE_LIVE || user == null || user.isEmpty()) { done.accept(false); return; }
         Context app = ctx.getApplicationContext();
         queue.add(new StringRequest(Request.Method.GET, Utils.apiUrl(app) + "activeCosmetics/" + user,
                 body -> {
