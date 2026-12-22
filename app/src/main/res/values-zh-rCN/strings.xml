@@ -1154,6 +1154,11 @@
         <item quantity="one">限购：每人 %d 个</item>
         <item quantity="other">限购：每人 %d 个</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">可领取的等级：%d 个，请逐个领取</item>
+        <item quantity="other">可领取的等级：%d 个，请逐个领取</item>
+    </plurals>
     <string name="market_sort_seasonal">季节限定优先</string>
     <string name="market_sort_price_low">价格从低到高</string>
     <string name="market_sort_price_high">价格从高到低</string>

@@ -816,6 +816,11 @@
         <item quantity="one">Emblema (%d)</item>
         <item quantity="other">Emblemas (%d)</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">Níveis prontos: %d. Resgate um de cada vez</item>
+        <item quantity="other">Níveis prontos: %d. Resgate um de cada vez</item>
+    </plurals>
     <plurals name="badges_activity_progress">
         <item quantity="one">Falta %1$d relatório recompensado para o nível de atividade %2$d</item>
         <item quantity="other">Faltam %1$d relatórios recompensados para o nível de atividade %2$d</item>

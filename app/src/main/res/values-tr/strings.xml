@@ -1170,6 +1170,11 @@
         <item quantity="one">Sınır: kişi başı %d</item>
         <item quantity="other">Sınır: kişi başı %d</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">Hazır seviyeler: %d. Teker teker al</item>
+        <item quantity="other">Hazır seviyeler: %d. Teker teker al</item>
+    </plurals>
     <string name="market_sort_seasonal">Önce sezonluk</string>
     <string name="market_sort_price_low">En düşük fiyat</string>
     <string name="market_sort_price_high">En yüksek fiyat</string>

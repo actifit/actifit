@@ -1219,6 +1219,13 @@
         <item quantity="many">Ліміт: %d на особу</item>
         <item quantity="other">Ліміт: %d на особу</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">Готових рівнів: %d. Отримуйте їх по одному</item>
+        <item quantity="few">Готових рівнів: %d. Отримуйте їх по одному</item>
+        <item quantity="many">Готових рівнів: %d. Отримуйте їх по одному</item>
+        <item quantity="other">Готових рівнів: %d. Отримуйте їх по одному</item>
+    </plurals>
     <string name="market_sort_seasonal">Сезонні спершу</string>
     <string name="market_sort_price_low">Найнижча ціна</string>
     <string name="market_sort_price_high">Найвища ціна</string>

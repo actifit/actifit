@@ -94,7 +94,14 @@ public final class ArenaSpotlightQuality {
             "Hold Strong \u0930\u0942\u091f\u0940\u0928", "Hold Strong \u30eb\u30fc\u30c6\u30a3\u30f3",
             "Hold Strong \ub8e8\ud2f4", "Hold Strong-routine", "Trening Hold Strong", "Rotina Hold Strong",
             "\u041a\u043e\u043c\u043f\u043b\u0435\u043a\u0441 Hold Strong", "Hold Strong rutini",
-            "\u00ccl\u00e0n\u00e0 Hold Strong", "Hold Strong \u7ec3\u4e60", "14-Day Mobility routine"};
+            "\u00ccl\u00e0n\u00e0 Hold Strong", "Hold Strong \u7ec3\u4e60", "14-Day Mobility routine",
+            // Daily Hops (def_hops_28d, actifit-bot #293)
+            "Daily Hops routine", "Daily Hops Routine", "Daily Hops rutini",
+            "Daily Hops \u0930\u0942\u091f\u0940\u0928", "Daily Hops \u30eb\u30fc\u30c6\u30a3\u30f3",
+            "Daily Hops \u7ec3\u4e60", "Daily Hops \ub8e8\ud2f4", "Daily Hops-routine", "Rotina Daily Hops",
+            "Routine Daily Hops", "Rutina Daily Hops", "Trening Daily Hops", "\u00ccl\u00e0n\u00e0 Daily Hops",
+            "\u041a\u043e\u043c\u043f\u043b\u0435\u043a\u0441 Daily Hops",
+            "\u0631\u0648\u062a\u064a\u0646 Daily Hops"};
     private static final Pattern NOT_LETTER_OR_DIGIT = Pattern.compile("[^\\p{L}\\p{N}]+");
     static final String[] LEVEL_NAMES = {
             "Easy", "Standard", "Hard", "\u0633\u0647\u0644", "\u0639\u0627\u062f\u064a", "\u0635\u0639\u0628",

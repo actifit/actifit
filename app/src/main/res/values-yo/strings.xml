@@ -1153,6 +1153,11 @@
         <item quantity="one">Òpin: %d fún ẹnì kọ̀ọ̀kan</item>
         <item quantity="other">Òpin: %d fún ẹnì kọ̀ọ̀kan</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">Ìpele tó ti ṣetán: %d. Gbà wọ́n lọ́kọ̀ọ̀kan</item>
+        <item quantity="other">Ìpele tó ti ṣetán: %d. Gbà wọ́n lọ́kọ̀ọ̀kan</item>
+    </plurals>
     <string name="market_sort_seasonal">Ti àsìkò kọ́kọ́</string>
     <string name="market_sort_price_low">Iye tó kéré jù</string>
     <string name="market_sort_price_high">Iye tó ga jù</string>

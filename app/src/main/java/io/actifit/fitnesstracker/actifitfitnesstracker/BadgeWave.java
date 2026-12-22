@@ -123,6 +123,21 @@ public final class BadgeWave {
         }
     }
 
+    /**
+     * Levels of {@code f} reached but not held yet, counted as the bot's /badgeClaimable does
+     * (badge_claims.js): from the next level up, stopping at the first one not reached. The
+     * dashboard shows that count; the card claims them one at a time, lowest first.
+     */
+    public static int readyLevels(Family f, FamilyProgress fp) {
+        if (f == null || fp == null || fp.next == null || !fp.next.claimable) return 0;
+        int n = 0;
+        for (int level = Math.max(1, fp.claimedLevel + 1); level <= f.tiers.size(); level++) {
+            if (!(fp.value >= f.tier(level).target)) break;
+            n++;
+        }
+        return Math.max(1, n); // the server said the next one is claimable
+    }
+
     /** One family's state for a user. {@code next} is null once every tier is claimed. */
     public static final class FamilyProgress {
         public final String id;

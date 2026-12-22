@@ -1155,6 +1155,11 @@
         <item quantity="one">한도: 1인당 %d개</item>
         <item quantity="other">한도: 1인당 %d개</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">받을 수 있는 단계: %d개. 하나씩 받으세요</item>
+        <item quantity="other">받을 수 있는 단계: %d개. 하나씩 받으세요</item>
+    </plurals>
     <string name="market_sort_seasonal">시즌 한정 먼저</string>
     <string name="market_sort_price_low">낮은 가격순</string>
     <string name="market_sort_price_high">높은 가격순</string>

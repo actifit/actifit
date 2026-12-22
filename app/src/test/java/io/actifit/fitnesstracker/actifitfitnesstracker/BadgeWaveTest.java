@@ -244,4 +244,38 @@ public class BadgeWaveTest {
     public void challengeLimitedBadgeIsNotPurchased() {
         assertFalse(BadgeWave.parseCatalog(CATALOG).limited("endorphin_rush").purchased);
     }
+
+    private static BadgeWave.Family director() {
+        java.util.List<BadgeWave.Tier> t = new java.util.ArrayList<>();
+        long[] targets = {1, 5, 20};
+        for (int l = 1; l <= 3; l++) t.add(new BadgeWave.Tier(l, "director_lev_" + l, targets[l - 1], "bronze", ""));
+        return new BadgeWave.Family("director", "Director", "", "", t);
+    }
+
+    private static BadgeWave.FamilyProgress at(long value, int claimed, boolean claimable) {
+        BadgeWave.Family f = director();
+        BadgeWave.Tier next = f.tier(claimed + 1);
+        return new BadgeWave.FamilyProgress("director", value, claimed,
+                next == null ? null : new BadgeWave.Next(next.level, next.badge, next.target, claimable));
+    }
+
+    /** As the bot's /badgeClaimable: every level reached above the held ones, in order. */
+    @Test
+    public void readyLevelsCountsEveryReachedLevelLikeTheDashboard() {
+        BadgeWave.Family f = director();
+        assertEquals(2, BadgeWave.readyLevels(f, at(5, 0, true)));    // levels 1 and 2
+        assertEquals(3, BadgeWave.readyLevels(f, at(25, 0, true)));
+        assertEquals(1, BadgeWave.readyLevels(f, at(25, 2, true)));   // only 3 left
+        assertEquals(1, BadgeWave.readyLevels(f, at(4, 0, true)));    // level 2 not reached yet
+        assertEquals(2, BadgeWave.readyLevels(f, at(20, 1, true)));
+    }
+
+    @Test
+    public void nothingReadyUnlessTheServerSaysTheNextLevelIs() {
+        BadgeWave.Family f = director();
+        assertEquals(0, BadgeWave.readyLevels(f, at(25, 0, false)));
+        assertEquals(0, BadgeWave.readyLevels(f, at(25, 3, true)));   // all held: no next
+        assertEquals(0, BadgeWave.readyLevels(null, at(25, 0, true)));
+        assertEquals(0, BadgeWave.readyLevels(f, null));
+    }
 }
