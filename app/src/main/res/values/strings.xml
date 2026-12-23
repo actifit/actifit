@@ -1296,8 +1296,8 @@
     </plurals>
     <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
     <plurals name="badges_levels_ready">
-        <item quantity="one">%d level ready: claim them one at a time</item>
-        <item quantity="other">%d levels ready: claim them one at a time</item>
+        <item quantity="one">%d level ready: claim them one at a time.</item>
+        <item quantity="other">%d levels ready: claim them one at a time.</item>
     </plurals>
     <string name="market_sort_seasonal">Seasonal first</string>
     <string name="market_sort_price_low">Lowest price</string>

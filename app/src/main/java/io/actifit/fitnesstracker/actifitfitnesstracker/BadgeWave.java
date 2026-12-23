@@ -309,7 +309,7 @@ public final class BadgeWave {
                 Next next = n == null ? null : new Next(n.optInt("level"), n.optString("badge"),
                         n.optLong("target"), n.optBoolean("claimable"));
                 fams.put(f.optString("id"), new FamilyProgress(f.optString("id"), f.optLong("value"),
-                        f.optInt("claimedLevel"), next));
+                        Math.max(0, f.optInt("claimedLevel")), next)); // never below 0: the ready count and tiles agree
             }
             Map<String, LimitedProgress> lims = new HashMap<>();
             JSONArray la = o.optJSONArray("limited");
