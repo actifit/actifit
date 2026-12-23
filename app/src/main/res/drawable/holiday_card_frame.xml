@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Snow Globe frame on the shareable card (#78): red outer ring, green inner ring. -->
+<!-- Holiday frame on the shareable card (#78) for a seasonal gadget without the Snow Globe: red outer ring, green inner ring. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">

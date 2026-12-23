@@ -14,9 +14,9 @@ import org.json.JSONObject;
 import java.util.function.Consumer;
 
 /**
- * Holiday look (Mobile 1 #78): the snow frame shows while the user has an active seasonal
- * gadget, i.e. one whose product is marked {@code specialevent} with an {@code event} name.
- * The Snow Globe frame follows the bot's active cosmetics instead ({@code /activeCosmetics}),
+ * Holiday look (Mobile 1 #78, iOS parity): snow shows while the user has an active seasonal
+ * gadget, i.e. one whose product is marked {@code specialevent} with an {@code event} name, or the
+ * Snow Globe. The Snow Globe follows the bot's active cosmetics instead ({@code /activeCosmetics}),
  * matched on the cosmetic id, never on a gadget name. All of it is decoration only.
  */
 final class HolidayTheme {
@@ -64,7 +64,7 @@ final class HolidayTheme {
         Context app = ctx.getApplicationContext();
         String base = Utils.apiUrl(app);
         Runnable loadActive = () -> queue.add(new JsonObjectRequest(Request.Method.GET,
-                base + app.getString(R.string.active_gadgets_url) + user, null,
+                base + app.getString(R.string.active_gadgets_url) + android.net.Uri.encode(user), null,
                 r -> done.accept(isFestive(r.optJSONArray("own"), productsCache)),
                 e -> done.accept(false)));
         if (productsCache != null) { loadActive.run(); return; }
@@ -75,6 +75,22 @@ final class HolidayTheme {
     }
 
     static final String SNOW_GLOBE = "snow_globe";
+
+    /** What a holiday screen shows (iOS ProfileViewController: hasHolidayGadget = seasonal || globe). */
+    static final class Look {
+        final boolean snow, frame, globe;
+
+        Look(boolean snow, boolean frame, boolean globe) {
+            this.snow = snow;
+            this.frame = frame;
+            this.globe = globe;
+        }
+    }
+
+    /** Snow for either; the Snow Globe draws the globe and replaces the seasonal frame. */
+    static Look look(boolean seasonalGadget, boolean snowGlobe) {
+        return new Look(seasonalGadget || snowGlobe, seasonalGadget && !snowGlobe, snowGlobe);
+    }
 
     /** True when {@code list} (/activeCosmetics reply) holds {@code id} and its {@code until} is still ahead. */
     static boolean hasCosmetic(JSONArray list, String id, long nowMs) {
@@ -89,17 +105,11 @@ final class HolidayTheme {
         return false;
     }
 
-    /**
-     * The bot has no /activeCosmetics route yet (actifit-bot #285 part 2): until it does, the
-     * frame stays off and no request is sent, as every call would only get a 404.
-     */
-    static final boolean COSMETICS_ROUTE_LIVE = false;
-
     /** Ask the bot whether {@code user} has the cosmetic {@code id} active; false on any error. */
     static void checkCosmetic(Context ctx, RequestQueue queue, String user, String id, Consumer<Boolean> done) {
-        if (!COSMETICS_ROUTE_LIVE || user == null || user.isEmpty()) { done.accept(false); return; }
+        if (user == null || user.isEmpty()) { done.accept(false); return; }
         Context app = ctx.getApplicationContext();
-        queue.add(new StringRequest(Request.Method.GET, Utils.apiUrl(app) + "activeCosmetics/" + user,
+        queue.add(new StringRequest(Request.Method.GET, Utils.apiUrl(app) + "activeCosmetics/" + android.net.Uri.encode(user),
                 body -> {
                     boolean on = false;
                     try { on = hasCosmetic(new JSONArray(body), id, System.currentTimeMillis()); }

@@ -57,12 +57,23 @@ public class HolidayThemeTest {
     }
 
     @Test
-    public void noCosmeticsRequestUntilTheBotHasTheRoute() {
+    public void noCosmeticsRequestWithoutAUser() {
         // the queue is never touched (null would throw): the frame just stays off
-        Boolean[] got = {null};
-        HolidayTheme.checkCosmetic(null, null, "alice", HolidayTheme.SNOW_GLOBE, on -> got[0] = on);
-        assertFalse(HolidayTheme.COSMETICS_ROUTE_LIVE);
+        Boolean[] got = {null, null};
+        HolidayTheme.checkCosmetic(null, null, "", HolidayTheme.SNOW_GLOBE, on -> got[0] = on);
+        HolidayTheme.checkCosmetic(null, null, null, HolidayTheme.SNOW_GLOBE, on -> got[1] = on);
         assertFalse(got[0]);
+        assertFalse(got[1]);
+    }
+
+    @Test
+    public void readsTheBotsActiveCosmeticsReply() throws Exception {
+        // the shape /activeCosmetics sends (bot #299): an extra "kind", an ISO time with millis
+        JSONArray reply = new JSONArray("[{\"id\":\"snow_globe\",\"kind\":\"frame\","
+                + "\"until\":\"2027-01-06T00:00:00.000Z\"}]");
+        assertTrue(HolidayTheme.hasCosmetic(reply, HolidayTheme.SNOW_GLOBE, SaleWindow.parseMs("2027-01-05T23:59:59Z")));
+        assertFalse(HolidayTheme.hasCosmetic(reply, HolidayTheme.SNOW_GLOBE, SaleWindow.parseMs("2027-01-06T00:00:00Z")));
+        assertFalse(HolidayTheme.hasCosmetic(new JSONArray("[]"), HolidayTheme.SNOW_GLOBE, 0L));
     }
 
     @Test
@@ -116,5 +127,50 @@ public class HolidayThemeTest {
                 Pattern.DOTALL).matcher(xml);
         assertTrue(id + " not found", m.find());
         return m.group(1);
+    }
+
+    /** iOS ProfileViewController: snow for a seasonal gadget OR the Snow Globe; the globe replaces the frame. */
+    @Test
+    public void holidayLookFollowsIos() {
+        HolidayTheme.Look none = HolidayTheme.look(false, false);
+        assertFalse(none.snow || none.frame || none.globe);
+
+        HolidayTheme.Look seasonal = HolidayTheme.look(true, false);
+        assertTrue(seasonal.snow);
+        assertTrue(seasonal.frame);
+        assertFalse(seasonal.globe);
+
+        HolidayTheme.Look globeOnly = HolidayTheme.look(false, true);
+        assertTrue("globe-only still snows, as on iOS", globeOnly.snow);
+        assertFalse(globeOnly.frame);
+        assertTrue(globeOnly.globe);
+
+        HolidayTheme.Look both = HolidayTheme.look(true, true);
+        assertTrue(both.snow);
+        assertFalse("the globe replaces the seasonal frame", both.frame);
+        assertTrue(both.globe);
+    }
+
+    /** iOS HolidaySnowView speeds and drift, in dp: 22-42 /s on screens, 10-18 /s in the globe. */
+    @Test
+    public void snowMovesAtIosSpeeds() {
+        assertEquals(22f, SnowfallView.fallSpeedDp(false, 0f), 1e-4);
+        assertEquals(42f, SnowfallView.fallSpeedDp(false, 1f), 1e-4);
+        assertEquals(10f, SnowfallView.fallSpeedDp(true, 0f), 1e-4);
+        assertEquals(18f, SnowfallView.fallSpeedDp(true, 1f), 1e-4);
+        assertEquals(6f, SnowfallView.driftDp(false, 0f), 1e-4);
+        assertEquals(18f, SnowfallView.driftDp(false, 1f), 1e-4);
+        assertEquals(2.5f, SnowfallView.driftDp(true, 0f), 1e-4);
+        assertEquals(7.5f, SnowfallView.driftDp(true, 1f), 1e-4);
+        assertEquals(28, SnowfallView.FLAKES);
+        assertEquals(14, SnowfallView.GLOBE_FLAKES);
+        assertEquals(8f, SnowfallView.GLOBE_INSET_DP, 0f);
+    }
+
+    /** The card globe takes iOS's 600/1080 of the width, but never more than the card's height allows. */
+    @Test
+    public void cardGlobeKeepsIosProportions() {
+        assertEquals(600f, SnowGlobeCardView.diameter(1080, 1080), 0.01);
+        assertEquals(0.62f * 500, SnowGlobeCardView.diameter(1080, 500), 0.01);
     }
 }

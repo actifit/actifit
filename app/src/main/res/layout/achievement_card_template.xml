@@ -17,15 +17,25 @@
 
     <!-- Dark Overlay for Contrast -->
     <View
+        android:id="@+id/card_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_alignTop="@id/content_layer"
         android:layout_alignBottom="@id/content_layer"
         android:background="#B3000000" />
 
-    <!-- Snow Globe (#78): snow over the photo, under the text; shown while a seasonal gadget is active -->
+    <!-- holiday snow (#78), under the text: on the winter background while a seasonal gadget or the Snow Globe is active -->
     <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
         android:id="@+id/card_snowfall"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@id/content_layer"
+        android:layout_alignBottom="@id/content_layer"
+        android:visibility="gone" />
+
+    <!-- the Snow Globe (iOS parity): a glass globe on a stand round the step count, under the text -->
+    <io.actifit.fitnesstracker.actifitfitnesstracker.SnowGlobeCardView
+        android:id="@+id/card_globe"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_alignTop="@id/content_layer"
@@ -209,7 +219,8 @@
 
     </LinearLayout>
 
-    <!-- Snow Globe frame (#78), drawn on top so it is part of the shared image -->
+    <!-- holiday frame (#78) while a seasonal gadget is active without the Snow Globe (as on iOS),
+         drawn on top so it is part of the shared image -->
     <View
         android:id="@+id/card_holiday_frame"
         android:layout_width="match_parent"
