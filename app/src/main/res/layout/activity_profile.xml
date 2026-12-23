@@ -80,6 +80,17 @@
                     app:lottie_autoPlay="true"
                     app:lottie_loop="true" />
 
+                <!-- holiday snow over the hero while this user has a seasonal gadget or the Snow Globe
+                     active (#78); under the avatar, as on iOS.
+                     Same height as the aura: inside the scroll view this frame is measured with no
+                     height to hand down, and as its only match_parent child the snow came out 0 tall
+                     and never drew -->
+                <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
+                    android:id="@+id/profile_snowfall"
+                    android:layout_width="match_parent"
+                    android:layout_height="264dp"
+                    android:visibility="gone" />
+
                 <!-- the user's avatar kept as a small identity badge on the ring -->
                 <de.hdodenhof.circleimageview.CircleImageView
                     android:id="@+id/profile_avatar"
@@ -89,16 +100,6 @@
                     android:src="@drawable/default_pic"
                     app:civ_border_width="2dp"
                     app:civ_border_color="@color/md_theme_surface" />
-
-                <!-- holiday snow over the hero while this user has a seasonal gadget active (#78).
-                     Same height as the aura: inside the scroll view this frame is measured with no
-                     height to hand down, and as its only match_parent child the snow came out 0 tall
-                     and never drew -->
-                <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
-                    android:id="@+id/profile_snowfall"
-                    android:layout_width="match_parent"
-                    android:layout_height="264dp"
-                    android:visibility="gone" />
 
             </FrameLayout>
 

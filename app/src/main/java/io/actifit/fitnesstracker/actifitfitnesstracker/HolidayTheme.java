@@ -14,9 +14,9 @@ import org.json.JSONObject;
 import java.util.function.Consumer;
 
 /**
- * Holiday look (Mobile 1 #78): the snow frame shows while the user has an active seasonal
- * gadget, i.e. one whose product is marked {@code specialevent} with an {@code event} name.
- * The Snow Globe frame follows the bot's active cosmetics instead ({@code /activeCosmetics}),
+ * Holiday look (Mobile 1 #78, iOS parity): snow shows while the user has an active seasonal
+ * gadget, i.e. one whose product is marked {@code specialevent} with an {@code event} name, or the
+ * Snow Globe. The Snow Globe follows the bot's active cosmetics instead ({@code /activeCosmetics}),
  * matched on the cosmetic id, never on a gadget name. All of it is decoration only.
  */
 final class HolidayTheme {
@@ -75,6 +75,22 @@ final class HolidayTheme {
     }
 
     static final String SNOW_GLOBE = "snow_globe";
+
+    /** What a holiday screen shows (iOS ProfileViewController: hasHolidayGadget = seasonal || globe). */
+    static final class Look {
+        final boolean snow, frame, globe;
+
+        Look(boolean snow, boolean frame, boolean globe) {
+            this.snow = snow;
+            this.frame = frame;
+            this.globe = globe;
+        }
+    }
+
+    /** Snow for either; the Snow Globe draws the globe and replaces the seasonal frame. */
+    static Look look(boolean seasonalGadget, boolean snowGlobe) {
+        return new Look(seasonalGadget || snowGlobe, seasonalGadget && !snowGlobe, snowGlobe);
+    }
 
     /** True when {@code list} (/activeCosmetics reply) holds {@code id} and its {@code until} is still ahead. */
     static boolean hasCosmetic(JSONArray list, String id, long nowMs) {

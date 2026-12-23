@@ -117,17 +117,39 @@ public class ShareAchievementActivity extends BaseActivity {
         showHolidayFrame(username);
     }
 
-    /** Holiday card (#78): snow while a seasonal gadget is active, the frame while Snow Globe is. */
+    private boolean holidayGadget, snowGlobe;
+
+    /**
+     * Holiday card (#78, iOS parity): a winter picture with snow while a seasonal gadget or the
+     * Snow Globe is active; the red and green frame for a seasonal gadget, the glass globe for
+     * the Snow Globe. The two answers arrive separately, so each one re-applies the whole look.
+     */
     private void showHolidayFrame(String username) {
         com.android.volley.RequestQueue queue = ActifitQueue.scoped(this);
         HolidayTheme.check(this, queue, username, festive -> {
             if (isFinishing() || isDestroyed() || !festive) return;
-            findViewById(R.id.card_snowfall).setVisibility(View.VISIBLE);
+            holidayGadget = true;
+            applyHolidayLook();
         });
         HolidayTheme.checkCosmetic(this, queue, username, HolidayTheme.SNOW_GLOBE, on -> {
             if (isFinishing() || isDestroyed() || !on) return;
-            findViewById(R.id.card_holiday_frame).setVisibility(View.VISIBLE);
+            snowGlobe = true;
+            applyHolidayLook();
         });
+    }
+
+    private void applyHolidayLook() {
+        HolidayTheme.Look look = HolidayTheme.look(holidayGadget, snowGlobe);
+        if (!look.snow) return;
+        ImageView background = findViewById(R.id.card_background);
+        background.setImageResource(R.drawable.holiday_winter_card);
+        background.setScaleType(ImageView.ScaleType.FIT_XY);
+        findViewById(R.id.card_overlay).setVisibility(View.GONE);
+        findViewById(R.id.card_snowfall).setVisibility(View.VISIBLE);
+        findViewById(R.id.card_holiday_frame).setVisibility(look.frame ? View.VISIBLE : View.GONE);
+        SnowGlobeCardView globe = findViewById(R.id.card_globe);
+        globe.centreOn(findViewById(R.id.step_count_value));
+        globe.setVisibility(look.globe ? View.VISIBLE : View.GONE);
     }
 
     /** Style the segmented toggle for the selected period and refresh the card. */

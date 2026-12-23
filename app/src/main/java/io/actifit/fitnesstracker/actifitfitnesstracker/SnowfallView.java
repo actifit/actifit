@@ -3,35 +3,58 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 
 import java.util.Random;
 
 /**
- * Light snowfall drawn over a card while a holiday gadget is active (Mobile 1 #78).
- * Purely visual: it takes no touches and never changes rewards. With animations turned
- * off in system settings (reduce motion) the flakes are drawn once and stay still.
- * The seed is fixed, so a still frame (and the shared card image) always looks the same.
+ * Light snowfall drawn over a card while a holiday gadget is active (Mobile 1 #78). With
+ * {@link #setGlobe} (the Snow Globe cosmetic) the snow falls inside a glass globe instead.
+ * Matches iOS HolidaySnowView: six-armed crystals with a V branch on each arm, one per column
+ * slice across the width, falling at a steady speed in dp/s with a gentle drift and a slow turn.
+ * Purely visual: it takes no touches and never changes rewards. With animations turned off in
+ * system settings (reduce motion) the flakes are drawn once and stay still. The seed is fixed,
+ * so a still frame (and the shared card image) always looks the same.
  */
 public class SnowfallView extends View {
 
-    private static final int FLAKES = 28;
+    static final int FLAKES = 28, GLOBE_FLAKES = 14;
     private static final long SEED = 1225L;
     private static final long FRAME_MS = 33;
+    /** The globe sits this far inside the view, like iOS's 8pt inset. */
+    static final float GLOBE_INSET_DP = 8f;
+
+    /** Fall speed in dp/s for a flake's random r in [0,1): iOS's 22–42 on screens, 10–18 in a globe. */
+    static float fallSpeedDp(boolean globe, float r) {
+        return globe ? 10f + 8f * r : 22f + 20f * r;
+    }
+
+    /** Sideways drift amplitude in dp: iOS's 12 (screens) or 5 (globe), times 0.5–1.5. */
+    static float driftDp(boolean globe, float r) {
+        return (globe ? 5f : 12f) * (0.5f + r);
+    }
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    // per flake: x and y as fractions of the view, radius in px, fall speed in fractions/s, drift
-    // phase, rotation and spin (radians, radians/s)
-    private final float[] fx = new float[FLAKES], fy = new float[FLAKES], fr = new float[FLAKES],
-            fv = new float[FLAKES], fp = new float[FLAKES], fo = new float[FLAKES], fs = new float[FLAKES];
+    private final Paint glassFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint glassRim = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shine = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // per flake: column jitter, y as a fraction of the fall range, radius in px, speed and drift
+    // randoms, drift phase and its rate, rotation and spin (radians, radians/s), opacity
+    private final float[] fj = new float[FLAKES], fy = new float[FLAKES], fr = new float[FLAKES],
+            fsr = new float[FLAKES], fdr = new float[FLAKES], fp = new float[FLAKES], fpr = new float[FLAKES],
+            fo = new float[FLAKES], fs = new float[FLAKES], fa = new float[FLAKES];
     // six arms, each with a small V near its tip: 3 segments of 4 coordinates per arm
     private final float[] lines = new float[6 * 3 * 4];
-    private final float minStroke;
-    private final int[] fa = new int[FLAKES];
+    private final float dp;
+    private final RectF area = new RectF(), shineArc = new RectF();
+    private final Path globePath = new Path();
     private long lastFrameMs = 0;
     private boolean animate;
-    private int baseAlpha = 255;
+    private boolean globe;
+    private int flakeColor = 0xFFFFFFFF;
     private final android.graphics.Rect visibleRect = new android.graphics.Rect();
     private final Runnable tick = this::invalidate;
     private final android.view.ViewTreeObserver.OnScrollChangedListener onScroll = this::resume;
@@ -40,32 +63,43 @@ public class SnowfallView extends View {
 
     public SnowfallView(Context ctx, AttributeSet attrs) {
         super(ctx, attrs);
-        float dp = getResources().getDisplayMetrics().density;
-        minStroke = dp;
+        dp = getResources().getDisplayMetrics().density;
         Random r = new Random(SEED);
         for (int i = 0; i < FLAKES; i++) {
-            // one flake per column slice, so the whole width gets snow (pure random left gaps)
-            fx[i] = (i + r.nextFloat()) / FLAKES;
+            fj[i] = r.nextFloat();
             fy[i] = r.nextFloat();
-            float size = r.nextFloat();
-            fr[i] = (3.5f + size * 4.5f) * dp;
-            // smaller flakes are fainter, so the snow reads as depth rather than noise
-            fa[i] = 120 + (int) (size * 100);
-            fv[i] = 0.04f + r.nextFloat() * 0.06f;
+            fr[i] = (3.5f + r.nextFloat() * 4.5f) * dp;
+            fsr[i] = r.nextFloat();
+            fdr[i] = r.nextFloat();
             fp[i] = r.nextFloat() * 6.28f;
-            fo[i] = r.nextFloat() * 1.05f;
-            fs[i] = (r.nextFloat() - 0.5f) * 0.8f;
+            fpr[i] = 6.28f / (4f + 3f * r.nextFloat()); // one drift cycle every 4–7 s
+            fo[i] = r.nextFloat() * 3.14f;
+            fs[i] = (0.2f + 0.2f * r.nextFloat()) * (r.nextBoolean() ? 1 : -1);
+            fa[i] = 0.7f + 0.3f * r.nextFloat();
         }
-        paint.setColor(0xFFFFFFFF);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
+        glassFill.setColor(0x29CCEBFF);
+        glassRim.setStyle(Paint.Style.STROKE);
+        glassRim.setColor(0xF28CC7FA);
+        glassRim.setStrokeWidth(4 * dp);
+        shine.setStyle(Paint.Style.STROKE);
+        shine.setColor(0xBFFFFFFF);
+        shine.setStrokeWidth(3 * dp);
+        shine.setStrokeCap(Paint.Cap.ROUND);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
     /** Flake colour: white on dark art (share card), a soft blue-grey on light surfaces. */
     public void setFlakeColor(int color) {
-        baseAlpha = android.graphics.Color.alpha(color);
-        paint.setColor(color);
+        flakeColor = color;
+        invalidate();
+    }
+
+    /** Snow Globe: fewer, white, slower flakes inside a glass globe drawn over the view. */
+    public void setGlobe(boolean on) {
+        if (globe == on) return;
+        globe = on;
         invalidate();
     }
 
@@ -122,6 +156,13 @@ public class SnowfallView extends View {
         if (animate && onScreen()) invalidate();
     }
 
+    /** The glass globe for a view: the largest centred circle, inset like iOS. */
+    private void globeBounds(int w, int h, RectF out) {
+        float d = Math.min(w, h) - 2 * GLOBE_INSET_DP * dp;
+        float left = (w - d) / 2f, top = (h - d) / 2f;
+        out.set(left, top, left + d, top + d);
+    }
+
     /** A six-armed crystal: arms of length r, each with a V-shaped branch 60% of the way out. */
     private void drawFlake(Canvas canvas, float cx, float cy, float r, float rotation) {
         int k = 0;
@@ -147,17 +188,44 @@ public class SnowfallView extends View {
         long now = android.os.SystemClock.uptimeMillis();
         float dt = (animate && lastFrameMs != 0) ? Math.min(0.05f, (now - lastFrameMs) / 1000f) : 0f;
         lastFrameMs = now;
-        for (int i = 0; i < FLAKES; i++) {
+
+        int n = globe ? GLOBE_FLAKES : FLAKES;
+        if (globe) {
+            globeBounds(w, h, area);
+            globePath.rewind();
+            globePath.addOval(area, Path.Direction.CW);
+            canvas.drawOval(area, glassFill);
+            canvas.save();
+            canvas.clipPath(globePath);
+        } else {
+            area.set(0, 0, w, h);
+        }
+        int color = globe ? 0xFFFFFFFF : flakeColor;
+        int baseAlpha = android.graphics.Color.alpha(color);
+        paint.setColor(color);
+        for (int i = 0; i < n; i++) {
+            float pad = 2 * fr[i];
+            float range = area.height() + 2 * pad;
             if (dt > 0) {
-                fy[i] += fv[i] * dt;
-                if (fy[i] > 1.05f) { fy[i] = -0.05f; }
-                fp[i] += dt;
+                fy[i] += fallSpeedDp(globe, fsr[i]) * dp * dt / range;
+                if (fy[i] > 1f) fy[i] -= 1f;
+                fp[i] += fpr[i] * dt;
                 fo[i] += fs[i] * dt;
             }
-            float x = fx[i] * w + (float) Math.sin(fp[i]) * fr[i];
-            paint.setAlpha(fa[i] * baseAlpha / 255);
-            paint.setStrokeWidth(Math.max(minStroke, fr[i] * 0.16f));
-            drawFlake(canvas, x, fy[i] * h, fr[i], fo[i]);
+            float x = area.left + (i + fj[i]) / n * area.width()
+                    + (float) Math.sin(fp[i]) * driftDp(globe, fdr[i]) * dp;
+            float y = area.top - pad + fy[i] * range;
+            paint.setAlpha(Math.round(fa[i] * baseAlpha));
+            paint.setStrokeWidth(Math.max(dp, fr[i] * 0.16f));
+            drawFlake(canvas, x, y, fr[i], fo[i]);
+        }
+        if (globe) {
+            canvas.restore();
+            canvas.drawOval(area, glassRim);
+            // the shine: a short arc on the upper left, inside the rim
+            shineArc.set(area);
+            shineArc.inset(9 * dp, 9 * dp);
+            canvas.drawArc(shineArc, 198f, 54f, false, shine);
         }
         // one pending frame at most, ~30 fps (plenty for snow), and only while on screen and focused
         removeCallbacks(tick);
