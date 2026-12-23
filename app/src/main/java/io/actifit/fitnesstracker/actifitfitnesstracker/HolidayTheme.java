@@ -64,7 +64,7 @@ final class HolidayTheme {
         Context app = ctx.getApplicationContext();
         String base = Utils.apiUrl(app);
         Runnable loadActive = () -> queue.add(new JsonObjectRequest(Request.Method.GET,
-                base + app.getString(R.string.active_gadgets_url) + user, null,
+                base + app.getString(R.string.active_gadgets_url) + android.net.Uri.encode(user), null,
                 r -> done.accept(isFestive(r.optJSONArray("own"), productsCache)),
                 e -> done.accept(false)));
         if (productsCache != null) { loadActive.run(); return; }
@@ -93,7 +93,7 @@ final class HolidayTheme {
     static void checkCosmetic(Context ctx, RequestQueue queue, String user, String id, Consumer<Boolean> done) {
         if (user == null || user.isEmpty()) { done.accept(false); return; }
         Context app = ctx.getApplicationContext();
-        queue.add(new StringRequest(Request.Method.GET, Utils.apiUrl(app) + "activeCosmetics/" + user,
+        queue.add(new StringRequest(Request.Method.GET, Utils.apiUrl(app) + "activeCosmetics/" + android.net.Uri.encode(user),
                 body -> {
                     boolean on = false;
                     try { on = hasCosmetic(new JSONArray(body), id, System.currentTimeMillis()); }
