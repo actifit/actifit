@@ -91,8 +91,9 @@
                     app:civ_border_color="@color/md_theme_surface" />
 
                 <!-- holiday snow over the hero while this user has a seasonal gadget active (#78).
-                     Same height as the aura: inside the scroll view this frame has no height to
-                     hand down, so match_parent measured 0 and the snow never drew -->
+                     Same height as the aura: inside the scroll view this frame is measured with no
+                     height to hand down, and as its only match_parent child the snow came out 0 tall
+                     and never drew -->
                 <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView
                     android:id="@+id/profile_snowfall"
                     android:layout_width="match_parent"
