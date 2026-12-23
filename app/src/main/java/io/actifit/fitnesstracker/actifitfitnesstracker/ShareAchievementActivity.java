@@ -118,24 +118,29 @@ public class ShareAchievementActivity extends BaseActivity {
     }
 
     private boolean holidayGadget, snowGlobe;
+    private int holidayAnswers;
 
     /**
      * Holiday card (#78, iOS parity): a winter picture with snow while a seasonal gadget or the
      * Snow Globe is active; the red and green frame for a seasonal gadget, the glass globe for
-     * the Snow Globe. The two answers arrive separately, so each one re-applies the whole look.
+     * the Snow Globe. The two answers arrive separately; as on iOS, the look waits for both, so a
+     * seasonal frame never flashes before the Snow Globe replaces it.
      */
     private void showHolidayFrame(String username) {
         com.android.volley.RequestQueue queue = ActifitQueue.scoped(this);
         HolidayTheme.check(this, queue, username, festive -> {
-            if (isFinishing() || isDestroyed() || !festive) return;
-            holidayGadget = true;
-            applyHolidayLook();
+            holidayGadget = festive;
+            onHolidayAnswer();
         });
         HolidayTheme.checkCosmetic(this, queue, username, HolidayTheme.SNOW_GLOBE, on -> {
-            if (isFinishing() || isDestroyed() || !on) return;
-            snowGlobe = true;
-            applyHolidayLook();
+            snowGlobe = on;
+            onHolidayAnswer();
         });
+    }
+
+    private void onHolidayAnswer() {
+        if (++holidayAnswers < 2 || isFinishing() || isDestroyed()) return;
+        applyHolidayLook();
     }
 
     private void applyHolidayLook() {

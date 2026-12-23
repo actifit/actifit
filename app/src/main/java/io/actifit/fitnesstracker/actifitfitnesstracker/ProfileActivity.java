@@ -545,24 +545,29 @@ public class ProfileActivity extends BaseActivity {
     // ── helpers ──────────────────────────────────────────────────────────────────
 
     private boolean holidayGadget, snowGlobe;
+    private int holidayAnswers;
 
     /**
      * Holiday look (#78, iOS parity): snow over the hero while a seasonal gadget or the Snow Globe
      * is active; with the Snow Globe it falls inside a glass globe. The two answers arrive
-     * separately, so each one re-applies the whole look.
+     * separately; as on iOS, the look waits for both, so a
+     * seasonal frame never flashes before the Snow Globe replaces it.
      */
     private void showHolidaySnow() {
         if (findViewById(R.id.profile_snowfall) == null) return;
         HolidayTheme.check(this, queue, username, festive -> {
-            if (isFinishing() || isDestroyed() || !festive) return;
-            holidayGadget = true;
-            applyHolidayLook();
+            holidayGadget = festive;
+            onHolidayAnswer();
         });
         HolidayTheme.checkCosmetic(this, queue, username, HolidayTheme.SNOW_GLOBE, on -> {
-            if (isFinishing() || isDestroyed() || !on) return;
-            snowGlobe = true;
-            applyHolidayLook();
+            snowGlobe = on;
+            onHolidayAnswer();
         });
+    }
+
+    private void onHolidayAnswer() {
+        if (++holidayAnswers < 2 || isFinishing() || isDestroyed()) return;
+        applyHolidayLook();
     }
 
     private void applyHolidayLook() {
