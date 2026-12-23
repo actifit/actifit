@@ -1158,6 +1158,7 @@
     <string name="badges_desc_champion">Gana un reto oficial o de la comunidad en Arena con al menos 5 participantes activos que terminen.</string>
     <string name="badges_desc_big_heart">Dona las recompensas de tu informe a una causa benéfica.</string>
     <string name="badges_desc_endorphin_rush">Edición limitada: publica informes en 20 días distintos antes de que termine 2026. Se puede reclamar hasta una semana después.</string>
+    <string name="badges_desc_new_year_resolution_2027">Edición limitada: publica informes en 7 días distintos del 1 al 10 de enero de 2027. Se puede reclamar hasta una semana después.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">%1$d por reclamar</item>
         <item quantity="many">%1$d por reclamar</item>

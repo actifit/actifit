@@ -1134,6 +1134,7 @@
     <string name="badges_desc_champion">Ṣẹ́gun ìdíje Arena ti ìjọba tàbí ti àwùjọ tí ó kéré tán ènìyàn 5 tó ń kópa parí.</string>
     <string name="badges_desc_big_heart">Fi èrè ìròyìn rẹ ránṣẹ́ sí iṣẹ́ àánú.</string>
     <string name="badges_desc_endorphin_rush">Ẹ̀dà onígbà díẹ̀: fi ìròyìn ránṣẹ́ ní ọjọ́ 20 tó yàtọ̀ kí ọdún 2026 tó parí. O lè gbà á títí di ọ̀sẹ̀ kan lẹ́yìn náà.</string>
+    <string name="badges_desc_new_year_resolution_2027">Ẹ̀dà onígbà díẹ̀: fi ìròyìn ránṣẹ́ ní ọjọ́ 7 tó yàtọ̀ láàárín 1 sí 10 Oṣù Ṣẹ́rẹ́ 2027. O lè gbà á títí di ọ̀sẹ̀ kan lẹ́yìn náà.</string>
     <plurals name="badges_to_claim">
         <item quantity="other">%1$d láti gbà</item>
     </plurals>

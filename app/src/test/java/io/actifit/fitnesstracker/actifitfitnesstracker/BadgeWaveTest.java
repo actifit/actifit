@@ -300,4 +300,25 @@ public class BadgeWaveTest {
         assertEquals(0, BadgeWave.readyLevels(null, at(25, 0, true)));
         assertEquals(0, BadgeWave.readyLevels(f, null));
     }
+
+    /** The bot's live Resolution 2027 entry (#78 phase 2): shown by the limited-edition path, translated. */
+    @Test
+    public void resolutionBadgeUsesTheLimitedEditionPath() throws Exception {
+        String desc = "Limited edition: post reports on 7 different days from 1 to 10 January 2027. "
+                + "Claimable until a week after.";
+        BadgeWave.Catalog c = BadgeWave.parseCatalog("{\"families\":[],\"limited\":[{\"id\":\"new_year_resolution_2027\","
+                + "\"badge\":\"new_year_resolution_2027\",\"name\":\"Resolution 2027\",\"desc\":\"" + desc + "\","
+                + "\"unit\":\"report days\",\"target\":7,\"from\":\"2027-01-01T00:00:00Z\","
+                + "\"until\":\"2027-01-10T23:59:59Z\",\"claim_until\":\"2027-01-17T23:59:59.000Z\","
+                + "\"art\":\"/img/badges/new_year_resolution_2027.png\"}]}");
+        BadgeWave.Limited l = c.limited("new_year_resolution_2027");
+        assertEquals(7, l.target);
+        assertEquals(1799625599000L, l.untilMs);       // 2027-01-10T23:59:59Z
+        assertTrue(BadgeWave.unitRes("new_year_resolution_2027") != 0);
+        assertTrue(BadgeWave.descRes("new_year_resolution_2027") != 0);
+        // the English copy is the bot's own text
+        String en = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("src/main/res/values/strings.xml")), "UTF-8");
+        assertTrue(en.contains("name=\"badges_desc_new_year_resolution_2027\">" + desc + "<"));
+    }
 }

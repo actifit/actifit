@@ -1137,6 +1137,7 @@
     <string name="badges_desc_champion">활동 완주자가 5명 이상인 공식 또는 커뮤니티 Arena 챌린지에서 우승하세요.</string>
     <string name="badges_desc_big_heart">리포트 보상을 기부하세요.</string>
     <string name="badges_desc_endorphin_rush">한정판: 2026년이 끝나기 전에 서로 다른 20일 동안 리포트를 게시하세요. 그 후 일주일까지 받을 수 있습니다.</string>
+    <string name="badges_desc_new_year_resolution_2027">한정판: 2027년 1월 1일부터 10일까지 서로 다른 7일 동안 리포트를 게시하세요. 그 후 일주일까지 받을 수 있습니다.</string>
     <plurals name="badges_to_claim">
         <item quantity="other">받을 배지 %1$d개</item>
     </plurals>

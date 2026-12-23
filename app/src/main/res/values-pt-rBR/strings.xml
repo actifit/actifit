@@ -920,6 +920,7 @@
     <string name="badges_desc_champion">Vença um desafio oficial ou da comunidade na Arena com pelo menos 5 participantes ativos que concluíram.</string>
     <string name="badges_desc_big_heart">Doe as recompensas do seu relatório para caridade.</string>
     <string name="badges_desc_endorphin_rush">Edição limitada: publique relatórios em 20 dias diferentes antes do fim de 2026. Pode ser resgatada até uma semana depois.</string>
+    <string name="badges_desc_new_year_resolution_2027">Edição limitada: publique relatórios em 7 dias diferentes de 1 a 10 de janeiro de 2027. Pode ser resgatada até uma semana depois.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">%1$d para resgatar</item>
         <item quantity="many">%1$d para resgatar</item>

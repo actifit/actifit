@@ -1160,6 +1160,7 @@
     <string name="badges_desc_champion">Gewinne eine offizielle oder Community-Challenge in der Arena mit mindestens 5 aktiven Teilnehmern im Ziel.</string>
     <string name="badges_desc_big_heart">Spende die Belohnungen deines Berichts für einen guten Zweck.</string>
     <string name="badges_desc_endorphin_rush">Limitierte Edition: Poste vor Ende 2026 an 20 verschiedenen Tagen Berichte. Bis eine Woche danach abholbar.</string>
+    <string name="badges_desc_new_year_resolution_2027">Limitierte Edition: Poste vom 1. bis 10. Januar 2027 an 7 verschiedenen Tagen Berichte. Bis eine Woche danach abholbar.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">%1$d zum Abholen</item>
         <item quantity="other">%1$d zum Abholen</item>

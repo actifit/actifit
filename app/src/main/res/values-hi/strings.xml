@@ -1157,6 +1157,7 @@
     <string name="badges_desc_champion">कम से कम 5 सक्रिय फिनिशर वाली कोई आधिकारिक या कम्युनिटी Arena चुनौती जीतें।</string>
     <string name="badges_desc_big_heart">अपनी रिपोर्ट के रिवॉर्ड चैरिटी को भेजें।</string>
     <string name="badges_desc_endorphin_rush">सीमित संस्करण: 2026 के अंत से पहले 20 अलग-अलग दिनों पर रिपोर्ट पोस्ट करें। उसके एक हफ़्ते बाद तक क्लेम किया जा सकता है।</string>
+    <string name="badges_desc_new_year_resolution_2027">सीमित संस्करण: 1 से 10 जनवरी 2027 के बीच 7 अलग-अलग दिनों पर रिपोर्ट पोस्ट करें। उसके एक हफ़्ते बाद तक क्लेम किया जा सकता है।</string>
     <plurals name="badges_to_claim">
         <item quantity="one">क्लेम के लिए %1$d</item>
         <item quantity="other">क्लेम के लिए %1$d</item>

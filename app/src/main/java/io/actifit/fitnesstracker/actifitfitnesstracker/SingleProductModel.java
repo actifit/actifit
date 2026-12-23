@@ -99,6 +99,22 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         return req != null && ARENA_CHALLENGE.equals(req.optString("item"));
     }
 
+    /**
+     * One boost line from the {@code boost_match_note} template, as on iOS (GadgetDisplay.boost).
+     * Only the known boost types add text ("percent_reward" and "percent" become "%"), so a new
+     * type the bot adds (phase 2-3 holiday boosts) never shows as raw text.
+     */
+    static String boostLine(String template, String amount, String type, String unit, String recipient) {
+        String value = amount == null || "null".equals(amount.trim()) ? "" : amount.trim();
+        String what = unit == null || "null".equals(unit.trim()) ? "" : unit.trim();
+        String figure = value.isEmpty() ? ""
+                : "percent_reward".equals(type) || "percent".equals(type) ? value + " %" : value;
+        String line = (figure.isEmpty() ? template.replace("+ _AMOUNT_", "") : template)
+                .replace("_AMOUNT_", figure).replace("_TYPE_", "")
+                .replace("_UNIT_", what).replace("_RECIPIENT_", recipient);
+        return line.trim().replaceAll(" {2,}", " ");
+    }
+
     /** Image fields are either a file under the gadgets folder or a full URL (holiday_2026 icons). */
     static String imageUrl(String base, String image) {
         if (image == null) return base;

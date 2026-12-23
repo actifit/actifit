@@ -1273,6 +1273,7 @@
     <string name="badges_desc_champion">Win an official or community Arena challenge with at least 5 active finishers.</string>
     <string name="badges_desc_big_heart">Send your report rewards to charity.</string>
     <string name="badges_desc_endorphin_rush">Limited edition: post reports on 20 different days before the end of 2026. Claimable until a week after.</string>
+    <string name="badges_desc_new_year_resolution_2027">Limited edition: post reports on 7 different days from 1 to 10 January 2027. Claimable until a week after.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">%1$d to claim</item>
         <item quantity="other">%1$d to claim</item>

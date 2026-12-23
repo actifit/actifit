@@ -1150,6 +1150,7 @@
     <string name="badges_desc_champion">En az 5 aktif bitiren olan resmi veya topluluk Arena yarışmasını kazan.</string>
     <string name="badges_desc_big_heart">Rapor ödüllerini bağışla.</string>
     <string name="badges_desc_endorphin_rush">Sınırlı sürüm: 2026 bitmeden 20 farklı günde rapor paylaş. Sonrasında bir haftaya kadar alınabilir.</string>
+    <string name="badges_desc_new_year_resolution_2027">Sınırlı sürüm: 1-10 Ocak 2027 arasında 7 farklı günde rapor paylaş. Sonrasında bir haftaya kadar alınabilir.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">Alınacak %1$d</item>
         <item quantity="other">Alınacak %1$d</item>

@@ -1207,6 +1207,7 @@
     <string name="badges_desc_champion">فُز بتحدٍّ رسمي أو مجتمعي في Arena يضم 5 مُنهين نشطين على الأقل.</string>
     <string name="badges_desc_big_heart">أرسل مكافآت تقريرك إلى الأعمال الخيرية.</string>
     <string name="badges_desc_endorphin_rush">إصدار محدود: انشر تقارير في 20 يومًا مختلفًا قبل نهاية 2026. يمكن استلامها حتى أسبوع بعد ذلك.</string>
+    <string name="badges_desc_new_year_resolution_2027">إصدار محدود: انشر تقارير في 7 أيام مختلفة من 1 إلى 10 يناير 2027. يمكن استلامها حتى أسبوع بعد ذلك.</string>
     <plurals name="badges_to_claim">
         <item quantity="zero">%1$d للاستلام</item>
         <item quantity="one">شارة واحدة للاستلام</item>

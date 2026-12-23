@@ -249,35 +249,15 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                      * }
                      */
 
-                    // process requirement
-                    if (reqEntry.has("boost_amount")) {
-                        // reqsText += getContext().getString(R.string.user_rank_reqt).replace("_VAL_",
-                        // postEntry.level+"");
-                        boostsText += getContext().getString(R.string.boost_match_note)
-                                .replace("_AMOUNT_", reqEntry.getString("boost_amount"))
-                                .replace("_TYPE_", reqEntry.getString("boost_type")
-                                        .replace("percent_reward", "%")
-                                        .replace("percent", "%")
-                                        .replace("unit", " "))
-                                .replace("_UNIT_", reqEntry.getString("boost_unit"))
-                                .replace("_RECIPIENT_",
-                                        (reqEntry.getString("boost_beneficiary").equals("friend")
-                                                ? getContext().getString(R.string.to_friend)
-                                                : getContext().getString(R.string.to_you)))
-                                + "<br/>";
-                    } else if (reqEntry.has("boost_min_amount")) {
-                        boostsText += getContext().getString(R.string.boost_match_note)
-                                .replace("_AMOUNT_", reqEntry.getString("boost_amount"))
-                                .replace("percent_reward", "%")
-                                .replace("percent", "%")
-                                .replace("unit", " ")
-                                .replace("_TYPE_", reqEntry.getString("boost_unit"))
-                                .replace("_RECIPIENT_",
-                                        (reqEntry.getString("boost_beneficiary").equals("friend")
-                                                ? getContext().getString(R.string.to_friend)
-                                                : getContext().getString(R.string.to_you)))
-                                + "<br/>";
-                    }
+                    boostsText += SingleProductModel.boostLine(
+                            getContext().getString(R.string.boost_match_note),
+                            reqEntry.has("boost_amount") ? reqEntry.optString("boost_amount")
+                                    : reqEntry.optString("boost_min_amount"),
+                            reqEntry.optString("boost_type"),
+                            reqEntry.optString("boost_unit"),
+                            getContext().getString("friend".equals(reqEntry.optString("boost_beneficiary"))
+                                    ? R.string.to_friend : R.string.to_you))
+                            + "<br/>";
                 }
             }
 

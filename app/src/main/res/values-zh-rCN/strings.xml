@@ -1136,6 +1136,7 @@
     <string name="badges_desc_champion">赢得至少有 5 名活跃完赛者的官方或社区 Arena 挑战。</string>
     <string name="badges_desc_big_heart">将报告奖励捐给慈善事业。</string>
     <string name="badges_desc_endorphin_rush">限定版：在 2026 年底前的 20 个不同日子发布报告。之后一周内仍可领取。</string>
+    <string name="badges_desc_new_year_resolution_2027">限定版：在 2027 年 1 月 1 日至 10 日期间的 7 个不同日子发布报告。之后一周内仍可领取。</string>
     <plurals name="badges_to_claim">
         <item quantity="other">%1$d 个待领取</item>
     </plurals>
