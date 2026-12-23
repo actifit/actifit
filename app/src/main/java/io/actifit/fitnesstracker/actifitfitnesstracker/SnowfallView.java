@@ -37,6 +37,14 @@ public class SnowfallView extends View {
         return (globe ? 5f : 12f) * (0.5f + r);
     }
 
+    /** Globe flakes: white over this opaque blue outline (holiday_snow_on_surface without its alpha), as on iOS. */
+    static final int GLOBE_OUTLINE = 0xFF7FA8D1;
+
+    /** The globe outline is 1 dp wider than the white stroke on each side. */
+    static float outlineWidth(float stroke, float dp) {
+        return stroke + 2 * dp;
+    }
+
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glassFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glassRim = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -215,9 +223,24 @@ public class SnowfallView extends View {
             float x = area.left + (i + fj[i]) / n * area.width()
                     + (float) Math.sin(fp[i]) * driftDp(globe, fdr[i]) * dp;
             float y = area.top - pad + fy[i] * range;
-            paint.setAlpha(Math.round(fa[i] * baseAlpha));
-            paint.setStrokeWidth(Math.max(dp, fr[i] * 0.16f));
-            drawFlake(canvas, x, y, fr[i], fo[i]);
+            float stroke = Math.max(dp, fr[i] * 0.16f);
+            if (globe) {
+                // Both passes opaque inside one faded layer, like iOS's layer opacity: fading each
+                // pass would let the blue show through the white and tint the flake.
+                float e = fr[i] + stroke + dp;
+                canvas.saveLayerAlpha(x - e, y - e, x + e, y + e, Math.round(fa[i] * 255));
+                paint.setColor(GLOBE_OUTLINE);
+                paint.setStrokeWidth(outlineWidth(stroke, dp));
+                drawFlake(canvas, x, y, fr[i], fo[i]);
+                paint.setColor(0xFFFFFFFF);
+                paint.setStrokeWidth(stroke);
+                drawFlake(canvas, x, y, fr[i], fo[i]);
+                canvas.restore();
+            } else {
+                paint.setAlpha(Math.round(fa[i] * baseAlpha));
+                paint.setStrokeWidth(stroke);
+                drawFlake(canvas, x, y, fr[i], fo[i]);
+            }
         }
         if (globe) {
             canvas.restore();

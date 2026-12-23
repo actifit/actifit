@@ -173,4 +173,18 @@ public class HolidayThemeTest {
         assertEquals(600f, SnowGlobeCardView.diameter(1080, 1080), 0.01);
         assertEquals(0.62f * 500, SnowGlobeCardView.diameter(1080, 500), 0.01);
     }
+
+    @Test
+    public void globeFlakesGetTheIosOutline() throws Exception {
+        // holiday_snow_on_surface without its alpha, opaque
+        String colors = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("src/main/res/values/colors.xml")), "UTF-8");
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("name=\"holiday_snow_on_surface\">#[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})<").matcher(colors);
+        org.junit.Assert.assertTrue(m.find());
+        org.junit.Assert.assertEquals(0xFF000000 | Integer.parseInt(m.group(1), 16), SnowfallView.GLOBE_OUTLINE);
+        // 1 dp wider than the white stroke on each side
+        org.junit.Assert.assertEquals(5f, SnowfallView.outlineWidth(3f, 1f), 0f);
+        org.junit.Assert.assertEquals(9f, SnowfallView.outlineWidth(3f, 3f), 0f);
+    }
 }
