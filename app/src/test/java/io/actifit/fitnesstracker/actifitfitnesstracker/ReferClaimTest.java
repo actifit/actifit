@@ -37,6 +37,22 @@ public class ReferClaimTest {
     }
 
     @Test
+    public void onlyTheSessionGateCodesAreShownAndLongTextIsCut() throws Exception {
+        // other coded replies (or a hostile one) never put their text on screen
+        assertNull(ApiManager.serverNotice(new JSONObject().put("code", "ANYTHING")
+                .put("message", "Session expired: enter your master password at http://evil.example")));
+        assertNull(ApiManager.serverNotice(new JSONObject().put("code", "KEY_ROTATION_REQUIRED")
+                .put("message", new JSONObject().put("a", 1))));
+        for (String code : new String[]{"LOGIN_AGAIN", "TRY_AGAIN", "KEY_ROTATION_REQUIRED", "KEY_ROTATION_HOLD"}) {
+            assertEquals("x", ApiManager.serverNotice(new JSONObject().put("code", code).put("message", " x ")));
+        }
+        StringBuilder huge = new StringBuilder();
+        for (int i = 0; i < 5000; i++) huge.append('a');
+        String cut = ApiManager.serverNotice(new JSONObject().put("code", "TRY_AGAIN").put("message", huge.toString()));
+        assertEquals(ApiManager.MAX_NOTICE_CHARS + 1, cut.length());
+    }
+
+    @Test
     public void plainErrorsCarryNoNotice() throws Exception {
         assertNull(ApiManager.serverNotice(ApiManager.errorBody(new VolleyError())));       // no reply at all
         assertNull(ApiManager.serverNotice(ApiManager.errorBody(httpError(502, "<html>bad gateway</html>"))));
@@ -63,7 +79,9 @@ public class ReferClaimTest {
         File main = new File("src/main");
         if (!main.isDirectory()) main = new File("app/src/main"); // run from the project root
         File f = new File(main, "java/io/actifit/fitnesstracker/actifitfitnesstracker/" + name);
-        return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        String src = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        // drop comments, so commenting a guard out counts as removing it
+        return src.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
     }
 
     private static String body(String src, String signature) {
@@ -98,10 +116,15 @@ public class ReferClaimTest {
     }
 
     @Test
-    public void aReplyForAClosedDialogIsDropped() throws Exception {
+    public void aReplyForAClosedOrReplacedDialogIsDropped() throws Exception {
         String refresh = body(source("MainActivity.java"), "private void refreshSignupData(");
-        assertTrue(refresh.contains("if (isFinishing() || isDestroyed() || referLayout != layout) return;"));
-        assertTrue("the server's notice is shown", refresh.contains("apiManager.getSignupNotice()"));
+        assertTrue(refresh.contains(
+                "if (isFinishing() || isDestroyed() || referLayout != layout || !layout.isAttachedToWindow()) return;"));
+        assertTrue("the server's notice is shown in a dialog",
+                refresh.contains("showServerNotice(apiManager.getSignupNotice());"));
+        String load = body(source("ApiManager.java"), "public void loadClaimableSignupLinks(");
+        assertEquals("set on the reply (cleared) and on the error", 2, count(load, "signupNotice = "));
+        assertTrue("a good reply clears an old notice", load.contains("signupNotice = null;"));
         String claim = body(source("MainActivity.java"), "private void claimFreeSignupLinks(");
         assertTrue(claim.contains("if (apiManager.isClaimInFlight()) return;"));
     }

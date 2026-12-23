@@ -601,11 +601,23 @@ public class ApiManager {
         return errorMessage(errorBody(error));
     }
 
-    /** A reply's message when it comes with a code (the bot's actionable answers), else null. */
+    /** The bot's session gate answers (key_rotation.js deny()): the only codes whose text is shown. */
+    private static final java.util.Set<String> NOTICE_CODES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "LOGIN_AGAIN", "TRY_AGAIN", "KEY_ROTATION_REQUIRED", "KEY_ROTATION_HOLD"));
+    static final int MAX_NOTICE_CHARS = 1500;
+
+    /** A gate answer's message (log in again, rotate the key, try again), else null. */
     static String serverNotice(JSONObject body) {
-        String code = body == null ? "" : body.optString("code");
-        String message = body == null ? "" : body.optString("message");
-        return !code.isEmpty() && !message.trim().isEmpty() ? message : null;
+        if (body == null || !NOTICE_CODES.contains(body.optString("code"))) return null;
+        Object m = body.opt("message");
+        String message = m instanceof String ? ((String) m).trim() : "";
+        if (message.isEmpty()) return null;
+        return message.length() > MAX_NOTICE_CHARS ? message.substring(0, MAX_NOTICE_CHARS) + "\u2026" : message;
+    }
+
+    /** True when {@code text} is the bot's own notice rather than the generic error. */
+    public boolean isGenericError(String text) {
+        return context.getString(R.string.error_transaction).equals(text);
     }
 
     /** The JSON body of an HTTP error reply, or null. */

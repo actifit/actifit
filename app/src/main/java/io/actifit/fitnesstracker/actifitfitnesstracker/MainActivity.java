@@ -3398,11 +3398,37 @@ public class MainActivity extends BaseActivity {
         referLayout.findViewById(R.id.claimFreeSignups).setVisibility(GONE);
         apiManager.claimFreeSignupLinks(queue, error -> {
             if (isFinishing() || isDestroyed()) return;
-            if (error != null) Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
+            if (error != null && apiManager.isGenericError(error)) {
+                Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
+            } else if (error != null) {
+                showServerNotice(error);
+            }
             // whatever happened (also a lost reply to a claim that went through): show the server's state
             loadAndUpdateSignupData();
             refreshSignupData();
         });
+    }
+
+    // the notice on screen now, so the eligibility re-check after a refused claim doesn't repeat it
+    private String shownServerNotice;
+
+    /**
+     * The bot's key-rotation / log-in-again text: several sentences with the safe links
+     * (actifit.io/password) and a warning, far more than a toast's two lines.
+     */
+    private void showServerNotice(String text) {
+        if (text.equals(shownServerNotice)) return;
+        shownServerNotice = text;
+        AlertDialog d = ActifitDialog.builder(this)
+                .setMessage(text)
+                .setCloseButton(null)
+                .setOnDismissListener(di -> shownServerNotice = null)
+                .show();
+        TextView message = d.findViewById(android.R.id.message);
+        if (message != null) {
+            android.text.util.Linkify.addLinks(message, android.text.util.Linkify.WEB_URLS);
+            message.setMovementMethod(LinkMovementMethod.getInstance());
+        }
     }
 
     /** Reloads eligibility and links, then re-renders the refer dialog it was started for. */
@@ -3413,13 +3439,14 @@ public class MainActivity extends BaseActivity {
         // one after the other: with no token yet each would log in, and the bot keeps one
         // session per user, so two parallel logins could leave the app with a replaced token
         apiManager.loadClaimableSignupLinks(queue, () -> apiManager.loadSignupLinks(queue, () -> {
-            if (isFinishing() || isDestroyed() || referLayout != layout) return;
+            // dropped once that dialog is closed (its layout leaves the window) or replaced
+            if (isFinishing() || isDestroyed() || referLayout != layout || !layout.isAttachedToWindow()) return;
             loadAndUpdateSignupData();
             if (apiManager.isSignupSessionLost()) {
                 Toast.makeText(MainActivity.this, getString(R.string.badges_login_again), Toast.LENGTH_LONG).show();
             } else if (apiManager.getSignupNotice() != null) {
                 // e.g. rotate the key first: without this the Claim button just isn't there
-                Toast.makeText(MainActivity.this, apiManager.getSignupNotice(), Toast.LENGTH_LONG).show();
+                showServerNotice(apiManager.getSignupNotice());
             }
         }));
     }

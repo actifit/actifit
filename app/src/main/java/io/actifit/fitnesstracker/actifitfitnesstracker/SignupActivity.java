@@ -1135,8 +1135,10 @@ public class SignupActivity extends BaseActivity {
                     // clear it, or the next tap quotes the same rejected code again
                     promoInput.setText("");
                     showError(getString(kind == SignupOutcome.Kind.PROMO_WEB_ONLY ? R.string.signup_promo_web_only
-                            : kind == SignupOutcome.Kind.PROMO_LIMIT ? R.string.signup_promo_limit
-                            : R.string.error_invalid_promo));
+                            : kind != SignupOutcome.Kind.PROMO_LIMIT ? R.string.error_invalid_promo
+                            // the per-network cap is about this connection, not the code
+                            : "promo_ip_limit".equals(reply.optString("reason")) ? R.string.signup_promo_network_limit
+                            : R.string.signup_promo_limit));
                     // the memo on screen was for that code: show the paid details again
                     requestQuote(selectedCurrency, "", this::persistCurrentRecoveryStateIfPresent);
                     break;
@@ -1309,8 +1311,11 @@ public class SignupActivity extends BaseActivity {
         }
         ActifitDialog.builder(this)
                 .setTitle(R.string.signup_account_creation_failed_title)
-                .setMessage("username_taken".equals(failureReason)
-                        ? R.string.signup_failed_username_taken : R.string.signup_account_creation_failed_message)
+                .setMessage("username_taken".equals(failureReason) ? R.string.signup_failed_username_taken
+                        // saved by v0.18.1 for a campaign code: nothing was created or paid
+                        : SignupOutcome.ofSubmit(false, failureReason, false) == SignupOutcome.Kind.PROMO_WEB_ONLY
+                        ? R.string.signup_promo_web_only
+                        : R.string.signup_account_creation_failed_message)
                 .setPositiveButton(R.string.btn_check_signup_status,
                         (dialog, which) -> reconcileAccountExistence())
                 .setNegativeButton(R.string.signup_leave_for_now,
