@@ -241,3 +241,9 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:21.3.0'
 
 }
+
+// Some unit tests read res/ as text (layouts, strings): rerun them when it changes, or an
+// incremental build reports a stale pass
+tasks.withType(Test).configureEach {
+    inputs.dir('src/main/res').withPathSensitivity(PathSensitivity.RELATIVE)
+}
