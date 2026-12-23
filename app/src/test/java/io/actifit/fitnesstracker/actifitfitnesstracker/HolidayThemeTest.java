@@ -57,12 +57,23 @@ public class HolidayThemeTest {
     }
 
     @Test
-    public void noCosmeticsRequestUntilTheBotHasTheRoute() {
+    public void noCosmeticsRequestWithoutAUser() {
         // the queue is never touched (null would throw): the frame just stays off
-        Boolean[] got = {null};
-        HolidayTheme.checkCosmetic(null, null, "alice", HolidayTheme.SNOW_GLOBE, on -> got[0] = on);
-        assertFalse(HolidayTheme.COSMETICS_ROUTE_LIVE);
+        Boolean[] got = {null, null};
+        HolidayTheme.checkCosmetic(null, null, "", HolidayTheme.SNOW_GLOBE, on -> got[0] = on);
+        HolidayTheme.checkCosmetic(null, null, null, HolidayTheme.SNOW_GLOBE, on -> got[1] = on);
         assertFalse(got[0]);
+        assertFalse(got[1]);
+    }
+
+    @Test
+    public void readsTheBotsActiveCosmeticsReply() throws Exception {
+        // the shape /activeCosmetics sends (bot #299): an extra "kind", an ISO time with millis
+        JSONArray reply = new JSONArray("[{\"id\":\"snow_globe\",\"kind\":\"frame\","
+                + "\"until\":\"2027-01-06T00:00:00.000Z\"}]");
+        assertTrue(HolidayTheme.hasCosmetic(reply, HolidayTheme.SNOW_GLOBE, SaleWindow.parseMs("2027-01-05T23:59:59Z")));
+        assertFalse(HolidayTheme.hasCosmetic(reply, HolidayTheme.SNOW_GLOBE, SaleWindow.parseMs("2027-01-06T00:00:00Z")));
+        assertFalse(HolidayTheme.hasCosmetic(new JSONArray("[]"), HolidayTheme.SNOW_GLOBE, 0L));
     }
 
     @Test
