@@ -244,4 +244,60 @@ public class BadgeWaveTest {
     public void challengeLimitedBadgeIsNotPurchased() {
         assertFalse(BadgeWave.parseCatalog(CATALOG).limited("endorphin_rush").purchased);
     }
+
+    private static BadgeWave.Family director() {
+        java.util.List<BadgeWave.Tier> t = new java.util.ArrayList<>();
+        long[] targets = {1, 5, 20};
+        for (int l = 1; l <= 3; l++) t.add(new BadgeWave.Tier(l, "director_lev_" + l, targets[l - 1], "bronze", ""));
+        return new BadgeWave.Family("director", "Director", "", "", t);
+    }
+
+    private static BadgeWave.FamilyProgress at(long value, int claimed, boolean claimable) {
+        BadgeWave.Family f = director();
+        BadgeWave.Tier next = f.tier(claimed + 1);
+        return new BadgeWave.FamilyProgress("director", value, claimed,
+                next == null ? null : new BadgeWave.Next(next.level, next.badge, next.target, claimable));
+    }
+
+    /** As the bot's /badgeClaimable: every level reached above the held ones, in order. */
+    @Test
+    public void readyLevelsCountsEveryReachedLevelLikeTheDashboard() {
+        BadgeWave.Family f = director();
+        assertEquals(2, BadgeWave.readyLevels(f, at(5, 0, true)));    // levels 1 and 2
+        assertEquals(3, BadgeWave.readyLevels(f, at(25, 0, true)));
+        assertEquals(1, BadgeWave.readyLevels(f, at(25, 2, true)));   // only 3 left
+        assertEquals(1, BadgeWave.readyLevels(f, at(4, 0, true)));    // level 2 not reached yet
+        assertEquals(2, BadgeWave.readyLevels(f, at(20, 1, true)));
+    }
+
+    /** As the bot: counting stops at the first level not reached, even if a later target is lower. */
+    @Test
+    public void readyLevelsStopsAtTheFirstLevelNotReached() {
+        java.util.List<BadgeWave.Tier> t = new java.util.ArrayList<>();
+        long[] targets = {1, 50, 10};
+        for (int l = 1; l <= 3; l++) t.add(new BadgeWave.Tier(l, "odd_lev_" + l, targets[l - 1], "bronze", ""));
+        BadgeWave.Family f = new BadgeWave.Family("odd", "Odd", "", "", t);
+        BadgeWave.FamilyProgress fp = new BadgeWave.FamilyProgress("odd", 20, 0,
+                new BadgeWave.Next(1, "odd_lev_1", 1, true));
+        assertEquals(1, BadgeWave.readyLevels(f, fp));   // level 3's target (10) is met, level 2's is not
+    }
+
+    /** A broken reply's negative claimedLevel would make the line and the tiles disagree. */
+    @Test
+    public void aNegativeClaimedLevelIsReadAsNone() {
+        BadgeWave.Progress p = BadgeWave.parseProgress("{\"status\":\"success\",\"families\":[{\"id\":\"director\","
+                + "\"value\":25,\"claimedLevel\":-3,\"next\":{\"level\":1,\"badge\":\"director_lev_1\",\"target\":1,"
+                + "\"claimable\":true}}],\"limited\":[]}");
+        assertEquals(0, p.families.get("director").claimedLevel);
+        assertEquals(3, BadgeWave.readyLevels(director(), p.families.get("director")));
+    }
+
+    @Test
+    public void nothingReadyUnlessTheServerSaysTheNextLevelIs() {
+        BadgeWave.Family f = director();
+        assertEquals(0, BadgeWave.readyLevels(f, at(25, 0, false)));
+        assertEquals(0, BadgeWave.readyLevels(f, at(25, 3, true)));   // all held: no next
+        assertEquals(0, BadgeWave.readyLevels(null, at(25, 0, true)));
+        assertEquals(0, BadgeWave.readyLevels(f, null));
+    }
 }

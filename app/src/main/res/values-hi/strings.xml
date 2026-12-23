@@ -1177,6 +1177,11 @@
         <item quantity="one">सीमा: प्रति व्यक्ति %d</item>
         <item quantity="other">सीमा: प्रति व्यक्ति %d</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">तैयार स्तर: %d. इन्हें एक-एक करके क्लेम करें</item>
+        <item quantity="other">तैयार स्तर: %d. इन्हें एक-एक करके क्लेम करें</item>
+    </plurals>
     <string name="market_sort_seasonal">मौसमी पहले</string>
     <string name="market_sort_price_low">सबसे कम कीमत</string>
     <string name="market_sort_price_high">सबसे ज़्यादा कीमत</string>

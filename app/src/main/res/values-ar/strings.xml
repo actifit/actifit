@@ -1239,6 +1239,15 @@
         <item quantity="many">الحد: %d لكل شخص</item>
         <item quantity="other">الحد: %d لكل شخص</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="zero">مستويات جاهزة: %d. استلمها واحدًا تلو الآخر</item>
+        <item quantity="one">مستويات جاهزة: %d. استلمها واحدًا تلو الآخر</item>
+        <item quantity="two">مستويات جاهزة: %d. استلمها واحدًا تلو الآخر</item>
+        <item quantity="few">مستويات جاهزة: %d. استلمها واحدًا تلو الآخر</item>
+        <item quantity="many">مستويات جاهزة: %d. استلمها واحدًا تلو الآخر</item>
+        <item quantity="other">مستويات جاهزة: %d. استلمها واحدًا تلو الآخر</item>
+    </plurals>
     <string name="market_sort_seasonal">الموسمية أولاً</string>
     <string name="market_sort_price_low">الأقل سعراً</string>
     <string name="market_sort_price_high">الأعلى سعراً</string>

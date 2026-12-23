@@ -1175,6 +1175,11 @@
         <item quantity="one">Limiet: %d per persoon</item>
         <item quantity="other">Limiet: %d per persoon</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">Niveaus klaar: %d. Claim ze één voor één</item>
+        <item quantity="other">Niveaus klaar: %d. Claim ze één voor één</item>
+    </plurals>
     <string name="market_sort_seasonal">Seizoensgebonden eerst</string>
     <string name="market_sort_price_low">Laagste prijs</string>
     <string name="market_sort_price_high">Hoogste prijs</string>

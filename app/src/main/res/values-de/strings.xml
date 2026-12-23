@@ -1180,6 +1180,11 @@
         <item quantity="one">Limit: %d pro Person</item>
         <item quantity="other">Limit: %d pro Person</item>
     </plurals>
+    <!-- badge card: more than one level of a family is ready; the bot takes them one by one -->
+    <plurals name="badges_levels_ready">
+        <item quantity="one">Bereite Stufen: %d. Hol sie einzeln ab</item>
+        <item quantity="other">Bereite Stufen: %d. Hol sie einzeln ab</item>
+    </plurals>
     <string name="market_sort_seasonal">Saisonal zuerst</string>
     <string name="market_sort_price_low">Niedrigster Preis</string>
     <string name="market_sort_price_high">Höchster Preis</string>

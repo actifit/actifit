@@ -134,6 +134,14 @@ public class BadgeProgressActivity extends BaseActivity {
             value.setText(valueText(fp.value, next.target, f.id, f.unit));
         }
 
+        int readyCount = BadgeWave.readyLevels(f, fp);
+        TextView readyLine = card.findViewById(R.id.badge_card_ready);
+        if (readyCount > 1) {
+            // the dashboard counts every one of these; the card shows only the lowest
+            readyLine.setText(getResources().getQuantityString(R.plurals.badges_levels_ready, readyCount, readyCount));
+            readyLine.setVisibility(View.VISIBLE);
+        }
+
         LinearLayout row = card.findViewById(R.id.badge_card_tiers);
         int size = Math.round(28 * getResources().getDisplayMetrics().density);
         int gap = Math.round(4 * getResources().getDisplayMetrics().density);
@@ -143,7 +151,7 @@ public class BadgeProgressActivity extends BaseActivity {
             lp.setMarginEnd(gap);
             thumb.setLayoutParams(lp);
             boolean held = t.level <= fp.claimedLevel;
-            boolean ready = next != null && next.claimable && t.level == next.level;
+            boolean ready = t.level > fp.claimedLevel && t.level <= fp.claimedLevel + readyCount;
             loadArt(thumb, t.art, held);
             thumb.setContentDescription(getString(R.string.badge_tile_description,
                     f.name + " " + BadgeWave.roman(t.level), getString(held ? R.string.badge_state_claimed

@@ -130,6 +130,35 @@ public class ArenaSpotlightQualityTest {
         }
     }
 
+    /**
+     * Daily Hops (actifit-bot #293): every title the bot pins is known here too, so with no served
+     * titles (routine not loaded) a punctuated Daily Hops detail is still prefill, not the user's text.
+     */
+    @Test
+    public void everyDailyHopsTitleIsAKnownRoutineTitle() {
+        for (String title : new String[]{
+                "Daily Hops routine",
+                "Daily Hops Routine",
+                "Daily Hops rutini",
+                "Daily Hops \u0930\u0942\u091f\u0940\u0928",
+                "Daily Hops \u30eb\u30fc\u30c6\u30a3\u30f3",
+                "Daily Hops \u7ec3\u4e60",
+                "Daily Hops \ub8e8\ud2f4",
+                "Daily Hops-routine",
+                "Rotina Daily Hops",
+                "Routine Daily Hops",
+                "Rutina Daily Hops",
+                "Trening Daily Hops",
+                "\u00ccl\u00e0n\u00e0 Daily Hops",
+                "\u041a\u043e\u043c\u043f\u043b\u0435\u043a\u0441 Daily Hops",
+                "\u0631\u0648\u062a\u064a\u0646 Daily Hops"}) {
+            for (String detail : new String[]{title + "!", title + " (Hard)."}) {
+                String p = ArenaShare.body("Day 3/28 of the Daily Hops \u2705", detail, "join me") + " Felt good again today";
+                assertNotNull(p, ArenaSpotlightQuality.reason(p));
+            }
+        }
+    }
+
     /** The bot strips "title + level" only for the level names it knows: every app label must be one. */
     @Test
     public void everyAppLevelLabelIsABotLevelName() throws Exception {
