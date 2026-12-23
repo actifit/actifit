@@ -51,7 +51,11 @@ public class SaleWindowTest {
         assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20T10:30:00+0000"));   // offset without colon
         assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20T12:30:00+0200"));
         assertEquals(utc, (long) SaleWindow.parseMs("2026-12-20T10:30:00.000Z"));  // Mongo Date as JSON
-        assertEquals(utc, (long) SaleWindow.parseMs(" 2026-12-20T10:30:00Z "));
+        // what the bot's Date.parse refuses, the app refuses too (it would not sell it)
+        assertNull(SaleWindow.parseMs(" 2026-12-20T10:30:00Z "));
+        assertNull(SaleWindow.parseMs("2026-12-20T10:30:00+00"));
+        assertNull(SaleWindow.parseMs("2026-12-20 10:30:00-05"));
+        assertEquals(at("2026-12-20T15:30:00Z"), (long) SaleWindow.parseMs("2026-12-20T10:30:00-0500"));
         assertEquals(at("2026-12-20T00:00:00Z"), (long) SaleWindow.parseMs("2026-12-20"));
         assertNull(SaleWindow.parseMs(null));
         assertNull(SaleWindow.parseMs("2026-13-40"));

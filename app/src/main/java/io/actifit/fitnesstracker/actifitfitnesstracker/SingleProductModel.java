@@ -162,8 +162,9 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
 
             this.specialevent = jsonObject.has("specialevent") ? jsonObject.getBoolean("specialevent"):false;
             this.event = jsonObject.has("event") ? jsonObject.getString("event"):"";
-            this.saleStart = jsonObject.optString("sale_start", "");
-            this.saleEnd = jsonObject.optString("sale_end", "");
+            // JSON null means no date, as for the bot; Android's optString would return "null"
+            this.saleStart = jsonObject.isNull("sale_start") ? "" : jsonObject.optString("sale_start", "");
+            this.saleEnd = jsonObject.isNull("sale_end") ? "" : jsonObject.optString("sale_end", "");
             this.giftPair = jsonObject.optBoolean("gift_pair", false);
             this.grantsBadge = jsonObject.optString("grants_badge", "").trim();
             this.maxPerUser = Math.max(0, jsonObject.optInt("max_per_user", 0));
