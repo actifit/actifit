@@ -62,4 +62,19 @@ public class SignupOutcomeTest {
         assertEquals(10_000L, SignupOutcome.retryDelayMs(10));
         assertEquals(60_000L, SignupOutcome.retryDelayMs(3600));
     }
+
+    @Test
+    public void campaignCodeRefusalsAreNotFailedSignups() {
+        // bot #289: the website's captcha and the code's caps; nothing was created or charged
+        for (boolean retryable : new boolean[]{false, true}) {
+            assertEquals(Kind.PROMO_WEB_ONLY, SignupOutcome.ofSubmit(false, "captcha_required", retryable));
+            assertEquals(Kind.PROMO_WEB_ONLY, SignupOutcome.ofSubmit(false, "captcha_failed", retryable));
+            assertEquals(Kind.PROMO_LIMIT, SignupOutcome.ofSubmit(false, "promo_ip_limit", retryable));
+            assertEquals(Kind.PROMO_LIMIT, SignupOutcome.ofSubmit(false, "promo_daily_limit", retryable));
+        }
+        assertEquals(Kind.PROMO_WEB_ONLY, SignupOutcome.ofQuote("captcha_required"));
+        assertEquals(Kind.PROMO_LIMIT, SignupOutcome.ofQuote("promo_daily_limit"));
+        // the captcha service being down is temporary, as before
+        assertEquals(Kind.RETRY, SignupOutcome.ofSubmit(false, "captcha_unavailable", true));
+    }
 }

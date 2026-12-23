@@ -19,6 +19,10 @@ final class SignupOutcome {
         /** submit: a payment arrived but was too small. */
         UNDERPAID,
         PROMO_INVALID,
+        /** a campaign code needs the website's reCAPTCHA, which the app can't run. */
+        PROMO_WEB_ONLY,
+        /** the code's daily or per-network cap is used up: hours away, so don't keep asking. */
+        PROMO_LIMIT,
         USERNAME_TAKEN,
         INVALID_REFERRER,
         INVALID_EMAIL,
@@ -48,6 +52,10 @@ final class SignupOutcome {
             case "quoted": return Kind.QUOTED;
             case "username_taken": return Kind.USERNAME_TAKEN;
             case "promo_invalid": return Kind.PROMO_INVALID;
+            case "captcha_required":
+            case "captcha_failed": return Kind.PROMO_WEB_ONLY;
+            case "promo_ip_limit":
+            case "promo_daily_limit": return Kind.PROMO_LIMIT;
             case "invalid_referrer": return Kind.INVALID_REFERRER;
             case "invalid_email": return Kind.INVALID_EMAIL;
             case "rate_limited": return Kind.RATE_LIMITED;
@@ -65,6 +73,11 @@ final class SignupOutcome {
             case "payment_pending": return Kind.PENDING;
             case "payment_insufficient": return Kind.UNDERPAID;
             case "promo_invalid": return Kind.PROMO_INVALID;
+            // a free code refused before anything was created: not a failed signup
+            case "captcha_required":
+            case "captcha_failed": return Kind.PROMO_WEB_ONLY;
+            case "promo_ip_limit":
+            case "promo_daily_limit": return Kind.PROMO_LIMIT;
             case "invalid_referrer": return Kind.INVALID_REFERRER;
             case "invalid_email": return Kind.INVALID_EMAIL;
             case "rate_limited": return Kind.RATE_LIMITED;

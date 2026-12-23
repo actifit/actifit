@@ -528,6 +528,12 @@ public class ApiManager {
 
     public boolean isSignupSessionLost() { return signupSessionLost; }
 
+    // the server's own text for a log-in-again / key-rotation answer to the eligibility check
+    private String signupNotice = null;
+
+    /** What the user must do before claiming (e.g. rotate their key), or null. */
+    public String getSignupNotice() { return signupNotice; }
+
     /** The user's free signup links; {@code onDone} (optional) runs on the main thread once loaded. */
     public void loadSignupLinks(RequestQueue queue, Runnable onDone) {
         String url = Utils.apiUrl(context) + context.getString(R.string.my_free_signup_links) + "?user=" + MainActivity.username;
@@ -548,10 +554,13 @@ public class ApiManager {
         sessionRequest(queue, Request.Method.GET, url, null, response -> {
             userCanClaimSignupLinks = response.optBoolean("status", false);
             signupSessionLost = BadgesApi.isSessionError(response);
+            signupNotice = null;
             if (onDone != null) onDone.run();
         }, error -> {
             userCanClaimSignupLinks = false;
             signupSessionLost = false;
+            // 401 LOGIN_AGAIN, 403 KEY_ROTATION_*, 503 TRY_AGAIN carry text the user needs
+            signupNotice = serverNotice(errorBody(error));
             Log.e(TAG, "ERROR");
             if (onDone != null) onDone.run();
         });
@@ -584,20 +593,41 @@ public class ApiManager {
 
     /** The server's own message for a key-rotation / log-in-again answer, else the generic error. */
     private String errorMessage(JSONObject body) {
-        String code = body == null ? "" : body.optString("code");
-        String message = body == null ? "" : body.optString("message");
-        if (!code.isEmpty() && !message.isEmpty()) return message;
-        return context.getString(R.string.error_transaction);
+        String notice = serverNotice(body);
+        return notice != null ? notice : context.getString(R.string.error_transaction);
     }
 
     private String errorMessage(com.android.volley.VolleyError error) {
-        JSONObject body = null;
+        return errorMessage(errorBody(error));
+    }
+
+    /** The bot's session gate answers (key_rotation.js deny()): the only codes whose text is shown. */
+    private static final java.util.Set<String> NOTICE_CODES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "LOGIN_AGAIN", "TRY_AGAIN", "KEY_ROTATION_REQUIRED", "KEY_ROTATION_HOLD"));
+    static final int MAX_NOTICE_CHARS = 1500;
+
+    /** A gate answer's message (log in again, rotate the key, try again), else null. */
+    static String serverNotice(JSONObject body) {
+        if (body == null || !NOTICE_CODES.contains(body.optString("code"))) return null;
+        Object m = body.opt("message");
+        String message = m instanceof String ? ((String) m).trim() : "";
+        if (message.isEmpty()) return null;
+        return message.length() > MAX_NOTICE_CHARS ? message.substring(0, MAX_NOTICE_CHARS) + "\u2026" : message;
+    }
+
+    /** True when {@code text} is the bot's own notice rather than the generic error. */
+    public boolean isGenericError(String text) {
+        return context.getString(R.string.error_transaction).equals(text);
+    }
+
+    /** The JSON body of an HTTP error reply, or null. */
+    static JSONObject errorBody(com.android.volley.VolleyError error) {
         try {
             if (error != null && error.networkResponse != null && error.networkResponse.data != null) {
-                body = new JSONObject(new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8));
+                return new JSONObject(new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8));
             }
         } catch (Exception ignored) {}
-        return errorMessage(body);
+        return null;
     }
 
     /**
@@ -631,6 +661,11 @@ public class ApiManager {
         }
     }
 
+    /** A claim must not be sent twice by Volley: one try, a generous timeout. */
+    static com.android.volley.RetryPolicy claimRetryPolicy() {
+        return new com.android.volley.DefaultRetryPolicy(20000, 0, 1f);
+    }
+
     private static JSONObject noSession() {
         JSONObject o = new JSONObject();
         try {
@@ -651,10 +686,7 @@ public class ApiManager {
                 return params;
             }
         };
-        if (method != Request.Method.GET) {
-            // a claim must not be sent twice by Volley
-            req.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(20000, 0, 1f));
-        }
+        if (method != Request.Method.GET) req.setRetryPolicy(claimRetryPolicy());
         queue.add(req);
     }
 

@@ -5,6 +5,10 @@
     <string name="terms_of_service">Terms of Service</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="error_invalid_promo">Invalid or unavailable promo code.</string>
+    <!-- campaign codes need the website's human check, which the app can't run -->
+    <string name="signup_promo_web_only">This code works on the website: sign up at actifit.io/signup to use it.</string>
+    <string name="signup_promo_limit">This code has reached its limit for now. Please try again later.</string>
+    <string name="signup_promo_network_limit">Too many free signups from this network today. Please try again tomorrow or on another connection.</string>
     <string name="signup_title">Create Actifit Account</string>
     <string name="step_username">Step 1: Choose Username</string>
     <string name="step_email">Step 2: Account Details</string>
