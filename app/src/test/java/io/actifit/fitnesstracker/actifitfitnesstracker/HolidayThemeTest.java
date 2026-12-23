@@ -41,6 +41,24 @@ public class HolidayThemeTest {
     }
 
     @Test
+    public void eventNameWithoutSpecialEventDoesNotCount() throws Exception {
+        // only specialevent products are seasonal; an event name alone is not enough
+        JSONArray products = new JSONArray()
+                .put(new JSONObject().put("_id", "mug").put("specialevent", false).put("event", "Christmas"))
+                .put(new JSONObject().put("_id", "cap").put("event_id", "winter_2026"));
+        assertFalse(HolidayTheme.isFestive(active("mug", "cap"), products));
+    }
+
+    @Test
+    public void noCosmeticsRequestUntilTheBotHasTheRoute() {
+        // the queue is never touched (null would throw): the frame just stays off
+        Boolean[] got = {null};
+        HolidayTheme.checkCosmetic(null, null, "alice", HolidayTheme.SNOW_GLOBE, on -> got[0] = on);
+        assertFalse(HolidayTheme.COSMETICS_ROUTE_LIVE);
+        assertFalse(got[0]);
+    }
+
+    @Test
     public void specialEventWithoutAnEventNameDoesNotCount() throws Exception {
         assertFalse(HolidayTheme.isFestive(active("noevent"), catalogue()));
     }
