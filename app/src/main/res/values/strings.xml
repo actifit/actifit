@@ -1273,6 +1273,7 @@
     <string name="badges_desc_champion">Win an official or community Arena challenge with at least 5 active finishers.</string>
     <string name="badges_desc_big_heart">Send your report rewards to charity.</string>
     <string name="badges_desc_endorphin_rush">Limited edition: post reports on 20 different days before the end of 2026. Claimable until a week after.</string>
+    <string name="badges_desc_new_year_resolution_2027">Limited edition: post reports on 7 different days from 1 to 10 January 2027. Claimable until a week after.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">%1$d to claim</item>
         <item quantity="other">%1$d to claim</item>
@@ -1289,6 +1290,8 @@
     </plurals>
     <string name="gadget_gift_self">You can\'t gift this to yourself: enter a friend\'s username</string>
     <string name="gadget_gift_pair_note">Gift: when you activate a copy you bought, the friend you name gets their own copy</string>
+    <string name="gadget_reward_only">Reward, not sold</string>
+    <string name="gadget_boost_arena_checkin_day">only on days you check in to the Arena</string>
     <string name="gadget_grants_badge">Comes with the limited %1$s badge</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Limit: %d per person</item>

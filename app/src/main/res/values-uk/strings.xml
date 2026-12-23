@@ -1193,6 +1193,7 @@
     <string name="badges_desc_champion">Виграйте офіційний або спільнотний челендж в Arena, який завершили щонайменше 5 активних учасників.</string>
     <string name="badges_desc_big_heart">Надсилайте винагороди за звіт на благодійність.</string>
     <string name="badges_desc_endorphin_rush">Обмежене видання: публікуйте звіти протягом 20 різних днів до кінця 2026 року. Можна отримати ще тиждень після цього.</string>
+    <string name="badges_desc_new_year_resolution_2027">Обмежене видання: публікуйте звіти протягом 7 різних днів з 1 по 10 січня 2027 року. Можна отримати ще тиждень після цього.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">%1$d до отримання</item>
         <item quantity="few">%1$d до отримання</item>
@@ -1212,6 +1213,8 @@
     </plurals>
     <string name="gadget_gift_self">Не можна подарувати це собі: введи ім\'я користувача друга</string>
     <string name="gadget_gift_pair_note">Подарунок: коли ви активуєте куплену копію, вказаний друг отримує власну копію</string>
+    <string name="gadget_reward_only">Нагорода, не продається</string>
+    <string name="gadget_boost_arena_checkin_day">лише в дні, коли ви відмічаєтеся в Арені</string>
     <string name="gadget_grants_badge">Разом з лімітованим значком %1$s</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Ліміт: %d на особу</item>

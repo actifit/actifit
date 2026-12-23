@@ -73,4 +73,35 @@ public class ProductRequirementTest {
         p.recountCopies(new org.json.JSONArray().put(copy("active", null)).put(copy("bought", "gift")));
         org.junit.Assert.assertEquals(1, p.ownCopies);                   // gift copies never count
     }
+
+    @Test
+    public void rewardCopiesCountLikeGiftsAndRewardOnlyIsRead() throws Exception {
+        SingleProductModel p = frostyFriend();
+        p.recountCopies(new org.json.JSONArray().put(copy("bought", "reward")).put(copy("active", null)));
+        org.junit.Assert.assertEquals(1, p.ownCopies);                   // the Sleigh Bell copy wasn't bought
+        org.junit.Assert.assertEquals(1, p.giftUnusedCopies);
+        org.junit.Assert.assertEquals(0, p.ownUnusedCopies);
+        assertTrue(new SingleProductModel(new org.json.JSONObject(
+                "{\"_id\":\"sb\",\"reward_only\":true}"), null).rewardOnly);
+        assertFalse(new SingleProductModel(new org.json.JSONObject("{\"_id\":\"x\"}"), null).rewardOnly);
+    }
+
+    @Test
+    public void aRewardOnlyItemIsNeverOnSaleWhateverItsDates() {
+        long now = 1798000000000L; // Dec 2026
+        assertFalse(SingleProductModel.onSale(true, true, "", "", now));
+        assertFalse(SingleProductModel.onSale(true, false, "", "", now));
+        assertFalse(SingleProductModel.onSale(true, true, "2026-12-01T00:00:00Z", "2027-01-01T00:00:00Z", now));
+        assertTrue(SingleProductModel.onSale(false, true, "2026-12-01T00:00:00Z", "2027-01-01T00:00:00Z", now));
+        assertTrue(SingleProductModel.onSale(false, false, "", "", now));
+    }
+
+    @Test
+    public void aMalformedRewardItemStaysRewardOnlyAndSeasonal() throws Exception {
+        // time_span without time_unit throws inside the constructor's strict reads
+        SingleProductModel p = new SingleProductModel(new org.json.JSONObject("{\"_id\":\"sb\",\"reward_only\":true,"
+                + "\"specialevent\":true,\"benefits\":{\"time_span\":\"5\"}}"), null);
+        assertTrue(p.rewardOnly);
+        assertTrue(p.specialevent);
+    }
 }

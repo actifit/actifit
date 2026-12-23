@@ -1136,6 +1136,7 @@
     <string name="badges_desc_champion">赢得至少有 5 名活跃完赛者的官方或社区 Arena 挑战。</string>
     <string name="badges_desc_big_heart">将报告奖励捐给慈善事业。</string>
     <string name="badges_desc_endorphin_rush">限定版：在 2026 年底前的 20 个不同日子发布报告。之后一周内仍可领取。</string>
+    <string name="badges_desc_new_year_resolution_2027">限定版：在 2027 年 1 月 1 日至 10 日期间的 7 个不同日子发布报告。之后一周内仍可领取。</string>
     <plurals name="badges_to_claim">
         <item quantity="other">%1$d 个待领取</item>
     </plurals>
@@ -1149,6 +1150,8 @@
     </plurals>
     <string name="gadget_gift_self">不能送给自己：请输入好友的用户名</string>
     <string name="gadget_gift_pair_note">礼物：激活你购买的副本时，你填写的好友也会获得一份自己的副本</string>
+    <string name="gadget_reward_only">奖励，不出售</string>
+    <string name="gadget_boost_arena_checkin_day">仅限你在竞技场打卡的日子</string>
     <string name="gadget_grants_badge">附赠限定徽章 %1$s</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">限购：每人 %d 个</item>

@@ -394,6 +394,8 @@ public final class BadgeWave {
             case "champion": return R.string.badges_unit_champion;
             case "big_heart": return R.string.badges_unit_big_heart;
             case "endorphin_rush": return R.string.badges_unit_endorphin_rush;
+            // same unit ("report days") as Endorphin Rush
+            case "new_year_resolution_2027": return R.string.badges_unit_endorphin_rush;
             default: return 0;
         }
     }
@@ -411,6 +413,7 @@ public final class BadgeWave {
             case "champion": return R.string.badges_desc_champion;
             case "big_heart": return R.string.badges_desc_big_heart;
             case "endorphin_rush": return R.string.badges_desc_endorphin_rush;
+            case "new_year_resolution_2027": return R.string.badges_desc_new_year_resolution_2027;
             default: return 0;
         }
     }

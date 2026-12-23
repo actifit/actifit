@@ -1157,6 +1157,7 @@
     <string name="badges_desc_champion">Vinci una sfida Arena ufficiale o della community con almeno 5 partecipanti attivi arrivati.</string>
     <string name="badges_desc_big_heart">Dona le ricompense del tuo report in beneficenza.</string>
     <string name="badges_desc_endorphin_rush">Edizione limitata: pubblica report in 20 giorni diversi prima della fine del 2026. Riscattabile fino a una settimana dopo.</string>
+    <string name="badges_desc_new_year_resolution_2027">Edizione limitata: pubblica report in 7 giorni diversi dal 1 al 10 gennaio 2027. Riscattabile fino a una settimana dopo.</string>
     <plurals name="badges_to_claim">
         <item quantity="one">%1$d da riscattare</item>
         <item quantity="many">%1$d da riscattare</item>
@@ -1174,6 +1175,8 @@
     </plurals>
     <string name="gadget_gift_self">Non puoi regalarlo a te stesso: inserisci il nome utente di un amico</string>
     <string name="gadget_gift_pair_note">Regalo: quando attivi una copia che hai comprato, l\'amico che indichi riceve una sua copia</string>
+    <string name="gadget_reward_only">Ricompensa, non in vendita</string>
+    <string name="gadget_boost_arena_checkin_day">solo nei giorni in cui fai il check-in nell\'Arena</string>
     <string name="gadget_grants_badge">Include il badge limitato %1$s</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Limite: %d a persona</item>

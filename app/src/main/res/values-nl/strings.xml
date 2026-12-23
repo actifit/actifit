@@ -1155,6 +1155,7 @@
   <string name="badges_desc_champion">Win een officiële of community-challenge in de Arena met minstens 5 actieve finishers.</string>
   <string name="badges_desc_big_heart">Schenk de beloningen van je rapport aan een goed doel.</string>
   <string name="badges_desc_endorphin_rush">Beperkte editie: plaats vóór eind 2026 rapporten op 20 verschillende dagen. Tot een week daarna te claimen.</string>
+  <string name="badges_desc_new_year_resolution_2027">Beperkte editie: plaats van 1 tot en met 10 januari 2027 rapporten op 7 verschillende dagen. Tot een week daarna te claimen.</string>
   <plurals name="badges_to_claim">
       <item quantity="one">%1$d te claimen</item>
       <item quantity="other">%1$d te claimen</item>
@@ -1170,6 +1171,8 @@
     </plurals>
     <string name="gadget_gift_self">Je kunt dit niet aan jezelf geven: vul de gebruikersnaam van een vriend in</string>
     <string name="gadget_gift_pair_note">Cadeau: als je een gekocht exemplaar activeert, krijgt de vriend die je opgeeft een eigen exemplaar</string>
+    <string name="gadget_reward_only">Beloning, niet te koop</string>
+    <string name="gadget_boost_arena_checkin_day">alleen op dagen dat je incheckt in de Arena</string>
     <string name="gadget_grants_badge">Inclusief de beperkte %1$s-badge</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Limiet: %d per persoon</item>
