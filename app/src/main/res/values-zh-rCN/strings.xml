@@ -1150,6 +1150,8 @@
     </plurals>
     <string name="gadget_gift_self">不能送给自己：请输入好友的用户名</string>
     <string name="gadget_gift_pair_note">礼物：激活你购买的副本时，你填写的好友也会获得一份自己的副本</string>
+    <string name="gadget_reward_only">奖励，不出售</string>
+    <string name="gadget_boost_arena_checkin_day">仅限你在竞技场打卡的日子</string>
     <string name="gadget_grants_badge">附赠限定徽章 %1$s</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">限购：每人 %d 个</item>

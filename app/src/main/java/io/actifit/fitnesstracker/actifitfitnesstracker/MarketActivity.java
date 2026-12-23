@@ -365,7 +365,8 @@ public class MarketActivity extends BaseActivity {
                             for (int j=0;j< postEntry.boosts.length();j++) {
                                 JSONObject reqEntry = postEntry.boosts.getJSONObject(j);
 
-                                if (reqEntry.getString("boost_beneficiary").equals("friend")) {
+                                // optString: one boost without the field must not blank the whole Market
+                                if (SingleProductModel.isFriendBoost(reqEntry)) {
                                     //flag it as friend rewarding
                                     postEntry.isFriendRewarding = true;
                                 }

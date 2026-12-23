@@ -56,4 +56,38 @@ public class BoostLineTest {
         }
         assertEquals(14, seen);
     }
+
+    @Test
+    public void theFigureFallsBackToTheMinAmount() throws Exception {
+        assertEquals("10", SingleProductModel.boostAmount(new org.json.JSONObject("{\"boost_amount\":10}")));
+        assertEquals("5", SingleProductModel.boostAmount(new org.json.JSONObject("{\"boost_min_amount\":5}")));
+        assertEquals("5", SingleProductModel.boostAmount(
+                new org.json.JSONObject("{\"boost_amount\":null,\"boost_min_amount\":5}")));
+        assertEquals("", SingleProductModel.boostAmount(new org.json.JSONObject("{\"boost_amount\":null}")));
+    }
+
+    @Test
+    public void aMissingBeneficiaryMeansYou() throws Exception {
+        assertFalse(SingleProductModel.isFriendBoost(new org.json.JSONObject("{\"boost_amount\":10}")));
+        org.junit.Assert.assertTrue(SingleProductModel.isFriendBoost(
+                new org.json.JSONObject("{\"boost_beneficiary\":\"friend\"}")));
+    }
+
+    @Test
+    public void theUnitIsTextNotMarkup() {
+        assertEquals("+ 1 &lt;b&gt;X&lt;/b&gt; rewards per report to you",
+                SingleProductModel.boostLine(EN, "1", "unit", "<b>X</b>", "to you"));
+    }
+
+    @Test
+    public void emberStreakShowsItsConditionAndAnUnknownOneShowsNothing() {
+        org.junit.Assert.assertTrue(SingleProductModel.conditionRes("arena_checkin_day") != 0);
+        assertEquals(0, SingleProductModel.conditionRes("some_new_condition"));
+        assertEquals(0, SingleProductModel.conditionRes(""));
+        assertEquals("+ 15 % AFIT rewards per report to you, only on days you check in to the Arena",
+                SingleProductModel.withCondition(
+                        SingleProductModel.boostLine(EN, "15", "percent_reward", "AFIT", "to you"),
+                        "only on days you check in to the Arena"));
+        assertEquals("line", SingleProductModel.withCondition("line", ""));
+    }
 }

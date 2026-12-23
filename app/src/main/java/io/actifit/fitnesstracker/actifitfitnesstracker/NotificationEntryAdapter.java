@@ -110,8 +110,9 @@ public class NotificationEntryAdapter extends ArrayAdapter<NotificationModel> {
                 return;
             }
 
-            // A gifted gadget (Frosty Friend, #78) is already active: open the market natively.
-            if ("gadget_gift".equals(notifEntry.type)) {
+            // A gifted gadget (Frosty Friend) or a reward copy (Sleigh Bell, Spotlight Star; #78) is in
+            // the market already: open it natively.
+            if ("gadget_gift".equals(notifEntry.type) || "gadget_reward".equals(notifEntry.type)) {
                 ctx.startActivity(new Intent(ctx, MarketActivity.class));
                 return;
             }

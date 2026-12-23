@@ -1231,6 +1231,8 @@
     </plurals>
     <string name="gadget_gift_self">لا يمكنك إهداء هذا لنفسك: أدخل اسم مستخدم صديق</string>
     <string name="gadget_gift_pair_note">هدية: عند تفعيل نسخة اشتريتها، يحصل الصديق الذي تكتب اسمه على نسخته الخاصة</string>
+    <string name="gadget_reward_only">مكافأة، لا تُباع</string>
+    <string name="gadget_boost_arena_checkin_day">فقط في الأيام التي تسجّل فيها حضورك في الساحة</string>
     <string name="gadget_grants_badge">يأتي مع شارة %1$s المحدودة</string>
     <plurals name="gadget_max_per_user">
         <item quantity="zero">الحد: %d لكل شخص</item>

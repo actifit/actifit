@@ -1174,6 +1174,8 @@
     </plurals>
     <string name="gadget_gift_self">Você não pode presentear a si mesmo: digite o nome de usuário de um amigo</string>
     <string name="gadget_gift_pair_note">Presente: ao ativar uma cópia que você comprou, o amigo que você indicar recebe a própria cópia</string>
+    <string name="gadget_reward_only">Recompensa, não está à venda</string>
+    <string name="gadget_boost_arena_checkin_day">apenas nos dias em que fazes check-in na Arena</string>
     <string name="gadget_grants_badge">Inclui o distintivo limitado %1$s</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Limite: %d por pessoa</item>

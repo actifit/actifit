@@ -1175,6 +1175,8 @@
     </plurals>
     <string name="gadget_gift_self">Non puoi regalarlo a te stesso: inserisci il nome utente di un amico</string>
     <string name="gadget_gift_pair_note">Regalo: quando attivi una copia che hai comprato, l\'amico che indichi riceve una sua copia</string>
+    <string name="gadget_reward_only">Ricompensa, non in vendita</string>
+    <string name="gadget_boost_arena_checkin_day">solo nei giorni in cui fai il check-in nell\'Arena</string>
     <string name="gadget_grants_badge">Include il badge limitato %1$s</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Limite: %d a persona</item>

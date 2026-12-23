@@ -1149,6 +1149,8 @@
     </plurals>
     <string name="gadget_gift_self">O ò lè fi èyí ta ara rẹ lọ́rẹ: tẹ orúkọ olùmúlò ọ̀rẹ́ kan</string>
     <string name="gadget_gift_pair_note">Ẹ̀bùn: nígbà tí o bá mú ẹ̀dà tí o rà ṣiṣẹ́, ọ̀rẹ́ tí o dárúkọ yóò gba ẹ̀dà tirẹ̀</string>
+    <string name="gadget_reward_only">Ẹ̀bùn, kò sí fún títà</string>
+    <string name="gadget_boost_arena_checkin_day">ní àwọn ọjọ́ tí o bá wọlé sí Arena nìkan</string>
     <string name="gadget_grants_badge">Ó wá pẹ̀lú àmì-ẹ̀yẹ %1$s tó lópin</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Òpin: %d fún ẹnì kọ̀ọ̀kan</item>

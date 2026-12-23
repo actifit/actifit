@@ -1213,6 +1213,8 @@
     </plurals>
     <string name="gadget_gift_self">Не можна подарувати це собі: введи ім\'я користувача друга</string>
     <string name="gadget_gift_pair_note">Подарунок: коли ви активуєте куплену копію, вказаний друг отримує власну копію</string>
+    <string name="gadget_reward_only">Нагорода, не продається</string>
+    <string name="gadget_boost_arena_checkin_day">лише в дні, коли ви відмічаєтеся в Арені</string>
     <string name="gadget_grants_badge">Разом з лімітованим значком %1$s</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Ліміт: %d на особу</item>

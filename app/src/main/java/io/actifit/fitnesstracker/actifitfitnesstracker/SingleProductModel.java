@@ -44,6 +44,8 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     public JSONArray bundleItems = new JSONArray();
     public String bundleNames = "";
     public boolean onSale = true;
+    /** Granted as a reward (Sleigh Bell, Spotlight Star): never sold, so never a buy button; shown only when held. */
+    public boolean rewardOnly;
     /** Not-yet-consumed copies (active or not) the user bought themselves; gift copies not counted. */
     public int ownCopies;
     /** Copies waiting to be activated: bought by the user vs. received as a gift. */
@@ -58,7 +60,8 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         for (int i = 0; nonConsumed != null && i < nonConsumed.length(); i++) {
             JSONObject e = nonConsumed.optJSONObject(i);
             if (e == null || !id.equals(e.optString("gadget"))) continue;
-            boolean gift = "gift".equals(e.optString("source"));
+            // reward copies (Sleigh Bell, Spotlight Star) count like gifts: not bought, never given on
+            boolean gift = "gift".equals(e.optString("source")) || "reward".equals(e.optString("source"));
             if (!gift) ownCopies++; // the lost-reply HIVE settle compares against this
             if ("active".equals(e.optString("status"))) continue;
             if (gift) giftUnusedCopies++; else ownUnusedCopies++;
@@ -106,13 +109,35 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
      */
     static String boostLine(String template, String amount, String type, String unit, String recipient) {
         String value = amount == null || "null".equals(amount.trim()) ? "" : amount.trim();
-        String what = unit == null || "null".equals(unit.trim()) ? "" : unit.trim();
+        // the line goes through Html.fromHtml: a unit from the bot is text, never markup
+        String what = unit == null || "null".equals(unit.trim()) ? ""
+                : unit.trim().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
         String figure = value.isEmpty() ? ""
                 : "percent_reward".equals(type) || "percent".equals(type) ? value + " %" : value;
         String line = (figure.isEmpty() ? template.replace("+ _AMOUNT_", "") : template)
                 .replace("_AMOUNT_", figure).replace("_TYPE_", "")
                 .replace("_UNIT_", what).replace("_RECIPIENT_", recipient);
         return line.trim().replaceAll(" {2,}", " ");
+    }
+
+    /** A boost's figure: boost_amount, else boost_min_amount (as iOS), with JSON null as missing. */
+    static String boostAmount(JSONObject boost) {
+        String a = boost.isNull("boost_amount") ? "" : boost.optString("boost_amount");
+        return a.trim().isEmpty() && !boost.isNull("boost_min_amount") ? boost.optString("boost_min_amount") : a;
+    }
+
+    /** Text for a boost's boost_condition; 0 for one this app doesn't know (the line then shows without it). */
+    static int conditionRes(String condition) {
+        return "arena_checkin_day".equals(condition) ? R.string.gadget_boost_arena_checkin_day : 0;
+    }
+
+    /** "<line>, <condition>" as on iOS, or the line alone when there is no condition text. */
+    static String withCondition(String line, String condition) {
+        return condition == null || condition.isEmpty() ? line : line + ", " + condition;
+    }
+
+    static boolean isFriendBoost(JSONObject boost) {
+        return "friend".equals(boost.optString("boost_beneficiary"));
     }
 
     /** Image fields are either a file under the gadgets folder or a full URL (holiday_2026 icons). */
@@ -182,6 +207,7 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
             this.saleStart = jsonObject.isNull("sale_start") ? "" : jsonObject.optString("sale_start", "");
             this.saleEnd = jsonObject.isNull("sale_end") ? "" : jsonObject.optString("sale_end", "");
             this.giftPair = jsonObject.optBoolean("gift_pair", false);
+            this.rewardOnly = jsonObject.optBoolean("reward_only", false);
             this.grantsBadge = jsonObject.optString("grants_badge", "").trim();
             this.maxPerUser = Math.max(0, jsonObject.optInt("max_per_user", 0));
             JSONArray bundle = jsonObject.optJSONArray("bundle_items");

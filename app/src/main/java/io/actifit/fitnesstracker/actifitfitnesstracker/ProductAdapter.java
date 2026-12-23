@@ -249,14 +249,15 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                      * }
                      */
 
-                    boostsText += SingleProductModel.boostLine(
+                    int condition = SingleProductModel.conditionRes(reqEntry.optString("boost_condition"));
+                    boostsText += SingleProductModel.withCondition(SingleProductModel.boostLine(
                             getContext().getString(R.string.boost_match_note),
-                            reqEntry.has("boost_amount") ? reqEntry.optString("boost_amount")
-                                    : reqEntry.optString("boost_min_amount"),
+                            SingleProductModel.boostAmount(reqEntry),
                             reqEntry.optString("boost_type"),
                             reqEntry.optString("boost_unit"),
-                            getContext().getString("friend".equals(reqEntry.optString("boost_beneficiary"))
-                                    ? R.string.to_friend : R.string.to_you))
+                            getContext().getString(SingleProductModel.isFriendBoost(reqEntry)
+                                    ? R.string.to_friend : R.string.to_you)),
+                            condition == 0 ? "" : getContext().getString(condition))
                             + "<br/>";
                 }
             }
@@ -314,6 +315,11 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 friendBeneficiary.setVisibility(View.GONE);
                 deactivateGadget.setVisibility(View.GONE);
                 boughtInfo.setVisibility(View.GONE);
+            }
+            if (postEntry.rewardOnly) {
+                // granted, never sold: the bot refuses a buy (no_sale_window), so offer none
+                buyAFIT.setVisibility(View.GONE);
+                buyHIVE.setVisibility(View.GONE);
             }
 
             boosts.setText(Html.fromHtml(boostsText));
@@ -666,9 +672,11 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
     /** "Limited, until <last day>", the per-person limit, the Frosty Friend gift line, the purchase badge line and "Includes: …" for bundles (#78). */
     private String saleNote(SingleProductModel p) {
         StringBuilder note = new StringBuilder();
+        if (p.rewardOnly) note.append("🎁 ").append(getContext().getString(R.string.gadget_reward_only));
         // an owned copy kept after its sale ended gets no "Limited, until" line
         Long end = p.saleEnd.isEmpty() || !p.onSale ? null : SaleWindow.parseMs(p.saleEnd);
         if (end != null) {
+            if (note.length() > 0) note.append('\n');
             // the end is exclusive: name the last day it is still on sale (UTC)
             java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
             df.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));

@@ -73,4 +73,16 @@ public class ProductRequirementTest {
         p.recountCopies(new org.json.JSONArray().put(copy("active", null)).put(copy("bought", "gift")));
         org.junit.Assert.assertEquals(1, p.ownCopies);                   // gift copies never count
     }
+
+    @Test
+    public void rewardCopiesCountLikeGiftsAndRewardOnlyIsRead() throws Exception {
+        SingleProductModel p = frostyFriend();
+        p.recountCopies(new org.json.JSONArray().put(copy("bought", "reward")).put(copy("active", null)));
+        org.junit.Assert.assertEquals(1, p.ownCopies);                   // the Sleigh Bell copy wasn't bought
+        org.junit.Assert.assertEquals(1, p.giftUnusedCopies);
+        org.junit.Assert.assertEquals(0, p.ownUnusedCopies);
+        assertTrue(new SingleProductModel(new org.json.JSONObject(
+                "{\"_id\":\"sb\",\"reward_only\":true}"), null).rewardOnly);
+        assertFalse(new SingleProductModel(new org.json.JSONObject("{\"_id\":\"x\"}"), null).rewardOnly);
+    }
 }
