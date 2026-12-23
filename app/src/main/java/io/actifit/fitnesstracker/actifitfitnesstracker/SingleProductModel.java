@@ -136,6 +136,11 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         return condition == null || condition.isEmpty() ? line : line + ", " + condition;
     }
 
+    /** On sale now: inside its window, and never for a reward-only item (no buy, no "Limited, until", no sale snow). */
+    static boolean onSale(boolean rewardOnly, boolean specialevent, String start, String end, long nowMs) {
+        return !rewardOnly && SaleWindow.isOpen(specialevent, start, end, nowMs);
+    }
+
     static boolean isFriendBoost(JSONObject boost) {
         return "friend".equals(boost.optString("boost_beneficiary"));
     }
@@ -173,6 +178,9 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
 
 
     public SingleProductModel(JSONObject jsonObject, JSONObject afitPrice){
+        // first, so a malformed later field can't leave a reward or seasonal item looking buyable
+        this.rewardOnly = jsonObject.optBoolean("reward_only", false);
+        this.specialevent = jsonObject.optBoolean("specialevent", false);
         try {
             this.id = jsonObject.has("_id") ? jsonObject.getString("_id"):"";
             this.name = jsonObject.has("name") ? jsonObject.getString("name"):"";
@@ -201,13 +209,11 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
                 this.priceHIVE = Double.parseDouble(String.format(java.util.Locale.US, "%.3f", this.priceAFIT * afitPrice.getDouble("afitHiveLastPrice")));
             }
 
-            this.specialevent = jsonObject.has("specialevent") ? jsonObject.getBoolean("specialevent"):false;
             this.event = jsonObject.has("event") ? jsonObject.getString("event"):"";
             // JSON null means no date, as for the bot; Android's optString would return "null"
             this.saleStart = jsonObject.isNull("sale_start") ? "" : jsonObject.optString("sale_start", "");
             this.saleEnd = jsonObject.isNull("sale_end") ? "" : jsonObject.optString("sale_end", "");
             this.giftPair = jsonObject.optBoolean("gift_pair", false);
-            this.rewardOnly = jsonObject.optBoolean("reward_only", false);
             this.grantsBadge = jsonObject.optString("grants_badge", "").trim();
             this.maxPerUser = Math.max(0, jsonObject.optInt("max_per_user", 0));
             JSONArray bundle = jsonObject.optJSONArray("bundle_items");

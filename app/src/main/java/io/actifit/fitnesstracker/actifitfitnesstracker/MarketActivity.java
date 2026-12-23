@@ -382,7 +382,7 @@ public class MarketActivity extends BaseActivity {
 
                             //skip event products that are switched off, and anything outside its sale
                             //window, unless the user holds a copy: the market is where it is activated
-                            postEntry.onSale = SaleWindow.isOpen(postEntry.specialevent, postEntry.saleStart,
+                            postEntry.onSale = SingleProductModel.onSale(postEntry.rewardOnly, postEntry.specialevent, postEntry.saleStart,
                                     postEntry.saleEnd, System.currentTimeMillis());
                             boolean owned = postEntry.nonConsumedCopy != SingleProductModel.NOCOPY;
                             if (!owned && ((postEntry.specialevent && !postEntry.active) || !postEntry.onSale)) {

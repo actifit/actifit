@@ -1167,7 +1167,7 @@
     <string name="gadget_gift_self">Bunu kendine hediye edemezsin: bir arkadaşının kullanıcı adını gir</string>
     <string name="gadget_gift_pair_note">Hediye: Satın aldığın bir kopyayı etkinleştirdiğinde, adını yazdığın arkadaşın da kendi kopyasını alır</string>
     <string name="gadget_reward_only">Ödül, satılmaz</string>
-    <string name="gadget_boost_arena_checkin_day">yalnızca Arena\'ya giriş yaptığın günlerde</string>
+    <string name="gadget_boost_arena_checkin_day">yalnızca Arena\'da check-in yaptığın günlerde</string>
     <string name="gadget_grants_badge">Sınırlı %1$s rozetiyle birlikte gelir</string>
     <plurals name="gadget_max_per_user">
         <item quantity="one">Sınır: kişi başı %d</item>
