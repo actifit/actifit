@@ -134,16 +134,13 @@ public class SignupActivity extends BaseActivity {
         hiveRequests.setRequestTag(SIGNUP_REQUEST_TAG);
         queue = ActifitQueue.scoped(this);
         signupStateStore = new SignupStateStore(this);
-        // no signup for under-18s; ask Play first if this run has not (e.g. restored screen)
-        if (AgeGate.isBlocked(this)) {
-            AgeGate.block(this);
-            finish();
-            return;
-        }
+        // no signup for under-18s (BaseActivity already left for the block screen if flagged);
+        // ask Play first if this run has not (e.g. a restored screen)
+        if (isFinishing()) return;
         if (!AgeGate.checkedThisRun()) {
             AgeGate.check(this, bracket -> {
                 if (AgeBracket.isUnder18(bracket) && !isFinishing()) {
-                    AgeGate.block(this);
+                    AgeGate.underAgeFound(this);
                     finish();
                 }
             });
@@ -986,6 +983,11 @@ public class SignupActivity extends BaseActivity {
             SignupOutcome.Kind kind = SignupOutcome.ofQuote(reply == null ? null : reply.optString("reason", null));
             String memo = reply == null ? "" : reply.optString("memo");
             double amount = kind == SignupOutcome.Kind.QUOTED ? quotedAmount(reply, details.currency) : 0.0;
+            if (kind == SignupOutcome.Kind.AGE_RESTRICTED) {
+                AgeGate.refuse(this);
+                finish();
+                return;
+            }
             if (refreshOnly) {
                 if (kind == SignupOutcome.Kind.QUOTED && memo.equals(generatedMemo) && amount > 0) {
                     requiredCryptoAmount = amount;
@@ -1016,10 +1018,6 @@ public class SignupActivity extends BaseActivity {
                 return;
             }
             switch (kind) {
-                case AGE_RESTRICTED:
-                    AgeGate.block(this);
-                    finish();
-                    break;
                 case USERNAME_TAKEN:
                     isUsernameAvailable = false;
                     availableUsername = "";
@@ -1134,7 +1132,7 @@ public class SignupActivity extends BaseActivity {
                     break;
                 case AGE_RESTRICTED:
                     finishCurrentConfirmRequest(requestGeneration);
-                    AgeGate.block(this);
+                    AgeGate.refuse(this);
                     finish();
                     break;
                 case PENDING:

@@ -62,7 +62,8 @@ final class AgeGate {
     /** Play may show its own prompt in some regions, so the full check gets longer. */
     private static final long CHECK_TIMEOUT_MS = 30_000L;
 
-    private static final String PREFS = "actifitSets";
+    /** Its own file so backups can leave it out (res/xml backup rules). */
+    private static final String PREFS = "actifitAge";
     private static final String P_UNDER18 = "ageUnder18";
     private static final String P_UNDER18_SEEN = "ageUnder18Seen";
     private static final String P_REPORTED_KIND = "ageReportedKind";
@@ -92,12 +93,21 @@ final class AgeGate {
         final AtomicBoolean finished = new AtomicBoolean(false);
         final Runnable[] timeout = new Runnable[1];
         final Done once = bracket -> {
-            if (!finished.compareAndSet(false, true)) return;
-            if (timeout[0] != null) main.removeCallbacks(timeout[0]);
-            record(app, bracket);
-            done.onBracket(bracket);
+            if (finished.compareAndSet(false, true)) {
+                if (timeout[0] != null) main.removeCallbacks(timeout[0]);
+                record(app, bracket);
+                done.onBracket(bracket);
+            } else if (bracket != null) {
+                // Play answered after the timeout (its prompt stayed open): still act on it
+                record(app, bracket);
+                if (AgeBracket.isUnder18(bracket)) underAgeFound(app);
+            }
         };
-        timeout[0] = () -> once.onBracket(null);
+        timeout[0] = () -> {
+            if (!finished.compareAndSet(false, true)) return;
+            record(app, null);
+            done.onBracket(null);
+        };
         main.postDelayed(timeout[0], FEATURES_TIMEOUT_MS);
         try {
             AgeSignalsManager manager = AgeSignalsManagerFactory.create(app);
@@ -109,9 +119,10 @@ final class AgeGate {
                             once.onBracket(null);
                             return;
                         }
-                        if (finished.get()) return;
-                        main.removeCallbacks(timeout[0]);
-                        main.postDelayed(timeout[0], CHECK_TIMEOUT_MS);
+                        if (!finished.get()) {
+                            main.removeCallbacks(timeout[0]);
+                            main.postDelayed(timeout[0], CHECK_TIMEOUT_MS);
+                        }
                         requestAndRead(manager, activity, once);
                     })
                     .addOnFailureListener(e -> noSignal(once, e));
@@ -205,22 +216,68 @@ final class AgeGate {
         }
     }
 
-    /** Blocks when {@code error} is the bot's age refusal; true if it was. */
+    /** Refuses when {@code error} is the bot's age refusal; true if it was. */
     static boolean blockIfRestricted(@Nullable Context ctx, @Nullable VolleyError error) {
         if (ctx == null || !isRestricted(error)) return false;
-        block(ctx);
+        refuse(ctx);
         return true;
     }
 
-    /** Sets the flag, signs out on this device and shows the one block screen. */
-    static void block(Context ctx) {
-        Context app = ctx.getApplicationContext();
-        markUnder18(app);
-        SessionReset.signOut(app);
+    /**
+     * The bot refused this account or signup: sign out and show the screen. No device flag,
+     * so another account on the same phone (a parent's) can still log in.
+     */
+    static void refuse(Context ctx) {
+        SessionReset.signOut(ctx);
         showBlocked(ctx);
     }
 
+    /**
+     * Play says this user is under 18: flag the device, tell the bot so it can flag the
+     * account too (web included), sign out and show the screen.
+     */
+    static void underAgeFound(Context ctx) {
+        Context app = ctx.getApplicationContext();
+        markUnder18(app);
+        tellBot(app);
+        SessionReset.signOut(ctx);
+        showBlocked(app);
+    }
+
+    /** Sends the under-18 bracket before signing out; the reply does not matter. */
+    private static void tellBot(Context app) {
+        String token = LoginActivity.accessToken;
+        if (token != null && !token.isEmpty()) {
+            reportIfNeeded(app);
+            return;
+        }
+        // not logged in yet this run: a login carrying the bracket lets the bot flag the account
+        SharedPreferences s = app.getSharedPreferences("actifitSets", Context.MODE_PRIVATE);
+        String user = s.getString("actifitUser", "");
+        String pkey = s.getString("actifitPst", "");
+        if (user.isEmpty() || pkey.isEmpty() || !AgeBracket.isValid(current)) return;
+        JSONObject body = new JSONObject();
+        try {
+            body.put(app.getString(R.string.username_param), user);
+            body.put(app.getString(R.string.pkey_param), pkey);
+            body.put(app.getString(R.string.bchain_param), "HIVE");
+            body.put(app.getString(R.string.keeploggedin_param), false);
+            body.put(app.getString(R.string.login_source),
+                    app.getString(R.string.android) + BuildConfig.VERSION_NAME);
+            body.put(FIELD, current);
+        } catch (JSONException e) {
+            return;
+        }
+        JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST,
+                Utils.apiUrl(app) + app.getString(R.string.login_auth), body,
+                reply -> { }, error -> { });
+        req.setRetryPolicy(new DefaultRetryPolicy(15_000, 1, 1f));
+        req.setShouldCache(false);
+        ActifitQueue.scoped(app).add(req);
+    }
+
     static void showBlocked(Context ctx) {
+        if (AgeBlockedActivity.showing) return;
         Intent i = new Intent(ctx, AgeBlockedActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         ctx.startActivity(i);

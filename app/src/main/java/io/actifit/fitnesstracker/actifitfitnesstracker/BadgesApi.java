@@ -341,7 +341,7 @@ public final class BadgesApi {
                     cb.onDone(!token.isEmpty());
                 },
                 error -> {
-                    if (AgeGate.blockIfRestricted(app, error)) return;
+                    AgeGate.blockIfRestricted(app, error);
                     cb.onDone(false);
                 });
         req.setRetryPolicy(new DefaultRetryPolicy(CLAIM_TIMEOUT_MS, 0, 1f));

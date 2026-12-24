@@ -181,8 +181,14 @@ public class LoginActivity extends BaseActivity {
         // Actifit is for users 18 and over: ask Play for the age bracket before logging in
         AgeGate.check(this, bracket -> {
             if (isFinishing() || isDestroyed()) return;
+            if (AgeBracket.isUnder18(bracket)) {
+                AgeGate.underAgeFound(this);
+                finish();
+                return;
+            }
             if (AgeGate.isBlocked(this)) {
-                AgeGate.block(this);
+                // flagged on an earlier launch and Play gave no 18+ since
+                AgeGate.showBlocked(this);
                 finish();
                 return;
             }

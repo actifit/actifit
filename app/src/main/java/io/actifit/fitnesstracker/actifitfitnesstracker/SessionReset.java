@@ -17,13 +17,14 @@ final class SessionReset {
         editor.remove("userRankUpdateDate");
         editor.remove("actvKey");
         editor.remove("fundsPass");
-        editor.remove(app.getString(R.string.three_speak_saved_token));
-        editor.remove(app.getString(R.string.sting_chat_comm_count));
+        // the caller's context, as before: some of these keys are translated strings
+        editor.remove(ctx.getString(R.string.three_speak_saved_token));
+        editor.remove(ctx.getString(R.string.sting_chat_comm_count));
 
-        editor.remove(app.getString(R.string.daily_free_reward));
-        editor.remove(app.getString(R.string.daily_5k_reward));
-        editor.remove(app.getString(R.string.daily_7k_reward));
-        editor.remove(app.getString(R.string.daily_10k_reward));
+        editor.remove(ctx.getString(R.string.daily_free_reward));
+        editor.remove(ctx.getString(R.string.daily_5k_reward));
+        editor.remove(ctx.getString(R.string.daily_7k_reward));
+        editor.remove(ctx.getString(R.string.daily_10k_reward));
         // the spirit animal belongs to the account (kept on the bot): the
         // widget and the next account on this phone must not show it
         editor.remove(CompanionUtil.PREF_COMPANION);

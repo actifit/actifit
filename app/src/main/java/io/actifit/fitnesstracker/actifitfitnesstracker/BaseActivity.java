@@ -112,6 +112,12 @@ public class BaseActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        // notifications, the widget and restored screens open activities without LoginActivity;
+        // LoginActivity itself asks Play again first (an 18+ result there clears the flag)
+        if (!(this instanceof LoginActivity) && AgeGate.isBlocked(this)) {
+            AgeGate.showBlocked(this);
+            finish();
+        }
     }
 
     protected void resetTitles() {
