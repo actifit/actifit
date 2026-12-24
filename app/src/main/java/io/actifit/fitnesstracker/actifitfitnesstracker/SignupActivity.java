@@ -134,6 +134,20 @@ public class SignupActivity extends BaseActivity {
         hiveRequests.setRequestTag(SIGNUP_REQUEST_TAG);
         queue = ActifitQueue.scoped(this);
         signupStateStore = new SignupStateStore(this);
+        // no signup for under-18s; ask Play first if this run has not (e.g. restored screen)
+        if (AgeGate.isBlocked(this)) {
+            AgeGate.block(this);
+            finish();
+            return;
+        }
+        if (!AgeGate.checkedThisRun()) {
+            AgeGate.check(this, bracket -> {
+                if (AgeBracket.isUnder18(bracket) && !isFinishing()) {
+                    AgeGate.block(this);
+                    finish();
+                }
+            });
+        }
 
         initViews();
         configureBackHandling();
@@ -834,6 +848,7 @@ public class SignupActivity extends BaseActivity {
         if (!d.referrer.isEmpty()) body.put("referrer", d.referrer);
         if (!d.promo.isEmpty()) body.put("promo_code", d.promo);
         if (memo != null) body.put("memo", memo);
+        AgeGate.putBracket(body);
         return body;
     }
 
@@ -1001,6 +1016,10 @@ public class SignupActivity extends BaseActivity {
                 return;
             }
             switch (kind) {
+                case AGE_RESTRICTED:
+                    AgeGate.block(this);
+                    finish();
+                    break;
                 case USERNAME_TAKEN:
                     isUsernameAvailable = false;
                     availableUsername = "";
@@ -1112,6 +1131,11 @@ public class SignupActivity extends BaseActivity {
             switch (kind) {
                 case CREATED:
                     completeAccountCreation();
+                    break;
+                case AGE_RESTRICTED:
+                    finishCurrentConfirmRequest(requestGeneration);
+                    AgeGate.block(this);
+                    finish();
                     break;
                 case PENDING:
                 case RETRY:

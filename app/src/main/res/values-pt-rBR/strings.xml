@@ -929,6 +929,7 @@
     <string name="phishing_hidden_notice">Oculto: a @hiveio lista @%1$s como uma conta que espalha links de phishing ou golpe. A conta pode ter sido hackeada.</string>
     <string name="phishing_show_text">Mostrar texto (links desativados)</string>
     <string name="phishing_hide_text">Ocultar texto</string>
+    <string name="age_blocked_message">O Actifit é para usuários com 18 anos ou mais</string>
 </resources>
 
 

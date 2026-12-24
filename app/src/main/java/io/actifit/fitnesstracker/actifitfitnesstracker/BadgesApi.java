@@ -331,6 +331,7 @@ public final class BadgesApi {
             cb.onDone(false);
             return;
         }
+        AgeGate.putBracket(loginSettings);
         JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST,
                 Utils.apiUrl(app) + app.getString(R.string.login_auth), loginSettings,
                 response -> {
@@ -339,7 +340,10 @@ public final class BadgesApi {
                     if (!token.isEmpty()) LoginActivity.accessToken = token;
                     cb.onDone(!token.isEmpty());
                 },
-                error -> cb.onDone(false));
+                error -> {
+                    if (AgeGate.blockIfRestricted(app, error)) return;
+                    cb.onDone(false);
+                });
         req.setRetryPolicy(new DefaultRetryPolicy(CLAIM_TIMEOUT_MS, 0, 1f));
         req.setShouldCache(false);
         claimQueue(app).add(req);

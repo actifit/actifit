@@ -1192,5 +1192,6 @@
     <string name="market_sort_price_high">Prezzo più alto</string>
     <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Invita amici</string>
+    <string name="age_blocked_message">Actifit è per utenti dai 18 anni in su</string>
 </resources>
 

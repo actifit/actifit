@@ -31,7 +31,9 @@ final class SignupOutcome {
         /** submit: this signup ended without an account; support refunds any payment. */
         FAILED,
         /** a request the server could not accept; should not happen. */
-        INVALID
+        INVALID,
+        /** Actifit is for users 18 and over: show the block screen, never retry. */
+        AGE_RESTRICTED
     }
 
     static final long DEFAULT_RETRY_MS = 10_000L;
@@ -60,6 +62,7 @@ final class SignupOutcome {
             case "invalid_email": return Kind.INVALID_EMAIL;
             case "rate_limited": return Kind.RATE_LIMITED;
             case "signup_disabled": return Kind.DISABLED;
+            case "age_restricted": return Kind.AGE_RESTRICTED;
             case "price_unavailable":
             case "server_error": return Kind.RETRY;
             default: return Kind.INVALID;
@@ -82,6 +85,8 @@ final class SignupOutcome {
             case "invalid_email": return Kind.INVALID_EMAIL;
             case "rate_limited": return Kind.RATE_LIMITED;
             case "signup_disabled": return Kind.DISABLED;
+            // refused before anything was created: not a failed signup, and never retried
+            case "age_restricted": return Kind.AGE_RESTRICTED;
             // the name went to someone else after this signup was claimed: support refunds
             case "username_taken": return Kind.FAILED;
             default:

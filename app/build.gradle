@@ -183,6 +183,8 @@ dependencies {
 
     implementation ('com.google.android.gms:play-services-fitness:21.2.0')
     implementation ('com.google.android.gms:play-services-auth:21.2.0')
+    // Play Age Signals: the OS age bracket, used only to block under-18 accounts (AgeGate).
+    implementation 'com.google.android.play:age-signals:0.0.6'
 
     //implementation 'info.androidhive:fontawesome:0.0.5'
 

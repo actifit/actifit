@@ -178,11 +178,20 @@ public class LoginActivity extends BaseActivity {
             userEntry.requestFocus();
         }
 
-        SignupStateStore signupStateStore = new SignupStateStore(this);
-        queryAPI(username, pkey, true);
-        if (SignupActivity.ENABLED && signupStateStore.exists()) {
-            showSignupRecoveryDialog();
-        }
+        // Actifit is for users 18 and over: ask Play for the age bracket before logging in
+        AgeGate.check(this, bracket -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (AgeGate.isBlocked(this)) {
+                AgeGate.block(this);
+                finish();
+                return;
+            }
+            SignupStateStore signupStateStore = new SignupStateStore(this);
+            queryAPI(username, pkey, true);
+            if (SignupActivity.ENABLED && signupStateStore.exists()) {
+                showSignupRecoveryDialog();
+            }
+        });
     }
     private void showSignupRecoveryDialog() {
         if (recoveryDialogShown || isFinishing() || isDestroyed()) {
@@ -267,6 +276,7 @@ public class LoginActivity extends BaseActivity {
             } catch (JSONException e) {
                 // Log.e(MainActivity.TAG, e.getMessage());
             }
+            AgeGate.putBracket(loginSettings);
 
             // grab auth token for logged in user
             JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
@@ -285,6 +295,7 @@ public class LoginActivity extends BaseActivity {
                                         .trim().toLowerCase().replace("@", ""));
                                 editor.putString("actifitPst", pstKeyParam);
                                 editor.apply();
+                                AgeGate.reportIfNeeded(this);
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -292,6 +303,10 @@ public class LoginActivity extends BaseActivity {
                         assessLogin(true, firstLoad);
                     },
                     error -> {
+                        if (AgeGate.blockIfRestricted(this, error)) {
+                            finish();
+                            return;
+                        }
                         // error
                         Log.e(MainActivity.TAG, "Login error");
                         assessLogin(true, firstLoad);
