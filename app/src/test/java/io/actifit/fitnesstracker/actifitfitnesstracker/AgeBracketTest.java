@@ -15,6 +15,9 @@ public class AgeBracketTest {
         assertEquals("13_15", AgeBracket.fromRange(13, 15));
         assertEquals("16_17", AgeBracket.fromRange(16, 17));
         assertEquals("18_plus", AgeBracket.fromRange(18, null));
+        // the top of each band, from below
+        assertEquals("under_13", AgeBracket.fromRange(12, 12));
+        assertEquals("13_15", AgeBracket.fromRange(15, 15));
     }
 
     @Test
