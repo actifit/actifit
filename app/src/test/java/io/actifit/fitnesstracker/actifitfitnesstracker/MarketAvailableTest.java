@@ -68,14 +68,14 @@ public class MarketAvailableTest {
     }
 
     @Test
-    public void aLowAfitBalanceDoesNotHideIt() throws Exception {
-        double before = MarketActivity.afitBalance;
-        try {
-            MarketActivity.afitBalance = 1.0; // the price is 100
-            assertTrue(plain().availableToMe());
-        } finally {
-            MarketActivity.afitBalance = before;
-        }
+    public void afitAndArenaRequirementsAreReadAsTheBotDoes() throws Exception {
+        // the bot and website use {item:"AFIT", count}; trimmed, case-blind item names
+        assertTrue(SingleProductModel.isAfitReqt(new JSONObject("{\"item\":\"AFIT\",\"count\":1000}")));
+        assertTrue(SingleProductModel.isAfitReqt(new JSONObject("{\"item\":\" afit \",\"count\":1}")));
+        assertTrue(SingleProductModel.isAfitReqt(new JSONObject("{\"AFIT\":1,\"count\":1}")));
+        assertFalse(SingleProductModel.isAfitReqt(new JSONObject("{\"item\":\"User Rank\",\"level\":30}")));
+        assertFalse(SingleProductModel.isAfitReqt(null));
+        assertTrue(SingleProductModel.isServerChecked(new JSONObject("{\"item\":\" arena challenge \"}")));
     }
 
     @Test

@@ -172,7 +172,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                              */
                             reqsText += getContext().getString(R.string.user_rank_reqt_short).replace("_VAL_",
                                     reqEntry.getString("level")) + "<br/>";
-                        } else if (reqEntry.has("AFIT")) {
+                        } else if (SingleProductModel.isAfitReqt(reqEntry)) {
                             /*
                              * if (MainActivity.userFullBalance >=
                              * Integer.parseInt(reqEntry.getString("count"))) {

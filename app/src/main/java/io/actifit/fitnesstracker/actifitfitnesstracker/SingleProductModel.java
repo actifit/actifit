@@ -152,7 +152,13 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     static final String ARENA_CHALLENGE = "Arena Challenge";
 
     static boolean isServerChecked(JSONObject req) {
-        return req != null && ARENA_CHALLENGE.equals(req.optString("item"));
+        // the bot and the website compare trimmed and case-blind
+        return req != null && ARENA_CHALLENGE.equalsIgnoreCase(req.optString("item").trim());
+    }
+
+    /** An AFIT-holding requirement: {item:"AFIT", count} as the bot and website read it (or an old AFIT key). */
+    static boolean isAfitReqt(JSONObject req) {
+        return req != null && (req.has("AFIT") || "AFIT".equalsIgnoreCase(req.optString("item").trim()));
     }
 
     /**

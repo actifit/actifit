@@ -133,6 +133,12 @@ public class MarketActivity extends BaseActivity {
     private boolean availableOnly;
     /** Gadgets whose server buy check was asked in this load (one call each, never repeated). */
     private final java.util.Set<String> serverAsked = new java.util.HashSet<>();
+    /**
+     * Buy-check answers kept for a few minutes across reloads and rotations: the check shares its
+     * 60-a-minute limit with the HIVE price quote. "user|gadget" -> {answer, time}; no answer isn't kept.
+     */
+    private static final java.util.Map<String, Object[]> SERVER_ANSWERS = new java.util.HashMap<>();
+    private static final long SERVER_ANSWER_MS = 5 * 60 * 1000L;
 
     /** "Available to me" next to the sort chips: off by default, remembered; logged in only. */
     private void setupAvailableToggle() {
@@ -155,6 +161,7 @@ public class MarketActivity extends BaseActivity {
 
     /** Rebuilds the shown list from every gadget: the filter, then the sort. */
     private void applyFilter() {
+        if (availableOnly) askServer(); // first: a kept answer applies to this pass
         productList.clear();
         for (SingleProductModel p : allProducts) {
             if (!availableOnly || p.availableToMe()) productList.add(p);
@@ -163,7 +170,6 @@ public class MarketActivity extends BaseActivity {
         if (productAdapter != null) productAdapter.notifyDataSetChanged();
         boolean empty = availableOnly && productAdapter != null && productList.isEmpty();
         findViewById(R.id.market_available_empty).setVisibility(empty ? View.VISIBLE : View.GONE);
-        if (availableOnly) askServer();
     }
 
     /**
@@ -177,7 +183,14 @@ public class MarketActivity extends BaseActivity {
         for (SingleProductModel p : allProducts) {
             if (p.nonConsumedCopy != SingleProductModel.NOCOPY || p.serverBuyable != null
                     || !p.needsServerCheck() || !p.buyableHere() || !serverAsked.add(p.id)) continue;
+            String key = user + "|" + p.id;
+            Object[] kept = SERVER_ANSWERS.get(key);
+            if (kept != null && System.currentTimeMillis() - (Long) kept[1] < SERVER_ANSWER_MS) {
+                p.serverBuyable = (Boolean) kept[0];
+                continue; // applyFilter builds the list right after, with this answer
+            }
             GadgetApi.buyCheck(this, user, p.id, answer -> {
+                if (answer != null) SERVER_ANSWERS.put(key, new Object[]{answer, System.currentTimeMillis()});
                 if (isFinishing() || isDestroyed() || !allProducts.contains(p)) return;
                 p.serverBuyable = answer;
                 if (Boolean.FALSE.equals(answer) && availableOnly) applyFilter();
@@ -388,7 +401,7 @@ public class MarketActivity extends BaseActivity {
                                                 reqEntry.put("reqtMet", false);
                                                 postEntry.allReqtsMet = false;
                                             }
-                                        } else if (reqEntry.has("AFIT")) {
+                                        } else if (SingleProductModel.isAfitReqt(reqEntry)) {
                                             if (MainActivity.userFullBalance >= Integer.parseInt(reqEntry.getString("count"))) {
                                                 reqEntry.put("reqtMet", true);
                                             } else {
