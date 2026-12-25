@@ -125,6 +125,13 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         return false;
     }
 
+    /** A productBuyCheck reply: ok → TRUE; "requirements_unavailable" (the server couldn't check) or no verdict → null; any other no → FALSE. */
+    static Boolean buyCheckAnswer(JSONObject verdict) {
+        if (!verdict.has("ok")) return null; // not a verdict
+        if (verdict.optBoolean("ok", false)) return Boolean.TRUE;
+        return "requirements_unavailable".equals(verdict.optString("reason")) ? null : Boolean.FALSE;
+    }
+
     /** Buyable as far as the app can tell: on sale, in stock, below the limit, requirements met. */
     boolean buyableHere() {
         return !rewardOnly && onSale && !(hasCount && count <= 0) && allReqtsMet

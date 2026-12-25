@@ -173,7 +173,7 @@ public final class GadgetApi {
                 try (Response resp = QUICK_HTTP.newCall(check).execute()) {
                     if (resp.isSuccessful()) {
                         JSONObject verdict = new JSONObject(resp.body() == null ? "" : resp.body().string());
-                        answer = buyCheckAnswer(verdict);
+                        answer = SingleProductModel.buyCheckAnswer(verdict);
                     }
                 }
             } catch (Exception ignored) {
@@ -182,13 +182,6 @@ public final class GadgetApi {
             final Boolean fa = answer;
             MAIN.post(() -> cb.accept(fa));
         });
-    }
-
-    /** ok → TRUE; "requirements_unavailable" (the server couldn't check) or no verdict → null; any other no → FALSE. */
-    static Boolean buyCheckAnswer(JSONObject verdict) {
-        if (!verdict.has("ok")) return null; // not a verdict
-        if (verdict.optBoolean("ok", false)) return Boolean.TRUE;
-        return "requirements_unavailable".equals(verdict.optString("reason")) ? null : Boolean.FALSE;
     }
 
     /**

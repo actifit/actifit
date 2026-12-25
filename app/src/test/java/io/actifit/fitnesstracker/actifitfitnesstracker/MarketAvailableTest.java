@@ -108,8 +108,9 @@ public class MarketAvailableTest {
 
     @Test
     public void anArenaRequirementHidesItOnlyOnceTheServerSaysNo() throws Exception {
-        SingleProductModel p = buyable("{\"_id\":\"belt\",\"count\":5,"
-                + "\"requirements\":[{\"item\":\"Arena Challenge\",\"level\":1,\"count\":1}]}");
+        SingleProductModel p = buyable("{\"_id\":\"belt\",\"count\":5}");
+        // set directly: the JVM's org.json won't read an array through getString as Android does
+        p.requirements = new JSONArray("[{\"item\":\"Arena Challenge\",\"level\":1,\"count\":1}]");
         assertTrue(p.needsServerCheck());
         assertTrue(p.availableToMe()); // not asked yet
         p.serverBuyable = Boolean.TRUE;
@@ -121,20 +122,21 @@ public class MarketAvailableTest {
     @Test
     public void onlyArenaRequirementsNeedTheServer() throws Exception {
         assertFalse(plain().needsServerCheck());
-        assertFalse(buyable("{\"_id\":\"g1\",\"requirements\":[{\"item\":\"User Rank\",\"level\":30}]}")
-                .needsServerCheck());
+        SingleProductModel rank = plain();
+        rank.requirements = new JSONArray("[{\"item\":\"User Rank\",\"level\":30}]");
+        assertFalse(rank.needsServerCheck());
         assertFalse(buyable("{\"_id\":\"g1\",\"requirements\":\"\"}").needsServerCheck());
     }
 
     @Test
     public void buyCheckVerdicts() throws Exception {
-        assertEquals(Boolean.TRUE, GadgetApi.buyCheckAnswer(new JSONObject("{\"ok\":true}")));
-        assertEquals(Boolean.FALSE, GadgetApi.buyCheckAnswer(
+        assertEquals(Boolean.TRUE, SingleProductModel.buyCheckAnswer(new JSONObject("{\"ok\":true}")));
+        assertEquals(Boolean.FALSE, SingleProductModel.buyCheckAnswer(
                 new JSONObject("{\"ok\":false,\"reason\":\"requirements\"}")));
-        assertEquals(Boolean.FALSE, GadgetApi.buyCheckAnswer(
+        assertEquals(Boolean.FALSE, SingleProductModel.buyCheckAnswer(
                 new JSONObject("{\"ok\":false,\"reason\":\"sold_out\"}")));
-        assertNull(GadgetApi.buyCheckAnswer(
+        assertNull(SingleProductModel.buyCheckAnswer(
                 new JSONObject("{\"ok\":false,\"reason\":\"requirements_unavailable\"}")));
-        assertNull(GadgetApi.buyCheckAnswer(new JSONObject("{\"error\":\"rate limited\"}")));
+        assertNull(SingleProductModel.buyCheckAnswer(new JSONObject("{\"error\":\"rate limited\"}")));
     }
 }
