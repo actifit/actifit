@@ -47,26 +47,33 @@ public class AgeBracketTest {
     @Test
     public void underEighteenStopsBeforeThePaymentStep() {
         for (String b : new String[]{"under_13", "13_15", "16_17"}) {
-            assertEquals(b, AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(true, b));
+            assertEquals(b, AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(true, false, b));
         }
     }
 
     @Test
     public void anAdultGoesOnToPayment() {
-        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, "18_plus"));
+        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, false, "18_plus"));
     }
 
     @Test
     public void noSignalGoesOnToPaymentAsToday() {
         // declined, unavailable, not a mandatory region, an error or a timeout: no bracket
-        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, null));
-        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, "17"));
+        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, false, null));
+        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, false, "17"));
+    }
+
+    @Test
+    public void aFlaggedDeviceStopsEvenWhenThisRunHasNoBracket() {
+        // another check this run found under 18 and a later one timed out
+        assertEquals(AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(true, true, null));
+        assertEquals(AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(true, true, "18_plus"));
     }
 
     @Test
     public void thePaymentStepWaitsUntilTheCheckHasAnswered() {
         // even with a bracket in hand: nothing goes on to payment before this run's check
-        assertEquals(AgeBracket.BeforePayment.WAIT, AgeBracket.beforePayment(false, null));
-        assertEquals(AgeBracket.BeforePayment.WAIT, AgeBracket.beforePayment(false, "18_plus"));
+        assertEquals(AgeBracket.BeforePayment.WAIT, AgeBracket.beforePayment(false, false, null));
+        assertEquals(AgeBracket.BeforePayment.WAIT, AgeBracket.beforePayment(false, false, "18_plus"));
     }
 }

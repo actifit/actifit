@@ -27,8 +27,10 @@ import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -72,6 +74,8 @@ final class AgeGate {
     /** This process's bracket: memory only, so it is never written to disk. */
     private static volatile String current;
     private static volatile boolean checked;
+    /** Callers of the check in flight (main thread only): one Play request per process. */
+    private static final List<Done> waiting = new ArrayList<>();
 
     interface Done {
         void onBracket(@Nullable String bracket);
@@ -91,9 +95,12 @@ final class AgeGate {
 
     /**
      * Asks Play for the bracket and records it. {@code done} runs once on the main thread with
-     * the bracket, or null for no signal.
+     * the bracket, or null for no signal. Called from the main thread; a call while a check is
+     * in flight waits for that one instead of asking Play (and its prompt) again.
      */
     static void check(Activity activity, Done done) {
+        waiting.add(done);
+        if (waiting.size() > 1) return;
         final Context app = activity.getApplicationContext();
         final Handler main = new Handler(Looper.getMainLooper());
         final AtomicBoolean finished = new AtomicBoolean(false);
@@ -102,7 +109,7 @@ final class AgeGate {
             if (finished.compareAndSet(false, true)) {
                 if (timeout[0] != null) main.removeCallbacks(timeout[0]);
                 record(app, bracket);
-                done.onBracket(bracket);
+                answer(bracket);
             } else if (bracket != null) {
                 // Play answered after the timeout (its prompt stayed open): still act on it
                 record(app, bracket);
@@ -112,7 +119,7 @@ final class AgeGate {
         timeout[0] = () -> {
             if (!finished.compareAndSet(false, true)) return;
             record(app, null);
-            done.onBracket(null);
+            answer(null);
         };
         main.postDelayed(timeout[0], FEATURES_TIMEOUT_MS);
         try {
@@ -135,6 +142,12 @@ final class AgeGate {
         } catch (Throwable e) {
             noSignal(once, e);
         }
+    }
+
+    private static void answer(@Nullable String bracket) {
+        List<Done> all = new ArrayList<>(waiting);
+        waiting.clear();
+        for (Done d : all) d.onBracket(bracket);
     }
 
     private static void requestAndRead(AgeSignalsManager manager, Activity activity, Done once) {
@@ -173,7 +186,8 @@ final class AgeGate {
      */
     private static void record(Context ctx, @Nullable String bracket) {
         checked = true;
-        current = AgeBracket.isValid(bracket) ? bracket : null;
+        // a later no-signal (timeout, error) never wipes a bracket already seen this run
+        if (AgeBracket.isValid(bracket)) current = bracket;
         if (AgeBracket.isUnder18(bracket)) {
             markUnder18(ctx);
         } else if (AgeBracket.ADULT.equals(bracket) && isBlocked(ctx)) {

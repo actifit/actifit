@@ -36,12 +36,13 @@ final class AgeBracket {
 
     /**
      * The store signal is read before the payment step so an under-18 is stopped before any
-     * memo or amount is shown. Until this run's check has answered, wait; under 18 stops;
-     * 18+ or no signal (declined, unavailable, an error) carries on as before.
+     * memo or amount is shown. Until this run's check has answered, wait; under 18 (this run's
+     * bracket or the device flag) stops; 18+ or no signal (declined, unavailable, an error)
+     * carries on as before.
      */
-    static BeforePayment beforePayment(boolean checked, String bracket) {
+    static BeforePayment beforePayment(boolean checked, boolean flagged, String bracket) {
         if (!checked) return BeforePayment.WAIT;
-        return isUnder18(bracket) ? BeforePayment.STOP : BeforePayment.CONTINUE;
+        return flagged || isUnder18(bracket) ? BeforePayment.STOP : BeforePayment.CONTINUE;
     }
 
     /** True for the four values the bot accepts; anything else is never sent. */
