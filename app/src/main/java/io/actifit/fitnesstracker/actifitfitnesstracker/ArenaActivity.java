@@ -3,10 +3,12 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import com.android.volley.RequestQueue;
+import com.bumptech.glide.Glide;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,9 +48,11 @@ public class ArenaActivity extends BaseActivity {
     private boolean resultsLoading = false, resultsLoaded = false, resultsFailed = false;
     private boolean refreshQueued = false;
 
-    // "Ending soon" banner: ticks every second while the screen is visible.
+    // Featured challenge (the list's header, Open tab): ticks every second while visible.
     private View featured;
-    private TextView featuredTitle, featuredSub, featuredCountdown;
+    private ImageView featuredArt;
+    private TextView featuredState, featuredJoined, featuredTitle, featuredCountdown,
+            featuredTagline, featuredDates, featuredPrize, featuredSub;
     private ArenaChallenge featuredChallenge;
     private int tickCount = 0;
     private final android.os.Handler ticker = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -56,24 +60,26 @@ public class ArenaActivity extends BaseActivity {
         @Override
         public void run() {
             tickCount++;
-            if (featuredChallenge != null) {
-                if (ArenaLogic.hasEnded(featuredChallenge.endMs, System.currentTimeMillis())) {
-                    // It just closed: the list (and the next one to feature) has changed.
-                    featuredChallenge = null;
-                    loadRunning();
-                } else {
-                    featuredCountdown.setText(ArenaCardAdapter.countdownText(ArenaActivity.this, featuredChallenge.endMs));
-                }
+            long now = System.currentTimeMillis();
+            if (featuredChallenge != null && ArenaLogic.hasEnded(featuredChallenge.endMs, now)) {
+                // It just closed: the list (and the next one to feature) has changed.
+                featuredChallenge = null;
+                loadRunning();
+            } else if (currentTab == TAB_OPEN && !sameId(ArenaLogic.featured(running, now), featuredChallenge)) {
+                // the pick moved on (one started or ended), so the card and the list below change
+                render();
+            } else if (featuredChallenge != null) {
+                updateFeaturedClock(now);
             }
             // The cards show "Ends in 5d 3h": refresh them once a minute.
-            if (tickCount % 60 == 0) {
-                adapter.notifyDataSetChanged();
-                // an upcoming challenge may have started and can now be featured
-                if (featuredChallenge == null) renderFeatured();
-            }
+            if (tickCount % 60 == 0) adapter.notifyDataSetChanged();
             ticker.postDelayed(this, 1000);
         }
     };
+
+    private static boolean sameId(ArenaChallenge a, ArenaChallenge b) {
+        return a == null ? b == null : b != null && a.id.equals(b.id);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,20 +96,31 @@ public class ArenaActivity extends BaseActivity {
         me = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
         arenaQueue = ActifitQueue.scoped(this);
 
+        // the featured card scrolls with the list, as on the website
+        View header = getLayoutInflater().inflate(R.layout.arena_featured_card, listView, false);
+        listView.addHeaderView(header, null, false);
+        featured = header.findViewById(R.id.arena_featured);
+        featuredArt = header.findViewById(R.id.arena_featured_art);
+        featuredState = header.findViewById(R.id.arena_featured_state);
+        featuredJoined = header.findViewById(R.id.arena_featured_joined);
+        featuredTitle = header.findViewById(R.id.arena_featured_title);
+        featuredCountdown = header.findViewById(R.id.arena_featured_countdown);
+        featuredTagline = header.findViewById(R.id.arena_featured_tagline);
+        featuredDates = header.findViewById(R.id.arena_featured_dates);
+        featuredPrize = header.findViewById(R.id.arena_featured_prize);
+        featuredSub = header.findViewById(R.id.arena_featured_sub);
+
         adapter = new ArenaCardAdapter(this, current, me);
         listView.setAdapter(adapter);
         listView.setOnItemClickListener((parent, view, position, id) -> {
-            if (position < 0 || position >= current.size()) return;
+            int index = position - listView.getHeaderViewsCount();
+            if (index < 0 || index >= current.size()) return;
             Intent i = new Intent(this, ArenaChallengeActivity.class);
-            i.putExtra(ArenaChallengeActivity.EXTRA_CHALLENGE_ID, current.get(position).id);
+            i.putExtra(ArenaChallengeActivity.EXTRA_CHALLENGE_ID, current.get(index).id);
             i.putExtra(ArenaChallengeActivity.EXTRA_FROM_ARENA, true);
             startActivity(i);
         });
 
-        featured = findViewById(R.id.arena_featured);
-        featuredTitle = findViewById(R.id.arena_featured_title);
-        featuredSub = findViewById(R.id.arena_featured_sub);
-        featuredCountdown = findViewById(R.id.arena_featured_countdown);
         featured.setOnClickListener(v -> {
             if (featuredChallenge == null) return;
             Intent i = new Intent(this, ArenaChallengeActivity.class);
@@ -302,8 +319,11 @@ public class ArenaActivity extends BaseActivity {
         boolean loading;
         boolean failed = false;
         int emptyText;
+        featuredChallenge = currentTab == TAB_OPEN
+                ? ArenaLogic.featured(running, System.currentTimeMillis()) : null;
         if (currentTab == TAB_OPEN) {
-            current.addAll(running);
+            // the featured one is the card at the top: don't list it again below
+            for (ArenaChallenge c : running) if (!sameId(c, featuredChallenge)) current.add(c);
             loading = runningLoading && !runningLoaded;
             failed = runningFailed;
             emptyText = R.string.arena_empty_open;
@@ -330,9 +350,9 @@ public class ArenaActivity extends BaseActivity {
         adapter.notifyDataSetChanged();
         renderFeatured();
 
-        boolean showSpinner = loading && current.isEmpty();
+        boolean showSpinner = loading && current.isEmpty() && featuredChallenge == null;
         progress.setVisibility(showSpinner ? View.VISIBLE : View.GONE);
-        if (current.isEmpty() && !showSpinner) {
+        if (current.isEmpty() && !showSpinner && featuredChallenge == null) {
             emptyState.setText(failed ? R.string.arena_load_error : emptyText);
             emptyState.setVisibility(View.VISIBLE);
         } else {
@@ -340,40 +360,38 @@ public class ArenaActivity extends BaseActivity {
         }
     }
 
-    /**
-     * The open challenge closing next — preferring one the user hasn't joined, since the
-     * point is to get them in — with a live countdown. Open tab only.
-     */
+    /** Fills the featured card for {@link #featuredChallenge} (picked in render), or hides it. */
     private void renderFeatured() {
-        ArenaChallenge pick = null, joinedPick = null;
-        long now = System.currentTimeMillis();
-        // Membership comes from the per-card detail calls; until they land we can't tell a
-        // joined challenge from an open invitation, so don't feature one and then swap it.
-        boolean membershipPending = false;
-        for (ArenaChallenge c : running) membershipPending |= c.participantCount < 0;
-        if (membershipPending && me != null && !me.isEmpty()) {
-            featuredChallenge = null;
-            featured.setVisibility(View.GONE);
-            return;
-        }
-        if (currentTab == TAB_OPEN) {
-            for (ArenaChallenge c : running) {   // already sorted soonest-closing first
-                if (!ArenaLogic.isJoinable(c.state) || c.endMs < 0 || ArenaLogic.hasEnded(c.endMs, now)
-                        || ArenaLogic.isUpcoming(c.state, c.startMs, now)) continue;   // not started: not "ending soon"
-                if (!ArenaCardAdapter.isJoined(this, me, c)) { pick = c; break; }
-                if (joinedPick == null) joinedPick = c;
-            }
-        }
-        boolean joined = pick == null && joinedPick != null;
-        if (pick == null) pick = joinedPick;
-        featuredChallenge = pick;
+        ArenaChallenge pick = featuredChallenge;
         if (pick == null) {
             featured.setVisibility(View.GONE);
             return;
         }
+        long now = System.currentTimeMillis();
+        boolean upcoming = pick.startMs > now;
+        // joined or not never changes the pick, only the line under it
+        boolean joined = ArenaCardAdapter.isJoined(this, me, pick);
+        Glide.with(this).load(ArenaLogic.artUrl(pick.art, pick.type)).centerCrop().into(featuredArt);
+        featuredJoined.setVisibility(joined ? View.VISIBLE : View.GONE);
         featuredTitle.setText(pick.title);
-        featuredSub.setText(joined ? R.string.arena_featured_joined : R.string.arena_featured_join);
-        featuredCountdown.setText(ArenaCardAdapter.countdownText(this, pick.endMs));
+        featuredTagline.setText(ArenaCardAdapter.taglineText(this, pick));
+        featuredDates.setText(getString(R.string.arena_featured_dates,
+                ArenaCardAdapter.dateText(this, pick.startMs), ArenaCardAdapter.dateText(this, pick.endMs)));
+        featuredPrize.setText(getString(R.string.arena_featured_prizes, ArenaCardAdapter.prizeText(this, pick)));
+        featuredSub.setText(joined
+                ? (upcoming ? R.string.arena_featured_joined_upcoming : R.string.arena_featured_joined)
+                : (upcoming ? R.string.arena_featured_join_upcoming : R.string.arena_featured_join));
+        updateFeaturedClock(now);
         featured.setVisibility(View.VISIBLE);
+    }
+
+    /** Live or upcoming, and the countdown to the start or the end. */
+    private void updateFeaturedClock(long now) {
+        boolean upcoming = featuredChallenge.startMs > now;
+        featuredState.setText(upcoming ? R.string.arena_upcoming : R.string.arena_featured_live);
+        String clock = ArenaCardAdapter.countdownText(this,
+                upcoming ? featuredChallenge.startMs : featuredChallenge.endMs);
+        featuredCountdown.setText(clock.isEmpty() ? ""
+                : getString(upcoming ? R.string.arena_starts_in_clock : R.string.arena_ends_in_clock, clock));
     }
 }

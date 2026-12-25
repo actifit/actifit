@@ -910,9 +910,12 @@
         <item quantity="one">Arena-Abzeichen (%d)</item>
         <item quantity="other">Arena-Abzeichen (%d)</item>
     </plurals>
-    <string name="arena_featured_label">Endet bald</string>
     <string name="arena_featured_join">Kostenlos dabei sein. Steig ein, bevor die Zeit abläuft.</string>
     <string name="arena_featured_joined">Du bist dabei. Veröffentliche deinen heutigen Bericht, damit er zählt.</string>
+    <string name="arena_featured_live">Jetzt live</string>
+    <string name="arena_featured_prizes">Preise: %1$s</string>
+    <string name="arena_featured_join_upcoming">Kostenlos dabei sein. Tritt jetzt bei und sei ab dem ersten Tag dabei.</string>
+    <string name="arena_featured_joined_upcoming">Du bist dabei. Es geht bald los.</string>
     <string name="arena_ends_in_clock">Endet in %1$s</string>
     <string name="arena_starts_in_clock">Beginnt in %1$s</string>
     <string name="arena_countdown_days">%1$d T. %2$02d:%3$02d:%4$02d</string>

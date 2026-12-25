@@ -21,6 +21,8 @@ public class ArenaChallenge {
     public String state = "";
     public String art;
     public String recurrence = "";
+    /** "official" for Actifit's own challenges; only those are featured at the top of the Arena. */
+    public String originTier = "";
     public String tagline = "";
     public String howItWorks = "";
     public String prizeSummary = "";
@@ -98,6 +100,7 @@ public class ArenaChallenge {
         if (c.title.isEmpty()) c.title = c.id;
         c.art = o.isNull("art") ? null : o.optString("art", null);
         c.recurrence = str(o, "recurrence");
+        c.originTier = str(o, "origin_tier");
         c.parentId = str(o, "parent_id");
         c.tagline = str(o, "tagline");
         c.howItWorks = str(o, "how_it_works");
