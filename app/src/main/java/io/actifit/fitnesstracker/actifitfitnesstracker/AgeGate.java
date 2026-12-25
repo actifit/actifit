@@ -25,6 +25,7 @@ import com.google.android.play.agesignals.model.ApplicableAgeFeature;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -76,6 +77,10 @@ final class AgeGate {
     private static volatile boolean checked;
     /** Callers of the check in flight (main thread only): one Play request per process. */
     private static final List<Done> waiting = new ArrayList<>();
+    /** The newest caller, so Play's prompt opens on a screen that is still there. */
+    private static WeakReference<Activity> latest = new WeakReference<>(null);
+    /** underAgeFound runs once per process even when several screens hear the same answer. */
+    private static final AtomicBoolean underAgeHandled = new AtomicBoolean(false);
 
     interface Done {
         void onBracket(@Nullable String bracket);
@@ -96,13 +101,20 @@ final class AgeGate {
     /**
      * Asks Play for the bracket and records it. {@code done} runs once on the main thread with
      * the bracket, or null for no signal. Called from the main thread; a call while a check is
-     * in flight waits for that one instead of asking Play (and its prompt) again.
+     * in flight waits for that one instead of asking Play (and its prompt) again, and once this
+     * run has an answer it is reused.
      */
     static void check(Activity activity, Done done) {
+        latest = new WeakReference<>(activity);
+        final Handler main = new Handler(Looper.getMainLooper());
+        if (checked && waiting.isEmpty()) {
+            final String known = current;
+            main.post(() -> done.onBracket(known));
+            return;
+        }
         waiting.add(done);
         if (waiting.size() > 1) return;
         final Context app = activity.getApplicationContext();
-        final Handler main = new Handler(Looper.getMainLooper());
         final AtomicBoolean finished = new AtomicBoolean(false);
         final Runnable[] timeout = new Runnable[1];
         final Done once = bracket -> {
@@ -147,12 +159,25 @@ final class AgeGate {
     private static void answer(@Nullable String bracket) {
         List<Done> all = new ArrayList<>(waiting);
         waiting.clear();
-        for (Done d : all) d.onBracket(bracket);
+        for (Done d : all) {
+            try {
+                d.onBracket(bracket);
+            } catch (RuntimeException e) {
+                // one screen failing must not keep the others waiting
+                Log.e(TAG, "age check caller failed: " + e.getClass().getSimpleName());
+            }
+        }
+    }
+
+    /** The newest caller if it is still on screen, else the one that started the check. */
+    private static Activity promptHost(Activity first) {
+        Activity a = latest.get();
+        return a != null && !a.isFinishing() && !a.isDestroyed() ? a : first;
     }
 
     private static void requestAndRead(AgeSignalsManager manager, Activity activity, Done once) {
         try {
-            manager.requestAgeSignalsAccess(AgeSignalsAccessRequest.builder().setActivity(activity).build())
+            manager.requestAgeSignalsAccess(AgeSignalsAccessRequest.builder().setActivity(promptHost(activity)).build())
                     .addOnSuccessListener(access -> {
                         Integer status = access == null ? null : access.ageSignalsStatus();
                         // NOT_SHARED, VERIFICATION_REQUIRED, UNSPECIFIED: no signal
@@ -257,6 +282,7 @@ final class AgeGate {
      * account too (web included), sign out and show the screen.
      */
     static void underAgeFound(Context ctx) {
+        if (!underAgeHandled.compareAndSet(false, true)) return;
         Context app = ctx.getApplicationContext();
         markUnder18(app);
         tellBot(app);

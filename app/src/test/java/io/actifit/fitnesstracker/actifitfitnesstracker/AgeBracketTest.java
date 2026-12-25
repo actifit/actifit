@@ -68,6 +68,8 @@ public class AgeBracketTest {
         // another check this run found under 18 and a later one timed out
         assertEquals(AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(true, true, null));
         assertEquals(AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(true, true, "18_plus"));
+        // a flagged device never waits on a check to stop
+        assertEquals(AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(false, true, null));
     }
 
     @Test

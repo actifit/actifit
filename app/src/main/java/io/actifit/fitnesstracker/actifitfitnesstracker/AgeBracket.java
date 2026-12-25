@@ -41,8 +41,9 @@ final class AgeBracket {
      * carries on as before.
      */
     static BeforePayment beforePayment(boolean checked, boolean flagged, String bracket) {
+        if (flagged) return BeforePayment.STOP;
         if (!checked) return BeforePayment.WAIT;
-        return flagged || isUnder18(bracket) ? BeforePayment.STOP : BeforePayment.CONTINUE;
+        return isUnder18(bracket) ? BeforePayment.STOP : BeforePayment.CONTINUE;
     }
 
     /** True for the four values the bot accepts; anything else is never sent. */

@@ -173,7 +173,6 @@ public class SignupActivity extends BaseActivity {
                         return;
                     }
                     dismissAgeWait();
-                    findViewById(android.R.id.content).setVisibility(View.VISIBLE);
                     startWhenAgeKnown(); // checked now: STOP or start
                 });
                 break;
@@ -195,6 +194,7 @@ public class SignupActivity extends BaseActivity {
     }
 
     private void startWizard() {
+        findViewById(android.R.id.content).setVisibility(View.VISIBLE);
         if (!restoreRecoverableSignup()) {
             return;
         }
@@ -237,7 +237,8 @@ public class SignupActivity extends BaseActivity {
         currencyToggle.check(R.id.button_hive);
 
         currencyToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked || isRestoringState) {
+            // ageWait: a restored toggle must not ask for a quote before the age check
+            if (!isChecked || isRestoringState || ageWait != null) {
                 return;
             }
 
@@ -435,6 +436,10 @@ public class SignupActivity extends BaseActivity {
                 updateStepUI();
             });
         } else if (currentStep == 3) {
+            if (ageStep() != AgeBracket.BeforePayment.CONTINUE) {
+                stopForAge();
+                return;
+            }
             // "Check payment" / "Claim promo" / "Check status": submit so the server checks the
             // payment (or promo code) and creates the account. Submitting again is safe: the server
             // keys everything on the memo.
