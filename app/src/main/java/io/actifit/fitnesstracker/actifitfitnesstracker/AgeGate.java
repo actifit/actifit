@@ -337,17 +337,11 @@ final class AgeGate {
     }
 
     static void showBlocked(Context ctx) {
-        if (AgeBlockedActivity.showing) return;
-        // set now, not in onCreate, so two calls in one pass start one screen
-        AgeBlockedActivity.showing = true;
+        // no "already showing" guard: singleTask + CLEAR_TASK keep a single block screen, and a
+        // start Android drops in the background is retried by the next screen that resumes
         Intent i = new Intent(ctx, AgeBlockedActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        try {
-            ctx.startActivity(i);
-        } catch (RuntimeException e) {
-            AgeBlockedActivity.showing = false;
-            throw e;
-        }
+        ctx.startActivity(i);
     }
 
     private static String kindOf(String bracket) {

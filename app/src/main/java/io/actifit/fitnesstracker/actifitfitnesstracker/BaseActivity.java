@@ -710,6 +710,12 @@ public class BaseActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // a screen coming back (Recents) after an under-18 was found, e.g. while in the background
+        if (!(this instanceof LoginActivity) && AgeGate.isBlocked(this)) {
+            AgeGate.showBlocked(this);
+            finish();
+            return;
+        }
         // Update states in onResume in case the user navigates back
         // Ensure the view is already created before calling this
         if (findViewById(R.id.btn_view_social) != null) {

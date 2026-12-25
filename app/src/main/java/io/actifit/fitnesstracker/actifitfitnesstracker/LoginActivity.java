@@ -289,7 +289,11 @@ public class LoginActivity extends BaseActivity {
                     loginAuthUrl, loginSettings,
                     response -> {
                         // an under-18 found while this login was in flight: keep it signed out
-                        if (AgeGate.isBlocked(this)) return;
+                        if (AgeGate.isBlocked(this)) {
+                            AgeGate.showBlocked(this);
+                            finish();
+                            return;
+                        }
                         // store token for reuse when saving settings
                         try {
                             if (response.has("success")) {
@@ -312,6 +316,11 @@ public class LoginActivity extends BaseActivity {
                     },
                     error -> {
                         if (AgeGate.blockIfRestricted(this, error)) {
+                            finish();
+                            return;
+                        }
+                        if (AgeGate.isBlocked(this)) {
+                            AgeGate.showBlocked(this);
                             finish();
                             return;
                         }
