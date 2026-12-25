@@ -1190,6 +1190,9 @@
     <string name="market_sort_price_low">Menor preço</string>
     <string name="market_sort_price_high">Maior preço</string>
     <string name="market_sort_name">A–Z</string>
+    <string name="market_available_toggle">Disponíveis para mim</string>
+    <string name="market_available_empty">Neste momento não tens nenhum gadget disponível: nada que possas ativar ou desativar, nem nada que possas comprar ainda.</string>
+    <string name="market_available_show_all">Mostrar todos</string>
     <string name="more_menu_invite">Convidar amigos</string>
 </resources>
 

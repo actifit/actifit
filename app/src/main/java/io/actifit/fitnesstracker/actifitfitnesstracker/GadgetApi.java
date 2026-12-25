@@ -159,6 +159,39 @@ public final class GadgetApi {
     }
 
     /**
+     * The server's buy check alone, for the Market's "Available to me" filter (only gadgets with
+     * an Arena Challenge requirement: the check is limited to 60 a minute). Main thread:
+     * TRUE it can be bought, FALSE the server said no, null when it couldn't tell.
+     */
+    public static void buyCheck(Context ctx, String user, String gadgetId, java.util.function.Consumer<Boolean> cb) {
+        final String base = Utils.apiUrl(ctx.getApplicationContext());
+        EXECUTOR.execute(() -> {
+            Boolean answer = null;
+            try {
+                Request check = new Request.Builder()
+                        .url(base + "productBuyCheck/" + enc(user) + "/" + enc(gadgetId)).get().build();
+                try (Response resp = QUICK_HTTP.newCall(check).execute()) {
+                    if (resp.isSuccessful()) {
+                        JSONObject verdict = new JSONObject(resp.body() == null ? "" : resp.body().string());
+                        answer = buyCheckAnswer(verdict);
+                    }
+                }
+            } catch (Exception ignored) {
+                // answer stays null: the gadget stays listed and the buy itself is checked again
+            }
+            final Boolean fa = answer;
+            MAIN.post(() -> cb.accept(fa));
+        });
+    }
+
+    /** ok → TRUE; "requirements_unavailable" (the server couldn't check) or no verdict → null; any other no → FALSE. */
+    static Boolean buyCheckAnswer(JSONObject verdict) {
+        if (!verdict.has("ok")) return null; // not a verdict
+        if (verdict.optBoolean("ok", false)) return Boolean.TRUE;
+        return "requirements_unavailable".equals(verdict.optString("reason")) ? null : Boolean.FALSE;
+    }
+
+    /**
      * Pays the quoted amount in HIVE (active key), then confirms with the same server.
      * quote null: only settle an unresolved purchase (see hasUnresolvedPurchase).
      */

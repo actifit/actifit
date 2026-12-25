@@ -1306,5 +1306,8 @@
     <string name="market_sort_price_low">Lowest price</string>
     <string name="market_sort_price_high">Highest price</string>
     <string name="market_sort_name">A–Z</string>
+    <string name="market_available_toggle">Available to me</string>
+    <string name="market_available_empty">No gadget is available to you right now: nothing you can switch on or off, and nothing you can buy yet.</string>
+    <string name="market_available_show_all">Show all</string>
     <string name="more_menu_invite">Invite friends</string>
 </resources>

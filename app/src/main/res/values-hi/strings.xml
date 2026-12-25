@@ -1189,6 +1189,9 @@
     <string name="market_sort_price_low">सबसे कम कीमत</string>
     <string name="market_sort_price_high">सबसे ज़्यादा कीमत</string>
     <string name="market_sort_name">A–Z</string>
+    <string name="market_available_toggle">मेरे लिए उपलब्ध</string>
+    <string name="market_available_empty">अभी आपके लिए कोई गैजेट उपलब्ध नहीं है: न कुछ जिसे आप चालू या बंद कर सकें, न कुछ जिसे आप अभी खरीद सकें।</string>
+    <string name="market_available_show_all">सभी दिखाएँ</string>
     <string name="more_menu_invite">दोस्तों को आमंत्रित करें</string>
 </resources>
 

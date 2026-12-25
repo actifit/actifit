@@ -1165,6 +1165,9 @@
     <string name="market_sort_price_low">Iye tó kéré jù</string>
     <string name="market_sort_price_high">Iye tó ga jù</string>
     <string name="market_sort_name">A–Z</string>
+    <string name="market_available_toggle">Èyí tí mo lè lò</string>
+    <string name="market_available_empty">Kò sí gadget tí o lè lò báyìí: kò sí èyí tí o lè tàn tàbí pa, kò sì sí èyí tí o lè rà síbẹ̀.</string>
+    <string name="market_available_show_all">Fi gbogbo rẹ̀ hàn</string>
     <string name="more_menu_invite">Pe àwọn ọ̀rẹ́</string>
 </resources>
 

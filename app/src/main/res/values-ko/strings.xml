@@ -1167,6 +1167,9 @@
     <string name="market_sort_price_low">낮은 가격순</string>
     <string name="market_sort_price_high">높은 가격순</string>
     <string name="market_sort_name">이름순</string>
+    <string name="market_available_toggle">나에게 사용 가능</string>
+    <string name="market_available_empty">지금 사용할 수 있는 가젯이 없습니다. 켜거나 끌 수 있는 것도, 아직 살 수 있는 것도 없습니다.</string>
+    <string name="market_available_show_all">모두 보기</string>
     <string name="more_menu_invite">친구 초대</string>
 </resources>
 
