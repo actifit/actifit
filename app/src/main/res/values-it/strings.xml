@@ -909,6 +909,7 @@
     </plurals>
     <string name="arena_featured_join">Partecipazione gratuita. Entra prima che scada il tempo.</string>
     <string name="arena_featured_joined">Partecipi già. Pubblica il report di oggi perché conti.</string>
+    <string name="arena_featured_joined_routine">Partecipi già. Fai la routine, poi registra il check-in.</string>
     <string name="arena_featured_live">In corso</string>
     <string name="arena_featured_prizes">Premi: %1$s</string>
     <string name="arena_featured_join_upcoming">Partecipare è gratis. Iscriviti ora e sei dentro dal primo giorno.</string>

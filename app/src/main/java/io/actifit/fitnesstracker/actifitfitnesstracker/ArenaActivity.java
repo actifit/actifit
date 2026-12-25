@@ -368,29 +368,41 @@ public class ArenaActivity extends BaseActivity {
             return;
         }
         long now = System.currentTimeMillis();
-        boolean upcoming = pick.startMs > now;
-        // joined or not never changes the pick, only the line under it
-        boolean joined = ArenaCardAdapter.isJoined(this, me, pick);
         Glide.with(this).load(ArenaLogic.artUrl(pick.art, pick.type)).centerCrop().into(featuredArt);
-        featuredJoined.setVisibility(joined ? View.VISIBLE : View.GONE);
         featuredTitle.setText(pick.title);
         featuredTagline.setText(ArenaCardAdapter.taglineText(this, pick));
         featuredDates.setText(getString(R.string.arena_featured_dates,
                 ArenaCardAdapter.dateText(this, pick.startMs), ArenaCardAdapter.dateText(this, pick.endMs)));
         featuredPrize.setText(getString(R.string.arena_featured_prizes, ArenaCardAdapter.prizeText(this, pick)));
-        featuredSub.setText(joined
-                ? (upcoming ? R.string.arena_featured_joined_upcoming : R.string.arena_featured_joined)
-                : (upcoming ? R.string.arena_featured_join_upcoming : R.string.arena_featured_join));
+        featuredSubText = 0;
         updateFeaturedClock(now);
         featured.setVisibility(View.VISIBLE);
     }
 
     /** Live or upcoming, and the countdown to the start or the end. */
+    /** The line under the card, set only when it changes (the clock runs every second). */
+    private int featuredSubText;
+
     private void updateFeaturedClock(long now) {
-        boolean upcoming = featuredChallenge.startMs > now;
+        ArenaChallenge pick = featuredChallenge;
+        boolean upcoming = pick.startMs > now;
+        // joined or not never changes the pick, only this line; until the detail call says,
+        // a signed-in user's line and chip wait, so "Free to join" never flips to "You're in"
+        boolean pending = pick.participantCount < 0 && me != null && !me.isEmpty();
+        boolean joined = !pending && ArenaCardAdapter.isJoined(this, me, pick);
+        int sub = pending ? -1 : joined
+                ? (upcoming ? R.string.arena_featured_joined_upcoming
+                    : ArenaLogic.isRoutine(pick.metric) ? R.string.arena_featured_joined_routine
+                    : R.string.arena_featured_joined)
+                : (upcoming ? R.string.arena_featured_join_upcoming : R.string.arena_featured_join);
+        if (sub != featuredSubText) {
+            featuredSubText = sub;
+            if (sub > 0) featuredSub.setText(sub);
+            featuredSub.setVisibility(sub > 0 ? View.VISIBLE : View.INVISIBLE);
+            featuredJoined.setVisibility(joined ? View.VISIBLE : View.GONE);
+        }
         featuredState.setText(upcoming ? R.string.arena_upcoming : R.string.arena_featured_live);
-        String clock = ArenaCardAdapter.countdownText(this,
-                upcoming ? featuredChallenge.startMs : featuredChallenge.endMs);
+        String clock = ArenaCardAdapter.countdownText(this, upcoming ? pick.startMs : pick.endMs);
         featuredCountdown.setText(clock.isEmpty() ? ""
                 : getString(upcoming ? R.string.arena_starts_in_clock : R.string.arena_ends_in_clock, clock));
     }

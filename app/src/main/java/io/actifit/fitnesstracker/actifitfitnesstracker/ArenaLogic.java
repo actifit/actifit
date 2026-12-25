@@ -217,7 +217,7 @@ public final class ArenaLogic {
         for (ArenaChallenge c : list) {
             if (c == null || c.id.isEmpty() || !"official".equals(c.originTier)
                     || "cancelled".equals(c.state) || "settled".equals(c.state)
-                    || c.startMs < 0 || c.endMs < 0) continue;
+                    || c.startMs < 0 || c.endMs <= c.startMs) continue; // no window, or an inverted one
             if (c.startMs <= nowMs && c.endMs > nowMs) {
                 if (live == null || featuredOrder(c, live) < 0) live = c;
             } else if (c.startMs > nowMs) {

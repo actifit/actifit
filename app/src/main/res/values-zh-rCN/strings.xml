@@ -898,6 +898,7 @@
     </plurals>
     <string name="arena_featured_join">免费参加，抓紧时间加入。</string>
     <string name="arena_featured_joined">你已加入。发布今天的报告才会计分。</string>
+    <string name="arena_featured_joined_routine">你已加入。完成练习后打卡。</string>
     <string name="arena_featured_live">进行中</string>
     <string name="arena_featured_prizes">奖励：%1$s</string>
     <string name="arena_featured_join_upcoming">免费加入。现在加入，第一天就能参与。</string>

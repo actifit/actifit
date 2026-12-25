@@ -908,6 +908,7 @@
     </plurals>
     <string name="arena_featured_join">Katılım ücretsiz. Süre dolmadan katıl.</string>
     <string name="arena_featured_joined">Katıldın. Sayılması için bugünkü raporunu paylaş.</string>
+    <string name="arena_featured_joined_routine">Katıldın. Rutini yap, sonra check-in yap.</string>
     <string name="arena_featured_live">Şimdi canlı</string>
     <string name="arena_featured_prizes">Ödüller: %1$s</string>
     <string name="arena_featured_join_upcoming">Katılmak ücretsiz. Şimdi katıl, ilk günden yer al.</string>

@@ -909,6 +909,7 @@
     </plurals>
     <string name="arena_featured_join">जॉइन करना मुफ़्त है। समय खत्म होने से पहले शामिल हों।</string>
     <string name="arena_featured_joined">आप शामिल हैं। आज की रिपोर्ट पोस्ट करें ताकि वह गिनी जाए।</string>
+    <string name="arena_featured_joined_routine">आप शामिल हैं। रूटीन करें, फिर चेक-इन करें।</string>
     <string name="arena_featured_live">अभी लाइव</string>
     <string name="arena_featured_prizes">इनाम: %1$s</string>
     <string name="arena_featured_join_upcoming">शामिल होना मुफ़्त है। अभी जुड़ें और पहले दिन से शामिल रहें।</string>

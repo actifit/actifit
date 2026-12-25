@@ -908,6 +908,7 @@
     </plurals>
     <string name="arena_featured_join">Gratis meedoen. Doe mee voordat de tijd om is.</string>
     <string name="arena_featured_joined">Je doet mee. Plaats het verslag van vandaag zodat het meetelt.</string>
+    <string name="arena_featured_joined_routine">Je doet mee. Doe de routine en check daarna in.</string>
     <string name="arena_featured_live">Nu live</string>
     <string name="arena_featured_prizes">Prijzen: %1$s</string>
     <string name="arena_featured_join_upcoming">Gratis meedoen. Doe nu mee en je bent er vanaf dag één bij.</string>

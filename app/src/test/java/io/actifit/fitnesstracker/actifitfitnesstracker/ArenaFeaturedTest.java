@@ -89,4 +89,12 @@ public class ArenaFeaturedTest {
         assertNull(pickAt(Arrays.asList(community, settled, noEnd), "2027-01-02T00:00:00Z"));
         assertNull(pickAt(new ArrayList<>(), "2027-01-02T00:00:00Z"));
     }
+
+    @Test
+    public void anInvertedWindowIsNeverFeatured() {
+        // ends before it starts: as upcoming it would look ended on every tick and reload the list
+        ArenaChallenge inverted = ch("inverted", "Series", "routine_sessions", "2027-02-01T00:00:00Z", "2027-01-01T00:00:00Z");
+        ArenaChallenge later = ch("later", "", "steps", "2027-03-01T00:00:00Z", "2027-03-08T00:00:00Z");
+        assertEquals("later", pickAt(Arrays.asList(inverted, later), "2026-12-25T00:00:00Z"));
+    }
 }

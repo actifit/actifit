@@ -912,6 +912,7 @@
     </plurals>
     <string name="arena_featured_join">Участь безкоштовна. Приєднуйтеся, поки є час.</string>
     <string name="arena_featured_joined">Ви берете участь. Опублікуйте сьогоднішній звіт, щоб він зарахувався.</string>
+    <string name="arena_featured_joined_routine">Ви берете участь. Виконайте вправи, а потім відмітьтеся.</string>
     <string name="arena_featured_live">Зараз триває</string>
     <string name="arena_featured_prizes">Призи: %1$s</string>
     <string name="arena_featured_join_upcoming">Участь безкоштовна. Приєднуйтеся зараз і беріть участь з першого дня.</string>

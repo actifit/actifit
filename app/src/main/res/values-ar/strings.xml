@@ -919,6 +919,7 @@
     </plurals>
     <string name="arena_featured_join">الانضمام مجاني. انضم قبل نفاد الوقت.</string>
     <string name="arena_featured_joined">أنت مشارك. انشر تقرير اليوم ليُحتسب.</string>
+    <string name="arena_featured_joined_routine">أنت مشارك. أكمل التمرين ثم سجّل حضورك.</string>
     <string name="arena_featured_live">مباشر الآن</string>
     <string name="arena_featured_prizes">الجوائز: %1$s</string>
     <string name="arena_featured_join_upcoming">الانضمام مجاني. انضم الآن لتكون مشاركًا من اليوم الأول.</string>

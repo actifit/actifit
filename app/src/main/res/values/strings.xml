@@ -988,6 +988,7 @@
     <string name="arena_badge_row_community">%1$s — %2$s · Community</string>
     <string name="arena_featured_join">Free to join. Get in before the clock runs out.</string>
     <string name="arena_featured_joined">You\'re in. Post today\'s report so it counts.</string>
+    <string name="arena_featured_joined_routine">You\'re in. Do the routine, then check in.</string>
     <string name="arena_featured_live">Live now</string>
     <string name="arena_featured_dates" translatable="false">%1$s – %2$s</string>
     <string name="arena_featured_prizes">Prizes: %1$s</string>

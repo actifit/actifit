@@ -822,6 +822,15 @@
     <string name="arena_ended">Òpin</string>
     <string name="arena_ended_on">Pari %1$s</string>
     <string name="arena_upcoming">Ń bọ̀</string>
+    <string name="arena_featured_join">Ìforúkọsílẹ̀ jẹ́ ọ̀fẹ́. Wọlé kí àkókò tó tán.</string>
+    <string name="arena_featured_joined">O ti wọlé. Fi ìròyìn òní ránṣẹ́ kí ó lè kà.</string>
+    <string name="arena_featured_joined_routine">O ti wọlé. Ṣe ìdárayá náà, lẹ́yìn náà forúkọ wíwá rẹ sílẹ̀.</string>
+    <string name="arena_featured_live">Ń lọ lọ́wọ́</string>
+    <string name="arena_featured_prizes">Ẹ̀bùn: %1$s</string>
+    <string name="arena_featured_join_upcoming">Ìforúkọsílẹ̀ jẹ́ ọ̀fẹ́. Wọlé báyìí, o ó sì wà níbẹ̀ láti ọjọ́ kìíní.</string>
+    <string name="arena_featured_joined_upcoming">O ti wọlé. Ó máa bẹ̀rẹ̀ láìpẹ́.</string>
+    <string name="arena_ends_in_clock">Ó parí ní %1$s</string>
+    <string name="arena_starts_in_clock">Ó bẹ̀rẹ̀ ní %1$s</string>
     <string name="arena_starts_in_days">Bẹ̀rẹ̀ ní %1$dd %2$dh</string>
     <string name="arena_starts_in_hours">Bẹ̀rẹ̀ ní %1$dh %2$dm</string>
     <string name="arena_starts_in_minutes">Bẹ̀rẹ̀ ní %1$dm</string>

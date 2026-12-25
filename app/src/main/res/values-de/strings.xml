@@ -912,6 +912,7 @@
     </plurals>
     <string name="arena_featured_join">Kostenlos dabei sein. Steig ein, bevor die Zeit abläuft.</string>
     <string name="arena_featured_joined">Du bist dabei. Veröffentliche deinen heutigen Bericht, damit er zählt.</string>
+    <string name="arena_featured_joined_routine">Du bist dabei. Mach die Routine und check dann ein.</string>
     <string name="arena_featured_live">Jetzt live</string>
     <string name="arena_featured_prizes">Preise: %1$s</string>
     <string name="arena_featured_join_upcoming">Kostenlos dabei sein. Tritt jetzt bei und sei ab dem ersten Tag dabei.</string>
