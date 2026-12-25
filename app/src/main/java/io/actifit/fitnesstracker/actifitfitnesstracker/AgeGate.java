@@ -79,7 +79,7 @@ final class AgeGate {
     private static final List<Done> waiting = new ArrayList<>();
     /** The newest caller, so Play's prompt opens on a screen that is still there. */
     private static WeakReference<Activity> latest = new WeakReference<>(null);
-    /** underAgeFound runs once per process even when several screens hear the same answer. */
+    /** The bot is told once per process even when several screens hear the same answer. */
     private static final AtomicBoolean underAgeHandled = new AtomicBoolean(false);
 
     interface Done {
@@ -169,15 +169,29 @@ final class AgeGate {
         }
     }
 
-    /** The newest caller if it is still on screen, else the one that started the check. */
+    /**
+     * The newest caller if it is still on screen, else the one that started the check, else
+     * null (no screen to show Play's prompt on: no signal).
+     */
+    @Nullable
     private static Activity promptHost(Activity first) {
         Activity a = latest.get();
-        return a != null && !a.isFinishing() && !a.isDestroyed() ? a : first;
+        if (alive(a)) return a;
+        return alive(first) ? first : null;
+    }
+
+    private static boolean alive(@Nullable Activity a) {
+        return a != null && !a.isFinishing() && !a.isDestroyed();
     }
 
     private static void requestAndRead(AgeSignalsManager manager, Activity activity, Done once) {
+        Activity host = promptHost(activity);
+        if (host == null) {
+            once.onBracket(null);
+            return;
+        }
         try {
-            manager.requestAgeSignalsAccess(AgeSignalsAccessRequest.builder().setActivity(promptHost(activity)).build())
+            manager.requestAgeSignalsAccess(AgeSignalsAccessRequest.builder().setActivity(host).build())
                     .addOnSuccessListener(access -> {
                         Integer status = access == null ? null : access.ageSignalsStatus();
                         // NOT_SHARED, VERIFICATION_REQUIRED, UNSPECIFIED: no signal
@@ -282,10 +296,10 @@ final class AgeGate {
      * account too (web included), sign out and show the screen.
      */
     static void underAgeFound(Context ctx) {
-        if (!underAgeHandled.compareAndSet(false, true)) return;
         Context app = ctx.getApplicationContext();
         markUnder18(app);
-        tellBot(app);
+        if (underAgeHandled.compareAndSet(false, true)) tellBot(app);
+        // every time, so reopening the app in the same process still shows the screen
         SessionReset.signOut(ctx);
         showBlocked(app);
     }
@@ -324,9 +338,16 @@ final class AgeGate {
 
     static void showBlocked(Context ctx) {
         if (AgeBlockedActivity.showing) return;
+        // set now, not in onCreate, so two calls in one pass start one screen
+        AgeBlockedActivity.showing = true;
         Intent i = new Intent(ctx, AgeBlockedActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        ctx.startActivity(i);
+        try {
+            ctx.startActivity(i);
+        } catch (RuntimeException e) {
+            AgeBlockedActivity.showing = false;
+            throw e;
+        }
     }
 
     private static String kindOf(String bracket) {

@@ -288,6 +288,8 @@ public class LoginActivity extends BaseActivity {
             JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
                     loginAuthUrl, loginSettings,
                     response -> {
+                        // an under-18 found while this login was in flight: keep it signed out
+                        if (AgeGate.isBlocked(this)) return;
                         // store token for reuse when saving settings
                         try {
                             if (response.has("success")) {
