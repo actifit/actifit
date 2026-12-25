@@ -24,7 +24,7 @@ public class AgeBlockedActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                finishAffinity();
+                finishAndRemoveTask();
             }
         });
     }

@@ -716,6 +716,7 @@ public class BaseActivity extends AppCompatActivity {
             finish();
             return;
         }
+        AgeGate.noteScreen(this);
         // Update states in onResume in case the user navigates back
         // Ensure the view is already created before calling this
         if (findViewById(R.id.btn_view_social) != null) {

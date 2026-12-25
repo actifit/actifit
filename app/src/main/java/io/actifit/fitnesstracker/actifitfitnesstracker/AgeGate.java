@@ -156,6 +156,14 @@ final class AgeGate {
         }
     }
 
+    /**
+     * A screen came to the front: Play's prompt can open on it if the check is still asking
+     * (e.g. Play was slow and the user is already past the splash).
+     */
+    static void noteScreen(Activity activity) {
+        latest = new WeakReference<>(activity);
+    }
+
     private static void answer(@Nullable String bracket) {
         List<Done> all = new ArrayList<>(waiting);
         waiting.clear();
