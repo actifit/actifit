@@ -180,7 +180,11 @@ public class LoginActivity extends BaseActivity {
 
         // Actifit is for users 18 and over: ask Play for the age bracket before logging in
         AgeGate.check(this, bracket -> {
-            if (isFinishing() || isDestroyed()) return;
+            if (isFinishing() || isDestroyed()) {
+                // left the splash meanwhile: still sign out and tell the bot
+                if (AgeBracket.isUnder18(bracket)) AgeGate.underAgeFound(getApplicationContext());
+                return;
+            }
             if (AgeBracket.isUnder18(bracket)) {
                 AgeGate.underAgeFound(this);
                 finish();
