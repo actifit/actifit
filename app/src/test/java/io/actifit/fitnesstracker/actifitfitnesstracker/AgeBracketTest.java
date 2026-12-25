@@ -43,4 +43,30 @@ public class AgeBracketTest {
         assertFalse(AgeBracket.isValid("17"));
         assertFalse(AgeBracket.isUnder18(null));
     }
+
+    @Test
+    public void underEighteenStopsBeforeThePaymentStep() {
+        for (String b : new String[]{"under_13", "13_15", "16_17"}) {
+            assertEquals(b, AgeBracket.BeforePayment.STOP, AgeBracket.beforePayment(true, b));
+        }
+    }
+
+    @Test
+    public void anAdultGoesOnToPayment() {
+        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, "18_plus"));
+    }
+
+    @Test
+    public void noSignalGoesOnToPaymentAsToday() {
+        // declined, unavailable, not a mandatory region, an error or a timeout: no bracket
+        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, null));
+        assertEquals(AgeBracket.BeforePayment.CONTINUE, AgeBracket.beforePayment(true, "17"));
+    }
+
+    @Test
+    public void thePaymentStepWaitsUntilTheCheckHasAnswered() {
+        // even with a bracket in hand: nothing goes on to payment before this run's check
+        assertEquals(AgeBracket.BeforePayment.WAIT, AgeBracket.beforePayment(false, null));
+        assertEquals(AgeBracket.BeforePayment.WAIT, AgeBracket.beforePayment(false, "18_plus"));
+    }
 }

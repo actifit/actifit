@@ -83,6 +83,12 @@ final class AgeGate {
         return checked;
     }
 
+    /** This run's bracket, or null for no signal (or not checked yet). */
+    @Nullable
+    static String bracket() {
+        return current;
+    }
+
     /**
      * Asks Play for the bracket and records it. {@code done} runs once on the main thread with
      * the bracket, or null for no signal.

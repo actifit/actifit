@@ -31,6 +31,19 @@ final class AgeBracket {
         return UNDER_13.equals(bracket) || AGE_13_15.equals(bracket) || AGE_16_17.equals(bracket);
     }
 
+    /** What the signup wizard does when the user moves on to the payment step. */
+    enum BeforePayment { WAIT, STOP, CONTINUE }
+
+    /**
+     * The store signal is read before the payment step so an under-18 is stopped before any
+     * memo or amount is shown. Until this run's check has answered, wait; under 18 stops;
+     * 18+ or no signal (declined, unavailable, an error) carries on as before.
+     */
+    static BeforePayment beforePayment(boolean checked, String bracket) {
+        if (!checked) return BeforePayment.WAIT;
+        return isUnder18(bracket) ? BeforePayment.STOP : BeforePayment.CONTINUE;
+    }
+
     /** True for the four values the bot accepts; anything else is never sent. */
     static boolean isValid(String bracket) {
         return isUnder18(bracket) || ADULT.equals(bracket);

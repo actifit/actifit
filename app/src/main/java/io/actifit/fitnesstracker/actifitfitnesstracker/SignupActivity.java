@@ -122,6 +122,10 @@ public class SignupActivity extends BaseActivity {
     private SignupState recoveryState;
     private boolean isRestoringState = false;
     private boolean recoveryUnavailable = false;
+    /** This run's age check has answered (see {@link #beforePayment}). */
+    private boolean ageChecked;
+    /** Moving on to the payment step, waiting for the age check to answer. */
+    private Runnable afterAgeCheck;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -137,11 +141,21 @@ public class SignupActivity extends BaseActivity {
         // no signup for under-18s (BaseActivity already left for the block screen if flagged);
         // ask Play first if this run has not (e.g. a restored screen)
         if (isFinishing()) return;
-        if (!AgeGate.checkedThisRun()) {
+        ageChecked = AgeGate.checkedThisRun();
+        if (!ageChecked) {
             AgeGate.check(this, bracket -> {
-                if (AgeBracket.isUnder18(bracket) && !isFinishing()) {
+                ageChecked = true;
+                if (isFinishing() || activityDestroyed) return;
+                if (AgeBracket.isUnder18(bracket)) {
                     AgeGate.underAgeFound(this);
                     finish();
+                    return;
+                }
+                Runnable next = afterAgeCheck;
+                afterAgeCheck = null;
+                if (next != null) {
+                    hideProgress();
+                    next.run();
                 }
             });
         }
@@ -373,14 +387,16 @@ public class SignupActivity extends BaseActivity {
                 showError(getString(R.string.error_tos_required));
                 return;
             }
-            generateKeys();
-            // the server returns the memo, amount and payment account for these exact details
-            requestQuote(selectedCurrency, "", () -> {
-                if (!persistRecoveryState(SignupState.PHASE_READY_FOR_PAYMENT, false, false)) {
-                    return;
-                }
-                currentStep = 3;
-                updateStepUI();
+            beforePayment(() -> {
+                generateKeys();
+                // the server returns the memo, amount and payment account for these exact details
+                requestQuote(selectedCurrency, "", () -> {
+                    if (!persistRecoveryState(SignupState.PHASE_READY_FOR_PAYMENT, false, false)) {
+                        return;
+                    }
+                    currentStep = 3;
+                    updateStepUI();
+                });
             });
         } else if (currentStep == 3) {
             // "Check payment" / "Claim promo" / "Check status": submit so the server checks the
@@ -399,6 +415,26 @@ public class SignupActivity extends BaseActivity {
         } else if (currentStep == 4) {
             // Secure keys step finished, show final success dialog
             showSuccessDialog();
+        }
+    }
+
+    /**
+     * Reads the store age signal before the payment step, so an under-18 is stopped before
+     * any memo or amount is shown and nothing is paid. No signal carries on as before; the
+     * bot's own check on the quote (age_bracket) stays the backstop.
+     */
+    private void beforePayment(Runnable toPayment) {
+        switch (AgeBracket.beforePayment(ageChecked, AgeGate.bracket())) {
+            case STOP:
+                AgeGate.underAgeFound(this);
+                finish();
+                break;
+            case WAIT:
+                afterAgeCheck = toPayment;
+                showProgress(getString(R.string.signup_preparing_payment));
+                break;
+            default:
+                toPayment.run();
         }
     }
 
@@ -1516,6 +1552,8 @@ public class SignupActivity extends BaseActivity {
             activeConfirmPaymentRequest.cancel();
             activeConfirmPaymentRequest = null;
         }
+        // dismissed while waiting for the age check: don't go on to payment by itself later
+        afterAgeCheck = null;
         cancelSubmitTimers();
         confirmRequestInFlight = false;
         reconciliationInFlight = false;
