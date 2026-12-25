@@ -1235,6 +1235,7 @@
     <string name="market_sort_name">А–Я</string>
     <string name="more_menu_invite">Запросити друзів</string>
     <string name="age_blocked_message">Actifit призначений для користувачів віком від 18 років</string>
+    <string name="age_blocked_contact">Заблоковано помилково? Напишіть нам на %1$s</string>
 </resources>
 
 

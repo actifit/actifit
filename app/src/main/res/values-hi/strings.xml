@@ -1191,6 +1191,7 @@
     <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">दोस्तों को आमंत्रित करें</string>
     <string name="age_blocked_message">Actifit 18 वर्ष और उससे अधिक उम्र के उपयोगकर्ताओं के लिए है</string>
+    <string name="age_blocked_contact">गलती से ब्लॉक हो गए? हमें %1$s पर ईमेल करें</string>
 </resources>
 
 

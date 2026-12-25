@@ -2,15 +2,20 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 /**
- * The one screen an under-18 user sees: a neutral line, no age field, no retry, no appeal.
- * Back closes the app. Not a BaseActivity, whose age check would open this screen again.
+ * The one screen an under-18 user sees: a neutral line and the support address for anyone
+ * blocked by mistake. No age field, no retry. Back closes the app. Not a BaseActivity, whose
+ * age check would open this screen again.
  */
 public class AgeBlockedActivity extends AppCompatActivity {
+    // kept out of the translations so no language can get it wrong
+    private static final String SUPPORT_EMAIL = "info@actifit.io";
+
     @Override
     protected void attachBaseContext(Context newBase) {
         // the language chosen in the app, as BaseActivity does
@@ -21,6 +26,8 @@ public class AgeBlockedActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_age_blocked);
+        ((TextView) findViewById(R.id.age_blocked_contact))
+                .setText(getString(R.string.age_blocked_contact, SUPPORT_EMAIL));
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {

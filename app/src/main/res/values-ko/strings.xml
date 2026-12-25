@@ -1169,6 +1169,7 @@
     <string name="market_sort_name">이름순</string>
     <string name="more_menu_invite">친구 초대</string>
     <string name="age_blocked_message">Actifit은 18세 이상 사용자를 위한 앱입니다</string>
+    <string name="age_blocked_contact">실수로 차단되었나요? %1$s(으)로 이메일을 보내 주세요</string>
 </resources>
 
 

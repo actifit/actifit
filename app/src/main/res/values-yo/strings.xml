@@ -1167,6 +1167,7 @@
     <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Pe àwọn ọ̀rẹ́</string>
     <string name="age_blocked_message">Actifit wà fún àwọn olùlò tí wọ́n ti pé ọmọ ọdún 18 sókè</string>
+    <string name="age_blocked_contact">Ṣé wọ́n dí ọ lọ́nà àṣìṣe? Fi ímeèlì ránṣẹ́ sí %1$s</string>
 </resources>
 
 
