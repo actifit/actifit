@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. Everything is backed up and transferred as before, except the age
+     gate's file: the under-18 flag stays on this device. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="actifitAge.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="actifitAge.xml" />
+    </device-transfer>
+</data-extraction-rules>

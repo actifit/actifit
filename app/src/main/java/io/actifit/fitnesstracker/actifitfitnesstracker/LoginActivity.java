@@ -178,11 +178,30 @@ public class LoginActivity extends BaseActivity {
             userEntry.requestFocus();
         }
 
-        SignupStateStore signupStateStore = new SignupStateStore(this);
-        queryAPI(username, pkey, true);
-        if (SignupActivity.ENABLED && signupStateStore.exists()) {
-            showSignupRecoveryDialog();
-        }
+        // Actifit is for users 18 and over: ask Play for the age bracket before logging in
+        AgeGate.check(this, bracket -> {
+            if (isFinishing() || isDestroyed()) {
+                // left the splash meanwhile: still sign out and tell the bot
+                if (AgeBracket.isUnder18(bracket)) AgeGate.underAgeFound(getApplicationContext());
+                return;
+            }
+            if (AgeBracket.isUnder18(bracket)) {
+                AgeGate.underAgeFound(this);
+                finish();
+                return;
+            }
+            if (AgeGate.isBlocked(this)) {
+                // flagged on an earlier launch and Play gave no 18+ since
+                AgeGate.showBlocked(this);
+                finish();
+                return;
+            }
+            SignupStateStore signupStateStore = new SignupStateStore(this);
+            queryAPI(username, pkey, true);
+            if (SignupActivity.ENABLED && signupStateStore.exists()) {
+                showSignupRecoveryDialog();
+            }
+        });
     }
     private void showSignupRecoveryDialog() {
         if (recoveryDialogShown || isFinishing() || isDestroyed()) {
@@ -267,11 +286,18 @@ public class LoginActivity extends BaseActivity {
             } catch (JSONException e) {
                 // Log.e(MainActivity.TAG, e.getMessage());
             }
+            AgeGate.putBracket(loginSettings);
 
             // grab auth token for logged in user
             JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
                     loginAuthUrl, loginSettings,
                     response -> {
+                        // an under-18 found while this login was in flight: keep it signed out
+                        if (AgeGate.isBlocked(this)) {
+                            AgeGate.showBlocked(this);
+                            finish();
+                            return;
+                        }
                         // store token for reuse when saving settings
                         try {
                             if (response.has("success")) {
@@ -285,6 +311,7 @@ public class LoginActivity extends BaseActivity {
                                         .trim().toLowerCase().replace("@", ""));
                                 editor.putString("actifitPst", pstKeyParam);
                                 editor.apply();
+                                AgeGate.reportIfNeeded(this);
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -292,6 +319,15 @@ public class LoginActivity extends BaseActivity {
                         assessLogin(true, firstLoad);
                     },
                     error -> {
+                        if (AgeGate.blockIfRestricted(this, error)) {
+                            finish();
+                            return;
+                        }
+                        if (AgeGate.isBlocked(this)) {
+                            AgeGate.showBlocked(this);
+                            finish();
+                            return;
+                        }
                         // error
                         Log.e(MainActivity.TAG, "Login error");
                         assessLogin(true, firstLoad);

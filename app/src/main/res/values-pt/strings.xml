@@ -1191,6 +1191,8 @@
     <string name="market_sort_price_high">Maior preço</string>
     <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Convidar amigos</string>
+    <string name="age_blocked_message">O Actifit é para utilizadores com 18 anos ou mais</string>
+    <string name="age_blocked_contact">Bloqueado por engano? Contacte-nos:</string>
 </resources>
 
 

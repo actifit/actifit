@@ -337,6 +337,7 @@ public class WalletActivity extends BaseActivity {
                 } catch (JSONException e) {
                     // Log.e(MainActivity.TAG, e.getMessage());
                 }
+                AgeGate.putBracket(loginSettings);
 
                 // grab auth token for logged in user
                 JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
@@ -356,6 +357,7 @@ public class WalletActivity extends BaseActivity {
                             @Override
                             public void onErrorResponse(VolleyError error) {
                                 // error
+                                if (AgeGate.blockIfRestricted(WalletActivity.this, error)) return;
                                 Log.e(MainActivity.TAG, "Login error");
                             }
                         });

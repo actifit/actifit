@@ -77,4 +77,12 @@ public class SignupOutcomeTest {
         // the captcha service being down is temporary, as before
         assertEquals(Kind.RETRY, SignupOutcome.ofSubmit(false, "captcha_unavailable", true));
     }
+
+    @Test
+    public void anAgeRefusalIsItsOwnOutcomeNeverAFailedOrRetriedSignup() {
+        assertEquals(Kind.AGE_RESTRICTED, SignupOutcome.ofQuote("age_restricted"));
+        // the bot sends retryable:false; even a stray true must not retry or start a refund
+        assertEquals(Kind.AGE_RESTRICTED, SignupOutcome.ofSubmit(false, "age_restricted", false));
+        assertEquals(Kind.AGE_RESTRICTED, SignupOutcome.ofSubmit(false, "age_restricted", true));
+    }
 }

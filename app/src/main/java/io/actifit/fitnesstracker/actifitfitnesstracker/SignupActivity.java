@@ -122,6 +122,8 @@ public class SignupActivity extends BaseActivity {
     private SignupState recoveryState;
     private boolean isRestoringState = false;
     private boolean recoveryUnavailable = false;
+    /** Shown while the wizard waits for this run's age check (see {@link #startWhenAgeKnown}). */
+    private ActifitProgressDialog ageWait;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -134,9 +136,65 @@ public class SignupActivity extends BaseActivity {
         hiveRequests.setRequestTag(SIGNUP_REQUEST_TAG);
         queue = ActifitQueue.scoped(this);
         signupStateStore = new SignupStateStore(this);
+        // BaseActivity already left for the block screen if this device is flagged
+        if (isFinishing()) return;
 
         initViews();
         configureBackHandling();
+        startWhenAgeKnown();
+    }
+
+    /** What the store age signal allows before any payment detail is on screen. */
+    private AgeBracket.BeforePayment ageStep() {
+        return AgeBracket.beforePayment(AgeGate.checkedThisRun(), AgeGate.isBlocked(this), AgeGate.bracket());
+    }
+
+    /**
+     * The wizard (a restored payment step included) opens only once this run's age check has
+     * answered, so an under-18 is stopped before any memo or amount is shown and nothing is
+     * paid. No signal opens it as before; the bot's check on age_bracket stays the backstop.
+     */
+    private void startWhenAgeKnown() {
+        switch (ageStep()) {
+            case STOP:
+                stopForAge();
+                break;
+            case WAIT:
+                findViewById(android.R.id.content).setVisibility(View.INVISIBLE);
+                ageWait = new ActifitProgressDialog(this);
+                ageWait.setMessage(getString(R.string.loading));
+                ageWait.setCanceledOnTouchOutside(false);
+                ageWait.setOnCancelListener(d -> finish()); // Back leaves signup
+                ageWait.show();
+                AgeGate.check(this, bracket -> {
+                    if (activityDestroyed || isFinishing()) {
+                        // left meanwhile: still tell the bot and block
+                        if (AgeBracket.isUnder18(bracket)) AgeGate.underAgeFound(getApplicationContext());
+                        return;
+                    }
+                    dismissAgeWait();
+                    startWhenAgeKnown(); // checked now: STOP or start
+                });
+                break;
+            default:
+                startWizard();
+        }
+    }
+
+    private void stopForAge() {
+        dismissAgeWait();
+        hideProgress();
+        AgeGate.underAgeFound(this);
+        finish();
+    }
+
+    private void dismissAgeWait() {
+        if (ageWait != null && ageWait.isShowing()) ageWait.dismiss();
+        ageWait = null;
+    }
+
+    private void startWizard() {
+        findViewById(android.R.id.content).setVisibility(View.VISIBLE);
         if (!restoreRecoverableSignup()) {
             return;
         }
@@ -179,7 +237,8 @@ public class SignupActivity extends BaseActivity {
         currencyToggle.check(R.id.button_hive);
 
         currencyToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked || isRestoringState) {
+            // ageWait: a restored toggle must not ask for a quote before the age check
+            if (!isChecked || isRestoringState || ageWait != null) {
                 return;
             }
 
@@ -362,6 +421,11 @@ public class SignupActivity extends BaseActivity {
                 showError(getString(R.string.error_tos_required));
                 return;
             }
+            // read again before payment: another check this run may have found an under-18
+            if (ageStep() != AgeBracket.BeforePayment.CONTINUE) {
+                stopForAge();
+                return;
+            }
             generateKeys();
             // the server returns the memo, amount and payment account for these exact details
             requestQuote(selectedCurrency, "", () -> {
@@ -372,6 +436,10 @@ public class SignupActivity extends BaseActivity {
                 updateStepUI();
             });
         } else if (currentStep == 3) {
+            if (ageStep() != AgeBracket.BeforePayment.CONTINUE) {
+                stopForAge();
+                return;
+            }
             // "Check payment" / "Claim promo" / "Check status": submit so the server checks the
             // payment (or promo code) and creates the account. Submitting again is safe: the server
             // keys everything on the memo.
@@ -834,6 +902,7 @@ public class SignupActivity extends BaseActivity {
         if (!d.referrer.isEmpty()) body.put("referrer", d.referrer);
         if (!d.promo.isEmpty()) body.put("promo_code", d.promo);
         if (memo != null) body.put("memo", memo);
+        AgeGate.putBracket(body);
         return body;
     }
 
@@ -971,6 +1040,11 @@ public class SignupActivity extends BaseActivity {
             SignupOutcome.Kind kind = SignupOutcome.ofQuote(reply == null ? null : reply.optString("reason", null));
             String memo = reply == null ? "" : reply.optString("memo");
             double amount = kind == SignupOutcome.Kind.QUOTED ? quotedAmount(reply, details.currency) : 0.0;
+            if (kind == SignupOutcome.Kind.AGE_RESTRICTED) {
+                AgeGate.refuse(this);
+                finish();
+                return;
+            }
             if (refreshOnly) {
                 if (kind == SignupOutcome.Kind.QUOTED && memo.equals(generatedMemo) && amount > 0) {
                     requiredCryptoAmount = amount;
@@ -1112,6 +1186,11 @@ public class SignupActivity extends BaseActivity {
             switch (kind) {
                 case CREATED:
                     completeAccountCreation();
+                    break;
+                case AGE_RESTRICTED:
+                    finishCurrentConfirmRequest(requestGeneration);
+                    AgeGate.refuse(this);
+                    finish();
                     break;
                 case PENDING:
                 case RETRY:
@@ -1534,6 +1613,7 @@ public class SignupActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         activityDestroyed = true;
+        dismissAgeWait();
         reconciliationInFlight = false;
         confirmDeadlineHandler.removeCallbacksAndMessages(null);
         if (queue != null) queue.cancelAll(SIGNUP_REQUEST_TAG);

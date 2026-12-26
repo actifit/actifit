@@ -258,36 +258,7 @@ public class SettingsActivity extends BaseActivity {
                             switch (which) {
                                 case DialogInterface.BUTTON_POSITIVE:
                                     //cancel
-                                    final SharedPreferences sharedPreferences = getSharedPreferences("actifitSets", MODE_PRIVATE);
-                                    SharedPreferences.Editor editor = sharedPreferences.edit();
-                                    editor.remove("actifitUser");
-                                    editor.remove("actifitPst");
-
-                                    editor.remove("userRank");
-                                    editor.remove("userRankUpdateDate");
-                                    editor.remove("actvKey");
-                                    editor.remove("fundsPass");
-                                    editor.remove(getString(R.string.three_speak_saved_token));
-                                    editor.remove(getString(R.string.sting_chat_comm_count));
-
-                                    editor.remove(getString(R.string.daily_free_reward));
-                                    editor.remove(getString(R.string.daily_5k_reward));
-                                    editor.remove(getString(R.string.daily_7k_reward));
-                                    editor.remove(getString(R.string.daily_10k_reward));
-                                    // the spirit animal belongs to the account (kept on the bot): the
-                                    // widget and the next account on this phone must not show it
-                                    editor.remove(CompanionUtil.PREF_COMPANION);
-                                    editor.remove(CompanionUtil.PREF_COMPANION_AUTO);
-                                    editor.remove(CompanionApi.PREF_OWNER);
-                                    editor.remove(CompanionApi.PREF_DIRTY);
-
-                                    editor.apply();
-                                    CompanionApi.onLogout();
-                                    LoginActivity.accessToken = "";
-                                    MainActivity.username = "";
-                                    MainActivity.userRank = "";
-                                    MainActivity.userFullBalance = 0.0;
-                                    LoginActivity.accessToken = "";
+                                    SessionReset.signOut(SettingsActivity.this);
                                     finish();
                                     overridePendingTransition(0, 0);
                                     //startActivity(getIntent());
@@ -364,6 +335,7 @@ public class SettingsActivity extends BaseActivity {
                 } catch (JSONException e) {
                     //Log.e(MainActivity.TAG, e.getMessage());
                 }
+                AgeGate.putBracket(loginSettings);
 
                 //grab auth token for logged in user
                 JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
@@ -387,6 +359,7 @@ public class SettingsActivity extends BaseActivity {
                             @Override
                             public void onErrorResponse(VolleyError error) {
                                 // error
+                                if (AgeGate.blockIfRestricted(SettingsActivity.this, error)) return;
                                 Log.e(MainActivity.TAG, "Login error");
                             }
                         });

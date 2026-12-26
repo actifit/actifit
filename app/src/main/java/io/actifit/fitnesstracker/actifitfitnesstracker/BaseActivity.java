@@ -112,6 +112,12 @@ public class BaseActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        // notifications, the widget and restored screens open activities without LoginActivity;
+        // LoginActivity itself asks Play again first (an 18+ result there clears the flag)
+        if (!(this instanceof LoginActivity) && AgeGate.isBlocked(this)) {
+            AgeGate.showBlocked(this);
+            finish();
+        }
     }
 
     protected void resetTitles() {
@@ -704,6 +710,13 @@ public class BaseActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // a screen coming back (Recents) after an under-18 was found, e.g. while in the background
+        if (!(this instanceof LoginActivity) && AgeGate.isBlocked(this)) {
+            AgeGate.showBlocked(this);
+            finish();
+            return;
+        }
+        AgeGate.noteScreen(this);
         // Update states in onResume in case the user navigates back
         // Ensure the view is already created before calling this
         if (findViewById(R.id.btn_view_social) != null) {

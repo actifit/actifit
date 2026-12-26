@@ -464,8 +464,12 @@ public class WavesDialogFragment extends DialogFragment {
                 } catch (JSONException e) {
                     // Log.e(MainActivity.TAG, e.getMessage());
                 }
+                AgeGate.putBracket(loginSettings);
 
                 // grab auth token for logged in user
+                // the dialog may be closed when a refusal comes back
+                final Context appCtx =
+                        getContext() == null ? null : getContext().getApplicationContext();
                 JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
                         loginAuthUrl, loginSettings,
                         new Response.Listener<JSONObject>() {
@@ -487,6 +491,7 @@ public class WavesDialogFragment extends DialogFragment {
                             @Override
                             public void onErrorResponse(VolleyError error) {
                                 // error
+                                if (AgeGate.blockIfRestricted(appCtx, error)) return;
                                 Log.e(TAG, "Login error");
                             }
                         });
