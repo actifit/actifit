@@ -17,8 +17,8 @@ Users never see the Play Console release name. They only see the codename in the
 | v0.18.1 | Oxytocin | Bonding, the social side of fitness |
 | v0.18.2 | Irisin | The hormone muscles release during exercise |
 | v0.18.3 | Lactate | The burn in a hard set |
-| next | Glycogen | Stored fuel |
-| | Creatine | Quick-burst energy |
+| v1.0.0 | Glycogen | Stored fuel |
+| next | Creatine | Quick-burst energy |
 | | Myoglobin | Oxygen store in muscle |
 | | Hemoglobin | Oxygen carrier in blood |
 | | Cortisol | Stress hormone |
