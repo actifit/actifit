@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/age_blocked_message"
-        android:textColor="@android:color/white"
+        android:textColor="@color/md_theme_primary"
         android:textSize="22sp"
         android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
         android:lineSpacingExtra="4dp"
         android:gravity="center"
         android:minHeight="48dp"
-        android:textColor="@android:color/white"
-        android:textColorLink="@android:color/white"
+        android:textColor="@color/md_theme_onBackground"
+        android:textColorLink="@color/md_theme_primary"
         android:textSize="16sp" />
 </LinearLayout>
