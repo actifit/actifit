@@ -13,8 +13,11 @@ import androidx.appcompat.app.AppCompatActivity;
  * age check would open this screen again.
  */
 public class AgeBlockedActivity extends AppCompatActivity {
-    // kept out of the translations so no language can get it wrong
-    private static final String SUPPORT_EMAIL = "info@actifit.io";
+    // The same contacts as the iOS block screen, kept out of the translations so no language
+    // can get them wrong.
+    private static final String SUPPORT_CONTACTS = "info@actifit.io"
+            + "\nDiscord: https://links.actifit.io/discord"
+            + "\nTelegram: https://t.me/actifit";
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -27,7 +30,7 @@ public class AgeBlockedActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_age_blocked);
         ((TextView) findViewById(R.id.age_blocked_contact))
-                .setText(getString(R.string.age_blocked_contact, SUPPORT_EMAIL));
+                .setText(getString(R.string.age_blocked_contact) + "\n" + SUPPORT_CONTACTS);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {

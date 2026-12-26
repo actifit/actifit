@@ -1189,7 +1189,7 @@
     <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Vrienden uitnodigen</string>
     <string name="age_blocked_message">Actifit is voor gebruikers van 18 jaar en ouder</string>
-    <string name="age_blocked_contact">Ten onrechte geblokkeerd? Mail ons op %1$s</string>
+    <string name="age_blocked_contact">Ten onrechte geblokkeerd? Neem contact met ons op:</string>
 </resources>
 
 

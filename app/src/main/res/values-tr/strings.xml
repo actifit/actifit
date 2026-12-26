@@ -1184,6 +1184,6 @@
     <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Arkadaşlarını davet et</string>
     <string name="age_blocked_message">Actifit 18 yaş ve üzeri kullanıcılar içindir</string>
-    <string name="age_blocked_contact">Yanlışlıkla mı engellendiniz? %1$s adresine e-posta gönderin</string>
+    <string name="age_blocked_contact">Yanlışlıkla mı engellendiniz? Bize ulaşın:</string>
 </resources>
 

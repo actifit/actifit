@@ -1194,7 +1194,7 @@
     <string name="market_sort_name">A–Z</string>
     <string name="more_menu_invite">Invitar amigos</string>
     <string name="age_blocked_message">Actifit es para usuarios de 18 años o más</string>
-    <string name="age_blocked_contact">¿Bloqueado por error? Escríbenos a %1$s</string>
+    <string name="age_blocked_contact">¿Bloqueado por error? Contáctanos:</string>
 </resources>
 
 

@@ -930,7 +930,7 @@
     <string name="phishing_show_text">Mostrar texto (links desativados)</string>
     <string name="phishing_hide_text">Ocultar texto</string>
     <string name="age_blocked_message">O Actifit é para usuários com 18 anos ou mais</string>
-    <string name="age_blocked_contact">Bloqueado por engano? Envie um e-mail para %1$s</string>
+    <string name="age_blocked_contact">Bloqueado por engano? Fale com a gente:</string>
 </resources>
 
 

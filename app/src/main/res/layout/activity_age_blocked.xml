@@ -18,13 +18,14 @@
         android:textSize="22sp"
         android:textStyle="bold" />
 
-    <!-- text set in code, with the support address; autoLink makes it open the mail app -->
+    <!-- text set in code with the support contacts; autoLink opens the mail app or the link -->
     <TextView
         android:id="@+id/age_blocked_contact"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:autoLink="email"
+        android:autoLink="email|web"
+        android:lineSpacingExtra="4dp"
         android:gravity="center"
         android:minHeight="48dp"
         android:textColor="@android:color/white"
