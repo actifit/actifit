@@ -3664,14 +3664,18 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
                 v.removeOnLayoutChangeListener(this);
-                int room = tv.getWidth() - tv.getCompoundPaddingLeft() - tv.getCompoundPaddingRight();
-                TextPaint smallest = new TextPaint(tv.getPaint());
-                smallest.setTextSize(minPx);
-                if (room > 0 && text.contentEquals(tv.getText()) && smallest.measureText(text) > room) {
-                    tv.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
-                    tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, minPx);
-                    tv.setMaxLines(2);
-                }
+                // after the layout pass, not inside it: a relayout asked for during layout can be
+                // dropped, which would leave the name clipped
+                tv.post(() -> {
+                    int room = tv.getWidth() - tv.getCompoundPaddingLeft() - tv.getCompoundPaddingRight();
+                    TextPaint smallest = new TextPaint(tv.getPaint());
+                    smallest.setTextSize(minPx);
+                    if (room > 0 && text.contentEquals(tv.getText()) && smallest.measureText(text) > room) {
+                        tv.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+                        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, minPx);
+                        tv.setMaxLines(2);
+                    }
+                });
             }
         });
     }
