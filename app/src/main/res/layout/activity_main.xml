@@ -45,10 +45,16 @@
             android:orientation="vertical"
             android:layout_marginStart="@dimen/spacing_sm">
 
+            <!-- One line: a long username shrinks to fit instead of wrapping or being cut off
+                 (Hive names are at most 16 characters). -->
             <TextView
                 android:id="@+id/welcome_user"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="@dimen/text_title"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:textColor="@color/md_theme_primary"
                 android:textSize="@dimen/text_title"
                 android:textStyle="bold" />
