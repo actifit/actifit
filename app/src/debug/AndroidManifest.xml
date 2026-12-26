@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- Debug builds only, for testing the under-18 block screen on an adult's phone:
+             adb shell am start -n io.actifit.fitnesstracker.actifitfitnesstracker/.AgeBlockedActivity
+             Release builds keep it unexported (src/main/AndroidManifest.xml). -->
+        <activity
+            android:name=".AgeBlockedActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>
