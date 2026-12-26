@@ -54,6 +54,7 @@ import android.text.method.LinkMovementMethod;
 import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
+import android.text.TextPaint;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -3638,6 +3639,43 @@ public class MainActivity extends BaseActivity {
         return "";
     }
 
+    /**
+     * The header username on one line, shrunk to fit (title size down to 11sp). If even 11sp is
+     * too wide (narrow phone, large font) it wraps onto a second line instead of being cut off.
+     * Null hides it.
+     */
+    private void showUsername(TextView tv, @Nullable String text) {
+        if (text == null) {
+            tv.setText("");
+            tv.setVisibility(GONE);
+            return;
+        }
+        tv.setVisibility(View.VISIBLE);
+        int maxPx = getResources().getDimensionPixelSize(R.dimen.text_title);
+        int minPx = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11,
+                getResources().getDisplayMetrics()));
+        // start from the full size each time, so a short name grows back after a long one
+        tv.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, maxPx);
+        tv.setMaxLines(1);
+        tv.setText(text);
+        tv.setAutoSizeTextTypeUniformWithConfiguration(minPx, maxPx, 1, TypedValue.COMPLEX_UNIT_PX);
+        tv.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                v.removeOnLayoutChangeListener(this);
+                int room = tv.getWidth() - tv.getCompoundPaddingLeft() - tv.getCompoundPaddingRight();
+                TextPaint smallest = new TextPaint(tv.getPaint());
+                smallest.setTextSize(minPx);
+                if (room > 0 && text.contentEquals(tv.getText()) && smallest.measureText(text) > room) {
+                    tv.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+                    tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, minPx);
+                    tv.setMaxLines(2);
+                }
+            }
+        });
+    }
+
     // handles fetching and displaying current user and rank
     private void displayUserAndRank() {
         // grab stored value, if any
@@ -3750,7 +3788,7 @@ public class MainActivity extends BaseActivity {
             }
 
             // set username
-            welcomeUser.setText("@" + username);
+            showUsername(welcomeUser, "@" + username);
 
             if (!fetchNewRankVal) {
                 // we already have the rank, display the message and the rank
@@ -3817,6 +3855,9 @@ public class MainActivity extends BaseActivity {
             // logoutLink.setVisibility(View.GONE);
             topIconsContainer.setVisibility(GONE);
             loginContainer.setVisibility(View.VISIBLE);
+            // no name or rank left over from a signed-out account, and no blank tap target
+            showUsername(findViewById(R.id.welcome_user), null);
+            findViewById(R.id.rank_container).setVisibility(GONE);
         }
         loginLink.setOnClickListener(new OnClickListener() {
             @Override
