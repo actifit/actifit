@@ -42,7 +42,7 @@ android {
         minSdkVersion 28
         targetSdkVersion 36
         versionCode 94
-        versionName "v0.18.4"
+        versionName "v1.0.0"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         multiDexEnabled true
     }
