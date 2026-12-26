@@ -32,12 +32,36 @@
             android:textSize="@dimen/text_body"
             android:paddingTop="@dimen/spacing_xs" />
 
-        <!-- sort order; seasonal gadgets first by default -->
+        <!-- "Available to me" filter (logged in only), then the sort order; seasonal first by default -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_xs"
             android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/market_available_toggle"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="@string/market_available_toggle"
+                android:visibility="gone" />
+
+            <View
+                android:id="@+id/market_filter_divider"
+                android:layout_width="1dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="@dimen/spacing_sm"
+                android:layout_marginEnd="@dimen/spacing_sm"
+                android:background="@color/md_theme_separator"
+                android:visibility="gone" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/market_sort_chips"
@@ -72,6 +96,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/market_sort_name" />
             </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
         </HorizontalScrollView>
 
     </LinearLayout>
@@ -94,6 +119,34 @@
             android:divider="@android:color/transparent"
             android:padding="@dimen/spacing_sm"
             android:clipToPadding="false" />
+
+        <!-- "Available to me" is on and nothing qualifies -->
+        <LinearLayout
+            android:id="@+id/market_available_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="@dimen/spacing_lg"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/market_available_empty"
+                android:textColor="@color/md_theme_textSecondary"
+                android:textSize="@dimen/text_body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/market_available_show_all"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:text="@string/market_available_show_all" />
+        </LinearLayout>
 
         <!-- light snow over the market while a holiday gadget is on sale (#78); takes no touches -->
         <io.actifit.fitnesstracker.actifitfitnesstracker.SnowfallView

@@ -25,6 +25,8 @@ import java.util.Collections;
 public class MarketActivity extends BaseActivity {
 
     private ListView marketView;
+    /** Every gadget the market lists; productList is what the filter shows of it. */
+    private final ArrayList<SingleProductModel> allProducts = new ArrayList<>();
     private ArrayList<SingleProductModel> productList;
     private ActifitProgressDialog progress;
     private ProductAdapter productAdapter;
@@ -99,7 +101,7 @@ public class MarketActivity extends BaseActivity {
     /** Light snow over the market while any holiday gadget is on sale (#78). */
     private void showSaleSnow() {
         boolean holidaySale = false;
-        for (SingleProductModel p : productList) if (p.specialevent && p.onSale) { holidaySale = true; break; }
+        for (SingleProductModel p : allProducts) if (p.specialevent && p.onSale) { holidaySale = true; break; }
         SnowfallView snow = findViewById(R.id.market_snowfall);
         if (holidaySale) snow.setFlakeColor(ContextCompat.getColor(this, R.color.holiday_snow_on_surface));
         snow.setVisibility(holidaySale ? View.VISIBLE : View.GONE);
@@ -122,10 +124,78 @@ public class MarketActivity extends BaseActivity {
             if (mode < 0 || mode == sortMode) return;
             sortMode = mode;
             prefs.edit().putInt(SORT_PREF, mode).apply();
-            Collections.sort(productList, SingleProductModel.sortBy(mode));
-            if (productAdapter != null) productAdapter.notifyDataSetChanged();
+            applyFilter();
             marketView.setSelection(0);
         });
+    }
+
+    private static final String AVAILABLE_PREF = "market_available";
+    private boolean availableOnly;
+    /** Gadgets whose server buy check was asked in this load (one call each, never repeated). */
+    private final java.util.Set<String> serverAsked = new java.util.HashSet<>();
+    /**
+     * Buy-check answers kept for a few minutes across reloads and rotations: the check shares its
+     * 60-a-minute limit with the HIVE price quote. "user|gadget" -> {answer, time}; no answer isn't kept.
+     */
+    private static final java.util.Map<String, Object[]> SERVER_ANSWERS = new java.util.HashMap<>();
+    private static final long SERVER_ANSWER_MS = 5 * 60 * 1000L;
+
+    /** "Available to me" next to the sort chips: off by default, remembered; logged in only. */
+    private void setupAvailableToggle() {
+        android.content.SharedPreferences prefs = getSharedPreferences("actifitSets", MODE_PRIVATE);
+        com.google.android.material.chip.Chip toggle = findViewById(R.id.market_available_toggle);
+        boolean loggedIn = MainActivity.username != null && !MainActivity.username.isEmpty();
+        toggle.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+        findViewById(R.id.market_filter_divider).setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+        availableOnly = loggedIn && prefs.getBoolean(AVAILABLE_PREF, false);
+        toggle.setChecked(availableOnly);
+        toggle.setOnCheckedChangeListener((b, checked) -> {
+            if (checked == availableOnly) return;
+            availableOnly = checked;
+            prefs.edit().putBoolean(AVAILABLE_PREF, checked).apply();
+            applyFilter();
+            marketView.setSelection(0);
+        });
+        findViewById(R.id.market_available_show_all).setOnClickListener(v -> toggle.setChecked(false));
+    }
+
+    /** Rebuilds the shown list from every gadget: the filter, then the sort. */
+    private void applyFilter() {
+        if (availableOnly) askServer(); // first: a kept answer applies to this pass
+        productList.clear();
+        for (SingleProductModel p : allProducts) {
+            if (!availableOnly || p.availableToMe()) productList.add(p);
+        }
+        Collections.sort(productList, SingleProductModel.sortBy(sortMode));
+        if (productAdapter != null) productAdapter.notifyDataSetChanged();
+        boolean empty = availableOnly && productAdapter != null && productList.isEmpty();
+        findViewById(R.id.market_available_empty).setVisibility(empty ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * An Arena Challenge requirement is known only from the server's buy check (60 a minute),
+     * so it is asked only with the filter on, and only for a gadget that is otherwise buyable.
+     * No answer keeps it listed: the buy is checked again anyway.
+     */
+    private void askServer() {
+        String user = MainActivity.username;
+        if (user == null || user.isEmpty()) return;
+        for (SingleProductModel p : allProducts) {
+            if (p.nonConsumedCopy != SingleProductModel.NOCOPY || p.serverBuyable != null
+                    || !p.needsServerCheck() || !p.buyableHere() || !serverAsked.add(p.id)) continue;
+            String key = user + "|" + p.id;
+            Object[] kept = SERVER_ANSWERS.get(key);
+            if (kept != null && System.currentTimeMillis() - (Long) kept[1] < SERVER_ANSWER_MS) {
+                p.serverBuyable = (Boolean) kept[0];
+                continue; // applyFilter builds the list right after, with this answer
+            }
+            GadgetApi.buyCheck(this, user, p.id, answer -> {
+                if (answer != null) SERVER_ANSWERS.put(key, new Object[]{answer, System.currentTimeMillis()});
+                if (isFinishing() || isDestroyed() || !allProducts.contains(p)) return;
+                p.serverBuyable = answer;
+                if (Boolean.FALSE.equals(answer) && availableOnly) applyFilter();
+            });
+        }
     }
 
     @Override
@@ -136,6 +206,7 @@ public class MarketActivity extends BaseActivity {
         marketView = findViewById(R.id.productList);
         productList = new ArrayList<SingleProductModel>();
         setupSortChips();
+        setupAvailableToggle();
 
         // Instantiate the RequestQueue.
         queue = ActifitQueue.scoped(this);
@@ -245,6 +316,9 @@ public class MarketActivity extends BaseActivity {
 
                     //grab user rank
                     String userRank = sharedPreferences.getString("userRank", "0");
+                    // a reload (a settled purchase) replaces the list rather than adding to it
+                    allProducts.clear();
+                    serverAsked.clear();
 
                     for (int i = 0; i < productListArray.length(); i++) {
                         // Retrieve each JSON object within the JSON array
@@ -329,7 +403,7 @@ public class MarketActivity extends BaseActivity {
                                                 reqEntry.put("reqtMet", false);
                                                 postEntry.allReqtsMet = false;
                                             }
-                                        } else if (reqEntry.has("AFIT")) {
+                                        } else if (SingleProductModel.isAfitReqt(reqEntry)) {
                                             if (MainActivity.userFullBalance >= Integer.parseInt(reqEntry.getString("count"))) {
                                                 reqEntry.put("reqtMet", true);
                                             } else {
@@ -375,6 +449,8 @@ public class MarketActivity extends BaseActivity {
                             }
                             // Frosty Friend (#78): bought copies need a friend, gift copies activate alone
                             postEntry.recountCopies(nonConsumedProducts);
+                            postEntry.limitCopies = SingleProductModel.limitCopies(postEntry.id,
+                                    nonConsumedProducts, consumedProducts);
 
                             //check whether product is purchasable or not
 
@@ -390,18 +466,20 @@ public class MarketActivity extends BaseActivity {
                             if (!owned && ((postEntry.specialevent && !postEntry.active) || !postEntry.onSale)) {
                                 //skip it
                             }else{
-                                productList.add(postEntry);
+                                allProducts.add(postEntry);
                             }
                         }
                     }
 
-                    Collections.sort(productList, SingleProductModel.sortBy(sortMode));
                     // Create the adapter to convert the array to views
                     String pkey = sharedPreferences.getString("actifitPst", "");
+                    productList.clear();
                     productAdapter = new ProductAdapter(MarketActivity.this, productList,
                             MainActivity.username, pkey);
+                    productAdapter.onStateChanged = MarketActivity.this::applyFilter;
 
                     marketView.setAdapter(productAdapter);
+                    applyFilter();
                     showSaleSnow();
 
                     //hide dialog

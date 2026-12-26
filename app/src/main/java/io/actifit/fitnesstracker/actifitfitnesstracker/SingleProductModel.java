@@ -51,6 +51,12 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
     /** Copies waiting to be activated: bought by the user vs. received as a gift. */
     public int ownUnusedCopies;
     public int giftUnusedCopies;
+    /** Copies counted against max_per_user, any status, all but gifts (as the bot counts); -1 = unknown. */
+    public int limitCopies = -1;
+    /** The catalogue gave a stock count (a missing one is not "sold out", as on the website). */
+    public boolean hasCount;
+    /** The server's buy check for an Arena Challenge requirement: null = not asked or no answer. */
+    public Boolean serverBuyable;
 
     /** Recounts copies from the user's non-consumed gadget list, then applies the gift rule. */
     void recountCopies(JSONArray nonConsumed) {
@@ -95,11 +101,64 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
         return out.toString();
     }
 
+    /**
+     * Copies that count against max_per_user: every copy in any status but a gift, so reward
+     * copies count, as the bot's purchase check (source != 'gift'). -1 when a list is missing.
+     */
+    static int limitCopies(String id, JSONArray nonConsumed, JSONArray consumed) {
+        if (nonConsumed == null || consumed == null) return -1;
+        int n = 0;
+        for (JSONArray list : new JSONArray[]{nonConsumed, consumed}) {
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject e = list.optJSONObject(i);
+                if (e != null && id.equals(e.optString("gadget")) && !"gift".equals(e.optString("source"))) n++;
+            }
+        }
+        return n;
+    }
+
+    /** It has an Arena Challenge requirement, which only the server's buy check can answer. */
+    boolean needsServerCheck() {
+        for (int i = 0; requirements != null && i < requirements.length(); i++) {
+            if (isServerChecked(requirements.optJSONObject(i))) return true;
+        }
+        return false;
+    }
+
+    /** A productBuyCheck reply: ok → TRUE; "requirements_unavailable" (the server couldn't check) or no verdict → null; any other no → FALSE. */
+    static Boolean buyCheckAnswer(JSONObject verdict) {
+        if (!verdict.has("ok")) return null; // not a verdict
+        if (verdict.optBoolean("ok", false)) return Boolean.TRUE;
+        return "requirements_unavailable".equals(verdict.optString("reason")) ? null : Boolean.FALSE;
+    }
+
+    /** Buyable as far as the app can tell: on sale, in stock, below the limit, requirements met. */
+    boolean buyableHere() {
+        return !rewardOnly && onSale && !(hasCount && count <= 0) && allReqtsMet
+                && !(maxPerUser > 0 && limitCopies >= maxPerUser);
+    }
+
+    /**
+     * The "Available to me" filter: a copy the user can switch on or off, or one they can buy
+     * now (the website's isProductBuyable). A low AFIT balance doesn't hide it; an AFIT
+     * requirement does. An Arena requirement hides it only once the server has said no.
+     */
+    boolean availableToMe() {
+        if (nonConsumedCopy != NOCOPY) return true;
+        return buyableHere() && !Boolean.FALSE.equals(serverBuyable);
+    }
+
     /** Requirement item the app cannot count: the server checks it on buy (#78 Hold Strong Belt). */
     static final String ARENA_CHALLENGE = "Arena Challenge";
 
     static boolean isServerChecked(JSONObject req) {
-        return req != null && ARENA_CHALLENGE.equals(req.optString("item"));
+        // the bot and the website compare trimmed and case-blind
+        return req != null && ARENA_CHALLENGE.equalsIgnoreCase(req.optString("item").trim());
+    }
+
+    /** An AFIT-holding requirement: {item:"AFIT", count} as the bot and website read it (or an old AFIT key). */
+    static boolean isAfitReqt(JSONObject req) {
+        return req != null && (req.has("AFIT") || "AFIT".equalsIgnoreCase(req.optString("item").trim()));
     }
 
     /**
@@ -199,7 +258,8 @@ public class SingleProductModel implements Comparable<SingleProductModel>{
             this.active = jsonObject.has("active") ? jsonObject.getBoolean("active"):false;
 
 
-            this.count = jsonObject.has("count") ? jsonObject.getInt("count"):0;
+            this.hasCount = jsonObject.has("count") && !jsonObject.isNull("count");
+            this.count = this.hasCount ? jsonObject.getInt("count"):0;
             this.level = jsonObject.has("level") ? jsonObject.getInt("level"):0;
             this.validity = (this.benefits!=null && this.benefits.has("time_span")) ? this.benefits.getString("time_span") + " " +this.benefits.getString("time_unit"):"";
             this.validityVal = (this.benefits!=null && this.benefits.has("time_span")) ? Integer.parseInt(this.benefits.getString("time_span")):0;

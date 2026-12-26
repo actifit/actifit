@@ -1196,6 +1196,9 @@
     <string name="market_sort_price_low">Precio más bajo</string>
     <string name="market_sort_price_high">Precio más alto</string>
     <string name="market_sort_name">A–Z</string>
+    <string name="market_available_toggle">Disponibles para mí</string>
+    <string name="market_available_empty">Ahora mismo no tienes ningún gadget disponible: nada que puedas activar o desactivar, ni nada que puedas comprar todavía.</string>
+    <string name="market_available_show_all">Ver todos</string>
     <string name="more_menu_invite">Invitar amigos</string>
     <string name="age_blocked_message">Actifit es para usuarios de 18 años o más</string>
     <string name="age_blocked_contact">¿Bloqueado por error? Contáctanos:</string>

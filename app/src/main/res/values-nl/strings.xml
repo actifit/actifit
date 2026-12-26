@@ -1191,6 +1191,9 @@
     <string name="market_sort_price_low">Laagste prijs</string>
     <string name="market_sort_price_high">Hoogste prijs</string>
     <string name="market_sort_name">A–Z</string>
+    <string name="market_available_toggle">Beschikbaar voor mij</string>
+    <string name="market_available_empty">Er is nu geen gadget voor je beschikbaar: niets wat je kunt in- of uitschakelen en niets wat je al kunt kopen.</string>
+    <string name="market_available_show_all">Alles tonen</string>
     <string name="more_menu_invite">Vrienden uitnodigen</string>
     <string name="age_blocked_message">Actifit is voor gebruikers van 18 jaar en ouder</string>
     <string name="age_blocked_contact">Ten onrechte geblokkeerd? Neem contact met ons op:</string>

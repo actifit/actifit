@@ -1170,6 +1170,9 @@
     <string name="market_sort_price_low">价格从低到高</string>
     <string name="market_sort_price_high">价格从高到低</string>
     <string name="market_sort_name">按名称</string>
+    <string name="market_available_toggle">我可用的</string>
+    <string name="market_available_empty">目前没有你可用的道具：没有可以开启或关闭的，也还没有可以购买的。</string>
+    <string name="market_available_show_all">显示全部</string>
     <string name="more_menu_invite">邀请好友</string>
     <string name="age_blocked_message">Actifit 仅供 18 岁及以上用户使用</string>
     <string name="age_blocked_contact">被误拦截？请联系我们：</string>

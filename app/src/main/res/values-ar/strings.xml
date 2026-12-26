@@ -1259,6 +1259,9 @@
     <string name="market_sort_price_low">الأقل سعراً</string>
     <string name="market_sort_price_high">الأعلى سعراً</string>
     <string name="market_sort_name">أ–ي</string>
+    <string name="market_available_toggle">المتاح لي</string>
+    <string name="market_available_empty">لا توجد أداة متاحة لك الآن: لا شيء يمكنك تفعيله أو إيقافه، ولا شيء يمكنك شراؤه بعد.</string>
+    <string name="market_available_show_all">عرض الكل</string>
     <string name="more_menu_invite">ادعُ أصدقاءك</string>
     <string name="age_blocked_message">Actifit مخصص للمستخدمين الذين تبلغ أعمارهم 18 عامًا فأكثر</string>
     <string name="age_blocked_contact">تم الحظر عن طريق الخطأ؟ تواصل معنا:</string>

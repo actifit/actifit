@@ -1186,6 +1186,9 @@
     <string name="market_sort_price_low">En düşük fiyat</string>
     <string name="market_sort_price_high">En yüksek fiyat</string>
     <string name="market_sort_name">A–Z</string>
+    <string name="market_available_toggle">Bana uygun olanlar</string>
+    <string name="market_available_empty">Şu anda sana uygun bir gadget yok: açıp kapatabileceğin ya da henüz satın alabileceğin bir şey bulunmuyor.</string>
+    <string name="market_available_show_all">Tümünü göster</string>
     <string name="more_menu_invite">Arkadaşlarını davet et</string>
     <string name="age_blocked_message">Actifit 18 yaş ve üzeri kullanıcılar içindir</string>
     <string name="age_blocked_contact">Yanlışlıkla mı engellendiniz? Bize ulaşın:</string>

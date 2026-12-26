@@ -50,6 +50,8 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
     private FriendAccountAdapter friendAccountAdapter;
     /** Gadgets with a HIVE quote or Pay dialog open: their buttons stay off meanwhile. */
     private final java.util.Set<String> quoting = new java.util.HashSet<>();
+    /** Run after a buy, activate or deactivate went through (the Market re-applies its filter). */
+    Runnable onStateChanged;
     // JSONArray consumedProducts;
     ArrayList reqtsMet;
     Context ctx;
@@ -170,7 +172,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                              */
                             reqsText += getContext().getString(R.string.user_rank_reqt_short).replace("_VAL_",
                                     reqEntry.getString("level")) + "<br/>";
-                        } else if (reqEntry.has("AFIT")) {
+                        } else if (SingleProductModel.isAfitReqt(reqEntry)) {
                             /*
                              * if (MainActivity.userFullBalance >=
                              * Integer.parseInt(reqEntry.getString("count"))) {
@@ -406,6 +408,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                         toast(message);
                     }
                     notifyDataSetChanged();
+                    if (ok) stateChanged();
                 });
                 notifyDataSetChanged(); // greys the buttons while it runs
             });
@@ -455,6 +458,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                                 toast(message);
                             }
                             notifyDataSetChanged();
+                            if (ok) stateChanged();
                         });
                 notifyDataSetChanged();
             });
@@ -506,6 +510,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                         toast(message);
                     }
                     notifyDataSetChanged();
+                    if (ok) stateChanged();
                 };
 
                 // An earlier purchase (either currency) is unresolved: settle it, never pay twice.
@@ -572,8 +577,13 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
         product.totalBought += 1;
         product.ownCopies += 1;
         product.ownUnusedCopies += 1;
+        if (product.limitCopies >= 0) product.limitCopies += 1;
         product.applyGiftRule();
         product.remainingBoosts = product.validityVal;
+    }
+
+    private void stateChanged() {
+        if (onStateChanged != null) onStateChanged.run();
     }
 
     private void toast(String message) {
@@ -610,6 +620,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
                 break;
             }
             notifyDataSetChanged();
+            stateChanged();
         }, error -> {
             Log.e(MainActivity.TAG, "Error refreshing gadget state after deactivation: " + error);
             // The deactivate already succeeded on-chain; if the refresh GET fails, fall back to the
@@ -619,6 +630,7 @@ public class ProductAdapter extends ArrayAdapter<SingleProductModel> {
             product.beneficiary = "";
             product.remainingBoosts = product.validityVal;
             notifyDataSetChanged();
+            stateChanged();
         });
         ActifitQueue.scoped(getContext()).add(request);
     }
