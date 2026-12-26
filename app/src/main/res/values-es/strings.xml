@@ -909,9 +909,13 @@
         <item quantity="one">Insignia de la Arena (%d)</item>
         <item quantity="other">Insignias de la Arena (%d)</item>
     </plurals>
-    <string name="arena_featured_label">Termina pronto</string>
     <string name="arena_featured_join">Gratis. Únete antes de que se acabe el tiempo.</string>
     <string name="arena_featured_joined">Ya participas. Publica el reporte de hoy para que cuente.</string>
+    <string name="arena_featured_joined_routine">Ya participas. Haz la rutina y luego registra tu check-in.</string>
+    <string name="arena_featured_live">En vivo</string>
+    <string name="arena_featured_prizes">Premios: %1$s</string>
+    <string name="arena_featured_join_upcoming">Unirse es gratis. Únete ahora y participa desde el primer día.</string>
+    <string name="arena_featured_joined_upcoming">Ya participas. Empieza pronto.</string>
     <string name="arena_ends_in_clock">Termina en %1$s</string>
     <string name="arena_starts_in_clock">Empieza en %1$s</string>
     <string name="sync_from_health_connect_btn_lbl">Sincronizar desde Health Connect</string>

@@ -205,6 +205,41 @@ public final class ArenaLogic {
         return METRIC_ROUTINE.equals(metric) || METRIC_ROUTINE_SESSIONS.equals(metric);
     }
 
+    /**
+     * The challenge shown big at the top of the Arena, the website's featuredEvent (owner
+     * rule, 22 Dec): an official one RUNNING now; only when none is, the next to start.
+     * Among several: a Series first, then a routine challenge, then the longest window,
+     * then the latest start (upcoming ones: earliest start first). Joined or not doesn't
+     * change the pick. Needs a start and an end; null when nothing qualifies.
+     */
+    public static ArenaChallenge featured(java.util.List<ArenaChallenge> list, long nowMs) {
+        ArenaChallenge live = null, next = null;
+        for (ArenaChallenge c : list) {
+            if (c == null || c.id.isEmpty() || !"official".equals(c.originTier)
+                    || "cancelled".equals(c.state) || "settled".equals(c.state)
+                    || c.startMs < 0 || c.endMs <= c.startMs) continue; // no window, or an inverted one
+            if (c.startMs <= nowMs && c.endMs > nowMs) {
+                if (live == null || featuredOrder(c, live) < 0) live = c;
+            } else if (c.startMs > nowMs) {
+                if (next == null || c.startMs < next.startMs
+                        || (c.startMs == next.startMs && featuredOrder(c, next) < 0)) next = c;
+            }
+        }
+        return live != null ? live : next;
+    }
+
+    private static int featuredRank(ArenaChallenge c) {
+        return ("Series".equals(c.recurrence) ? 2 : 0) + (isRoutine(c.metric) ? 1 : 0);
+    }
+
+    /** Negative when a goes before b; ties keep list order, as the website's stable sort. */
+    private static int featuredOrder(ArenaChallenge a, ArenaChallenge b) {
+        int r = Integer.compare(featuredRank(b), featuredRank(a));
+        if (r != 0) return r;
+        r = Long.compare(b.endMs - b.startMs, a.endMs - a.startMs);
+        return r != 0 ? r : Long.compare(b.startMs, a.startMs);
+    }
+
     private static final java.util.List<String> WEEKDAYS =
             java.util.Arrays.asList("mon", "tue", "wed", "thu", "fri", "sat", "sun");
 
