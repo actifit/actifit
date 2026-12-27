@@ -58,6 +58,7 @@ import android.text.TextPaint;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
@@ -3641,8 +3642,8 @@ public class MainActivity extends BaseActivity {
 
     /**
      * The header username on one line, shrunk to fit (title size down to 11sp). If even 11sp is
-     * too wide (narrow phone, large font) it wraps onto a second line instead of being cut off.
-     * Null hides it.
+     * too wide (narrow phone, large font) it wraps at 11sp instead of being cut off (up to three
+     * lines: 16 of the widest letters at the largest font on a 320dp phone). Null hides it.
      */
     private void showUsername(TextView tv, @Nullable String text) {
         if (text == null) {
@@ -3660,18 +3661,22 @@ public class MainActivity extends BaseActivity {
         tv.setMaxLines(1);
         tv.setText(text);
         tv.setAutoSizeTextTypeUniformWithConfiguration(minPx, maxPx, 1, TypedValue.COMPLEX_UNIT_PX);
-        tv.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+        // Checked before the next draw, after layout: a change here is never made inside a layout
+        // pass, and returning false skips the frame, so a clipped one-line name is never shown.
+        tv.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
-            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-                v.removeOnLayoutChangeListener(this);
+            public boolean onPreDraw() {
+                tv.getViewTreeObserver().removeOnPreDrawListener(this);
                 int room = tv.getWidth() - tv.getCompoundPaddingLeft() - tv.getCompoundPaddingRight();
                 TextPaint smallest = new TextPaint(tv.getPaint());
                 smallest.setTextSize(minPx);
                 if (room > 0 && text.contentEquals(tv.getText()) && smallest.measureText(text) > room) {
                     tv.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
                     tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, minPx);
-                    tv.setMaxLines(2);
+                    tv.setMaxLines(3);
+                    return false;
                 }
+                return true;
             }
         });
     }
@@ -3681,7 +3686,7 @@ public class MainActivity extends BaseActivity {
         // grab stored value, if any
         final SharedPreferences sharedPreferences = getSharedPreferences("actifitSets", MODE_PRIVATE);
         username = sharedPreferences.getString("actifitUser", "");
-        if (username != "") {
+        if (!username.isEmpty()) {
             // greet user if user identified
             final TextView welcomeUser = findViewById(R.id.welcome_user);
             final TextView userRankTV = findViewById(R.id.user_rank);
@@ -3857,6 +3862,7 @@ public class MainActivity extends BaseActivity {
             loginContainer.setVisibility(View.VISIBLE);
             // no name or rank left over from a signed-out account, and no blank tap target
             showUsername(findViewById(R.id.welcome_user), null);
+            ((TextView) findViewById(R.id.user_rank)).setText("");
             findViewById(R.id.rank_container).setVisibility(GONE);
         }
         loginLink.setOnClickListener(new OnClickListener() {
