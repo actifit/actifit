@@ -163,7 +163,7 @@
                             android:layout_weight="1"
                             android:minHeight="48dp"
                             android:text="@string/arena_hold_skip"
-                            android:textColor="@color/md_theme_primary" />
+                            android:textColor="@color/arena_on_art_accent" />
                     </LinearLayout>
                 </LinearLayout>
 

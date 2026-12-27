@@ -3717,9 +3717,13 @@ public class MainActivity extends BaseActivity {
                 try {
                     final String encodedUsername = URLEncoder.encode(username, "UTF-8");
                     final String userImgUrl = getString(R.string.hive_image_host_url).replace("USERNAME", encodedUsername);
+                    final String shownUser = username;
+                    userProfilePic.setContentDescription("@" + shownUser);
                     Handler uiHandler = new Handler(Looper.getMainLooper());
                     uiHandler.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
+                        // signed out (or switched account) before this ran: keep the reset avatar
+                        if (!shownUser.equals(getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", ""))) return;
                         Glide.with(ctx)
                                 .load(userImgUrl)
                                 .into(userProfilePic);
@@ -3871,6 +3875,7 @@ public class MainActivity extends BaseActivity {
             // cancel a pending load of the old account's picture, then show the app logo
             if (!isFinishing() && !isDestroyed()) Glide.with(ctx).clear(userProfilePic);
             userProfilePic.setImageResource(R.drawable.actifit_logo);
+            userProfilePic.setContentDescription(getString(R.string.login));
         }
         loginLink.setOnClickListener(new OnClickListener() {
             @Override
