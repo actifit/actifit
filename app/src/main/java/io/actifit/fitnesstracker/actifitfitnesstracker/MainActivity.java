@@ -2428,7 +2428,11 @@ public class MainActivity extends BaseActivity {
     }
 
     private void openUserAccount(SharedPreferences sharedPreferences) {
-        // open the native profile screen for the logged-in user (was: web CustomTab)
+        // signed out: the profile screen would be empty, so offer login instead
+        if (sharedPreferences.getString("actifitUser", "").isEmpty()) {
+            startActivity(new Intent(this, LoginActivity.class));
+            return;
+        }
         startActivity(new Intent(this, ProfileActivity.class));
     }
 
@@ -3864,6 +3868,9 @@ public class MainActivity extends BaseActivity {
             showUsername(findViewById(R.id.welcome_user), null);
             ((TextView) findViewById(R.id.user_rank)).setText("");
             findViewById(R.id.rank_container).setVisibility(GONE);
+            // cancel a pending load of the old account's picture, then show the app logo
+            if (!isFinishing() && !isDestroyed()) Glide.with(ctx).clear(userProfilePic);
+            userProfilePic.setImageResource(R.drawable.actifit_logo);
         }
         loginLink.setOnClickListener(new OnClickListener() {
             @Override

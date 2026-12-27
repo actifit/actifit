@@ -85,4 +85,7 @@
     <color name="holiday_snow_on_surface">#B37FA8D1</color>
     <color name="holiday_frame_outer">#C62828</color>
     <color name="holiday_frame_inner">#2E7D32</color>
+    <!-- text on the fixed pale pink arena_move_art_bg; no night value, the panel stays pink -->
+    <color name="arena_on_art">#212121</color>
+    <color name="arena_on_art_accent">#C8102E</color>
 </resources>

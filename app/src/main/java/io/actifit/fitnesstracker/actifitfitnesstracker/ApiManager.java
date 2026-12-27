@@ -40,7 +40,6 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
@@ -53,7 +52,6 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URLEncoder;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -275,66 +273,6 @@ public class ApiManager {
     /** Hands an earnings lookup result to MainActivity, which owns the earnings sheet. */
     private void notifyEarnings(java.util.function.Consumer<MainActivity> update) {
         if (activity instanceof MainActivity) update.accept((MainActivity) activity);
-    }
-
-    public void displayUserAndRank(RequestQueue queue, TextView welcomeUser, TextView userRankTV, View topIconsContainer, View loginContainer, ImageView userProfilePic) {
-        String username = sharedPreferences.getString("actifitUser", "");
-        if (username.isEmpty()) {
-            topIconsContainer.setVisibility(View.GONE);
-            loginContainer.setVisibility(View.VISIBLE);
-            return;
-        }
-
-        topIconsContainer.setVisibility(View.VISIBLE);
-        loginContainer.setVisibility(View.GONE);
-        welcomeUser.setText("@" + username);
-
-        if (username != null && !username.isEmpty()) {
-            try {
-                final String encodedUsername = URLEncoder.encode(username, "UTF-8");
-                final String userImgUrl = context.getString(R.string.hive_image_host_url).replace("USERNAME", encodedUsername);
-                Handler uiHandler = new Handler(Looper.getMainLooper());
-                uiHandler.post(() -> Glide.with(context).load(userImgUrl).into(userProfilePic));
-            } catch (java.io.UnsupportedEncodingException e) {
-                e.printStackTrace();
-                userProfilePic.setImageResource(R.drawable.default_avatar);
-            }
-        } else {
-            userProfilePic.setImageResource(R.drawable.default_avatar);
-        }
-
-        String userRank = sharedPreferences.getString("userRank", "");
-        String userRankUpdateDate = sharedPreferences.getString("userRankUpdateDate", "");
-        Boolean fetchNewRankVal = userRank.equals("") || userRankUpdateDate.equals("");
-        if (!fetchNewRankVal) {
-            Date date = new Date();
-            DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
-            String strDate = dateFormat.format(date);
-            try {
-                if (Integer.parseInt(userRankUpdateDate) < Integer.parseInt(strDate)) fetchNewRankVal = true;
-            } catch (NumberFormatException e) {
-                fetchNewRankVal = true;
-            }
-        }
-
-        if (!fetchNewRankVal) {
-            userRankTV.setText(userRank + "");
-        } else {
-            String userRankUrl = Utils.apiUrl(context) + context.getString(R.string.user_rank_api_url) + username;
-            JsonObjectRequest rankRequest = new JsonObjectRequest(Request.Method.GET, userRankUrl, null, response -> {
-                try {
-                    String rank = response.getString("user_rank");
-                    SharedPreferences.Editor editor = sharedPreferences.edit();
-                    editor.putString("userRank", rank);
-                    editor.putString("userRankUpdateDate", new SimpleDateFormat("yyyyMMdd").format(new Date()));
-                    editor.commit();
-                    userRankTV.setText(rank + "");
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
-            }, error -> Log.e(TAG, "error fetching rank"));
-            queue.add(rankRequest);
-        }
     }
 
     public void displayPendingRewards(RequestQueue queue) {
