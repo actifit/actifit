@@ -156,7 +156,7 @@
         android:name=".AgeBlockedActivity"
         android:exported="false"
         android:launchMode="singleTask"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+        android:theme="@style/NoToolbarTheme" />
 
     <activity
         android:name=".ShareAchievementActivity"
