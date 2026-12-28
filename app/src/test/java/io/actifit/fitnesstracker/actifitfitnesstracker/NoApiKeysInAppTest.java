@@ -62,6 +62,22 @@ public class NoApiKeysInAppTest {
         assertTrue("API key in resources: " + bad + " - call it through the bot instead", bad.isEmpty());
     }
 
+    /**
+     * Lint copies each flagged source line into lint-baseline.xml, which is committed: a
+     * baseline made on a machine with the gitignored unofficial_strings.xml would publish its
+     * secret values. Strip those entries after updateLintBaseline (they are only warnings).
+     */
+    @Test
+    public void lintBaselineQuotesNoGitignoredSecrets() throws Exception {
+        File baseline = new File("lint-baseline.xml");
+        if (!new File("src/main").isDirectory()) baseline = new File("app/lint-baseline.xml");
+        assertTrue("lint-baseline.xml not found", baseline.isFile());
+        String s = new String(Files.readAllBytes(baseline.toPath()), StandardCharsets.UTF_8);
+        assertFalse("lint-baseline.xml quotes unofficial_strings.xml - remove those issues",
+                s.contains("unofficial_strings"));
+        assertFalse("lint-baseline.xml holds a key", KEY.matcher(s).find());
+    }
+
     private static void scan(File dir, List<String> bad) throws Exception {
         File[] files = dir.listFiles();
         if (files == null) return;

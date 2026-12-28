@@ -101,5 +101,5 @@ Test coverage is minimal — only a placeholder `ExampleUnitTest` exists. When a
 
 - Release APK filename: `Actifit v0.13.4.2.apk` (version-stamped, configured in `app/build.gradle`)
 - `minifyEnabled false` — ProGuard/R8 shrinking is disabled
-- `lint.checkReleaseBuilds false` — lint is skipped on release builds
+- Release builds run lint's vital check with `NewApi` fatal (#225); old issues sit in `app/lint-baseline.xml`. After `updateLintBaseline`, remove the `unofficial_strings.xml` entries (lint quotes their secret values)
 - Multidex is enabled (`multiDexEnabled true`)

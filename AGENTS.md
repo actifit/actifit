@@ -55,7 +55,7 @@ Decentralized fitness tracker Android app. Tracks steps/workouts, posts activity
 ## Build Output
 - Release APK named `Actifit v0.13.4.2.apk` (versioned filename set in `app/build.gradle`)
 - `minifyEnabled false` — no ProGuard/R8 shrinking currently
-- `lint.checkReleaseBuilds false` — lint skipped on release builds
+- Release builds run lint's vital check with `NewApi` fatal (#225); old issues sit in `app/lint-baseline.xml`. After `updateLintBaseline`, remove the `unofficial_strings.xml` entries (lint quotes their secret values)
 
 ## VS Code Setup
 - `.vscode/` directory contains `settings.json`, `tasks.json`, `launch.json`, `extensions.json`

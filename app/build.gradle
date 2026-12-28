@@ -68,7 +68,16 @@ android {
         buildConfig = true
     }
     lint {
-        checkReleaseBuilds false
+        // a release build runs lint's vital check: an API newer than minSdk (NewApi) now stops it
+        // (#225: longValueExact and TaskInfo.taskId both crashed Android 9 and passed the build).
+        // Everything lint already reports is in lint-baseline.xml, so only new problems count.
+        // After updateLintBaseline, drop the unofficial_strings.xml entries: lint quotes the
+        // flagged line, and those hold secrets (NoApiKeysInAppTest checks).
+        // The release build's "listed in the baseline but not found" note is expected: the
+        // baseline covers every check, the release build only runs the vital ones.
+        checkReleaseBuilds true
+        fatal.add('NewApi')
+        baseline = file('lint-baseline.xml')
     }
 }
 

@@ -451,7 +451,8 @@ final class WidgetUpdater {
         }
 
         // stats column: one dot row per ring, coloured like it (steps dot = companion colour on 12+)
-        if (companionTint != null) {
+        // the SDK check is for lint: companionTint is only ever set on 12+ (setColorStateList is API 31)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && companionTint != null) {
             v.setColorStateList(R.id.widget_dot_steps, "setImageTintList", companionTint);
         }
         // stale: the percent is unknown like the count, so it shows the same dash
