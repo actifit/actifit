@@ -515,7 +515,11 @@ public final class HiveTx {
         if (precision != expected) {
             throw new IllegalArgumentException(parts[1] + " amounts need " + expected + " decimals: " + asset);
         }
-        long satoshis = new BigInteger(num.replace(".", "")).longValueExact();
+        // BigInteger.longValueExact() is API 31: on Android 9-11 it threw NoSuchMethodError, an
+        // Error the broadcaster does not catch, so every transfer closed the app (#225)
+        BigInteger amount = new BigInteger(num.replace(".", ""));
+        if (amount.bitLength() > 63) throw new ArithmeticException("asset out of range: " + asset);
+        long satoshis = amount.longValue();
         for (int i = 0; i < 8; i++) out.write((int) ((satoshis >>> (8 * i)) & 0xFF));
         out.write(precision);
         byte[] sym = Arrays.copyOf(symbol.getBytes(StandardCharsets.US_ASCII), 7);
