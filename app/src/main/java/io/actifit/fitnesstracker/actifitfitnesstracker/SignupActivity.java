@@ -1448,7 +1448,8 @@ public class SignupActivity extends BaseActivity {
             signupStateStore.clear();
             recoveryState = null;
             generatedMasterPassword = "";
-            startActivity(new Intent(this, SignupActivity.class));
+            startActivity(new Intent(this, SignupActivity.class).putExtra(LoginActivity.EXTRA_FRESH_TASK,
+                    getIntent().getBooleanExtra(LoginActivity.EXTRA_FRESH_TASK, false)));
             finish();
         } catch (SignupStateStore.SignupStateStoreException e) {
             showError(getString(R.string.signup_recovery_cleanup_error));

@@ -176,6 +176,8 @@ public class LoginActivity extends BaseActivity {
 
         username = sharedPreferences.getString("actifitUser", "");
         pkey = sharedPreferences.getString("actifitPst", "");
+        // signed out: a late token refresh from another screen must not count as a login
+        if (username.isEmpty()) accessToken = "";
 
         if (userEntry != null) {
             userEntry.requestFocus();
@@ -356,7 +358,9 @@ public class LoginActivity extends BaseActivity {
         }
         // opened from a dashboard (avatar, login link, sign-out): replace it rather than stack a
         // second one. Other callers (Arena, notifications) keep their screens underneath.
-        boolean freshTask = getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false);
+        // only honoured with our own dashboard underneath; another app launching this exported
+        // activity as its task root can't make us clear the user's Actifit screens
+        boolean freshTask = getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false) && !isTaskRoot();
         if (freshTask && getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "").isEmpty()) {
             // still signed out (Skip): nothing changed, so go back to the dashboard underneath
             // instead of clearing screens the user may still have open below it
