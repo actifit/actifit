@@ -124,7 +124,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:textColor="@color/md_theme_primary"
+                        android:textColor="@color/arena_on_art_accent"
                         android:textSize="@dimen/text_body"
                         android:textStyle="bold"
                         android:accessibilityLiveRegion="polite" />
@@ -134,7 +134,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFeatureSettings="tnum"
-                        android:textColor="@color/md_theme_onSurface"
+                        android:textColor="@color/arena_on_art"
                         android:textSize="48sp"
                         android:textStyle="bold" />
 
@@ -163,7 +163,7 @@
                             android:layout_weight="1"
                             android:minHeight="48dp"
                             android:text="@string/arena_hold_skip"
-                            android:textColor="@color/md_theme_primary" />
+                            android:textColor="@color/arena_on_art_accent" />
                     </LinearLayout>
                 </LinearLayout>
 
