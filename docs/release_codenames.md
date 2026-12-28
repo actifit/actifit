@@ -18,8 +18,8 @@ Users never see the Play Console release name. They only see the codename in the
 | v0.18.2 | Irisin | The hormone muscles release during exercise |
 | v0.18.3 | Lactate | The burn in a hard set |
 | v1.0.0 | Glycogen | Stored fuel |
-| next | Creatine | Quick-burst energy |
-| | Myoglobin | Oxygen store in muscle |
+| v1.0.1 | Creatine | Quick-burst energy |
+| next | Myoglobin | Oxygen store in muscle |
 | | Hemoglobin | Oxygen carrier in blood |
 | | Cortisol | Stress hormone |
 | | Testosterone | Strength and muscle building |
