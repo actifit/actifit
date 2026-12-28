@@ -215,7 +215,8 @@ public class LoginActivity extends BaseActivity {
                 .setTitle(R.string.signup_resume_title)
                 .setMessage(R.string.signup_resume_message)
                 .setPositiveButton(R.string.signup_resume_action, (dialog, which) -> {
-                    Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
+                    Intent intent = new Intent(LoginActivity.this, SignupActivity.class)
+                            .putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false));
                     startActivity(intent);
                 })
                 .setNegativeButton(R.string.signup_not_now, null)
@@ -355,7 +356,15 @@ public class LoginActivity extends BaseActivity {
         }
         // opened from a dashboard (avatar, login link, sign-out): replace it rather than stack a
         // second one. Other callers (Arena, notifications) keep their screens underneath.
-        if (getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false)) {
+        boolean freshTask = getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false);
+        if (freshTask && getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "").isEmpty()) {
+            // still signed out (Skip): nothing changed, so go back to the dashboard underneath
+            // instead of clearing screens the user may still have open below it
+            directionDecided = true;
+            finish();
+            return;
+        }
+        if (freshTask) {
             mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         }
         startActivity(mainIntent);
@@ -446,7 +455,8 @@ public class LoginActivity extends BaseActivity {
         TextView createAccountLink = findViewById(R.id.username_create_account_link);
         if (SignupActivity.ENABLED) {
             createAccountLink.setOnClickListener(v -> {
-                Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
+                Intent intent = new Intent(LoginActivity.this, SignupActivity.class)
+                        .putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false));
                 startActivity(intent);
             });
         } else {

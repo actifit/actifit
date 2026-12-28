@@ -1533,6 +1533,9 @@ public class SignupActivity extends BaseActivity {
                         masterPasswordDisplay.setText("");
                         Intent intent = new Intent(this, LoginActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        // keep the dashboard caller's "replace, don't stack" request (#219)
+                        intent.putExtra(LoginActivity.EXTRA_FRESH_TASK,
+                                getIntent().getBooleanExtra(LoginActivity.EXTRA_FRESH_TASK, false));
                         startActivity(intent);
                         finish();
                     } catch (SignupStateStore.SignupStateStoreException e) {
