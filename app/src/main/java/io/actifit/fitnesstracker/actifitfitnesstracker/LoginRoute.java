@@ -21,7 +21,7 @@ final class LoginRoute {
         BACK,
         /** A new login: replace every screen of ours with a fresh dashboard for this account. */
         FRESH_DASHBOARD,
-        /** Same account as before: bring the dashboard already underneath back (CLEAR_TOP). */
+        /** Same account as before: bring the dashboard already underneath forward (REORDER_TO_FRONT). */
         REUSE_DASHBOARD,
         /** Nothing of ours underneath (launcher, another app's task): open a dashboard, as before. */
         NEW_DASHBOARD_ON_TOP

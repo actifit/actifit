@@ -371,9 +371,8 @@ public class LoginActivity extends BaseActivity {
     private void proceedMain() {
         // has login
         Intent mainIntent = new Intent(this, MainActivity.class);
-        if (getIntent().getExtras() != null && getIntent().getExtras().containsKey("url")) {
-            mainIntent.putExtra("url", getIntent().getExtras().getString("url"));
-        }
+        String url = getIntent().getStringExtra("url");
+        if (url != null) mainIntent.putExtra("url", url);
         // callers set EXTRA_FRESH_TASK (dashboard, sign-out) or EXTRA_RETURN (Arena) so login
         // never stacks a second dashboard; see LoginRoute for every case
         LoginRoute.Next next = LoginRoute.afterLogin(
@@ -388,7 +387,9 @@ public class LoginActivity extends BaseActivity {
         if (next == LoginRoute.Next.FRESH_DASHBOARD) {
             mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         } else if (next == LoginRoute.Next.REUSE_DASHBOARD) {
-            mainIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            // bring the existing dashboard forward (onNewIntent) without closing the screens above
+            // it: a post being written or a running routine stays one Back away
+            mainIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         }
         startActivity(mainIntent);
 

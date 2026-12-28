@@ -2171,7 +2171,7 @@ public class MainActivity extends BaseActivity {
         // script to receive notifications in background mode
         if (intent.getExtras() != null) {
             // Call your NotificationActivity here..
-            if (intent.getExtras().containsKey("url")) {
+            if (intent.getExtras().get("url") != null) {
                 String targetUrl = intent.getExtras().get("url").toString();
                 // Consume it: a recreated MainActivity (rotation, dark-mode switch) must not open
                 // the notification's target again. After process death the system restores the

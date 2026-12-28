@@ -146,8 +146,10 @@ public class LoginRouteTest {
         assertTrue("FRESH_DASHBOARD must clear the task",
                 Pattern.compile("Next\\.FRESH_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_NEW_TASK\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TASK\\s*\\)")
                         .matcher(login).find());
-        assertTrue("REUSE_DASHBOARD must bring the dashboard underneath back",
-                Pattern.compile("Next\\.REUSE_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TOP\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_SINGLE_TOP\\s*\\)")
+        // REORDER_TO_FRONT, not CLEAR_TOP: the screens above the dashboard (a post being written)
+        // must survive a notification tap
+        assertTrue("REUSE_DASHBOARD must bring the dashboard forward without closing screens",
+                Pattern.compile("Next\\.REUSE_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_REORDER_TO_FRONT\\s*\\)")
                         .matcher(login).find());
         // TaskInfo.taskId is API 29: minSdk 28 needs persistentId (a NoSuchFieldError otherwise)
         assertTrue("inOwnTask must not read taskId unguarded on Android 9",
