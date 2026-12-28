@@ -242,7 +242,9 @@ public class WorkoutWizardActivity extends BaseActivity
 
     /** Signs the fee on the device; the backend charges the AFIT once it finds it on chain. */
     private void performAfitsDeduction(String workoutName) {
-        if (LoginActivity.accessToken == null || LoginActivity.accessToken.isEmpty()) {
+        // a token with no signed-in user is a late refresh from before sign-out (#222)
+        if (LoginActivity.accessToken == null || LoginActivity.accessToken.isEmpty()
+                || username == null || username.isEmpty()) {
             // The fee route needs the session: don't sign a payment it would refuse.
             Toast.makeText(this, R.string.gadget_session_expired, Toast.LENGTH_LONG).show();
             hideLoading();

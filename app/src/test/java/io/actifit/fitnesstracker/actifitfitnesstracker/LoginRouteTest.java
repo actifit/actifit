@@ -3,111 +3,195 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import io.actifit.fitnesstracker.actifitfitnesstracker.LoginRoute.Caller;
+import io.actifit.fitnesstracker.actifitfitnesstracker.LoginRoute.Next;
+
 import org.junit.Test;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Login round trips must not stack dashboards (#219). The decision itself is LoginRoute; the
- * source checks below make sure every way into login/signup passes EXTRA_FRESH_TASK when it
- * should, so a new entry point that forgets it fails here instead of in review.
+ * Login round trips must not stack dashboards (#219, #222). The decision itself is LoginRoute;
+ * the source checks below make sure every way into login/signup carries the route it should, and
+ * that a new entry point anywhere in the app fails here until it is given one.
  */
 public class LoginRouteTest {
 
-    // ---- the decision (all 8 combinations) ----
+    // ---- the decision: every combination ----
+
+    private static final boolean[] BOTH = {false, true};
 
     @Test
-    public void dashboardCallerStillSignedOutReturnsToThatDashboard() {
-        assertEquals(LoginRoute.Next.BACK_TO_DASHBOARD, LoginRoute.afterLogin(true, false, false));
+    public void nothingOfOursUnderneathAlwaysOpensADashboard() {
+        // launcher, or another app's task: the (exported) extras are ignored
+        for (Caller c : Caller.values())
+            for (boolean in : BOTH) for (boolean same : BOTH)
+                assertEquals(c + " " + in + " " + same, Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(c, false, in, same));
     }
 
     @Test
-    public void dashboardCallerSignedInReplacesTheOldDashboard() {
-        assertEquals(LoginRoute.Next.FRESH_DASHBOARD, LoginRoute.afterLogin(true, false, true));
+    public void returnCallerGoesBackOnSkipAndOpensADashboardOnANewLogin() {
+        // Arena, Skip or Back: back to the challenge
+        for (boolean same : BOTH)
+            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.RETURN, true, false, same));
+        assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.RETURN, true, true, true));
+        // a new login: a dashboard on top, as before, so the account registers for push (its
+        // onCreate sends the FCM token); going back to Arena would skip that until a restart
+        assertEquals(Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(Caller.RETURN, true, true, false));
     }
 
     @Test
-    public void extraIsIgnoredWhenLoginIsTheTaskRoot() {
-        // launcher, or another app starting the exported activity: nothing of ours underneath
-        assertEquals(LoginRoute.Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(true, true, true));
-        assertEquals(LoginRoute.Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(true, true, false));
-    }
-
-    @Test
-    public void otherCallersKeepTheOldBehaviour() {
-        // Arena, notification taps, cold start: dashboard on top, screens underneath untouched
-        assertEquals(LoginRoute.Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(false, false, true));
-        assertEquals(LoginRoute.Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(false, false, false));
-        assertEquals(LoginRoute.Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(false, true, true));
-        assertEquals(LoginRoute.Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(false, true, false));
-    }
-
-    // ---- every entry point passes (or doesn't pass) the extra ----
-
-    /** Dashboard screens: every intent to LoginActivity asks for a fresh task. */
-    @Test
-    public void dashboardEntriesToLoginSetTheExtra() throws Exception {
-        assertEveryIntentHasExtra("MainActivity.java", "LoginActivity", SETS_TRUE);
-        assertEveryIntentHasExtra("SettingsActivity.java", "LoginActivity", SETS_TRUE);
-    }
-
-    /** Login -> Signup, Signup -> Signup (start over) and Signup -> Login forward it. */
-    @Test
-    public void signupRoundTripForwardsTheExtra() throws Exception {
-        assertEveryIntentHasExtra("LoginActivity.java", "SignupActivity", FORWARDS);
-        assertEveryIntentHasExtra("SignupActivity.java", "SignupActivity", FORWARDS);
-        assertEveryIntentHasExtra("SignupActivity.java", "LoginActivity", FORWARDS);
-    }
-
-    /** Screens the user should come back to keep them: no fresh task. */
-    @Test
-    public void nonDashboardEntriesDoNotSetTheExtra() throws Exception {
-        for (String file : new String[]{"ArenaChallengeActivity.java", "ActifitFirebaseMessagingService.java"}) {
-            String code = DialogConsistencyTest.stripComments(read(file));
-            assertTrue(file + " opens login", code.contains("LoginActivity.class"));
-            assertTrue(file + " must not ask login to clear its screens", !code.contains("EXTRA_FRESH_TASK"));
+    public void dashboardCallerReplacesOnLoginAndGoesBackOnSkip() {
+        for (boolean same : BOTH) {
+            assertEquals(Next.FRESH_DASHBOARD, LoginRoute.afterLogin(Caller.DASHBOARD, true, true, same));
+            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.DASHBOARD, true, false, same));
         }
     }
 
-    private static final int WINDOW = 400;
-    private static final String KEY = "(?:LoginActivity\\.)?EXTRA_FRESH_TASK";
-    /** putExtra(EXTRA_FRESH_TASK, true): reading the extra or writing false does not count. */
-    private static final Pattern SETS_TRUE = Pattern.compile("putExtra\\(\\s*" + KEY + "\\s*,\\s*true\\s*\\)");
-    /** putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false)). */
-    private static final Pattern FORWARDS = Pattern.compile("putExtra\\(\\s*" + KEY + "\\s*,\\s*getIntent\\(\\)\\s*"
-            + "\\.getBooleanExtra\\(\\s*" + KEY + "\\s*,\\s*false\\s*\\)\\s*\\)");
+    @Test
+    public void otherCallerNeverClosesAScreen() {
+        // notification tap, same account: a dashboard on top, as before. Reusing the one underneath
+        // was dropped: it could close a screen we cannot see (a Custom Tab, a post being written)
+        for (boolean in : BOTH)
+            assertEquals(Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(Caller.OTHER, true, in, true));
+        // the account changed: the screens underneath belong to someone else
+        for (boolean in : BOTH)
+            assertEquals(Next.FRESH_DASHBOARD, LoginRoute.afterLogin(Caller.OTHER, true, in, false));
+    }
 
-    private static void assertEveryIntentHasExtra(String file, String target, Pattern extra) throws Exception {
-        String code = DialogConsistencyTest.stripComments(read(file));
-        Matcher m = Pattern.compile("new\\s+Intent\\s*\\([^;]*?\\b" + target + "\\.class\\s*\\)").matcher(code);
-        List<String> missing = new ArrayList<>();
-        int found = 0;
-        while (m.find()) {
-            found++;
-            // the extra is set on the same statement or on the intent within the next few lines
-            String after = code.substring(m.start(), Math.min(code.length(), m.end() + WINDOW));
-            int start = after.indexOf("startActivity");
-            String upToStart = start < 0 ? after : after.substring(0, start);
-            if (!extra.matcher(upToStart).find()) {
-                // line numbers would be off (comments are stripped), so show the intent itself
-                missing.add(file + ": " + m.group().replaceAll("\\s+", " "));
+    @Test
+    public void callerFromExtras() {
+        assertEquals(Caller.OTHER, LoginRoute.caller(false, false));
+        assertEquals(Caller.DASHBOARD, LoginRoute.caller(true, false));
+        assertEquals(Caller.RETURN, LoginRoute.caller(false, true));
+        assertEquals(Caller.RETURN, LoginRoute.caller(true, true));
+    }
+
+    // ---- every entry point carries its route ----
+
+    private static final String KEY_FRESH = "(?:LoginActivity\\.)?EXTRA_FRESH_TASK";
+    private static final String KEY_RETURN = "(?:LoginActivity\\.)?EXTRA_RETURN";
+    /** putExtra(EXTRA_FRESH_TASK, true): reading the extra or writing false does not count. */
+    private static final Pattern SETS_FRESH = Pattern.compile("putExtra\\(\\s*" + KEY_FRESH + "\\s*,\\s*true\\s*\\)");
+    private static final Pattern SETS_RETURN = Pattern.compile("putExtra\\(\\s*" + KEY_RETURN + "\\s*,\\s*true\\s*\\)");
+    /** LoginActivity.withRoute(next, getIntent()): copies both route extras onto the next step. */
+    private static final Pattern FORWARDS = Pattern.compile("withRoute\\(\\s*[^;]*?,\\s*getIntent\\(\\)\\s*\\)");
+    /** No route at all: the notification tap. */
+    private static final Pattern NONE = Pattern.compile("^(?![\\s\\S]*(?:EXTRA_FRESH_TASK|EXTRA_RETURN|withRoute))[\\s\\S]*$");
+
+    /** "File -> Target": the route every intent from that file to that screen must carry. */
+    private static final Map<String, Pattern> EXPECTED = new HashMap<>();
+
+    static {
+        EXPECTED.put("MainActivity.java -> LoginActivity", SETS_FRESH);
+        EXPECTED.put("SettingsActivity.java -> LoginActivity", SETS_FRESH);
+        EXPECTED.put("ArenaChallengeActivity.java -> LoginActivity", SETS_RETURN);
+        EXPECTED.put("LoginActivity.java -> SignupActivity", FORWARDS);
+        EXPECTED.put("SignupActivity.java -> SignupActivity", FORWARDS);
+        EXPECTED.put("SignupActivity.java -> LoginActivity", FORWARDS);
+        EXPECTED.put("ActifitFirebaseMessagingService.java -> LoginActivity", NONE);
+    }
+
+    @Test
+    public void everyEntryPointCarriesItsRoute() throws Exception {
+        File dir = new File(mainDir(), "java/io/actifit/fitnesstracker/actifitfitnesstracker");
+        File[] files = dir.listFiles((d, n) -> n.endsWith(".java"));
+        assertTrue("no sources in " + dir, files != null && files.length > 0);
+        Arrays.sort(files);
+        List<String> problems = new ArrayList<>();
+        Map<String, Integer> seen = new HashMap<>();
+        for (File f : files) {
+            String code = DialogConsistencyTest.stripComments(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            for (String target : new String[]{"LoginActivity", "SignupActivity"}) {
+                if (Pattern.compile("setClass(?:Name)?\\([^;]*\\b" + target + "\\b").matcher(code).find()) {
+                    problems.add(f.getName() + ": setClass to " + target + " (use new Intent(..., " + target + ".class))");
+                }
+                Matcher m = Pattern.compile("new\\s+Intent\\s*\\([^;]*?\\b" + target + "\\.class\\s*\\)").matcher(code);
+                while (m.find()) {
+                    String key = f.getName() + " -> " + target;
+                    seen.merge(key, 1, Integer::sum);
+                    Pattern expected = EXPECTED.get(key);
+                    if (expected == null) {
+                        problems.add("new way into " + target + " in " + f.getName() + ": give it a route in LoginRouteTest.EXPECTED");
+                        continue;
+                    }
+                    if (!expected.matcher(statement(code, m)).find()) {
+                        // comment-stripped line numbers would be off, so show the intent itself
+                        problems.add(key + " does not match " + expected + ": " + m.group().replaceAll("\\s+", " "));
+                    }
+                }
             }
         }
-        assertTrue("no intent to " + target + " found in " + file, found > 0);
-        assertTrue("intents to " + target + " in " + file + " not matching " + extra + ": " + missing, missing.isEmpty());
+        for (String key : EXPECTED.keySet()) {
+            if (!seen.containsKey(key)) problems.add("expected entry point not found (moved? update EXPECTED): " + key);
+        }
+        assertTrue(String.join("\n", problems), problems.isEmpty());
     }
 
-    private static String read(String name) throws Exception {
-        File main = new File("src/main");
-        if (!main.isDirectory()) main = new File("app/src/main");
-        File f = new File(main, "java/io/actifit/fitnesstracker/actifitfitnesstracker/" + name);
+    // ---- what each decision does, so a reverted flag or handoff fails here ----
+
+    @Test
+    public void eachDecisionStartsTheDashboardTheWayItShould() throws Exception {
+        String login = source("LoginActivity.java");
+        assertTrue("FRESH_DASHBOARD must clear the task",
+                Pattern.compile("Next\\.FRESH_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_NEW_TASK\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TASK\\s*\\)")
+                        .matcher(login).find());
+        assertTrue("the route extras must only count in our own task (exported launcher)",
+                login.contains("!isTaskRoot() && inOwnTask()"));
+        assertTrue("sameAccount must compare the stored user with the one at open",
+                login.contains("hasStoredUser(), storedUser().equals(userAtOpen))"));
+        assertTrue("withRoute must carry both route extras through signup",
+                login.contains(".putExtra(EXTRA_FRESH_TASK, from.getBooleanExtra(EXTRA_FRESH_TASK, false))")
+                        && login.contains(".putExtra(EXTRA_RETURN, from.getBooleanExtra(EXTRA_RETURN, false))"));
+        assertTrue("a token with no stored user must not count as a login",
+                login.contains("if (!accessToken.equals(\"\") && !hasStoredUser()) accessToken = \"\";"));
+        assertTrue("no Next value may clear the screens above the dashboard",
+                !login.contains("FLAG_ACTIVITY_CLEAR_TOP") && !login.contains("FLAG_ACTIVITY_REORDER_TO_FRONT"));
+        // TaskInfo.taskId is API 29: minSdk 28 needs persistentId (a NoSuchFieldError otherwise)
+        assertTrue("inOwnTask must not read taskId unguarded on Android 9",
+                login.contains("Build.VERSION_CODES.Q ? info.taskId : info.persistentId"));
+        assertTrue("withRoute must carry the notification url through signup", login.contains("next.putExtra(\"url\", url)"));
+    }
+
+    @Test
+    public void recreatedDashboardDoesNotReopenTheLaunchUrl() throws Exception {
+        assertTrue("after process death the system restores the original intent, whose url was opened",
+                source("MainActivity.java").contains("if (savedInstanceState == null) openNotificationTarget(getIntent());"));
+    }
+
+    @Test
+    public void signOutPutsAFreshDashboardUnderLogin() throws Exception {
+        String settings = source("SettingsActivity.java");
+        assertTrue("sign-out must start [fresh dashboard, login] together",
+                Pattern.compile("new\\s+Intent\\([^;]*MainActivity\\.class\\)\\s*\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_NEW_TASK\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TASK\\s*\\)[\\s\\S]{0,400}startActivities\\(\\s*new\\s+Intent\\[\\]\\s*\\{\\s*dashboard\\s*,\\s*intent\\s*\\}\\s*\\)")
+                        .matcher(settings).find());
+    }
+
+    private static String source(String name) throws Exception {
+        File f = new File(mainDir(), "java/io/actifit/fitnesstracker/actifitfitnesstracker/" + name);
         assertTrue(f + " not found", f.isFile());
-        return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        return DialogConsistencyTest.stripComments(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+    }
+
+    /** From the start of the statement that builds the intent up to the startActivity that uses it. */
+    private static String statement(String code, Matcher m) {
+        int from = Math.max(code.lastIndexOf(';', m.start()), Math.max(code.lastIndexOf('{', m.start()), code.lastIndexOf('}', m.start()))) + 1;
+        int to = code.indexOf("startActivit", m.end());
+        to = to < 0 ? code.length() : Math.min(to, m.end() + 600);
+        return code.substring(from, to);
+    }
+
+    private static File mainDir() {
+        File main = new File("src/main");
+        return main.isDirectory() ? main : new File("app/src/main");
     }
 }
