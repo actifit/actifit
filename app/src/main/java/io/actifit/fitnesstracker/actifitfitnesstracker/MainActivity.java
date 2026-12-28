@@ -214,6 +214,8 @@ import androidx.health.connect.client.records.StepsRecord;
  */
 public class MainActivity extends BaseActivity {
     private CircleImageView userProfilePic;
+    /** Whose picture userProfilePic shows, once loaded; null after sign-out or a failed load. */
+    private String avatarShownFor;
     private DhfVotePromptManager dhfVotePromptManager;
     public static SensorManager sensorManager;
     public static String username = "";
@@ -854,7 +856,10 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
         if (intent.getBooleanExtra(EXTRA_OPEN_REFER, false)) openReferDialog();
+        // login reused this dashboard (LoginRoute.Next.REUSE_DASHBOARD): open the notification's target
+        openNotificationTarget(intent);
     }
 
     @Override
@@ -2151,15 +2156,26 @@ public class MainActivity extends BaseActivity {
 
         Log.d(TAG, "[Actifit] - post check battery optimization");
 
+        openNotificationTarget(getIntent());
+
+        Log.d(TAG, "[Actifit] - end of onCreate");
+
+    }
+
+    /**
+     * Opens a notification's target ("url" extra) once: from onCreate, or from onNewIntent when
+     * login reuses this dashboard instead of stacking a second one (#222).
+     */
+    private void openNotificationTarget(Intent intent) {
         // redirect user to url of notification
         // script to receive notifications in background mode
-        if (getIntent().getExtras() != null) {
+        if (intent.getExtras() != null) {
             // Call your NotificationActivity here..
-            if (getIntent().getExtras().containsKey("url")) {
-                String targetUrl = getIntent().getExtras().get("url").toString();
+            if (intent.getExtras().containsKey("url")) {
+                String targetUrl = intent.getExtras().get("url").toString();
                 // Consume it: a recreated MainActivity (rotation, dark-mode switch, process
                 // restore) must not open the notification's target again.
-                getIntent().removeExtra("url");
+                intent.removeExtra("url");
                 // Arena notifications link to a challenge: open the native screen.
                 String arenaId = ArenaLogic.challengeIdFromUrl(targetUrl);
                 if (arenaId != null) {
@@ -2197,9 +2213,6 @@ public class MainActivity extends BaseActivity {
                 // return;
             }
         }
-
-        Log.d(TAG, "[Actifit] - end of onCreate");
-
     }
 
     private void loadAndUpdateSignupData() {
@@ -2429,10 +2442,20 @@ public class MainActivity extends BaseActivity {
     private void openUserAccount(SharedPreferences sharedPreferences) {
         // signed out: the profile screen would be empty, so offer login instead
         if (sharedPreferences.getString("actifitUser", "").isEmpty()) {
-            startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_FRESH_TASK, true));
+            openLogin();
             return;
         }
         startActivity(new Intent(this, ProfileActivity.class));
+    }
+
+    private long loginOpenedAt;
+
+    /** Login from the dashboard (avatar, login link); a double tap opens it only once (#222). */
+    private void openLogin() {
+        long now = SystemClock.elapsedRealtime();
+        if (loginOpenedAt != 0 && now - loginOpenedAt < 1000) return;
+        loginOpenedAt = now;
+        startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_FRESH_TASK, true));
     }
 
     private void openUserRank() {
@@ -3717,16 +3740,32 @@ public class MainActivity extends BaseActivity {
                     final String encodedUsername = URLEncoder.encode(username, "UTF-8");
                     final String userImgUrl = getString(R.string.hive_image_host_url).replace("USERNAME", encodedUsername);
                     final String shownUser = username;
-                    findViewById(R.id.header_avatar).setContentDescription("@" + shownUser);
+                    // "Profile, @user": says where the tap goes, unlike the name next to it
+                    findViewById(R.id.header_avatar).setContentDescription(getString(R.string.profile) + ", @" + shownUser);
                     Handler uiHandler = new Handler(Looper.getMainLooper());
                     uiHandler.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
                         // signed out (or switched account) before this ran: keep the reset avatar
                         if (!shownUser.equals(getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", ""))) return;
+                        // already showing this account's picture: a reload on every resume would
+                        // flash the placeholder when it comes from the disk cache (#222)
+                        if (shownUser.equals(avatarShownFor)) return;
                         Glide.with(ctx)
                                 .load(userImgUrl)
                                 .placeholder(R.drawable.default_avatar)
                                 .error(R.drawable.default_avatar)
+                                .addListener(new RequestListener<Drawable>() {
+                                    @Override
+                                    public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
+                                        return false; // not marked as shown: the next resume tries again
+                                    }
+
+                                    @Override
+                                    public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+                                        avatarShownFor = shownUser;
+                                        return false;
+                                    }
+                                })
                                 .into(userProfilePic);
                     });
                 } catch (java.io.UnsupportedEncodingException e) {
@@ -3878,16 +3917,14 @@ public class MainActivity extends BaseActivity {
             findViewById(R.id.rank_container).setVisibility(GONE);
             // cancel a pending load of the old account's picture, then show the app logo
             if (!isFinishing() && !isDestroyed()) Glide.with(ctx).clear(userProfilePic);
+            avatarShownFor = null;
             userProfilePic.setImageResource(R.drawable.actifit_logo);
             findViewById(R.id.header_avatar).setContentDescription(getString(R.string.login));
         }
         loginLink.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
-                // validate input values
-                Intent intent = new Intent(MainActivity.this, LoginActivity.class)
-                        .putExtra(LoginActivity.EXTRA_FRESH_TASK, true);
-                MainActivity.this.startActivity(intent);
+                openLogin();
 
             }
 

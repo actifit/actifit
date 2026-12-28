@@ -262,9 +262,13 @@ public class SettingsActivity extends BaseActivity {
                                     finish();
                                     overridePendingTransition(0, 0);
                                     //startActivity(getIntent());
+                                    // a fresh signed-out dashboard under login, so Skip or Back never
+                                    // shows the signed-out account's old dashboard (#222)
+                                    Intent dashboard = new Intent(SettingsActivity.this, MainActivity.class)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                                     Intent intent = new Intent(SettingsActivity.this, LoginActivity.class)
                                             .putExtra(LoginActivity.EXTRA_FRESH_TASK, true);
-                                    SettingsActivity.this.startActivity(intent);
+                                    SettingsActivity.this.startActivities(new Intent[]{dashboard, intent});
                                     overridePendingTransition(0, 0);
                                     break;
                             }

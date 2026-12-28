@@ -1,31 +1,58 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 /**
- * Where LoginActivity goes once the login outcome is known (#219). Kept free of Android types
- * so every combination is covered by LoginRouteTest.
+ * Where LoginActivity goes once the login outcome is known (#219, #222). Kept free of Android
+ * types so every combination is covered by LoginRouteTest.
  */
 final class LoginRoute {
 
+    /** Who opened login, from the intent extras. */
+    enum Caller {
+        /** The dashboard or Settings (LoginActivity.EXTRA_FRESH_TASK). */
+        DASHBOARD,
+        /** A screen that wants the user back once logged in or skipped, e.g. Arena (EXTRA_RETURN). */
+        RETURN,
+        /** Launcher, notification tap, anything else. */
+        OTHER
+    }
+
     enum Next {
-        /** Still signed out (Skip) after a dashboard opened login: return to that dashboard. */
-        BACK_TO_DASHBOARD,
-        /** Signed in after a dashboard opened login: replace the old dashboard (fresh task). */
+        /** Finish login: the screen underneath (dashboard or Arena) is where the user goes. */
+        BACK,
+        /** A new login: replace every screen of ours with a fresh dashboard for this account. */
         FRESH_DASHBOARD,
-        /** Any other caller (launcher, Arena, notifications): open a dashboard on top, as before. */
+        /** Same account as before: bring the dashboard already underneath back (CLEAR_TOP). */
+        REUSE_DASHBOARD,
+        /** Nothing of ours underneath (launcher, another app's task): open a dashboard, as before. */
         NEW_DASHBOARD_ON_TOP
     }
 
     /**
-     * @param freshTaskExtra LoginActivity.EXTRA_FRESH_TASK was set by the caller
-     * @param isTaskRoot     login is the root of its task (launcher, or another app started it),
-     *                       so there is no dashboard of ours underneath to return to or replace
-     * @param signedIn       a user is stored after the login attempt
+     * @param caller        who opened login
+     * @param ownTaskBelow  login is not its task's root and the task is ours, so one of our screens
+     *                      is underneath. False for the launcher and for another app's task, where
+     *                      the extras are ignored (the launcher activity is exported).
+     * @param signedIn      a user is stored now
+     * @param sameAccount   the stored user (or none) is the one stored when login opened, so the
+     *                      dashboard underneath was built for it
      */
-    static Next afterLogin(boolean freshTaskExtra, boolean isTaskRoot, boolean signedIn) {
-        boolean fresh = freshTaskExtra && !isTaskRoot;
-        if (fresh && !signedIn) return Next.BACK_TO_DASHBOARD;
-        if (fresh) return Next.FRESH_DASHBOARD;
-        return Next.NEW_DASHBOARD_ON_TOP;
+    static Next afterLogin(Caller caller, boolean ownTaskBelow, boolean signedIn, boolean sameAccount) {
+        if (!ownTaskBelow) return Next.NEW_DASHBOARD_ON_TOP;
+        switch (caller) {
+            case RETURN:
+                return Next.BACK;
+            case DASHBOARD:
+                return signedIn ? Next.FRESH_DASHBOARD : Next.BACK;
+            default:
+                // a notification tap re-runs login over the dashboard: reuse it, unless the account
+                // changed meanwhile, whose dashboard must not be the previous account's
+                return sameAccount ? Next.REUSE_DASHBOARD : Next.FRESH_DASHBOARD;
+        }
+    }
+
+    static Caller caller(boolean freshTaskExtra, boolean returnExtra) {
+        if (returnExtra) return Caller.RETURN;
+        return freshTaskExtra ? Caller.DASHBOARD : Caller.OTHER;
     }
 
     private LoginRoute() {

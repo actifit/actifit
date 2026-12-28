@@ -3,6 +3,7 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -58,12 +59,22 @@ public class LoginActivity extends BaseActivity {
 
     /** Set by dashboard and sign-out callers: after login, start the dashboard in a fresh task. */
     public static final String EXTRA_FRESH_TASK = "fresh_task";
+    /** Set by screens that want the user back after login or Skip (Arena): login just finishes. */
+    public static final String EXTRA_RETURN = "return_to_caller";
+
+    /** Copies the route extras of the intent that opened login/signup onto the next step (#219). */
+    static Intent withRoute(Intent next, Intent from) {
+        return next.putExtra(EXTRA_FRESH_TASK, from.getBooleanExtra(EXTRA_FRESH_TASK, false))
+                .putExtra(EXTRA_RETURN, from.getBooleanExtra(EXTRA_RETURN, false));
+    }
 
     public String username = "";
     private String pkey = "";
     public static String accessToken = "";
     private RequestQueue queue;
     boolean directionDecided = false;
+    /** The user stored when login opened ("" if none): LoginRoute tells auto-login from a new login. */
+    private String userAtOpen = "";
 
     EditText userEntry;
     EditText keyEntry;
@@ -176,6 +187,7 @@ public class LoginActivity extends BaseActivity {
 
         username = sharedPreferences.getString("actifitUser", "");
         pkey = sharedPreferences.getString("actifitPst", "");
+        userAtOpen = username;
         // signed out: a late token refresh from another screen must not count as a login
         if (username.isEmpty()) accessToken = "";
 
@@ -217,8 +229,7 @@ public class LoginActivity extends BaseActivity {
                 .setTitle(R.string.signup_resume_title)
                 .setMessage(R.string.signup_resume_message)
                 .setPositiveButton(R.string.signup_resume_action, (dialog, which) -> {
-                    Intent intent = new Intent(LoginActivity.this, SignupActivity.class)
-                            .putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false));
+                    Intent intent = withRoute(new Intent(LoginActivity.this, SignupActivity.class), getIntent());
                     startActivity(intent);
                 })
                 .setNegativeButton(R.string.signup_not_now, null)
@@ -356,18 +367,21 @@ public class LoginActivity extends BaseActivity {
         if (getIntent().getExtras() != null && getIntent().getExtras().containsKey("url")) {
             mainIntent.putExtra("url", getIntent().getExtras().getString("url"));
         }
-        // dashboard callers (avatar, login link, sign-out) set EXTRA_FRESH_TASK so login replaces
-        // their dashboard instead of stacking a second one; see LoginRoute for every case
-        boolean signedIn = !getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "").isEmpty();
+        // callers set EXTRA_FRESH_TASK (dashboard, sign-out) or EXTRA_RETURN (Arena) so login
+        // never stacks a second dashboard; see LoginRoute for every case
         LoginRoute.Next next = LoginRoute.afterLogin(
-                getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false), isTaskRoot(), signedIn);
-        if (next == LoginRoute.Next.BACK_TO_DASHBOARD) {
+                LoginRoute.caller(getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false),
+                        getIntent().getBooleanExtra(EXTRA_RETURN, false)),
+                !isTaskRoot() && inOwnTask(), hasStoredUser(), storedUser().equals(userAtOpen));
+        if (next == LoginRoute.Next.BACK) {
             directionDecided = true;
             finish();
             return;
         }
         if (next == LoginRoute.Next.FRESH_DASHBOARD) {
             mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        } else if (next == LoginRoute.Next.REUSE_DASHBOARD) {
+            mainIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         }
         startActivity(mainIntent);
 
@@ -379,9 +393,35 @@ public class LoginActivity extends BaseActivity {
         finish();
     }
 
+    private String storedUser() {
+        return getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
+    }
+
+    private boolean hasStoredUser() {
+        return !storedUser().isEmpty();
+    }
+
+    /**
+     * This task is one of ours (its root is our activity). False when another app started the
+     * exported login into its own task: the route extras are then ignored (#222).
+     */
+    private boolean inOwnTask() {
+        ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        if (am == null) return false;
+        for (ActivityManager.AppTask task : am.getAppTasks()) {
+            ActivityManager.RecentTaskInfo info = task.getTaskInfo();
+            if (info.taskId == getTaskId()) {
+                return info.baseActivity != null && getPackageName().equals(info.baseActivity.getPackageName());
+            }
+        }
+        return false;
+    }
+
     private void assessLogin(boolean notify, boolean firstLoad) {
 
-        // access token works, user logged in, let's proceed
+        // access token works and a user is stored, let's proceed. A token with no stored user is
+        // a refresh from before sign-out that landed late: still signed out (#222)
+        if (!accessToken.equals("") && !hasStoredUser()) accessToken = "";
         if (!accessToken.equals("")) {
             proceedMain();
         } else {
@@ -457,8 +497,7 @@ public class LoginActivity extends BaseActivity {
         TextView createAccountLink = findViewById(R.id.username_create_account_link);
         if (SignupActivity.ENABLED) {
             createAccountLink.setOnClickListener(v -> {
-                Intent intent = new Intent(LoginActivity.this, SignupActivity.class)
-                        .putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false));
+                Intent intent = withRoute(new Intent(LoginActivity.this, SignupActivity.class), getIntent());
                 startActivity(intent);
             });
         } else {

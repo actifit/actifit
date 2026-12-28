@@ -425,7 +425,8 @@ public class ArenaChallengeActivity extends BaseActivity {
     private void onActionClicked() {
         if (challenge == null || acting) return;
         if (me == null || me.isEmpty()) {
-            startActivity(new Intent(this, LoginActivity.class));
+            // come back here once logged in (or skipped): onResume re-reads the user
+            startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_RETURN, true));
             return;
         }
         if (challenge.isRoutine() && ArenaCardAdapter.isJoined(this, me, challenge)) {
@@ -1064,7 +1065,8 @@ public class ArenaChallengeActivity extends BaseActivity {
         if (challenge == null) { pendingCheckin = true; return; }   // run once the challenge loads
         if (acting || recording) return;
         if (me == null || me.isEmpty()) {
-            startActivity(new Intent(this, LoginActivity.class));
+            // come back here once logged in (or skipped): onResume re-reads the user
+            startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_RETURN, true));
             return;
         }
         long nowMs = System.currentTimeMillis();

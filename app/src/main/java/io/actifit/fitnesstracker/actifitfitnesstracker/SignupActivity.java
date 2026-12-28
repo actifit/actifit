@@ -1448,8 +1448,7 @@ public class SignupActivity extends BaseActivity {
             signupStateStore.clear();
             recoveryState = null;
             generatedMasterPassword = "";
-            startActivity(new Intent(this, SignupActivity.class).putExtra(LoginActivity.EXTRA_FRESH_TASK,
-                    getIntent().getBooleanExtra(LoginActivity.EXTRA_FRESH_TASK, false)));
+            startActivity(LoginActivity.withRoute(new Intent(this, SignupActivity.class), getIntent()));
             finish();
         } catch (SignupStateStore.SignupStateStoreException e) {
             showError(getString(R.string.signup_recovery_cleanup_error));
@@ -1534,9 +1533,8 @@ public class SignupActivity extends BaseActivity {
                         masterPasswordDisplay.setText("");
                         Intent intent = new Intent(this, LoginActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        // keep the dashboard caller's "replace, don't stack" request (#219)
-                        intent.putExtra(LoginActivity.EXTRA_FRESH_TASK,
-                                getIntent().getBooleanExtra(LoginActivity.EXTRA_FRESH_TASK, false));
+                        // keep the caller's route (dashboard: replace, don't stack; Arena: come back)
+                        LoginActivity.withRoute(intent, getIntent());
                         startActivity(intent);
                         finish();
                     } catch (SignupStateStore.SignupStateStoreException e) {
