@@ -34,38 +34,34 @@ public class LoginRouteTest {
     public void nothingOfOursUnderneathAlwaysOpensADashboard() {
         // launcher, or another app's task: the (exported) extras are ignored
         for (Caller c : Caller.values())
-            for (boolean in : BOTH) for (boolean same : BOTH) for (boolean shown : BOTH)
-                assertEquals(c + " " + in + " " + same + " " + shown, Next.NEW_DASHBOARD_ON_TOP,
-                        LoginRoute.afterLogin(c, false, in, same, shown));
+            for (boolean in : BOTH) for (boolean same : BOTH)
+                assertEquals(c + " " + in + " " + same, Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(c, false, in, same));
     }
 
     @Test
     public void returnCallerAlwaysGoesBack() {
         // Arena: back to the challenge, logged in or skipped
-        for (boolean in : BOTH) for (boolean same : BOTH) for (boolean shown : BOTH)
-            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.RETURN, true, in, same, shown));
+        for (boolean in : BOTH) for (boolean same : BOTH)
+            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.RETURN, true, in, same));
     }
 
     @Test
     public void dashboardCallerReplacesOnLoginAndGoesBackOnSkip() {
-        for (boolean same : BOTH) for (boolean shown : BOTH) {
-            assertEquals(Next.FRESH_DASHBOARD, LoginRoute.afterLogin(Caller.DASHBOARD, true, true, same, shown));
-            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.DASHBOARD, true, false, same, shown));
+        for (boolean same : BOTH) {
+            assertEquals(Next.FRESH_DASHBOARD, LoginRoute.afterLogin(Caller.DASHBOARD, true, true, same));
+            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.DASHBOARD, true, false, same));
         }
     }
 
     @Test
-    public void otherCallerReusesTheDashboardOnlyWhenItWasOnDisplay() {
-        // notification tap over the dashboard, same account: return to it
+    public void otherCallerNeverClosesAScreen() {
+        // notification tap, same account: a dashboard on top, as before. Reusing the one underneath
+        // was dropped: it could close a screen we cannot see (a Custom Tab, a post being written)
         for (boolean in : BOTH)
-            assertEquals(Next.REUSE_DASHBOARD, LoginRoute.afterLogin(Caller.OTHER, true, in, true, true));
-        // over another screen (a post being written): a dashboard on top, so that screen survives
-        // and Back returns to it
+            assertEquals(Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(Caller.OTHER, true, in, true));
+        // the account changed: the screens underneath belong to someone else
         for (boolean in : BOTH)
-            assertEquals(Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(Caller.OTHER, true, in, true, false));
-        // the account changed: the dashboard underneath was built for someone else
-        for (boolean in : BOTH) for (boolean shown : BOTH)
-            assertEquals(Next.FRESH_DASHBOARD, LoginRoute.afterLogin(Caller.OTHER, true, in, false, shown));
+            assertEquals(Next.FRESH_DASHBOARD, LoginRoute.afterLogin(Caller.OTHER, true, in, false));
     }
 
     @Test
@@ -145,16 +141,12 @@ public class LoginRouteTest {
         assertTrue("FRESH_DASHBOARD must clear the task",
                 Pattern.compile("Next\\.FRESH_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_NEW_TASK\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TASK\\s*\\)")
                         .matcher(login).find());
-        // REUSE only runs with the dashboard on display, so CLEAR_TOP closes nothing but login
-        assertTrue("REUSE_DASHBOARD must return to the dashboard underneath",
-                Pattern.compile("Next\\.REUSE_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TOP\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_SINGLE_TOP\\s*\\)")
-                        .matcher(login).find());
         assertTrue("the route extras must only count in our own task (exported launcher)",
                 login.contains("!isTaskRoot() && inOwnTask()"));
         assertTrue("a token with no stored user must not count as a login",
                 login.contains("if (!accessToken.equals(\"\") && !hasStoredUser()) accessToken = \"\";"));
-        assertTrue("login must record whether the dashboard was on display",
-                login.contains("ActifitApplication.lastResumed == MainActivity.class"));
+        assertTrue("no Next value may clear the screens above the dashboard",
+                !login.contains("FLAG_ACTIVITY_CLEAR_TOP") && !login.contains("FLAG_ACTIVITY_REORDER_TO_FRONT"));
         // TaskInfo.taskId is API 29: minSdk 28 needs persistentId (a NoSuchFieldError otherwise)
         assertTrue("inOwnTask must not read taskId unguarded on Android 9",
                 login.contains("Build.VERSION_CODES.Q ? info.taskId : info.persistentId"));
@@ -162,13 +154,8 @@ public class LoginRouteTest {
     }
 
     @Test
-    public void reusedDashboardOpensTheNotificationLink() throws Exception {
-        Matcher m = Pattern.compile("void\\s+onNewIntent\\s*\\(\\s*Intent\\s+intent\\s*\\)\\s*\\{([^}]*)\\}")
-                .matcher(source("MainActivity.java"));
-        assertTrue("MainActivity.onNewIntent not found", m.find());
-        assertTrue("onNewIntent must keep the new intent", m.group(1).contains("setIntent(intent)"));
-        assertTrue("onNewIntent must open the notification target", m.group(1).contains("openNotificationTarget(intent)"));
-        assertTrue("a recreated dashboard must not reopen the launch url",
+    public void recreatedDashboardDoesNotReopenTheLaunchUrl() throws Exception {
+        assertTrue("after process death the system restores the original intent, whose url was opened",
                 source("MainActivity.java").contains("if (savedInstanceState == null) openNotificationTarget(getIntent());"));
     }
 

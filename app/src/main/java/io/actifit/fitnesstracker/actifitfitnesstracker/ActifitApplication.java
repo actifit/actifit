@@ -14,21 +14,9 @@ public class ActifitApplication extends Application {
 
     public static ActifitApplication instance;
 
-    /** The screen the user saw last (resumed last), so login knows whether the dashboard was on top. */
-    static volatile Class<?> lastResumed;
-
     @Override
     public void onCreate() {
         super.onCreate();
-        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
-            @Override public void onActivityResumed(android.app.Activity a) { lastResumed = a.getClass(); }
-            @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) {}
-            @Override public void onActivityStarted(android.app.Activity a) {}
-            @Override public void onActivityPaused(android.app.Activity a) {}
-            @Override public void onActivityStopped(android.app.Activity a) {}
-            @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) {}
-            @Override public void onActivityDestroyed(android.app.Activity a) {}
-        });
         // open the shared step database early, off the main thread, so the dashboard finds it open
         Context appContext = this;
         new Thread(() -> {

@@ -21,8 +21,6 @@ final class LoginRoute {
         BACK,
         /** A new login: replace every screen of ours with a fresh dashboard for this account. */
         FRESH_DASHBOARD,
-        /** Same account, dashboard on display under login: return to it (CLEAR_TOP|SINGLE_TOP). */
-        REUSE_DASHBOARD,
         /** Nothing of ours underneath (launcher, another app's task): open a dashboard, as before. */
         NEW_DASHBOARD_ON_TOP
     }
@@ -37,11 +35,8 @@ final class LoginRoute {
      *                      dashboard underneath is taken to be built for it. Not always true: after
      *                      Arena's RETURN login the dashboard below Arena was built signed out, and
      *                      relies on MainActivity.onResume refreshing it.
-     * @param dashboardShowing the dashboard was the screen on display when login opened, so
-     *                      returning to it closes nothing but login
      */
-    static Next afterLogin(Caller caller, boolean ownTaskBelow, boolean signedIn, boolean sameAccount,
-                           boolean dashboardShowing) {
+    static Next afterLogin(Caller caller, boolean ownTaskBelow, boolean signedIn, boolean sameAccount) {
         if (!ownTaskBelow) return Next.NEW_DASHBOARD_ON_TOP;
         switch (caller) {
             case RETURN:
@@ -49,11 +44,11 @@ final class LoginRoute {
             case DASHBOARD:
                 return signedIn ? Next.FRESH_DASHBOARD : Next.BACK;
             default:
-                // a notification tap re-runs login. A changed account gets a fresh dashboard. With the
-                // dashboard on display, return to it; over another screen (a post being written)
-                // open one on top as before, so that screen and the Back order are kept
-                if (!sameAccount) return Next.FRESH_DASHBOARD;
-                return dashboardShowing ? Next.REUSE_DASHBOARD : Next.NEW_DASHBOARD_ON_TOP;
+                // a notification tap re-runs login. A changed account gets a fresh dashboard; the same
+                // account gets one on top, as before. Reusing the dashboard underneath was tried in
+                // #224 and dropped: CLEAR_TOP can close a screen we cannot see (a Custom Tab, a post
+                // being written) and REORDER_TO_FRONT reverses Back. A second dashboard loses nothing.
+                return sameAccount ? Next.NEW_DASHBOARD_ON_TOP : Next.FRESH_DASHBOARD;
         }
     }
 

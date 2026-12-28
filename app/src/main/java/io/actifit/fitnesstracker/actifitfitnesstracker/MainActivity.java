@@ -856,10 +856,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        setIntent(intent);
         if (intent.getBooleanExtra(EXTRA_OPEN_REFER, false)) openReferDialog();
-        // login reused this dashboard (LoginRoute.Next.REUSE_DASHBOARD): open the notification's target
-        openNotificationTarget(intent);
     }
 
     @Override
@@ -2164,10 +2161,7 @@ public class MainActivity extends BaseActivity {
 
     }
 
-    /**
-     * Opens a notification's target ("url" extra) once: from onCreate, or from onNewIntent when
-     * login reuses this dashboard instead of stacking a second one (#222).
-     */
+    /** Opens a notification's target ("url" extra) once, from onCreate. */
     private void openNotificationTarget(Intent intent) {
         // redirect user to url of notification
         // script to receive notifications in background mode
