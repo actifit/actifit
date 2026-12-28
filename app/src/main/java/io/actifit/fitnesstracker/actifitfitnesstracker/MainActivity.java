@@ -2429,7 +2429,7 @@ public class MainActivity extends BaseActivity {
     private void openUserAccount(SharedPreferences sharedPreferences) {
         // signed out: the profile screen would be empty, so offer login instead
         if (sharedPreferences.getString("actifitUser", "").isEmpty()) {
-            startActivity(new Intent(this, LoginActivity.class));
+            startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_FRESH_TASK, true));
             return;
         }
         startActivity(new Intent(this, ProfileActivity.class));
@@ -3885,7 +3885,8 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 // validate input values
-                Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                Intent intent = new Intent(MainActivity.this, LoginActivity.class)
+                        .putExtra(LoginActivity.EXTRA_FRESH_TASK, true);
                 MainActivity.this.startActivity(intent);
 
             }
