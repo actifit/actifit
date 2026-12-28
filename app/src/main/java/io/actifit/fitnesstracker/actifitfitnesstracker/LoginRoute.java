@@ -34,7 +34,9 @@ final class LoginRoute {
      *                      the extras are ignored (the launcher activity is exported).
      * @param signedIn      a user is stored now
      * @param sameAccount   the stored user (or none) is the one stored when login opened, so the
-     *                      dashboard underneath was built for it
+     *                      dashboard underneath is taken to be built for it. Not always true: after
+     *                      Arena's RETURN login the dashboard below Arena was built signed out, and
+     *                      relies on MainActivity.onResume refreshing it.
      */
     static Next afterLogin(Caller caller, boolean ownTaskBelow, boolean signedIn, boolean sameAccount) {
         if (!ownTaskBelow) return Next.NEW_DASHBOARD_ON_TOP;

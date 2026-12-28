@@ -138,6 +138,46 @@ public class LoginRouteTest {
         assertTrue(String.join("\n", problems), problems.isEmpty());
     }
 
+    // ---- what each decision does, so a reverted flag or handoff fails here ----
+
+    @Test
+    public void eachDecisionStartsTheDashboardTheWayItShould() throws Exception {
+        String login = source("LoginActivity.java");
+        assertTrue("FRESH_DASHBOARD must clear the task",
+                Pattern.compile("Next\\.FRESH_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_NEW_TASK\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TASK\\s*\\)")
+                        .matcher(login).find());
+        assertTrue("REUSE_DASHBOARD must bring the dashboard underneath back",
+                Pattern.compile("Next\\.REUSE_DASHBOARD\\)\\s*\\{\\s*mainIntent\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TOP\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_SINGLE_TOP\\s*\\)")
+                        .matcher(login).find());
+        // TaskInfo.taskId is API 29: minSdk 28 needs persistentId (a NoSuchFieldError otherwise)
+        assertTrue("inOwnTask must not read taskId unguarded on Android 9",
+                login.contains("Build.VERSION_CODES.Q ? info.taskId : info.persistentId"));
+        assertTrue("withRoute must carry the notification url through signup", login.contains("next.putExtra(\"url\", url)"));
+    }
+
+    @Test
+    public void reusedDashboardOpensTheNotificationLink() throws Exception {
+        Matcher m = Pattern.compile("void\\s+onNewIntent\\s*\\(\\s*Intent\\s+intent\\s*\\)\\s*\\{([^}]*)\\}")
+                .matcher(source("MainActivity.java"));
+        assertTrue("MainActivity.onNewIntent not found", m.find());
+        assertTrue("onNewIntent must keep the new intent", m.group(1).contains("setIntent(intent)"));
+        assertTrue("onNewIntent must open the notification target", m.group(1).contains("openNotificationTarget(intent)"));
+    }
+
+    @Test
+    public void signOutPutsAFreshDashboardUnderLogin() throws Exception {
+        String settings = source("SettingsActivity.java");
+        assertTrue("sign-out must start [fresh dashboard, login] together",
+                Pattern.compile("new\\s+Intent\\([^;]*MainActivity\\.class\\)\\s*\\.addFlags\\(\\s*Intent\\.FLAG_ACTIVITY_NEW_TASK\\s*\\|\\s*Intent\\.FLAG_ACTIVITY_CLEAR_TASK\\s*\\)[\\s\\S]{0,400}startActivities\\(\\s*new\\s+Intent\\[\\]\\s*\\{\\s*dashboard\\s*,\\s*intent\\s*\\}\\s*\\)")
+                        .matcher(settings).find());
+    }
+
+    private static String source(String name) throws Exception {
+        File f = new File(mainDir(), "java/io/actifit/fitnesstracker/actifitfitnesstracker/" + name);
+        assertTrue(f + " not found", f.isFile());
+        return DialogConsistencyTest.stripComments(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+    }
+
     /** From the start of the statement that builds the intent up to the startActivity that uses it. */
     private static String statement(String code, Matcher m) {
         int from = Math.max(code.lastIndexOf(';', m.start()), Math.max(code.lastIndexOf('{', m.start()), code.lastIndexOf('}', m.start()))) + 1;

@@ -2173,8 +2173,9 @@ public class MainActivity extends BaseActivity {
             // Call your NotificationActivity here..
             if (intent.getExtras().containsKey("url")) {
                 String targetUrl = intent.getExtras().get("url").toString();
-                // Consume it: a recreated MainActivity (rotation, dark-mode switch, process
-                // restore) must not open the notification's target again.
+                // Consume it: a recreated MainActivity (rotation, dark-mode switch) must not open
+                // the notification's target again. After process death the system restores the
+                // original intent, so the target can open once more there.
                 intent.removeExtra("url");
                 // Arena notifications link to a challenge: open the native screen.
                 String arenaId = ArenaLogic.challengeIdFromUrl(targetUrl);

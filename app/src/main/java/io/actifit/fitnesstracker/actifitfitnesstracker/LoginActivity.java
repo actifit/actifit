@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -62,10 +63,16 @@ public class LoginActivity extends BaseActivity {
     /** Set by screens that want the user back after login or Skip (Arena): login just finishes. */
     public static final String EXTRA_RETURN = "return_to_caller";
 
-    /** Copies the route extras of the intent that opened login/signup onto the next step (#219). */
+    /**
+     * Copies the route extras of the intent that opened login/signup onto the next step (#219),
+     * and a notification's "url", so a signup round trip still opens its link.
+     */
     static Intent withRoute(Intent next, Intent from) {
-        return next.putExtra(EXTRA_FRESH_TASK, from.getBooleanExtra(EXTRA_FRESH_TASK, false))
+        next.putExtra(EXTRA_FRESH_TASK, from.getBooleanExtra(EXTRA_FRESH_TASK, false))
                 .putExtra(EXTRA_RETURN, from.getBooleanExtra(EXTRA_RETURN, false));
+        String url = from.getStringExtra("url");
+        if (url != null) next.putExtra("url", url);
+        return next;
     }
 
     public String username = "";
@@ -409,8 +416,15 @@ public class LoginActivity extends BaseActivity {
         ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
         if (am == null) return false;
         for (ActivityManager.AppTask task : am.getAppTasks()) {
-            ActivityManager.RecentTaskInfo info = task.getTaskInfo();
-            if (info.taskId == getTaskId()) {
+            ActivityManager.RecentTaskInfo info;
+            try {
+                info = task.getTaskInfo();
+            } catch (IllegalArgumentException gone) {
+                continue; // that task was removed after getAppTasks()
+            }
+            // TaskInfo.taskId is API 29+; on Android 9 (our minSdk) persistentId is the same id
+            int id = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? info.taskId : info.persistentId;
+            if (id == getTaskId()) {
                 return info.baseActivity != null && getPackageName().equals(info.baseActivity.getPackageName());
             }
         }
