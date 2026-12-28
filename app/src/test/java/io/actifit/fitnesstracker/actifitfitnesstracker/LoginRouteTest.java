@@ -53,16 +53,16 @@ public class LoginRouteTest {
     /** Dashboard screens: every intent to LoginActivity asks for a fresh task. */
     @Test
     public void dashboardEntriesToLoginSetTheExtra() throws Exception {
-        assertEveryIntentHasExtra("MainActivity.java", "LoginActivity");
-        assertEveryIntentHasExtra("SettingsActivity.java", "LoginActivity");
+        assertEveryIntentHasExtra("MainActivity.java", "LoginActivity", SETS_TRUE);
+        assertEveryIntentHasExtra("SettingsActivity.java", "LoginActivity", SETS_TRUE);
     }
 
     /** Login -> Signup, Signup -> Signup (start over) and Signup -> Login forward it. */
     @Test
     public void signupRoundTripForwardsTheExtra() throws Exception {
-        assertEveryIntentHasExtra("LoginActivity.java", "SignupActivity");
-        assertEveryIntentHasExtra("SignupActivity.java", "SignupActivity");
-        assertEveryIntentHasExtra("SignupActivity.java", "LoginActivity");
+        assertEveryIntentHasExtra("LoginActivity.java", "SignupActivity", FORWARDS);
+        assertEveryIntentHasExtra("SignupActivity.java", "SignupActivity", FORWARDS);
+        assertEveryIntentHasExtra("SignupActivity.java", "LoginActivity", FORWARDS);
     }
 
     /** Screens the user should come back to keep them: no fresh task. */
@@ -76,8 +76,14 @@ public class LoginRouteTest {
     }
 
     private static final int WINDOW = 400;
+    private static final String KEY = "(?:LoginActivity\\.)?EXTRA_FRESH_TASK";
+    /** putExtra(EXTRA_FRESH_TASK, true): reading the extra or writing false does not count. */
+    private static final Pattern SETS_TRUE = Pattern.compile("putExtra\\(\\s*" + KEY + "\\s*,\\s*true\\s*\\)");
+    /** putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false)). */
+    private static final Pattern FORWARDS = Pattern.compile("putExtra\\(\\s*" + KEY + "\\s*,\\s*getIntent\\(\\)\\s*"
+            + "\\.getBooleanExtra\\(\\s*" + KEY + "\\s*,\\s*false\\s*\\)\\s*\\)");
 
-    private static void assertEveryIntentHasExtra(String file, String target) throws Exception {
+    private static void assertEveryIntentHasExtra(String file, String target, Pattern extra) throws Exception {
         String code = DialogConsistencyTest.stripComments(read(file));
         Matcher m = Pattern.compile("new\\s+Intent\\s*\\([^;]*?\\b" + target + "\\.class\\s*\\)").matcher(code);
         List<String> missing = new ArrayList<>();
@@ -88,13 +94,13 @@ public class LoginRouteTest {
             String after = code.substring(m.start(), Math.min(code.length(), m.end() + WINDOW));
             int start = after.indexOf("startActivity");
             String upToStart = start < 0 ? after : after.substring(0, start);
-            if (!upToStart.contains("EXTRA_FRESH_TASK")) {
-                int line = code.substring(0, m.start()).split("\n", -1).length;
-                missing.add(file + ":" + line);
+            if (!extra.matcher(upToStart).find()) {
+                // line numbers would be off (comments are stripped), so show the intent itself
+                missing.add(file + ": " + m.group().replaceAll("\\s+", " "));
             }
         }
         assertTrue("no intent to " + target + " found in " + file, found > 0);
-        assertTrue("intents to " + target + " without EXTRA_FRESH_TASK: " + missing, missing.isEmpty());
+        assertTrue("intents to " + target + " in " + file + " not matching " + extra + ": " + missing, missing.isEmpty());
     }
 
     private static String read(String name) throws Exception {
