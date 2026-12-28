@@ -262,7 +262,8 @@ public class SettingsActivity extends BaseActivity {
                                     finish();
                                     overridePendingTransition(0, 0);
                                     //startActivity(getIntent());
-                                    Intent intent = new Intent(SettingsActivity.this, LoginActivity.class);
+                                    Intent intent = new Intent(SettingsActivity.this, LoginActivity.class)
+                                            .putExtra(LoginActivity.EXTRA_FRESH_TASK, true);
                                     SettingsActivity.this.startActivity(intent);
                                     overridePendingTransition(0, 0);
                                     break;

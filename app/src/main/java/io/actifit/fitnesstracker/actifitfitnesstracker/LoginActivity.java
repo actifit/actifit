@@ -56,6 +56,9 @@ import org.json.JSONObject;
 
 public class LoginActivity extends BaseActivity {
 
+    /** Set by dashboard and sign-out callers: after login, start the dashboard in a fresh task. */
+    public static final String EXTRA_FRESH_TASK = "fresh_task";
+
     public String username = "";
     private String pkey = "";
     public static String accessToken = "";
@@ -173,6 +176,8 @@ public class LoginActivity extends BaseActivity {
 
         username = sharedPreferences.getString("actifitUser", "");
         pkey = sharedPreferences.getString("actifitPst", "");
+        // signed out: a late token refresh from another screen must not count as a login
+        if (username.isEmpty()) accessToken = "";
 
         if (userEntry != null) {
             userEntry.requestFocus();
@@ -212,7 +217,8 @@ public class LoginActivity extends BaseActivity {
                 .setTitle(R.string.signup_resume_title)
                 .setMessage(R.string.signup_resume_message)
                 .setPositiveButton(R.string.signup_resume_action, (dialog, which) -> {
-                    Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
+                    Intent intent = new Intent(LoginActivity.this, SignupActivity.class)
+                            .putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false));
                     startActivity(intent);
                 })
                 .setNegativeButton(R.string.signup_not_now, null)
@@ -350,6 +356,19 @@ public class LoginActivity extends BaseActivity {
         if (getIntent().getExtras() != null && getIntent().getExtras().containsKey("url")) {
             mainIntent.putExtra("url", getIntent().getExtras().getString("url"));
         }
+        // dashboard callers (avatar, login link, sign-out) set EXTRA_FRESH_TASK so login replaces
+        // their dashboard instead of stacking a second one; see LoginRoute for every case
+        boolean signedIn = !getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "").isEmpty();
+        LoginRoute.Next next = LoginRoute.afterLogin(
+                getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false), isTaskRoot(), signedIn);
+        if (next == LoginRoute.Next.BACK_TO_DASHBOARD) {
+            directionDecided = true;
+            finish();
+            return;
+        }
+        if (next == LoginRoute.Next.FRESH_DASHBOARD) {
+            mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        }
         startActivity(mainIntent);
 
         // let's close splashscreen
@@ -438,7 +457,8 @@ public class LoginActivity extends BaseActivity {
         TextView createAccountLink = findViewById(R.id.username_create_account_link);
         if (SignupActivity.ENABLED) {
             createAccountLink.setOnClickListener(v -> {
-                Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
+                Intent intent = new Intent(LoginActivity.this, SignupActivity.class)
+                        .putExtra(EXTRA_FRESH_TASK, getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false));
                 startActivity(intent);
             });
         } else {

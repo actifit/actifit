@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Guided routine player (#189, design "Mobile 2"): one move per screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -153,7 +154,7 @@
                             android:layout_marginEnd="@dimen/spacing_sm"
                             android:minHeight="48dp"
                             android:textColor="@color/text_on_actifit_red"
-                            android:backgroundTint="@color/md_theme_primary" />
+                            android:backgroundTint="@color/arena_on_art_accent" />
 
                         <Button
                             android:id="@+id/arena_timer_skip"
@@ -163,7 +164,8 @@
                             android:layout_weight="1"
                             android:minHeight="48dp"
                             android:text="@string/arena_hold_skip"
-                            android:textColor="@color/arena_on_art_accent" />
+                            android:textColor="@color/arena_on_art_accent"
+                            app:strokeColor="@color/arena_on_art_accent" />
                     </LinearLayout>
                 </LinearLayout>
 
