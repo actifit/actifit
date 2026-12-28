@@ -350,6 +350,9 @@ public class LoginActivity extends BaseActivity {
         if (getIntent().getExtras() != null && getIntent().getExtras().containsKey("url")) {
             mainIntent.putExtra("url", getIntent().getExtras().getString("url"));
         }
+        // a fresh task: login opened from a dashboard (avatar, login link, sign-out) must not stack
+        // a second dashboard on top of the old one
+        mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(mainIntent);
 
         // let's close splashscreen

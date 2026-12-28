@@ -1665,8 +1665,7 @@ public class MainActivity extends BaseActivity {
 
         dailyRewardButton.startAnimation(scaler);
 
-        // final FrameLayout picFrame = findViewById(R.id.pic_frame);
-        final CircleImageView picFrame = findViewById(R.id.user_profile_pic);
+        final View picFrame = findViewById(R.id.header_avatar);
         final TextView welcomeUser = findViewById(R.id.welcome_user);
         final TextView userRankTV = findViewById(R.id.user_rank);
 
@@ -3718,7 +3717,7 @@ public class MainActivity extends BaseActivity {
                     final String encodedUsername = URLEncoder.encode(username, "UTF-8");
                     final String userImgUrl = getString(R.string.hive_image_host_url).replace("USERNAME", encodedUsername);
                     final String shownUser = username;
-                    userProfilePic.setContentDescription("@" + shownUser);
+                    findViewById(R.id.header_avatar).setContentDescription("@" + shownUser);
                     Handler uiHandler = new Handler(Looper.getMainLooper());
                     uiHandler.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
@@ -3726,6 +3725,8 @@ public class MainActivity extends BaseActivity {
                         if (!shownUser.equals(getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", ""))) return;
                         Glide.with(ctx)
                                 .load(userImgUrl)
+                                .placeholder(R.drawable.default_avatar)
+                                .error(R.drawable.default_avatar)
                                 .into(userProfilePic);
                     });
                 } catch (java.io.UnsupportedEncodingException e) {
@@ -3818,6 +3819,7 @@ public class MainActivity extends BaseActivity {
                 // This holds the url to connect to the API and grab the user rank.
                 // We append to it the username
                 String userRankUrl = Utils.apiUrl(this) + getString(R.string.user_rank_api_url) + username;
+                final String rankUser = username;
 
                 // Request the rank of the user while expecting a JSON response
                 JsonObjectRequest rankRequest = new JsonObjectRequest(Request.Method.GET, userRankUrl, null,
@@ -3825,6 +3827,8 @@ public class MainActivity extends BaseActivity {
                             @Override
                             public void onResponse(JSONObject response) {
 
+                                // signed out or switched account meanwhile: don't store this rank for the next one
+                                if (!rankUser.equals(sharedPreferences.getString("actifitUser", ""))) return;
                                 // Display the result
                                 try {
                                     // grab current user rank
@@ -3875,7 +3879,7 @@ public class MainActivity extends BaseActivity {
             // cancel a pending load of the old account's picture, then show the app logo
             if (!isFinishing() && !isDestroyed()) Glide.with(ctx).clear(userProfilePic);
             userProfilePic.setImageResource(R.drawable.actifit_logo);
-            userProfilePic.setContentDescription(getString(R.string.login));
+            findViewById(R.id.header_avatar).setContentDescription(getString(R.string.login));
         }
         loginLink.setOnClickListener(new OnClickListener() {
             @Override
