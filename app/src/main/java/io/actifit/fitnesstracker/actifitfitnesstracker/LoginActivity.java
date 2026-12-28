@@ -356,19 +356,17 @@ public class LoginActivity extends BaseActivity {
         if (getIntent().getExtras() != null && getIntent().getExtras().containsKey("url")) {
             mainIntent.putExtra("url", getIntent().getExtras().getString("url"));
         }
-        // opened from a dashboard (avatar, login link, sign-out): replace it rather than stack a
-        // second one. Other callers (Arena, notifications) keep their screens underneath.
-        // only honoured with our own dashboard underneath; another app launching this exported
-        // activity as its task root can't make us clear the user's Actifit screens
-        boolean freshTask = getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false) && !isTaskRoot();
-        if (freshTask && getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "").isEmpty()) {
-            // still signed out (Skip): nothing changed, so go back to the dashboard underneath
-            // instead of clearing screens the user may still have open below it
+        // dashboard callers (avatar, login link, sign-out) set EXTRA_FRESH_TASK so login replaces
+        // their dashboard instead of stacking a second one; see LoginRoute for every case
+        boolean signedIn = !getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "").isEmpty();
+        LoginRoute.Next next = LoginRoute.afterLogin(
+                getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false), isTaskRoot(), signedIn);
+        if (next == LoginRoute.Next.BACK_TO_DASHBOARD) {
             directionDecided = true;
             finish();
             return;
         }
-        if (freshTask) {
+        if (next == LoginRoute.Next.FRESH_DASHBOARD) {
             mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         }
         startActivity(mainIntent);
