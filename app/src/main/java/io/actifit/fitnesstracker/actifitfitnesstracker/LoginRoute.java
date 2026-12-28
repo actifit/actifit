@@ -10,7 +10,7 @@ final class LoginRoute {
     enum Caller {
         /** The dashboard or Settings (LoginActivity.EXTRA_FRESH_TASK). */
         DASHBOARD,
-        /** A screen that wants the user back once logged in or skipped, e.g. Arena (EXTRA_RETURN). */
+        /** A screen that wants the user back on Skip, e.g. Arena (EXTRA_RETURN). */
         RETURN,
         /** Launcher, notification tap, anything else. */
         OTHER
@@ -31,16 +31,15 @@ final class LoginRoute {
      *                      is underneath. False for the launcher and for another app's task, where
      *                      the extras are ignored (the launcher activity is exported).
      * @param signedIn      a user is stored now
-     * @param sameAccount   the stored user (or none) is the one stored when login opened, so the
-     *                      dashboard underneath is taken to be built for it. Not always true: after
-     *                      Arena's RETURN login the dashboard below Arena was built signed out, and
-     *                      relies on MainActivity.onResume refreshing it.
+     * @param sameAccount   the stored user (or none) is the one stored when login opened
      */
     static Next afterLogin(Caller caller, boolean ownTaskBelow, boolean signedIn, boolean sameAccount) {
         if (!ownTaskBelow) return Next.NEW_DASHBOARD_ON_TOP;
         switch (caller) {
             case RETURN:
-                return Next.BACK;
+                // Skip (or the same account): back to Arena. A new login opens a dashboard on top,
+                // as before: only a new dashboard registers the account for push notifications
+                return signedIn && !sameAccount ? Next.NEW_DASHBOARD_ON_TOP : Next.BACK;
             case DASHBOARD:
                 return signedIn ? Next.FRESH_DASHBOARD : Next.BACK;
             default:

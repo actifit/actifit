@@ -425,7 +425,7 @@ public class ArenaChallengeActivity extends BaseActivity {
     private void onActionClicked() {
         if (challenge == null || acting) return;
         if (me == null || me.isEmpty()) {
-            // come back here once logged in (or skipped): onResume re-reads the user
+            // Skip comes back here (onResume re-reads the user); a new login opens the dashboard
             startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_RETURN, true));
             return;
         }
@@ -1065,7 +1065,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         if (challenge == null) { pendingCheckin = true; return; }   // run once the challenge loads
         if (acting || recording) return;
         if (me == null || me.isEmpty()) {
-            // come back here once logged in (or skipped): onResume re-reads the user
+            // Skip comes back here (onResume re-reads the user); a new login opens the dashboard
             startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_RETURN, true));
             return;
         }

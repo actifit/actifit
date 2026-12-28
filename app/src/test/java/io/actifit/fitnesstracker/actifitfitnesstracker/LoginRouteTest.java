@@ -39,10 +39,14 @@ public class LoginRouteTest {
     }
 
     @Test
-    public void returnCallerAlwaysGoesBack() {
-        // Arena: back to the challenge, logged in or skipped
-        for (boolean in : BOTH) for (boolean same : BOTH)
-            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.RETURN, true, in, same));
+    public void returnCallerGoesBackOnSkipAndOpensADashboardOnANewLogin() {
+        // Arena, Skip or Back: back to the challenge
+        for (boolean same : BOTH)
+            assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.RETURN, true, false, same));
+        assertEquals(Next.BACK, LoginRoute.afterLogin(Caller.RETURN, true, true, true));
+        // a new login: a dashboard on top, as before, so the account registers for push (its
+        // onCreate sends the FCM token); going back to Arena would skip that until a restart
+        assertEquals(Next.NEW_DASHBOARD_ON_TOP, LoginRoute.afterLogin(Caller.RETURN, true, true, false));
     }
 
     @Test
@@ -143,6 +147,11 @@ public class LoginRouteTest {
                         .matcher(login).find());
         assertTrue("the route extras must only count in our own task (exported launcher)",
                 login.contains("!isTaskRoot() && inOwnTask()"));
+        assertTrue("sameAccount must compare the stored user with the one at open",
+                login.contains("hasStoredUser(), storedUser().equals(userAtOpen))"));
+        assertTrue("withRoute must carry both route extras through signup",
+                login.contains(".putExtra(EXTRA_FRESH_TASK, from.getBooleanExtra(EXTRA_FRESH_TASK, false))")
+                        && login.contains(".putExtra(EXTRA_RETURN, from.getBooleanExtra(EXTRA_RETURN, false))"));
         assertTrue("a token with no stored user must not count as a login",
                 login.contains("if (!accessToken.equals(\"\") && !hasStoredUser()) accessToken = \"\";"));
         assertTrue("no Next value may clear the screens above the dashboard",
