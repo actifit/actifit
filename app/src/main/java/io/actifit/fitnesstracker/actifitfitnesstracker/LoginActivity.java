@@ -62,6 +62,8 @@ public class LoginActivity extends BaseActivity {
     public static final String EXTRA_FRESH_TASK = "fresh_task";
     /** Set by screens that want the user back after login or Skip (Arena): login just finishes. */
     public static final String EXTRA_RETURN = "return_to_caller";
+    /** Set by login itself: the dashboard was the screen on display when login opened. */
+    private static final String EXTRA_DASHBOARD_SHOWING = "dashboard_showing";
 
     /**
      * Copies the route extras of the intent that opened login/signup onto the next step (#219),
@@ -195,6 +197,10 @@ public class LoginActivity extends BaseActivity {
         username = sharedPreferences.getString("actifitUser", "");
         pkey = sharedPreferences.getString("actifitPst", "");
         userAtOpen = username;
+        // recorded once on the intent, so a rotation (when login itself was resumed last) keeps it
+        if (!getIntent().hasExtra(EXTRA_DASHBOARD_SHOWING)) {
+            getIntent().putExtra(EXTRA_DASHBOARD_SHOWING, ActifitApplication.lastResumed == MainActivity.class);
+        }
         // signed out: a late token refresh from another screen must not count as a login
         if (username.isEmpty()) accessToken = "";
 
@@ -378,7 +384,8 @@ public class LoginActivity extends BaseActivity {
         LoginRoute.Next next = LoginRoute.afterLogin(
                 LoginRoute.caller(getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false),
                         getIntent().getBooleanExtra(EXTRA_RETURN, false)),
-                !isTaskRoot() && inOwnTask(), hasStoredUser(), storedUser().equals(userAtOpen));
+                !isTaskRoot() && inOwnTask(), hasStoredUser(), storedUser().equals(userAtOpen),
+                getIntent().getBooleanExtra(EXTRA_DASHBOARD_SHOWING, false));
         if (next == LoginRoute.Next.BACK) {
             directionDecided = true;
             finish();
@@ -387,9 +394,8 @@ public class LoginActivity extends BaseActivity {
         if (next == LoginRoute.Next.FRESH_DASHBOARD) {
             mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         } else if (next == LoginRoute.Next.REUSE_DASHBOARD) {
-            // bring the existing dashboard forward (onNewIntent) without closing the screens above
-            // it: a post being written or a running routine stays one Back away
-            mainIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            // the dashboard was on display, so nothing above it is closed: return to it (onNewIntent)
+            mainIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         }
         startActivity(mainIntent);
 

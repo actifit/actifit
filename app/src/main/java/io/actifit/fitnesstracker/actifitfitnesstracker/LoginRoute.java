@@ -21,7 +21,7 @@ final class LoginRoute {
         BACK,
         /** A new login: replace every screen of ours with a fresh dashboard for this account. */
         FRESH_DASHBOARD,
-        /** Same account as before: bring the dashboard already underneath forward (REORDER_TO_FRONT). */
+        /** Same account, dashboard on display under login: return to it (CLEAR_TOP|SINGLE_TOP). */
         REUSE_DASHBOARD,
         /** Nothing of ours underneath (launcher, another app's task): open a dashboard, as before. */
         NEW_DASHBOARD_ON_TOP
@@ -37,8 +37,11 @@ final class LoginRoute {
      *                      dashboard underneath is taken to be built for it. Not always true: after
      *                      Arena's RETURN login the dashboard below Arena was built signed out, and
      *                      relies on MainActivity.onResume refreshing it.
+     * @param dashboardShowing the dashboard was the screen on display when login opened, so
+     *                      returning to it closes nothing but login
      */
-    static Next afterLogin(Caller caller, boolean ownTaskBelow, boolean signedIn, boolean sameAccount) {
+    static Next afterLogin(Caller caller, boolean ownTaskBelow, boolean signedIn, boolean sameAccount,
+                           boolean dashboardShowing) {
         if (!ownTaskBelow) return Next.NEW_DASHBOARD_ON_TOP;
         switch (caller) {
             case RETURN:
@@ -46,9 +49,11 @@ final class LoginRoute {
             case DASHBOARD:
                 return signedIn ? Next.FRESH_DASHBOARD : Next.BACK;
             default:
-                // a notification tap re-runs login over the dashboard: reuse it, unless the account
-                // changed meanwhile, whose dashboard must not be the previous account's
-                return sameAccount ? Next.REUSE_DASHBOARD : Next.FRESH_DASHBOARD;
+                // a notification tap re-runs login. A changed account gets a fresh dashboard. With the
+                // dashboard on display, return to it; over another screen (a post being written)
+                // open one on top as before, so that screen and the Back order are kept
+                if (!sameAccount) return Next.FRESH_DASHBOARD;
+                return dashboardShowing ? Next.REUSE_DASHBOARD : Next.NEW_DASHBOARD_ON_TOP;
         }
     }
 

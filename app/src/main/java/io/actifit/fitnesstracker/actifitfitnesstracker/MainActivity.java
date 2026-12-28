@@ -2156,7 +2156,9 @@ public class MainActivity extends BaseActivity {
 
         Log.d(TAG, "[Actifit] - post check battery optimization");
 
-        openNotificationTarget(getIntent());
+        // not on a recreate: after process death the system restores the original intent, whose
+        // url was already opened
+        if (savedInstanceState == null) openNotificationTarget(getIntent());
 
         Log.d(TAG, "[Actifit] - end of onCreate");
 
