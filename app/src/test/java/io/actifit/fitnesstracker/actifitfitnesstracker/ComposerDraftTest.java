@@ -77,5 +77,11 @@ public class ComposerDraftTest {
         int adopt = composer.indexOf("ComposerDraft.adoptLegacy(");
         int read = composer.indexOf("ComposerDraft.textKey(");
         assertTrue("the composer hands over a legacy draft before it reads one", adopt >= 0 && adopt < read);
+        // every save, load and clear uses the signed-in account's key: a wrong key at the
+        // clear after posting would leave the posted text in the composer
+        assertEquals("draft text: save, load, clear after posting", 3,
+                composer.split("ComposerDraft\\.textKey\\(accountUsername\\)", -1).length - 1);
+        assertEquals("attached video: detach, load, attach, already posted, clear after posting", 5,
+                composer.split("ComposerDraft\\.videoKey\\(accountUsername\\)", -1).length - 1);
     }
 }
