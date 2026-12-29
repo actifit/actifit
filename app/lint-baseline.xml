@@ -34,9 +34,6 @@
             column="41"/>
     </issue>
 
-
-
-
     <issue
         id="ScrollViewSize"
         message="This LinearLayout should use `android:layout_height=&quot;wrap_content&quot;`"
@@ -24303,8 +24300,6 @@
             column="29"/>
     </issue>
 
-
-
     <issue
         id="RtlSymmetry"
         message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
@@ -25206,7 +25201,6 @@
             line="22"
             column="9"/>
     </issue>
-
 
     <issue
         id="RtlHardcoded"
