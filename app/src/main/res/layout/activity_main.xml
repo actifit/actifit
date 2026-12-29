@@ -1864,45 +1864,6 @@
             </LinearLayout>
             </FrameLayout>
 
-            <!-- Wallet Alt Container (hidden, for compatibility) -->
-            <LinearLayout
-                android:id="@+id/wallet_alt_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/spacing_sm"
-                android:paddingBottom="@dimen/spacing_sm"
-                android:visibility="gone"
-                android:weightSum="1.0">
-
-                <TextView
-                    android:id="@+id/wallet_alt_btn"
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:text="@string/fa_wallet_solid"
-                    android:textSize="20sp"
-                    android:textColor="@color/md_theme_primary"
-                    android:fontFamily="@font/font_awesome_6_solid" />
-
-                <TextView
-                    android:id="@+id/token_notice_wallet"
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:text="@string/fa_exclamation_circle_solid"
-                    android:textColor="@color/md_theme_primary"
-                    android:textSize="20sp"
-                    android:visibility="gone"
-                    android:fontFamily="@font/font_awesome_6_solid" />
-
-                <TextView
-                    android:id="@+id/bal_display"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="left"
-                    android:textSize="@dimen/text_subtitle"
-                    android:paddingStart="@dimen/spacing_sm" />
-            </LinearLayout>
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

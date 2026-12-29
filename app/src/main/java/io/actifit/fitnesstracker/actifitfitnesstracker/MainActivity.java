@@ -1055,7 +1055,6 @@ public class MainActivity extends BaseActivity {
 
         TextView BtnWallet = findViewById(R.id.btn_view_wallet);
         TextView BtnViewNotifications = findViewById(R.id.btn_view_notifications);
-        LinearLayout BtnWalletAltContainer = findViewById(R.id.wallet_alt_container);
 
         // FontTextView BtnSnapActiPic = findViewById(R.id.btn_snap_picture);
         TextView BtnVideo = findViewById(R.id.btn_video);
@@ -1961,8 +1960,6 @@ public class MainActivity extends BaseActivity {
         });
 
         // The footer's Arena button (which replaced Leaderboard) is wired in BaseActivity.
-
-        BtnWalletAltContainer.setOnClickListener(arg0 -> BtnWallet.performClick());
 
         // handle activity to move over to the Wallet screen
         BtnWallet.setOnClickListener(arg0 -> {

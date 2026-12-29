@@ -56,6 +56,7 @@ Decentralized fitness tracker Android app. Tracks steps/workouts, posts activity
 - Release APK named `Actifit v0.13.4.2.apk` (versioned filename set in `app/build.gradle`)
 - `minifyEnabled false` — no ProGuard/R8 shrinking currently
 - Release builds run lint's vital check with `NewApi` fatal (#225); old issues sit in `app/lint-baseline.xml`. After `updateLintBaseline`, remove the `unofficial_strings.xml` entries (lint quotes their secret values)
+- Don't silence that gate: `LintGateTest` fails on `@TargetApi` above minSdk, any `NewApi`/`InlinedApi` suppression, and `tools:targetApi` on a view; use an `SDK_INT` check. It also fails on a layout that declares an `@+id` twice (#228)
 
 ## VS Code Setup
 - `.vscode/` directory contains `settings.json`, `tasks.json`, `launch.json`, `extensions.json`

@@ -34,53 +34,8 @@
             column="41"/>
     </issue>
 
-    <issue
-        id="DuplicateIds"
-        message="Duplicate id `@+id/wallet_alt_btn`, already defined earlier in this layout"
-        errorLine1="                    android:id=&quot;@+id/wallet_alt_btn&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="1879"
-            column="21"/>
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="896"
-            column="29"
-            message="Duplicate id `@+id/wallet_alt_btn` originally defined here"/>
-    </issue>
 
-    <issue
-        id="DuplicateIds"
-        message="Duplicate id `@+id/token_notice_wallet`, already defined earlier in this layout"
-        errorLine1="                    android:id=&quot;@+id/token_notice_wallet&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="1888"
-            column="21"/>
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="906"
-            column="29"
-            message="Duplicate id `@+id/token_notice_wallet` originally defined here"/>
-    </issue>
 
-    <issue
-        id="DuplicateIds"
-        message="Duplicate id `@+id/bal_display`, already defined earlier in this layout"
-        errorLine1="                    android:id=&quot;@+id/bal_display&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="1898"
-            column="21"/>
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="916"
-            column="29"
-            message="Duplicate id `@+id/bal_display` originally defined here"/>
-    </issue>
 
     <issue
         id="ScrollViewSize"
@@ -24348,27 +24303,7 @@
             column="29"/>
     </issue>
 
-    <issue
-        id="RtlSymmetry"
-        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
-        errorLine1="                android:paddingStart=&quot;@dimen/spacing_sm&quot;"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="1873"
-            column="17"/>
-    </issue>
 
-    <issue
-        id="RtlSymmetry"
-        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
-        errorLine1="                    android:paddingStart=&quot;@dimen/spacing_sm&quot; />"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="1903"
-            column="21"/>
-    </issue>
 
     <issue
         id="RtlSymmetry"
@@ -25272,16 +25207,6 @@
             column="9"/>
     </issue>
 
-    <issue
-        id="RtlHardcoded"
-        message="Use &quot;`start`&quot; instead of &quot;`left`&quot; to ensure correct behavior in right-to-left locales"
-        errorLine1="                    android:gravity=&quot;left&quot;"
-        errorLine2="                                     ~~~~">
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="1901"
-            column="38"/>
-    </issue>
 
     <issue
         id="RtlHardcoded"
