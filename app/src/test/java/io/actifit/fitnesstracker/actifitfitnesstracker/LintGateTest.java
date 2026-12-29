@@ -60,8 +60,8 @@ public class LintGateTest {
     // attributes before it are skipped whole, so a '>' inside one of their values does not end the tag
     private static final Pattern XML_TARGET = Pattern.compile("<\\s*([\\w.]+)(?:\\s+[\\w:.-]+\\s*=\\s*(?:\"[^\"]*\"|'[^']*'))*?"
             + "\\s+\\w+:targetApi\\s*=\\s*[\"']([^\"']*)[\"']");
-    /** Any word starting with "lint" in a Gradle script, except the baseline's file name. */
-    private static final Pattern LINT_WORD = Pattern.compile("(?i)\\blint\\w*\\b(?!-baseline)");
+    /** Any word starting with "lint" in a Gradle script, except the baseline's file name, or holding "vital". */
+    private static final Pattern LINT_WORD = Pattern.compile("(?i)\\blint\\w*\\b(?!-baseline)|\\w*vital\\w*");
     private static final Pattern BASELINE_ID = Pattern.compile("(?i)\\bid\\s*=\\s*[\"'](NewApi|InlinedApi|DuplicateIds)[\"']");
     private static final Pattern LAYOUT_ID = Pattern.compile("\\w+:id\\s*=\\s*[\"']@\\+id/(\\w+)[\"']");
 
@@ -134,16 +134,24 @@ public class LintGateTest {
         Matcher m = Pattern.compile("&#(?:x([0-9a-fA-F]+)|(\\d+));").matcher(s);
         StringBuffer out = new StringBuffer();
         while (m.find()) {
-            int c = m.group(1) != null ? Integer.parseInt(m.group(1), 16) : Integer.parseInt(m.group(2));
-            m.appendReplacement(out, Matcher.quoteReplacement(new String(Character.toChars(c))));
+            String ch;
+            try {
+                int c = m.group(1) != null ? Integer.parseInt(m.group(1), 16) : Integer.parseInt(m.group(2));
+                ch = new String(Character.toChars(c));
+            } catch (IllegalArgumentException e) { // NumberFormatException too: not a character lint reads either
+                ch = m.group();
+            }
+            m.appendReplacement(out, Matcher.quoteReplacement(ch));
         }
         return m.appendTail(out).toString();
     }
 
     /**
      * What in this resource file switches the NewApi check off. In a values file a tools:targetApi
-     * on an {@code <item>} only marks a style attribute older Android ignores; elsewhere (a color
-     * selector item, a view) it hides something that does not exist there.
+     * on an {@code <item>} can just mark a style attribute older Android ignores (styles.xml's
+     * splash image), but not when its value is a newer framework resource (@android:color/
+     * system_accent1_500, the dynamic-colour quick fix): that one still crashes old phones.
+     * Elsewhere (a color selector item, a view) it always hides something.
      */
     static List<String> xmlBypasses(String xml, int minSdk, boolean valuesFile) {
         List<String> found = new ArrayList<>();
@@ -151,7 +159,15 @@ public class LintGateTest {
         Matcher i = XML_IGNORE.matcher(code);
         while (i.find()) found.add(i.group());
         Matcher t = XML_TARGET.matcher(code);
-        while (t.find()) if (!(valuesFile && t.group(1).equals("item")) && aboveMinSdk(t.group(2), minSdk)) found.add(t.group());
+        while (t.find()) {
+            if (!aboveMinSdk(t.group(2), minSdk)) continue;
+            if (valuesFile && t.group(1).equals("item")) {
+                int close = code.indexOf('<', t.end());
+                String value = code.substring(t.end(), close < 0 ? code.length() : close);
+                if (!value.contains("@android:") && !value.contains("?android:")) continue;
+            }
+            found.add(t.group());
+        }
         return found;
     }
 
@@ -292,6 +308,13 @@ public class LintGateTest {
         for (String x : xmlMore) assertEquals(x, 1, xmlBypasses(x, 28, false).size());
         // an <item> outside values (a color selector) is not a style attribute
         assertEquals(1, xmlBypasses("<item android:color=\"@android:color/system_accent1_500\" tools:targetApi=\"31\"/>", 28, false).size());
+        // a style item whose value is a newer framework resource (the dynamic-colour quick fix)
+        assertEquals(1, xmlBypasses("<item name=\"android:colorAccent\" tools:targetApi=\"31\">@android:color/system_accent1_500</item>", 28, true).size());
+        assertEquals(1, xmlBypasses("<item name=\"colorPrimary\" tools:targetApi=\"s\">?android:attr/colorAccent</item>", 28, true).size());
+        // an out-of-range character reference fails as a finding-free scan, not a crash
+        assertEquals(0, xmlBypasses("<View android:text=\"&#99999999999;&#x110000;\" />", 28, false).size());
+        assertTrue(LINT_WORD.matcher("tasks.matching { it.name.contains('Vital') }").find());
+        assertTrue(!LINT_WORD.matcher("baseline = file('lint-baseline.xml')").find());
         // what is fine: levels at or below minSdk, guarded @RequiresApi, unrelated suppressions,
         // a style item, and commented-out code
         assertEquals(0, javaBypasses("@TargetApi(23) @TargetApi(Build.VERSION_CODES.N) @TargetApi(28) void a() {}", 28).size());
