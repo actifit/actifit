@@ -102,4 +102,5 @@ Test coverage is minimal — only a placeholder `ExampleUnitTest` exists. When a
 - Release APK filename: `Actifit v0.13.4.2.apk` (version-stamped, configured in `app/build.gradle`)
 - `minifyEnabled false` — ProGuard/R8 shrinking is disabled
 - Release builds run lint's vital check with `NewApi` fatal (#225); old issues sit in `app/lint-baseline.xml`. After `updateLintBaseline`, remove the `unofficial_strings.xml` entries (lint quotes their secret values)
+- Don't silence that gate: `LintGateTest` fails on `@TargetApi` or `@RequiresApi` above minSdk, the usual `NewApi`/`InlinedApi` suppressions (incl. `all`, `Correctness`), `@ChecksSdkIntAtLeast`, `tools:targetApi` on a view, a `lint.xml`, a changed `lint {}` block, and NewApi/InlinedApi/DuplicateIds entries in the baseline; use an `SDK_INT` check. It also fails on a layout that declares an `@+id` twice (#228). A regex scan, not a proof: reviewers still read for new tricks
 - Multidex is enabled (`multiDexEnabled true`)

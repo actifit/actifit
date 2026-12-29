@@ -76,14 +76,4 @@ public class AssetAmountTest {
         }
         assertTrue("API 31 *ValueExact() in: " + bad, bad.isEmpty());
     }
-
-    /** lint skips whatever the baseline lists: a NewApi entry there would switch the release gate off for it. */
-    @Test
-    public void lintBaselineHidesNoNewApi() throws Exception {
-        File baseline = new File("lint-baseline.xml");
-        if (!new File("src/main").isDirectory()) baseline = new File("app/lint-baseline.xml");
-        String s = new String(Files.readAllBytes(baseline.toPath()), StandardCharsets.UTF_8);
-        assertTrue("lint-baseline.xml lists a NewApi issue - fix it instead of baselining it",
-                !s.contains("id=\"NewApi\"") && !s.contains("id=\"InlinedApi\""));
-    }
 }

@@ -106,27 +106,47 @@ public class DialogConsistencyTest {
         }
     }
 
-    /** Drops block comments, and line comments that start outside a string literal ("https://" stays). */
+    /**
+     * Drops block and line comments that start outside a string or char literal: "https://" and
+     * "video/*" stay code (a regex for block comments took "video/*" as one, hiding what followed).
+     * Line breaks inside a block comment are kept.
+     */
     static String stripComments(String code) {
-        code = code.replaceAll("(?s)/\\*.*?\\*/", "");
-        StringBuilder out = new StringBuilder();
-        for (String line : code.split("\n", -1)) {
-            boolean inStr = false;
-            int cut = line.length();
-            for (int i = 0; i < line.length() - 1; i++) {
-                char c = line.charAt(i);
-                if (c == '\\' && inStr) { i++; continue; }
-                if (c == '"') inStr = !inStr;
-                else if (!inStr && c == '/' && line.charAt(i + 1) == '/') { cut = i; break; }
+        StringBuilder out = new StringBuilder(code.length() + 1);
+        int n = code.length();
+        for (int i = 0; i < n; i++) {
+            char c = code.charAt(i);
+            char next = i + 1 < n ? code.charAt(i + 1) : 0;
+            if (c == '"' || c == '\'') {
+                out.append(c);
+                for (i++; i < n; i++) {
+                    char d = code.charAt(i);
+                    out.append(d);
+                    if (d == '\\' && i + 1 < n) out.append(code.charAt(++i));
+                    else if (d == c || d == '\n') break;
+                }
+            } else if (c == '/' && next == '/') {
+                while (i + 1 < n && code.charAt(i + 1) != '\n') i++;
+            } else if (c == '/' && next == '*') {
+                int end = code.indexOf("*/", i + 2);
+                int stop = end < 0 ? n : end + 2;
+                for (int k = i; k < stop; k++) if (code.charAt(k) == '\n') out.append('\n');
+                i = stop - 1;
+            } else {
+                out.append(c);
             }
-            out.append(line, 0, cut).append('\n');
         }
-        return out.toString();
+        return out.append('\n').toString();
     }
 
     @Test
     public void commentStripKeepsUrlsInStrings() {
         assertEquals("String u = \"https://actifit.io\"; \n", stripComments("String u = \"https://actifit.io\"; // note"));
         assertEquals("x();\n", stripComments("x();/* a */"));
+        // a "/*" inside a string is not a comment: the code after it must stay visible
+        assertEquals("t = \"video/*\"; a();\nb(); \n", stripComments("t = \"video/*\"; a();\nb(); // */"));
+        assertEquals("c = '\"'; d(); \n", stripComments("c = '\"'; d(); // x"));
+        assertEquals("e(\"\\\"//\");\n", stripComments("e(\"\\\"//\");"));
+        assertEquals("f();\n\ng();\n", stripComments("f();/* a\n b */\ng();"));
     }
 }
