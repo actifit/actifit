@@ -300,7 +300,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
     /** Detaches the video from the report. */
     private void clearMainVid() {
         selVidEntry = null;
-        getSharedPreferences("actifitSets", MODE_PRIVATE).edit().remove("selVidEntry").apply();
+        getSharedPreferences("actifitSets", MODE_PRIVATE).edit().remove(ComposerDraft.videoKey(accountUsername)).apply();
         showAttachedVideo();
     }
 
@@ -569,6 +569,9 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         final SharedPreferences sharedPreferences = getSharedPreferences("actifitSets", MODE_PRIVATE);
 
         accountUsername = sharedPreferences.getString("actifitUser", "");
+        // the draft and attached video are kept per account (#234); an older shared one goes to
+        // this account unless it already has its own
+        ComposerDraft.adoptLegacy(sharedPreferences, accountUsername);
 
         accountPostingKey = sharedPreferences.getString("actifitPst", "");
 
@@ -680,7 +683,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                 // preview and saved draft follow every change, clearing the text included
                 refreshPreview();
                 SharedPreferences.Editor editor = sharedPreferences.edit();
-                editor.putString("steemPostContent", steemitPostContent.getText().toString());
+                editor.putString(ComposerDraft.textKey(accountUsername), steemitPostContent.getText().toString());
                 editor.apply();
                 if (s.length() < min_char_count) {
                     charCount.setTextColor(getResources().getColor(R.color.actifitRed));
@@ -705,7 +708,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
 
         // Retrieve the JSON string from SharedPreferences
         try {
-            String json = sharedPreferences.getString("selVidEntry", "");
+            String json = sharedPreferences.getString(ComposerDraft.videoKey(accountUsername), "");
             // Convert back to UploadedVideoModel
             Gson gson = new Gson();
             selVidEntry = gson.fromJson(json, UploadedVideoModel.class);
@@ -714,7 +717,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         }
 
         // try to load editor content if it was stored previously
-        String priorContent = sharedPreferences.getString("steemPostContent", "");
+        String priorContent = sharedPreferences.getString(ComposerDraft.textKey(accountUsername), "");
         if (!priorContent.trim().isEmpty()) {
             steemitPostContent.setText(priorContent);
 
@@ -1196,7 +1199,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
 
         SharedPreferences sharedPreferences = getSharedPreferences("actifitSets", MODE_PRIVATE);
         SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putString("selVidEntry", json);
+        editor.putString(ComposerDraft.videoKey(accountUsername), json);
         editor.apply();
         showAttachedVideo();
     }
@@ -1560,7 +1563,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                     // would make this post an edit of that report
                     if (selVidEntry != null && VideoUploadFragment.alreadyPosted(MainActivity.username, selVidEntry.permlink)) {
                         selVidEntry = null;
-                        getSharedPreferences("actifitSets", MODE_PRIVATE).edit().remove("selVidEntry").apply();
+                        getSharedPreferences("actifitSets", MODE_PRIVATE).edit().remove(ComposerDraft.videoKey(accountUsername)).apply();
                         runOnUiThread(PostSteemitActivity.this::showAttachedVideo);
                     }
                     // the attached video plays at the top of the report
@@ -1736,9 +1739,9 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                                     editor[0] = sharedPreferences[0].edit();
                                     editor[0].putString("actifitLastPostDate", targetDate);
                                     // also clear editor text content
-                                    editor[0].putString("steemPostContent", "");
+                                    editor[0].remove(ComposerDraft.textKey(accountUsername));
                                     // and the attached video: it's in this report now
-                                    editor[0].remove("selVidEntry");
+                                    editor[0].remove(ComposerDraft.videoKey(accountUsername));
                                     editor[0].apply();
                                     runOnUiThread(() -> {
                                         selVidEntry = null;
