@@ -27,6 +27,9 @@ import java.util.regex.Pattern;
  * is the framework (an override or callback), so such a method still needs its own SDK_INT guard.
  * A duplicate layout id is refused as well: lint stops on a new one, but updateLintBaseline
  * would absorb it, which is how #228's got in.
+ * This is a text scan meant to stop the usual, well-meant ways of quieting the gate. It cannot
+ * stop deliberate obfuscation (an id built from constants, a Gradle script that skips tasks by a
+ * computed name): that is for code review.
  */
 public class LintGateTest {
 
@@ -48,12 +51,18 @@ public class LintGateTest {
     private static final Pattern TARGET_API = Pattern.compile(AT + "TargetApi\\s*\\(([^)]*)\\)");
     private static final Pattern SUPPRESS = Pattern.compile(AT + "Suppress\\w*\\s*\\(([^)]*)\\)");
     private static final Pattern CHECKS_SDK = Pattern.compile(AT + "ChecksSdkIntAtLeast\\b");
-    private static final Pattern NOINSPECTION = Pattern.compile("(?://|/\\*)\\s*noinspection\\b[^\\n]*" + API_ID);
+    /** lint honours "noinspection" anywhere in a comment ("// see: noinspection NewApi", "/** noinspection"). */
+    private static final Pattern NOINSPECTION = Pattern.compile("noinspection\\b[^\\n]*" + API_ID);
     /** An id anywhere in one string: lint also splits "SmallSp,NewApi". */
     private static final Pattern API_IDS = Pattern.compile("\"[^\"]*" + API_ID);
     // XML: either quote, and any prefix bound to the tools namespace
     private static final Pattern XML_IGNORE = Pattern.compile("\\w+:ignore\\s*=\\s*(?:\"[^\"]*|'[^']*)" + API_ID);
-    private static final Pattern XML_TARGET = Pattern.compile("<\\s*([\\w.]+)[^<>]*?\\w+:targetApi\\s*=\\s*[\"']([^\"']*)[\"']");
+    // attributes before it are skipped whole, so a '>' inside one of their values does not end the tag
+    private static final Pattern XML_TARGET = Pattern.compile("<\\s*([\\w.]+)(?:\\s+[\\w:.-]+\\s*=\\s*(?:\"[^\"]*\"|'[^']*'))*?"
+            + "\\s+\\w+:targetApi\\s*=\\s*[\"']([^\"']*)[\"']");
+    /** Any word starting with "lint" in a Gradle script, except the baseline's file name. */
+    private static final Pattern LINT_WORD = Pattern.compile("(?i)\\blint\\w*\\b(?!-baseline)");
+    private static final Pattern BASELINE_ID = Pattern.compile("(?i)\\bid\\s*=\\s*[\"'](NewApi|InlinedApi|DuplicateIds)[\"']");
     private static final Pattern LAYOUT_ID = Pattern.compile("\\w+:id\\s*=\\s*[\"']@\\+id/(\\w+)[\"']");
 
     /** app/src */
@@ -97,6 +106,7 @@ public class LintGateTest {
 
     /** What in this Java source switches the NewApi check off. */
     static List<String> javaBypasses(String source, int minSdk) {
+        source = decodeUnicodeEscapes(source);
         List<String> found = new ArrayList<>();
         Matcher n = NOINSPECTION.matcher(source);
         while (n.find()) found.add(n.group().trim());
@@ -111,16 +121,37 @@ public class LintGateTest {
         return found;
     }
 
-    /** What in this resource file switches the NewApi check off. */
-    static List<String> xmlBypasses(String xml, int minSdk) {
+    /** javac reads \\u0022 as a quote before anything else, so the scan does too. */
+    static String decodeUnicodeEscapes(String s) {
+        Matcher m = Pattern.compile("\\\\u+([0-9a-fA-F]{4})").matcher(s);
+        StringBuffer out = new StringBuffer();
+        while (m.find()) m.appendReplacement(out, Matcher.quoteReplacement(String.valueOf((char) Integer.parseInt(m.group(1), 16))));
+        return m.appendTail(out).toString();
+    }
+
+    /** Numeric character references (&#78;ewApi) read as the characters lint sees. */
+    static String decodeXmlEntities(String s) {
+        Matcher m = Pattern.compile("&#(?:x([0-9a-fA-F]+)|(\\d+));").matcher(s);
+        StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            int c = m.group(1) != null ? Integer.parseInt(m.group(1), 16) : Integer.parseInt(m.group(2));
+            m.appendReplacement(out, Matcher.quoteReplacement(new String(Character.toChars(c))));
+        }
+        return m.appendTail(out).toString();
+    }
+
+    /**
+     * What in this resource file switches the NewApi check off. In a values file a tools:targetApi
+     * on an {@code <item>} only marks a style attribute older Android ignores; elsewhere (a color
+     * selector item, a view) it hides something that does not exist there.
+     */
+    static List<String> xmlBypasses(String xml, int minSdk, boolean valuesFile) {
         List<String> found = new ArrayList<>();
-        String code = xml.replaceAll("(?s)<!--.*?-->", "");
+        String code = decodeXmlEntities(xml.replaceAll("(?s)<!--.*?-->", ""));
         Matcher i = XML_IGNORE.matcher(code);
         while (i.find()) found.add(i.group());
         Matcher t = XML_TARGET.matcher(code);
-        // on a style <item> it only marks an attribute older Android ignores; on a view it hides
-        // a class that does not exist there
-        while (t.find()) if (!t.group(1).equals("item") && aboveMinSdk(t.group(2), minSdk)) found.add(t.group());
+        while (t.find()) if (!(valuesFile && t.group(1).equals("item")) && aboveMinSdk(t.group(2), minSdk)) found.add(t.group());
         return found;
     }
 
@@ -139,8 +170,10 @@ public class LintGateTest {
         for (File f : list) {
             if (f.isDirectory()) {
                 String n = f.getName();
-                if (!n.equals("build") && !n.startsWith(".")) out.addAll(files(f, suffix));
-            } else if (f.getName().endsWith(suffix)) {
+                // only a module's build output is skipped, not a source package named "build"
+                boolean output = n.equals("build") && (new File(dir, "build.gradle").isFile() || new File(dir, "build.gradle.kts").isFile());
+                if (!output && !n.startsWith(".")) out.addAll(files(f, suffix));
+            } else if (f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(suffix.toLowerCase(java.util.Locale.ROOT))) {
                 out.add(f);
             }
         }
@@ -159,7 +192,7 @@ public class LintGateTest {
             List<File> res = files(new File(set, "res"), ".xml");
             File manifest = new File(set, "AndroidManifest.xml");
             if (manifest.isFile()) res.add(manifest);
-            for (File f : res) for (String b : xmlBypasses(read(f), minSdk)) bad.add(set.getName() + "/" + f.getName() + ": " + b);
+            for (File f : res) for (String b : xmlBypasses(read(f), minSdk, f.getParentFile().getName().startsWith("values"))) bad.add(set.getName() + "/" + f.getName() + ": " + b);
         }
         assertTrue("no sources found", javaCount > 50);
         assertTrue("these hide an API newer than minSdk " + minSdk + " from the release lint gate;"
@@ -171,13 +204,21 @@ public class LintGateTest {
     public void theLintGateConfigIsUnchanged() throws Exception {
         File root = appDir().getParentFile();
         List<File> lintXml = new ArrayList<>();
-        for (File f : files(root, "lint.xml")) if (f.getName().equals("lint.xml")) lintXml.add(f);
+        for (File f : files(root, "lint.xml")) if (f.getName().equalsIgnoreCase("lint.xml")) lintXml.add(f);
         assertTrue("a lint.xml can turn NewApi off for its folder: " + lintXml, lintXml.isEmpty());
-        for (File g : files(root, ".gradle")) {
+        // the lint block below is the only lint setting in any build script: no android.lint.x,
+        // lintOptions, lintConfig or lint task switched off, and no extra source folder
+        List<File> scripts = files(root, ".gradle");
+        scripts.addAll(files(root, ".gradle.kts"));
+        List<String> lintWords = new ArrayList<>();
+        for (File g : scripts) {
             String code = DialogConsistencyTest.stripComments(read(g));
-            assertTrue(g.getName() + " uses lintOptions/lintConfig",
-                    !code.contains("lintOptions") && !code.contains("lintConfig"));
+            Matcher w = LINT_WORD.matcher(code);
+            while (w.find()) lintWords.add(g.getParentFile().getName() + "/" + g.getName() + ": " + w.group());
+            assertTrue(g.getName() + " adds a source folder", !code.contains("srcDir"));
         }
+        assertEquals("lint is configured only in app/build.gradle's lint block",
+                Arrays.asList(appDir().getName() + "/build.gradle: lint"), lintWords);
         String gradle = DialogConsistencyTest.stripComments(read(new File(appDir(), "build.gradle")));
         Matcher m = Pattern.compile("(?m)^\\s*lint\\s*\\{([^{}]*)\\}").matcher(gradle);
         assertTrue("lint block not found in app/build.gradle", m.find());
@@ -192,11 +233,11 @@ public class LintGateTest {
     /** lint skips whatever the baseline lists: an entry there switches the gate off for it. */
     @Test
     public void theBaselineHidesNoApiOrDuplicateId() throws Exception {
-        String s = read(new File(appDir(), "lint-baseline.xml"));
-        for (String id : new String[]{"NewApi", "InlinedApi", "DuplicateIds"}) {
-            assertTrue("lint-baseline.xml lists a " + id + " issue: fix it instead of baselining it",
-                    !s.contains("id=\"" + id + "\""));
-        }
+        Matcher m = BASELINE_ID.matcher(read(new File(appDir(), "lint-baseline.xml")));
+        boolean listed = m.find();
+        assertTrue("lint-baseline.xml lists a " + (listed ? m.group(1) : "") + " issue: fix it instead of baselining it", !listed);
+        assertTrue(BASELINE_ID.matcher("<issue\n id = 'NewApi'").find());
+        assertTrue(BASELINE_ID.matcher("<issue id=\"DuplicateIds\"").find());
     }
 
     @Test
@@ -223,6 +264,10 @@ public class LintGateTest {
                 "//noinspection all\nx();",
                 "//noinspection ALL\nx();",
                 "/* noinspection NewApi */ x();",
+                "/** noinspection NewApi */ x();",
+                "// see: noinspection NewApi\nx();",
+                "static final String OPEN = \\u0022/*\\u0022; @SuppressLint(\"NewApi\") void a() {} String CLOSE = \"*/\";",
+                "@SuppressLint(\"\\u004EewApi\") void a() {}",
                 "@ChecksSdkIntAtLeast(api = 29) static boolean ok() { return true; }",
                 // code after a "/*" in a string is still scanned
                 "String t = \"video/*\"; @SuppressLint(\"NewApi\") void a() {}",
@@ -239,17 +284,24 @@ public class LintGateTest {
                 "<android.widget.Foo tools:targetApi='31' />",
                 "<android.widget.Foo t:targetApi=\"S\" />",
         };
-        for (String x : xml) assertEquals(x, 1, xmlBypasses(x, 28).size());
+        String[] xmlMore = {
+                "<View tools:ignore=\"&#78;ewApi\" />",
+                "<View android:contentDescription=\"a>b\" tools:targetApi=\"31\" />",
+        };
+        for (String x : xml) assertEquals(x, 1, xmlBypasses(x, 28, false).size());
+        for (String x : xmlMore) assertEquals(x, 1, xmlBypasses(x, 28, false).size());
+        // an <item> outside values (a color selector) is not a style attribute
+        assertEquals(1, xmlBypasses("<item android:color=\"@android:color/system_accent1_500\" tools:targetApi=\"31\"/>", 28, false).size());
         // what is fine: levels at or below minSdk, guarded @RequiresApi, unrelated suppressions,
         // a style item, and commented-out code
         assertEquals(0, javaBypasses("@TargetApi(23) @TargetApi(Build.VERSION_CODES.N) @TargetApi(28) void a() {}", 28).size());
         assertEquals(0, javaBypasses("@RequiresApi(api = 31) @SuppressLint(\"SetTextI18n\") void a() {}", 28).size());
         assertEquals(0, javaBypasses("// @TargetApi(31)\n/* @SuppressLint(\"NewApi\") */ void a() {}", 28).size());
         assertEquals(0, javaBypasses("@SuppressLint({\"SmallSp\", \"WrongCall\"}) @SuppressWarnings(\"unchecked\") void a() {}", 28).size());
-        assertEquals(0, xmlBypasses("<item name=\"android:x\" tools:targetApi=\"31\">y</item>", 28).size());
-        assertEquals(0, xmlBypasses("<View tools:targetApi=\"lollipop\" />", 28).size());
-        assertEquals(0, xmlBypasses("<View tools:ignore=\"ContentDescription,SmallSp\" />", 28).size());
-        assertEquals(0, xmlBypasses("<!-- <View tools:ignore=\"NewApi\" /> -->", 28).size());
+        assertEquals(0, xmlBypasses("<item name=\"android:x\" tools:targetApi=\"31\">y</item>", 28, true).size());
+        assertEquals(0, xmlBypasses("<View tools:targetApi=\"lollipop\" />", 28, false).size());
+        assertEquals(0, xmlBypasses("<View tools:ignore=\"ContentDescription,SmallSp\" />", 28, false).size());
+        assertEquals(0, xmlBypasses("<!-- <View tools:ignore=\"NewApi\" /> -->", 28, false).size());
     }
 
     @Test
