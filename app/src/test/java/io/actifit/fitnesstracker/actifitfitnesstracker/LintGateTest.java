@@ -38,8 +38,11 @@ public class LintGateTest {
 
     private static final Pattern TARGET_API = Pattern.compile("@(?:android\\.annotation\\.)?TargetApi\\s*\\(([^)]*)\\)");
     private static final Pattern SUPPRESS = Pattern.compile("@(?:\\w+\\.)*Suppress\\w*\\s*\\(([^)]*)\\)");
-    /** The issue ids that switch NewApi off: its own, InlinedApi, the IDE's AndroidLint form, and "all". */
-    private static final String API_ID = "(?<![\\w])(?:AndroidLint)?(?:NewApi|InlinedApi|all)(?![\\w])";
+    /**
+     * The ids that switch NewApi off, matched case-insensitively as lint does: its own, InlinedApi,
+     * the IDE's AndroidLint form, its category (Correctness), and "all".
+     */
+    private static final String API_ID = "(?<![\\w])(?i:(?:AndroidLint)?(?:NewApi|InlinedApi)|Correctness|all)(?![\\w])";
     private static final Pattern NOINSPECTION = Pattern.compile("//\\s*noinspection\\b[^\\n]*" + API_ID);
     private static final Pattern API_IDS = Pattern.compile("\"" + API_ID + "\"");
     private static final Pattern TOOLS_IGNORE = Pattern.compile("tools:ignore\\s*=\\s*\"[^\"]*" + API_ID);
@@ -145,6 +148,13 @@ public class LintGateTest {
         assertEquals(1, javaBypasses("@SuppressWarnings(\"AndroidLintNewApi\") void a() {}", 28).size());
         assertEquals(1, javaBypasses("//noinspection AndroidLintNewApi\nx();", 28).size());
         assertEquals(1, javaBypasses("//noinspection all\nx();", 28).size());
+        assertEquals(1, javaBypasses("//noinspection ALL\nx();", 28).size());
+        assertEquals(1, javaBypasses("@SuppressLint(\"ALL\") void a() {}", 28).size());
+        assertEquals(1, javaBypasses("@SuppressLint(\"newapi\") void a() {}", 28).size());
+        assertEquals(1, javaBypasses("@SuppressLint(\"Correctness\") void a() {}", 28).size());
+        assertEquals(1, xmlBypasses("<View tools:ignore=\"Correctness\" />", 28).size());
+        // code after a "/*" in a string is still scanned
+        assertEquals(1, javaBypasses("String t = \"video/*\"; @SuppressLint(\"NewApi\") void a() {}", 28).size());
         assertEquals(1, xmlBypasses("<View tools:ignore=\"all\" />", 28).size());
         assertEquals(1, xmlBypasses("<View tools:ignore=\"UnusedAttribute, AndroidLintInlinedApi\" />", 28).size());
         // what is fine: levels at or below minSdk, guarded @RequiresApi, unrelated suppressions,
