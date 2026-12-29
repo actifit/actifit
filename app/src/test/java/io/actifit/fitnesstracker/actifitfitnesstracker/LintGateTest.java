@@ -23,8 +23,9 @@ import java.util.regex.Pattern;
  * AndroidLint-prefixed, its Correctness category, or "all"), {@code @ChecksSdkIntAtLeast},
  * tools:targetApi on a view, a lint.xml or a changed lint block, or a baseline entry. Such code
  * would crash older phones and still pass the build, so it is refused here. Use an SDK_INT check
- * instead. {@code @RequiresApi} is not refused: lint checks its callers, but not when the caller
- * is the framework (an override or callback), so such a method still needs its own SDK_INT guard.
+ * instead. {@code @RequiresApi} above minSdk is refused too: lint then checks only the callers, and
+ * on an override or callback (the IDE's "Add @RequiresApi" quick fix on onResume or onClick) the
+ * caller is the framework, so nothing is checked at all.
  * A duplicate layout id is refused as well: lint stops on a new one, but updateLintBaseline
  * would absorb it, which is how #228's got in.
  * This is a text scan meant to stop the usual, well-meant ways of quieting the gate. It cannot
@@ -48,7 +49,7 @@ public class LintGateTest {
     private static final String API_ID = "(?<![\\w])(?i:(?:AndroidLint)?(?:NewApi|InlinedApi)|Correctness|all)(?![\\w])";
     // Java allows spaces after '@' and around the dots of a qualified name
     private static final String AT = "@\\s*(?:\\w+\\s*\\.\\s*)*";
-    private static final Pattern TARGET_API = Pattern.compile(AT + "TargetApi\\s*\\(([^)]*)\\)");
+    private static final Pattern TARGET_API = Pattern.compile(AT + "(?:TargetApi|RequiresApi)\\s*\\(([^)]*)\\)");
     private static final Pattern SUPPRESS = Pattern.compile(AT + "Suppress\\w*\\s*\\(([^)]*)\\)");
     private static final Pattern CHECKS_SDK = Pattern.compile(AT + "ChecksSdkIntAtLeast\\b");
     /** lint honours "noinspection" anywhere in a comment ("// see: noinspection NewApi", "/** noinspection"). */
@@ -97,7 +98,7 @@ public class LintGateTest {
     }
 
     static boolean aboveMinSdk(String level, int minSdk) {
-        String v = level.trim().replaceFirst("^(?:value\\s*=\\s*)?(?:android\\.os\\.)?(?:Build\\.)?(?:VERSION_CODES\\.)?", "");
+        String v = level.trim().replaceFirst("^(?:(?:value|api)\\s*=\\s*)?(?:android\\.os\\.)?(?:Build\\.)?(?:VERSION_CODES\\.)?", "");
         if (v.matches("\\d+")) return Integer.parseInt(v) > minSdk;
         v = v.toUpperCase(java.util.Locale.ROOT); // tools:targetApi also takes "lollipop"
         // a name newer than P (or anything unrecognized) counts as above: minSdk 28 is P
@@ -264,6 +265,9 @@ public class LintGateTest {
                 "@TargetApi(Build.VERSION_CODES.S) void a() {}",
                 "@android.annotation.TargetApi(value = android.os.Build.VERSION_CODES.Q) void a() {}",
                 "@ TargetApi(29) void a() {}",
+                "@RequiresApi(31) @Override protected void onResume() {}",
+                "@RequiresApi(api = Build.VERSION_CODES.S) public void onClick(View v) {}",
+                "@androidx.annotation.RequiresApi(value = 30) void a() {}",
                 "@SuppressLint(\"NewApi\") void a() {}",
                 "@SuppressLint({\"WrongConstant\", \"InlinedApi\"}) void a() {}",
                 "@SuppressLint(\"SmallSp,NewApi\") void a() {}",
@@ -315,10 +319,10 @@ public class LintGateTest {
         assertEquals(0, xmlBypasses("<View android:text=\"&#99999999999;&#x110000;\" />", 28, false).size());
         assertTrue(LINT_WORD.matcher("tasks.matching { it.name.contains('Vital') }").find());
         assertTrue(!LINT_WORD.matcher("baseline = file('lint-baseline.xml')").find());
-        // what is fine: levels at or below minSdk, guarded @RequiresApi, unrelated suppressions,
+        // what is fine: levels at or below minSdk, unrelated suppressions,
         // a style item, and commented-out code
         assertEquals(0, javaBypasses("@TargetApi(23) @TargetApi(Build.VERSION_CODES.N) @TargetApi(28) void a() {}", 28).size());
-        assertEquals(0, javaBypasses("@RequiresApi(api = 31) @SuppressLint(\"SetTextI18n\") void a() {}", 28).size());
+        assertEquals(0, javaBypasses("@RequiresApi(api = 28) @SuppressLint(\"SetTextI18n\") void a() {}", 28).size());
         assertEquals(0, javaBypasses("// @TargetApi(31)\n/* @SuppressLint(\"NewApi\") */ void a() {}", 28).size());
         assertEquals(0, javaBypasses("@SuppressLint({\"SmallSp\", \"WrongCall\"}) @SuppressWarnings(\"unchecked\") void a() {}", 28).size());
         assertEquals(0, xmlBypasses("<item name=\"android:x\" tools:targetApi=\"31\">y</item>", 28, true).size());
