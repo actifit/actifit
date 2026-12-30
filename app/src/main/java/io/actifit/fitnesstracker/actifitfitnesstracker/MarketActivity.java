@@ -250,47 +250,7 @@ public class MarketActivity extends BaseActivity {
 
         //refresh user login
         if (!MainActivity.username.equals("")) {
-            String pkey = sharedPreferences.getString("actifitPst", "");
-
-            //authorize user login based on credentials if user is already verified
-            if (!pkey.equals("")) {
-                String loginAuthUrl = Utils.apiUrl(this)+ getString(R.string.login_auth);
-
-
-                JSONObject loginSettings = new JSONObject();
-                try {
-                    loginSettings.put(getString(R.string.username_param), MainActivity.username);
-                    loginSettings.put(getString(R.string.pkey_param), pkey);
-                    loginSettings.put(getString(R.string.bchain_param), "HIVE");//default always HIVE
-                    loginSettings.put(getString(R.string.keeploggedin_param), false);//TODO make dynamic
-                    loginSettings.put(getString(R.string.login_source), getString(R.string.android) + BuildConfig.VERSION_NAME);
-                } catch (JSONException e) {
-                    //Log.e(MainActivity.TAG, e.getMessage());
-                }
-                AgeGate.putBracket(loginSettings);
-
-                //grab auth token for logged in user
-                JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
-                        loginAuthUrl, loginSettings,
-                        response -> {
-                            //store token for reuse when saving settings
-                            try {
-                                if (response.has("success")) {
-                                    LoginActivity.accessToken = response.getString(getString(R.string.login_token));
-                                }
-                            } catch (JSONException e) {
-                                e.printStackTrace();
-                            }
-                        },
-                        error -> {
-                            // error
-                            if (AgeGate.blockIfRestricted(MarketActivity.this, error)) return;
-                            Log.e(MainActivity.TAG, "Login error");
-                        });
-
-                queue.add(loginRequest);
-            }
-
+            SessionToken.ensure(this, MainActivity.username);
 
             loadBalance(queue);
 

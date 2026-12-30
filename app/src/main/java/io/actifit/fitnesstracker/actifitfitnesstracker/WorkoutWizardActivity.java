@@ -279,7 +279,6 @@ public class WorkoutWizardActivity extends BaseActivity
                     WorkoutApiClient.saveWorkoutPlan(
                             WorkoutWizardActivity.this,
                             username,
-                            LoginActivity.accessToken,
                             workoutName,
                             generatedPlan,
                             response.getExplanation(),
@@ -359,7 +358,7 @@ public class WorkoutWizardActivity extends BaseActivity
             showListLoading();
         }
 
-        WorkoutApiClient.fetchUserWorkouts(this, currentUserJwt, currentUserId, // Pass currentUserId here
+        WorkoutApiClient.fetchUserWorkouts(this, currentUserId, // Pass currentUserId here
                 new WorkoutApiClient.FetchWorkoutsCallback() {
                     @Override
                     public void onSuccess(List<WorkoutPlan> workouts) {
@@ -488,7 +487,7 @@ public class WorkoutWizardActivity extends BaseActivity
         // Show progress or a temporary toast
         Toast.makeText(this, getString(R.string.workout_delete_in_progress), Toast.LENGTH_SHORT).show();
 
-        WorkoutApiClient.deleteWorkoutPlan(this, currentUserJwt, workoutToDelete.getId(), currentUserId, new WorkoutApiClient.DeleteWorkoutCallback() {
+        WorkoutApiClient.deleteWorkoutPlan(this, workoutToDelete.getId(), currentUserId, new WorkoutApiClient.DeleteWorkoutCallback() {
             @Override
             public void onSuccess(String deletedWorkoutId) {
                 runOnUiThread(() -> {

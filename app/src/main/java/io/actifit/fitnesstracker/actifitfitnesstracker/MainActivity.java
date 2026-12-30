@@ -581,8 +581,7 @@ public class MainActivity extends BaseActivity {
                                     if (response.has("voted") && !response.getBoolean("voted")) {
 
                                         // show mainAnnounce if there exists one
-                                        SurveyFragment survDialog = SurveyFragment.newInstance(finalActivSurvey,
-                                                LoginActivity.accessToken);
+                                        SurveyFragment survDialog = SurveyFragment.newInstance(finalActivSurvey);
                                         survDialog.show(getSupportFragmentManager(), "survey_announce");
                                     }
                                 } catch (Exception e) {

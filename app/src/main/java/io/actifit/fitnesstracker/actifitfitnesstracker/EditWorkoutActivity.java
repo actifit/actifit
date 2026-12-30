@@ -208,7 +208,6 @@ public class EditWorkoutActivity extends BaseActivity
 
         WorkoutApiClient.updateWorkoutPlan( // Assuming you'll create this method in WorkoutApiClient
                 this,
-                currentUserJwt,
                 workoutId,
                 currentUserId,
                 updatedWorkout,

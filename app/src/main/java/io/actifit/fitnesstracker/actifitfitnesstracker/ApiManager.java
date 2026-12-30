@@ -178,7 +178,7 @@ public class ApiManager {
                 JsonObjectRequest voteReq = new JsonObjectRequest(Request.Method.GET, voteStatusUrl, null, response -> {
                     try {
                         if (response.has("voted") && !response.getBoolean("voted")) {
-                            SurveyFragment survDialog = SurveyFragment.newInstance(finalActivSurvey, LoginActivity.accessToken);
+                            SurveyFragment survDialog = SurveyFragment.newInstance(finalActivSurvey);
                             survDialog.show(((androidx.fragment.app.FragmentActivity) activity).getSupportFragmentManager(), "survey_announce");
                         }
                     } catch (Exception e) {
@@ -573,19 +573,19 @@ public class ApiManager {
                                 Response.Listener<JSONObject> onOk, Response.ErrorListener onError) {
         Context app = context.getApplicationContext();
         String user = MainActivity.username;
+        String token = LoginActivity.accessToken;
         Runnable send = () -> sendWithSession(queue, method, url, body, response -> {
             if (!BadgesApi.isSessionError(response)) {
                 onOk.onResponse(response);
                 return;
             }
-            BadgesApi.refreshToken(app, user, ok -> {
+            SessionToken.refresh(app, user, token, ok -> {
                 if (ok) sendWithSession(queue, method, url, body, onOk, onError);
                 else onOk.onResponse(response);
             });
         }, onError);
-        String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty()) {
-            BadgesApi.refreshToken(app, user, ok -> {
+            SessionToken.refresh(app, user, "", ok -> {
                 if (ok) sendWithSession(queue, method, url, body, onOk, onError);
                 else onOk.onResponse(noSession());   // the server would refuse it: a session error
             });

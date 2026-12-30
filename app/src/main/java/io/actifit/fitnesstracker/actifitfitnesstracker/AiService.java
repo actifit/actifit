@@ -199,7 +199,7 @@ public class AiService {
         if (canceled[0]) return;
         String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty()) {
-            if (mayRefresh) refreshThenPost(path, json, currentCall, canceled, callback);
+            if (mayRefresh) refreshThenPost(path, json, "", currentCall, canceled, callback);
             else callback.onFailure(app.getString(R.string.ai_login_needed));
             return;
         }
@@ -231,7 +231,7 @@ public class AiService {
                 Reply r = parseReply(response.code(), body, app.getString(R.string.ai_failed));
                 if (r.text == null) Log.w(TAG, path + ": HTTP " + response.code() + " " + errorCode(body));
                 if (r.auth) {
-                    if (mayRefresh) refreshThenPost(path, json, currentCall, canceled, callback);
+                    if (mayRefresh) refreshThenPost(path, json, token, currentCall, canceled, callback);
                     else callback.onFailure(app.getString(R.string.ai_login_needed));
                 } else if (r.text != null) {
                     callback.onSuccess(r.text);
@@ -242,10 +242,10 @@ public class AiService {
         });
     }
 
-    private void refreshThenPost(String path, JSONObject json, Call[] currentCall, boolean[] canceled,
-                                 TextResponseCallback callback) {
+    private void refreshThenPost(String path, JSONObject json, String refused, Call[] currentCall,
+                                 boolean[] canceled, TextResponseCallback callback) {
         // Volley delivers on the main thread; OkHttp calls back on its own
-        new Handler(Looper.getMainLooper()).post(() -> BadgesApi.refreshToken(app, username(), ok -> {
+        new Handler(Looper.getMainLooper()).post(() -> SessionToken.refresh(app, username(), refused, ok -> {
             if (canceled[0]) return;
             if (ok) {
                 post(path, json, false, currentCall, canceled, callback);

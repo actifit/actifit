@@ -7,7 +7,6 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 
 import org.json.JSONArray;
@@ -180,14 +179,15 @@ public final class BadgesApi {
         };
         String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty()) {
-            refreshThenSend(app, user, badge, finish);
+            refreshThenSend(app, user, badge, "", finish);
         } else {
             send(app, user, badge, true, finish);
         }
     }
 
-    private static void refreshThenSend(Context app, String user, String badge, ClaimResultCallback finish) {
-        refreshToken(app, user, ok -> {
+    private static void refreshThenSend(Context app, String user, String badge, String refused,
+                                        ClaimResultCallback finish) {
+        SessionToken.refresh(app, user, refused, ok -> {
             if (ok) send(app, user, badge, false, finish);
             else finish.onResult(BadgeLogic.ClaimReply.AUTH, null);
         });
@@ -195,7 +195,8 @@ public final class BadgesApi {
 
     private static void send(Context app, String user, String badge, boolean mayRefresh, ClaimResultCallback finish) {
         final String header = app.getString(R.string.validation_header);
-        final String headerValue = app.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken;
+        final String token = LoginActivity.accessToken;
+        final String headerValue = app.getString(R.string.validation_pre_data) + " " + token;
         String url = Utils.apiUrl(app) + "claimBadge/?user=" + enc(user) + "&badge=" + enc(badge);
         StringRequest req = new StringRequest(Request.Method.GET, url,
                 body -> {
@@ -213,7 +214,7 @@ public final class BadgesApi {
                     }
                     if (reply == BadgeLogic.ClaimReply.AUTH && mayRefresh) {
                         // The token was refused before anything was stored: safe to retry once.
-                        refreshThenSend(app, user, badge, finish);
+                        refreshThenSend(app, user, badge, token, finish);
                         return;
                     }
                     if (reply == BadgeLogic.ClaimReply.SUCCESS) {
@@ -293,10 +294,6 @@ public final class BadgesApi {
         }
     }
 
-    interface TokenCallback {
-        void onDone(boolean ok);
-    }
-
     /**
      * The bot refused the session: checkHdrs answers {success: false} for a missing or expired
      * token, and these two error texts for a valid token whose session is gone (key rotation,
@@ -307,46 +304,6 @@ public final class BadgesApi {
         return (o.has("success") && !o.optBoolean("success", true))
                 || "Authentication failed. Key not found".equals(error)
                 || "Invalid token payload".equals(error);
-    }
-
-    /**
-     * Re-issues the session token from the stored posting key: the same login_auth request
-     * Wallet/Market/Settings/Social send when they open. No stored key -> not ok ("log in again").
-     */
-    static void refreshToken(Context app, String user, TokenCallback cb) {
-        String pkey = HiveBroadcaster.storedKey(app, HiveBroadcaster.KeyRole.POSTING);
-        if (user == null || user.isEmpty() || pkey.isEmpty()) {
-            cb.onDone(false);
-            return;
-        }
-        JSONObject loginSettings = new JSONObject();
-        try {
-            loginSettings.put(app.getString(R.string.username_param), user);
-            loginSettings.put(app.getString(R.string.pkey_param), pkey);
-            loginSettings.put(app.getString(R.string.bchain_param), "HIVE");
-            loginSettings.put(app.getString(R.string.keeploggedin_param), false);
-            loginSettings.put(app.getString(R.string.login_source),
-                    app.getString(R.string.android) + BuildConfig.VERSION_NAME);
-        } catch (Exception e) {
-            cb.onDone(false);
-            return;
-        }
-        AgeGate.putBracket(loginSettings);
-        JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST,
-                Utils.apiUrl(app) + app.getString(R.string.login_auth), loginSettings,
-                response -> {
-                    String token = response.has("success")
-                            ? response.optString(app.getString(R.string.login_token), "") : "";
-                    if (!token.isEmpty()) LoginActivity.accessToken = token;
-                    cb.onDone(!token.isEmpty());
-                },
-                error -> {
-                    AgeGate.blockIfRestricted(app, error);
-                    cb.onDone(false);
-                });
-        req.setRetryPolicy(new DefaultRetryPolicy(CLAIM_TIMEOUT_MS, 0, 1f));
-        req.setShouldCache(false);
-        claimQueue(app).add(req);
     }
 
     private static RequestQueue claimQueue;

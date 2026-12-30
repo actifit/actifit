@@ -370,19 +370,29 @@ public final class GadgetApi {
                 + "?bchain=HIVE&operation=" + enc(p.signed.opsJson);
         JSONObject reply = null;
         boolean retried = false;
+        boolean renewed = false;
         // One retry, only when no JSON came back at all (dropped connection, a proxy's HTML
         // timeout page). Safe: the server refuses to process the same transaction twice.
         for (int attempt = 0; attempt < 2 && reply == null; attempt++) {
             retried = attempt > 0;
             // The session token: the workout route requires it, the gadget routes ignore it.
+            String token = LoginActivity.accessToken;
             Request req = new Request.Builder().url(url).get()
                     .header(ctx.getString(R.string.validation_header),
-                            ctx.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken)
+                            ctx.getString(R.string.validation_pre_data) + " " + token)
                     .build();
             try (Response resp = CONFIRM_HTTP.newCall(req).execute()) {
                 if (resp.body() != null) reply = new JSONObject(resp.body().string());
             } catch (Exception ignored) {
                 // maybe retry
+            }
+            if (!renewed && SessionToken.isRefused(reply)) {
+                renewed = true;
+                // Refused before the route ran: with a new session this attempt is still the first.
+                if (SessionToken.refreshBlocking(ctx, key.split("\\|", 3)[1], token)) {
+                    reply = null;
+                    attempt--;
+                }
             }
         }
         if (reply == null) {

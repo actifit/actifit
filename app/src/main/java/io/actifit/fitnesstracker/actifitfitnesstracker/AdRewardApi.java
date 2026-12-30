@@ -155,14 +155,14 @@ final class AdRewardApi {
     private static void get(Context app, String user, String path, BodyCallback cb) {
         String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty()) {
-            refreshThenSend(app, user, path, cb);
+            refreshThenSend(app, user, path, "", cb);
         } else {
             send(app, user, path, true, cb);
         }
     }
 
-    private static void refreshThenSend(Context app, String user, String path, BodyCallback cb) {
-        BadgesApi.refreshToken(app, user, ok -> {
+    private static void refreshThenSend(Context app, String user, String path, String refused, BodyCallback cb) {
+        SessionToken.refresh(app, user, refused, ok -> {
             if (ok) send(app, user, path, false, cb);
             else cb.onError(Error.AUTH);
         });
@@ -170,11 +170,12 @@ final class AdRewardApi {
 
     private static void send(Context app, String user, String path, boolean mayRefresh, BodyCallback cb) {
         final String header = app.getString(R.string.validation_header);
-        final String headerValue = app.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken;
+        final String token = LoginActivity.accessToken;
+        final String headerValue = app.getString(R.string.validation_pre_data) + " " + token;
         StringRequest req = new StringRequest(Request.Method.GET, Utils.apiUrl(app) + path,
                 body -> {
                     if (mayRefresh && parse(body).error == Error.AUTH) {
-                        refreshThenSend(app, user, path, cb);
+                        refreshThenSend(app, user, path, token, cb);
                     } else {
                         cb.onBody(body);
                     }
