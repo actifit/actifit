@@ -71,6 +71,10 @@ public class GadgetTest {
     public void successFalseWithoutDetailIsAnExpiredSession() {
         // checkHdrs answers HTTP 200 {success:false}; it used to be read as success
         assertEquals(GadgetReply.Kind.SESSION, GadgetReply.classify(false, "", "", false, ""));
+        // a session replaced elsewhere: as FAILED, a re-sent workout fee would count as paid
+        assertEquals(GadgetReply.Kind.SESSION,
+                GadgetReply.classify(true, "Authentication failed. Key not found", "", null, ""));
+        assertEquals(GadgetReply.Kind.SESSION, GadgetReply.classify(true, "Invalid token payload", "", null, ""));
     }
 
     @Test

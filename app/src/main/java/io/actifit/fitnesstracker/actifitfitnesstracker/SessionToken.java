@@ -47,7 +47,11 @@ final class SessionToken {
 
     /** For a screen that will need the session: logs in only when there is no token yet. */
     static void ensure(Context ctx, String user) {
-        if (LoginActivity.accessToken.isEmpty()) refresh(ctx, user, "", ok -> { });
+        ensure(() -> refresh(ctx, user, "", ok -> { }));
+    }
+
+    static void ensure(Runnable logIn) {
+        if (LoginActivity.accessToken.isEmpty()) logIn.run();
     }
 
     /**
@@ -116,11 +120,14 @@ final class SessionToken {
     static boolean isRefused(JSONObject reply) {
         if (reply == null) return false;
         String message = reply.optString("message");
-        String error = reply.optString("error");
         return (!reply.optBoolean("success", true)
                         && ("Token is not valid".equals(message) || "Auth token is not provided".equals(message)))
-                || "Authentication failed. Key not found".equals(error)
-                || "Invalid token payload".equals(error);
+                || isRefusedError(reply.optString("error"));
+    }
+
+    /** The two refusals that come as an "error" text: a valid token whose session was replaced. */
+    static boolean isRefusedError(String error) {
+        return "Authentication failed. Key not found".equals(error) || "Invalid token payload".equals(error);
     }
 
     /** Renews the session after {@code refused} was refused. */

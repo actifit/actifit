@@ -76,7 +76,47 @@ public class SessionTokenTest {
         LoginActivity.accessToken = "t1";
         refresh("alice", "t1", "a");
         answer(0, "");
+        assertEquals("t1", LoginActivity.accessToken);
         assertEquals(Arrays.asList("a:false"), results);
+        refresh("alice", "t1", "b");
+        assertEquals("the failed one is over", 2, logins.size());
+    }
+
+    @Test
+    public void noTokenIsNeverAnAlreadyReplacedOne() {
+        refresh("alice", "t1", "a");
+        assertEquals("nothing to use: log in", 1, logins.size());
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void aTokenBlankedByTheLoginScreenIsNotASession() {
+        LoginActivity.accessToken = "t1";
+        refresh("alice", "t1", "a");
+        LoginActivity.accessToken = "";
+        answer(0, "late");
+        assertEquals("", LoginActivity.accessToken);
+        assertEquals(Arrays.asList("a:false"), results);
+    }
+
+    @Test
+    public void openingAScreenLogsInOnlyWithoutAToken() {
+        List<String> sent = new ArrayList<>();
+        LoginActivity.accessToken = "t1";
+        SessionToken.ensure(() -> sent.add("login"));
+        assertEquals(0, sent.size());
+        LoginActivity.accessToken = "";
+        SessionToken.ensure(() -> sent.add("login"));
+        assertEquals(1, sent.size());
+    }
+
+    @Test
+    public void theLoginKeepsTheAgeCheckAndAlwaysAnswers() throws Exception {
+        String code = new String(Files.readAllBytes(new File("src/main/java/io/actifit/fitnesstracker/"
+                + "actifitfitnesstracker/SessionToken.java").toPath()), StandardCharsets.UTF_8).replace("\r", "");
+        assertTrue(code.contains("\n        AgeGate.putBracket(body);\n"));
+        assertTrue(code.contains("error -> {\n                    AgeGate.blockIfRestricted(app, error);\n"
+                + "                    reply.accept(\"\");\n"));
     }
 
     @Test

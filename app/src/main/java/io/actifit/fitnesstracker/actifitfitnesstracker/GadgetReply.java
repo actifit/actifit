@@ -21,7 +21,7 @@ public final class GadgetReply {
         BUSY,
         /** The product can't be bought (gone, not a gadget, bad price); nothing was charged. */
         UNAVAILABLE,
-        /** Session missing/expired (checkHdrs answers 200 with success:false). */
+        /** Session missing, expired or replaced (checkHdrs answers 200 with success:false or an error text). */
         SESSION,
         FAILED
     }
@@ -50,6 +50,8 @@ public final class GadgetReply {
                 || ((status == null || status.isEmpty()) && Boolean.TRUE.equals(success)));
         if (ok) return Kind.OK;
         String e = error == null ? "" : error;
+        // the route never ran: as FAILED, a workout fee sent again would count as already paid
+        if (SessionToken.isRefusedError(e)) return Kind.SESSION;
         if (INSUFFICIENT.matcher(e).find()) return Kind.INSUFFICIENT_AFIT;
         if (BUSY.matcher(e).find()) return Kind.BUSY;
         if (UNAVAILABLE.matcher(e).find()) return Kind.UNAVAILABLE;

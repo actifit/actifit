@@ -300,10 +300,8 @@ public final class BadgesApi {
      * logout elsewhere).
      */
     static boolean isSessionError(JSONObject o) {
-        String error = o.optString("error");
         return (o.has("success") && !o.optBoolean("success", true))
-                || "Authentication failed. Key not found".equals(error)
-                || "Invalid token payload".equals(error);
+                || SessionToken.isRefusedError(o.optString("error"));
     }
 
     private static RequestQueue claimQueue;
