@@ -772,17 +772,26 @@ public class MainActivity extends BaseActivity {
      *
      */
     private void sendRegistrationToServer() {
-        if (username != null && !username.isEmpty()) {
+        // from storage: right after a cold start the static username can still be empty or old
+        String user = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
+        if (!user.isEmpty()) {
             String urlStr = Utils.apiUrl(this) + getString(R.string.register_user_token_notifications);
             Log.d(MainActivity.TAG, "sendRegistrationToServer - urlStr:" + urlStr);
             ArrayList<String[]> headers = new ArrayList<>();
             headers.add(new String[] { "Content-Type", "application/json" });
+            // no session yet (opened from a notification or the widget): don't log in just for this,
+            // a new login ends the user's other sessions
+            String session = LoginActivity.accessToken;
+            if (session != null && !session.isEmpty()) {
+                headers.add(new String[] { getString(R.string.validation_header),
+                        getString(R.string.validation_pre_data) + " " + session });
+            }
             HttpResultHelper httpResult = new HttpResultHelper();
 
             final JSONObject data = new JSONObject();
             try {
                 data.put("token", commToken);
-                data.put("user", username);
+                data.put("user", user);
                 data.put("app", "Android");
 
                 String inputLine;
