@@ -34,6 +34,9 @@ public class PushRegistrationTest {
                 "Stringsession=LoginActivity.accessToken;if(session!=null&&!session.isEmpty()){headers.add("));
         assertTrue(call.contains("newString[]{getString(R.string.validation_header),"
                 + "getString(R.string.validation_pre_data)+\"\"+session}"));
+        assertEquals("headers: created, two added, nothing taken out", 3, call.split("headers", -1).length - 1);
+        assertTrue("and they are sent", main.startsWith(
+                ".httpPost(urlStr,null,null,data.toString(),headers,20000);", post));
     }
 
     private static String code(File f) throws Exception {
