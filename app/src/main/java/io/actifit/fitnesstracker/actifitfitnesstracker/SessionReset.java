@@ -9,7 +9,10 @@ final class SessionReset {
 
     static void signOut(Context ctx) {
         Context app = ctx.getApplicationContext();
-        SharedPreferences.Editor editor = app.getSharedPreferences("actifitSets", Context.MODE_PRIVATE).edit();
+        SharedPreferences prefs = app.getSharedPreferences("actifitSets", Context.MODE_PRIVATE);
+        // while we still know whose it is, so the next account doesn't inherit it
+        LastPostDate.adoptLegacy(prefs, prefs.getString("actifitUser", ""));
+        SharedPreferences.Editor editor = prefs.edit();
         editor.remove("actifitUser");
         editor.remove("actifitPst");
 
