@@ -753,16 +753,12 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         String currentDate = new SimpleDateFormat("yyyyMMdd").format(
                 myCalendar.getTime());
         // check last recorded post date
-        String lastPostDate = sharedPreferences.getString("actifitLastPostDate", "");
-
-        if (!lastPostDate.isEmpty()) {
-            if (parseInt(lastPostDate) >= parseInt(currentDate)) {
-                // need to disable yesterday's option
-                findViewById(R.id.report_yesterday_option).setEnabled(false);
-                yesterdayReport = false;
-                // ensure today is selected
-                reportDateOptionGroup.check(R.id.report_today_option);
-            }
+        if (LastPostDate.hasPostedSince(sharedPreferences, accountUsername, currentDate)) {
+            // need to disable yesterday's option
+            findViewById(R.id.report_yesterday_option).setEnabled(false);
+            yesterdayReport = false;
+            // ensure today is selected
+            reportDateOptionGroup.check(R.id.report_today_option);
         }
 
         // make sure to select proper button in case it was previously set
@@ -1462,17 +1458,10 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                     // make sure the user has not posted today already,
                     // and also avoid potential abuse of changing phone clock via comparing to older
                     // dates
-                    String lastPostDate = sharedPreferences[0].getString("actifitLastPostDate", "");
-
-                    Log.d(MainActivity.TAG, ">>>>[Actifit]lastPostDate:" + lastPostDate);
-                    Log.d(MainActivity.TAG, ">>>>[Actifit]currentDate:" + targetDate);
-
-                    if (!lastPostDate.equals("")) {
-                        if (parseInt(lastPostDate) >= parseInt(targetDate)) {
-                            notification = getString(R.string.one_post_per_day_error);
-                            displayNotification(notification, progress, context, currentActivity, "", "");
-                            return null;
-                        }
+                    if (LastPostDate.hasPostedSince(sharedPreferences[0], accountUsername, targetDate)) {
+                        notification = getString(R.string.one_post_per_day_error);
+                        displayNotification(notification, progress, context, currentActivity, "", "");
+                        return null;
                     }
 
                     // let us check if user has selected activities yet
@@ -1737,7 +1726,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                                     // actifit App.
                                     sharedPreferences[0] = getSharedPreferences("actifitSets", MODE_PRIVATE);
                                     editor[0] = sharedPreferences[0].edit();
-                                    editor[0].putString("actifitLastPostDate", targetDate);
+                                    LastPostDate.record(editor[0], accountUsername, targetDate);
                                     // also clear editor text content
                                     editor[0].remove(ComposerDraft.textKey(accountUsername));
                                     // and the attached video: it's in this report now

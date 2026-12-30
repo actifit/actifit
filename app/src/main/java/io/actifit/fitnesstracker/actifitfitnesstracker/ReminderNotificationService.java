@@ -41,15 +41,13 @@ public class ReminderNotificationService extends BroadcastReceiver {
 
         //let's check first if user had posted already so as to avoid sending a useless reminder
         SharedPreferences sharedPreferences = context.getSharedPreferences("actifitSets", context.MODE_PRIVATE);
-        String lastPostDate = sharedPreferences.getString("actifitLastPostDate","");
         String currentDate = new SimpleDateFormat("yyyyMMdd").format(
                 Calendar.getInstance().getTime());
 
-        if (!lastPostDate.equals("")) {
-            if (Integer.parseInt(lastPostDate) >= Integer.parseInt(currentDate)) {
-                //do nothing as the user has already posted today
-                return;
-            }
+        if (LastPostDate.hasPostedSince(sharedPreferences,
+                sharedPreferences.getString("actifitUser", ""), currentDate)) {
+            //do nothing as the user has already posted today
+            return;
         }
 
         //alternate path, let's notify
