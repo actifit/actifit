@@ -224,7 +224,10 @@ public final class BadgesApi {
                     }
                     finish.onResult(reply, reason);
                 },
-                err -> finish.onResult(BadgeLogic.ClaimReply.UNKNOWN, null)) {
+                err -> {
+                    AgeGate.blockIfRestricted(app, user, err);
+                    finish.onResult(BadgeLogic.ClaimReply.UNKNOWN, null);
+                }) {
             @Override
             public Map<String, String> getHeaders() {
                 Map<String, String> h = new HashMap<>();

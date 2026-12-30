@@ -28,6 +28,9 @@ public final class GadgetReply {
 
     private static final List<String> GATE_CODES =
             Arrays.asList("KEY_ROTATION_REQUIRED", "KEY_ROTATION_HOLD", "KEY_ROTATION_RECOMMENDED", "TRY_AGAIN");
+    /** The bot's checks before any session route: a failed lookup, or an account on hold. */
+    private static final List<String> NOT_REACHED =
+            Arrays.asList("Please try again shortly", "account_suspended", AgeGate.RESTRICTED);
     private static final Pattern INSUFFICIENT = Pattern.compile("not have enough AFIT funds", Pattern.CASE_INSENSITIVE);
     private static final Pattern BUSY = Pattern.compile("AFIT transaction for this account is being processed",
             Pattern.CASE_INSENSITIVE);
@@ -51,7 +54,8 @@ public final class GadgetReply {
         if (ok) return Kind.OK;
         String e = error == null ? "" : error;
         // the route never ran: as FAILED, a workout fee sent again would count as already paid
-        if (SessionToken.isRefusedError(e)) return Kind.SESSION;
+        if (SessionToken.isRefusedError(e) || "User mismatch".equals(e)) return Kind.SESSION;
+        if (NOT_REACHED.contains(e)) return Kind.GATE;
         if (INSUFFICIENT.matcher(e).find()) return Kind.INSUFFICIENT_AFIT;
         if (BUSY.matcher(e).find()) return Kind.BUSY;
         if (UNAVAILABLE.matcher(e).find()) return Kind.UNAVAILABLE;

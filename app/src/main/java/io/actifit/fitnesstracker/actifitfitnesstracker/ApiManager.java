@@ -574,19 +574,23 @@ public class ApiManager {
         Context app = context.getApplicationContext();
         String user = MainActivity.username;
         String token = LoginActivity.accessToken;
-        Runnable send = () -> sendWithSession(queue, method, url, body, response -> {
+        Response.ErrorListener onFail = error -> {
+            AgeGate.blockIfRestricted(app, user, error);
+            onError.onErrorResponse(error);
+        };
+        Runnable send = () -> sendWithSession(queue, method, url, body, token, response -> {
             if (!BadgesApi.isSessionError(response)) {
                 onOk.onResponse(response);
                 return;
             }
             SessionToken.refresh(app, user, token, ok -> {
-                if (ok) sendWithSession(queue, method, url, body, onOk, onError);
+                if (ok) sendWithSession(queue, method, url, body, LoginActivity.accessToken, onOk, onFail);
                 else onOk.onResponse(response);
             });
-        }, onError);
+        }, onFail);
         if (token == null || token.isEmpty()) {
             SessionToken.refresh(app, user, "", ok -> {
-                if (ok) sendWithSession(queue, method, url, body, onOk, onError);
+                if (ok) sendWithSession(queue, method, url, body, LoginActivity.accessToken, onOk, onFail);
                 else onOk.onResponse(noSession());   // the server would refuse it: a session error
             });
         } else {
@@ -607,7 +611,7 @@ public class ApiManager {
         return o;
     }
 
-    private void sendWithSession(RequestQueue queue, int method, String url, JSONObject body,
+    private void sendWithSession(RequestQueue queue, int method, String url, JSONObject body, String token,
                                  Response.Listener<JSONObject> onOk, Response.ErrorListener onError) {
         JsonObjectRequest req = new JsonObjectRequest(method, url, body, onOk, onError) {
             @Override
@@ -615,7 +619,7 @@ public class ApiManager {
                 final Map<String, String> params = new HashMap<>();
                 params.put("Content-Type", "application/json");
                 params.put(context.getString(R.string.validation_header),
-                        context.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken);
+                        context.getString(R.string.validation_pre_data) + " " + token);
                 return params;
             }
         };

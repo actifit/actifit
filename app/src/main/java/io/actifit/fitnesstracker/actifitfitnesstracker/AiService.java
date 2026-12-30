@@ -230,6 +230,13 @@ public class AiService {
                 if (call.isCanceled() || canceled[0]) return;
                 Reply r = parseReply(response.code(), body, app.getString(R.string.ai_failed));
                 if (r.text == null) Log.w(TAG, path + ": HTTP " + response.code() + " " + errorCode(body));
+                if (response.code() == 403) {
+                    try {
+                        AgeGate.blockIfRestricted(app, username(), new JSONObject(body));
+                    } catch (Exception ignored) {
+                        // not JSON: a proxy page
+                    }
+                }
                 if (r.auth) {
                     if (mayRefresh) refreshThenPost(path, json, token, currentCall, canceled, callback);
                     else callback.onFailure(app.getString(R.string.ai_login_needed));

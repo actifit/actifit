@@ -180,8 +180,11 @@ final class AdRewardApi {
                         cb.onBody(body);
                     }
                 },
-                err -> cb.onError(err.networkResponse != null
-                        ? classifyHttp(err.networkResponse.statusCode) : Error.FAILED)) {
+                err -> {
+                    AgeGate.blockIfRestricted(app, user, err);
+                    cb.onError(err.networkResponse != null
+                            ? classifyHttp(err.networkResponse.statusCode) : Error.FAILED);
+                }) {
             @Override
             public Map<String, String> getHeaders() {
                 Map<String, String> h = new HashMap<>();

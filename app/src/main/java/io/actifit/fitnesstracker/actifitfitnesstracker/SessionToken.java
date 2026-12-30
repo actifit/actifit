@@ -60,7 +60,7 @@ final class SessionToken {
      */
     static void refresh(Context ctx, String user, String refused, Callback cb) {
         final Context app = ctx.getApplicationContext();
-        refresh(app.getSharedPreferences("actifitSets", Context.MODE_PRIVATE), user, refused,
+        refresh(prefs(app), user, refused,
                 reply -> login(app, CompanionApi.normalize(user), reply), cb);
     }
 
@@ -152,6 +152,14 @@ final class SessionToken {
         });
     }
 
+    static boolean isSignedIn(Context ctx, String user) {
+        return isStored(prefs(ctx), CompanionApi.normalize(user));
+    }
+
+    private static SharedPreferences prefs(Context ctx) {
+        return ctx.getApplicationContext().getSharedPreferences("actifitSets", Context.MODE_PRIVATE);
+    }
+
     private static boolean isStored(SharedPreferences prefs, String who) {
         return !who.isEmpty() && who.equals(CompanionApi.normalize(prefs.getString("actifitUser", "")));
     }
@@ -180,7 +188,7 @@ final class SessionToken {
                 response -> reply.accept(response.has("success")
                         ? response.optString(app.getString(R.string.login_token), "") : ""),
                 error -> {
-                    AgeGate.blockIfRestricted(app, error);
+                    AgeGate.blockIfRestricted(app, user, error);
                     reply.accept("");
                 });
         req.setRetryPolicy(new DefaultRetryPolicy(LOGIN_TIMEOUT_MS, 0, 1f));

@@ -110,13 +110,45 @@ public class SessionTokenTest {
         assertEquals(1, sent.size());
     }
 
+    private static String source(String file) throws Exception {
+        return new String(Files.readAllBytes(new File("src/main/java/io/actifit/fitnesstracker/"
+                + "actifitfitnesstracker/" + file).toPath()), StandardCharsets.UTF_8).replaceAll("\\s+", " ");
+    }
+
+    private static void has(String file, String code) throws Exception {
+        assertTrue(file + " lost: " + code, source(file).contains(code));
+    }
+
     @Test
     public void theLoginKeepsTheAgeCheckAndAlwaysAnswers() throws Exception {
-        String code = new String(Files.readAllBytes(new File("src/main/java/io/actifit/fitnesstracker/"
-                + "actifitfitnesstracker/SessionToken.java").toPath()), StandardCharsets.UTF_8).replace("\r", "");
-        assertTrue(code.contains("\n        AgeGate.putBracket(body);\n"));
-        assertTrue(code.contains("error -> {\n                    AgeGate.blockIfRestricted(app, error);\n"
-                + "                    reply.accept(\"\");\n"));
+        has("SessionToken.java", "} AgeGate.putBracket(body); JsonObjectRequest");
+        has("SessionToken.java", "error -> { AgeGate.blockIfRestricted(app, user, error); reply.accept(\"\"); }");
+    }
+
+    /** The screens no longer log in on open, so every session call must notice the refusal. */
+    @Test
+    public void everySessionCallHandlesTheAgeRefusal() throws Exception {
+        has("SessionRequest.java", "{ AgeGate.blockIfRestricted(app, user, error); super.deliverError(error); }");
+        has("AdRewardApi.java", "err -> { AgeGate.blockIfRestricted(app, user, err);");
+        has("BadgesApi.java", "err -> { AgeGate.blockIfRestricted(app, user, err);");
+        has("CompanionApi.java", "err -> { AgeGate.blockIfRestricted(app, user, err);");
+        has("ApiManager.java", "error -> { AgeGate.blockIfRestricted(app, user, error);");
+        assertFalse("only through onFail", source("ApiManager.java").contains("token, onOk, onError)"));
+        assertFalse("only through onFail", source("ApiManager.java").contains("accessToken, onOk, onError)"));
+        has("AiService.java", "AgeGate.blockIfRestricted(app, username(), new JSONObject(body));");
+        has("GadgetApi.java", "} AgeGate.blockIfRestricted(ctx, user, reply); Object err");
+        has("VideoUploadFragment.java", "} AgeGate.blockIfRestricted(ctx, user, reply); return reply;");
+    }
+
+    @Test
+    public void aCallIsRenewedAndSentAgainOnlyOnce() throws Exception {
+        has("SessionRequest.java", "getMethod(), getUrl(), body, onOk, getErrorListener(), false);");
+        has("SessionRequest.java", "SessionToken.answer(response, token, mayRenew,");
+        has("GadgetApi.java", "if (!renewed && SessionToken.isRefused(reply)) { renewed = true;");
+        has("GadgetApi.java", "if (SessionToken.refreshBlocking(ctx, user, token)) { reply = null; attempt--; }");
+        has("VideoUploadFragment.java",
+                "if (SessionToken.isRefused(reply) && SessionToken.refreshBlocking(ctx, user, token)) {");
+        has("SettingsActivity.java", "if (SessionToken.isRefused(response)) { Toast.makeText(");
     }
 
     @Test

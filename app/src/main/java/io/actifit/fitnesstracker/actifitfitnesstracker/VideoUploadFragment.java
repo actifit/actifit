@@ -616,10 +616,13 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
     private JSONObject sessionJson(String method, String path, JSONObject body) throws Exception {
         String url = Utils.apiUrl(ctx) + path;
         String token = LoginActivity.accessToken;
+        // stored, not MainActivity.username: that is empty when Android restores another screen
+        String user = ctx.getSharedPreferences("actifitSets", Context.MODE_PRIVATE).getString("actifitUser", "");
         JSONObject reply = httpJson(method, url, body, token, TIMEOUT_MS);
-        if (SessionToken.isRefused(reply) && SessionToken.refreshBlocking(ctx, MainActivity.username, token)) {
+        if (SessionToken.isRefused(reply) && SessionToken.refreshBlocking(ctx, user, token)) {
             reply = httpJson(method, url, body, LoginActivity.accessToken, TIMEOUT_MS);
         }
+        AgeGate.blockIfRestricted(ctx, user, reply);
         return reply;
     }
 

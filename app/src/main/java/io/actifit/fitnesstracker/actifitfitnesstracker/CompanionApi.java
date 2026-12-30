@@ -241,7 +241,10 @@ final class CompanionApi {
                     if (session && mayRefresh) refreshThenSave(app, user, companion, token, cb);
                     else cb.onDone(false);
                 },
-                err -> cb.onDone(false)) {
+                err -> {
+                    AgeGate.blockIfRestricted(app, user, err);
+                    cb.onDone(false);
+                }) {
             @Override
             public Map<String, String> getHeaders() {
                 Map<String, String> h = new HashMap<>();

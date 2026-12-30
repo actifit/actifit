@@ -371,6 +371,7 @@ public final class GadgetApi {
         JSONObject reply = null;
         boolean retried = false;
         boolean renewed = false;
+        final String user = key.split("\\|", 3)[1];
         // One retry, only when no JSON came back at all (dropped connection, a proxy's HTML
         // timeout page). Safe: the server refuses to process the same transaction twice.
         for (int attempt = 0; attempt < 2 && reply == null; attempt++) {
@@ -389,7 +390,7 @@ public final class GadgetApi {
             if (!renewed && SessionToken.isRefused(reply)) {
                 renewed = true;
                 // Refused before the route ran: with a new session this attempt is still the first.
-                if (SessionToken.refreshBlocking(ctx, key.split("\\|", 3)[1], token)) {
+                if (SessionToken.refreshBlocking(ctx, user, token)) {
                     reply = null;
                     attempt--;
                 }
@@ -401,6 +402,7 @@ public final class GadgetApi {
                     p.signed.txId);
         }
 
+        AgeGate.blockIfRestricted(ctx, user, reply);
         Object err = reply.opt("error");
         boolean hasError = err != null && err != JSONObject.NULL && !Boolean.FALSE.equals(err);
         String errText = err instanceof String ? (String) err : "";

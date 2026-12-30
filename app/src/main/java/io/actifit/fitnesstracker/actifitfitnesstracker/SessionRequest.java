@@ -69,7 +69,7 @@ final class SessionRequest extends JsonObjectRequest {
 
     @Override
     public void deliverError(VolleyError error) {
-        AgeGate.blockIfRestricted(app, error);
+        AgeGate.blockIfRestricted(app, user, error);
         super.deliverError(error);
     }
 }
