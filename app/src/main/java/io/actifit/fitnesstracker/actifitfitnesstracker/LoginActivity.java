@@ -330,6 +330,9 @@ public class LoginActivity extends BaseActivity {
                                 // also store username and posting key
                                 final SharedPreferences sharedPreferences = getSharedPreferences("actifitSets",
                                         MODE_PRIVATE);
+                                // another account can still be stored here (its automatic login failed)
+                                LastPostDate.adoptLegacy(sharedPreferences,
+                                        sharedPreferences.getString("actifitUser", ""));
                                 SharedPreferences.Editor editor = sharedPreferences.edit();
                                 editor.putString("actifitUser", userParam
                                         .trim().toLowerCase().replace("@", ""));

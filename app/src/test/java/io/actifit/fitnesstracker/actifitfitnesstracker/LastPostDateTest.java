@@ -68,20 +68,42 @@ public class LastPostDateTest {
         for (File f : files) {
             assertFalse("shared date used in " + f.getName(), code(f).contains("\"actifitLastPostDate\""));
         }
-        String composer = code(new File(dir, "PostSteemitActivity.java"));
-        int user = composer.indexOf("accountUsername = sharedPreferences.getString(\"actifitUser\"");
-        int yesterday = composer.indexOf("LastPostDate.hasPostedSince(sharedPreferences, accountUsername, currentDate)");
-        assertTrue("Yesterday option, once the account is known", user >= 0 && yesterday > user);
-        assertTrue("one post per day",
-                composer.contains("LastPostDate.hasPostedSince(sharedPreferences[0], accountUsername, targetDate)"));
-        assertTrue("saved after posting",
-                composer.contains("LastPostDate.record(editor[0], accountUsername, targetDate)"));
-        assertTrue("reminder", code(new File(dir, "ReminderNotificationService.java")).replaceAll("\\s+", "")
-                .contains("LastPostDate.hasPostedSince(sharedPreferences,sharedPreferences.getString(\"actifitUser\",\"\"),currentDate)"));
-        String reset = code(new File(dir, "SessionReset.java"));
-        int adopt = reset.indexOf("LastPostDate.adoptLegacy(prefs, prefs.getString(\"actifitUser\"");
-        assertTrue("sign-out hands the old date over while the account is known",
-                adopt >= 0 && adopt < reset.indexOf("editor.remove(\"actifitUser\")"));
+        String composer = flat(new File(dir, "PostSteemitActivity.java"));
+        assertInOrder("Yesterday option, once the account is known", composer,
+                "accountUsername=sharedPreferences.getString(\"actifitUser\"",
+                "if(LastPostDate.hasPostedSince(sharedPreferences,accountUsername,currentDate)){"
+                        + "findViewById(R.id.report_yesterday_option).setEnabled(false);");
+        assertInOrder("one post per day", composer,
+                "if(LastPostDate.hasPostedSince(sharedPreferences[0],accountUsername,targetDate)){"
+                        + "notification=getString(R.string.one_post_per_day_error);"
+                        + "displayNotification(notification,progress,context,currentActivity,\"\",\"\");returnnull;}");
+        assertInOrder("saved after posting", composer,
+                "LastPostDate.record(editor[0],accountUsername,targetDate);"
+                        + "editor[0].remove(ComposerDraft.textKey(accountUsername));"
+                        + "editor[0].remove(ComposerDraft.videoKey(accountUsername));editor[0].apply();");
+        assertInOrder("reminder", flat(new File(dir, "ReminderNotificationService.java")),
+                "if(LastPostDate.hasPostedSince(sharedPreferences,"
+                        + "sharedPreferences.getString(\"actifitUser\",\"\"),currentDate)){return;}");
+        assertInOrder("sign-out hands the old date over while the account is known",
+                flat(new File(dir, "SessionReset.java")),
+                "LastPostDate.adoptLegacy(prefs,prefs.getString(\"actifitUser\",\"\"));",
+                "editor.remove(\"actifitUser\");");
+        assertInOrder("so does signing in over another stored account",
+                flat(new File(dir, "LoginActivity.java")),
+                "LastPostDate.adoptLegacy(sharedPreferences,sharedPreferences.getString(\"actifitUser\",\"\"));",
+                "editor.putString(\"actifitUser\",");
+    }
+
+    private static void assertInOrder(String what, String code, String... parts) {
+        int at = -1;
+        for (String part : parts) {
+            at = code.indexOf(part, at + 1);
+            assertTrue(what + ": " + part, at >= 0);
+        }
+    }
+
+    private static String flat(File f) throws Exception {
+        return code(f).replaceAll("\\s+", "");
     }
 
     private static String code(File f) throws Exception {
