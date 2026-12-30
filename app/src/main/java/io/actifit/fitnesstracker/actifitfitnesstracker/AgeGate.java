@@ -291,6 +291,25 @@ final class AgeGate {
     }
 
     /**
+     * As above for a signed-in call, only while {@code user} is still the signed-in account: a
+     * late answer must not sign out the next one. Any session call can bring the refusal, since
+     * the screens no longer log in on every open.
+     */
+    static boolean blockIfRestricted(Context ctx, String user, @Nullable VolleyError error) {
+        return SessionToken.isSignedIn(ctx, user) && blockIfRestricted(ctx, error);
+    }
+
+    /** The same for replies read off the main thread. */
+    static boolean blockIfRestricted(Context ctx, String user, @Nullable JSONObject reply) {
+        if (!isRestricted(reply)) return false;
+        Context app = ctx.getApplicationContext();
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (SessionToken.isSignedIn(app, user)) refuse(app);
+        });
+        return true;
+    }
+
+    /**
      * The bot refused this account or signup: sign out and show the screen. No device flag,
      * so another account on the same phone (a parent's) can still log in.
      */
@@ -382,8 +401,11 @@ final class AgeGate {
         }
         JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST,
                 Utils.apiUrl(app) + REPORT_PATH, body,
-                reply -> prefs(app).edit().putInt(P_REPORTED_VERSION, versionCode)
-                        .putString(P_REPORTED_KIND, kindOf(bracket)).apply(),
+                reply -> {
+                    if (SessionToken.isRefused(reply)) return; // not stored: report it next time
+                    prefs(app).edit().putInt(P_REPORTED_VERSION, versionCode)
+                            .putString(P_REPORTED_KIND, kindOf(bracket)).apply();
+                },
                 error -> {
                     if (!blockIfRestricted(app, error)) Log.w(TAG, "age signal not reported");
                 }) {

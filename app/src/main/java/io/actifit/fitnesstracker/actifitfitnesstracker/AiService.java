@@ -135,7 +135,7 @@ public class AiService {
             callback.onFailure(app.getString(R.string.ai_failed));
             return;
         }
-        post("ai/workoutPlan", body, true, new Call[1], new boolean[1], new TextResponseCallback() {
+        post("ai/workoutPlan", body, username(), true, new Call[1], new boolean[1], new TextResponseCallback() {
             @Override
             public void onSuccess(String text) {
                 try {
@@ -164,7 +164,7 @@ public class AiService {
             callback.onFailure(app.getString(R.string.ai_failed));
             return;
         }
-        post("ai/translate", body, true, new Call[1], new boolean[1], callback);
+        post("ai/translate", body, username(), true, new Call[1], new boolean[1], callback);
     }
 
     public CancellableRequest generateChatResponse(List<ChatMessage> history, final TextResponseCallback callback) {
@@ -181,7 +181,7 @@ public class AiService {
             callback.onFailure(app.getString(R.string.ai_failed));
             return () -> { };
         }
-        post("ai/chat", body, true, currentCall, canceled, callback);
+        post("ai/chat", body, username(), true, currentCall, canceled, callback);
         return () -> {
             canceled[0] = true;
             if (currentCall[0] != null) {
@@ -192,14 +192,15 @@ public class AiService {
 
     /**
      * POSTs to the bot with the session token. A refused session is renewed once (the stored
-     * posting key logs in again) and the call sent again.
+     * posting key logs in again) and the call sent again. {@code user} is whoever asked: an answer
+     * that arrives after another account signed in must not act on that one.
      */
-    private void post(String path, JSONObject json, boolean mayRefresh, Call[] currentCall, boolean[] canceled,
-                      TextResponseCallback callback) {
+    private void post(String path, JSONObject json, String user, boolean mayRefresh, Call[] currentCall,
+                      boolean[] canceled, TextResponseCallback callback) {
         if (canceled[0]) return;
         String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty()) {
-            if (mayRefresh) refreshThenPost(path, json, currentCall, canceled, callback);
+            if (mayRefresh) refreshThenPost(path, json, user, "", currentCall, canceled, callback);
             else callback.onFailure(app.getString(R.string.ai_login_needed));
             return;
         }
@@ -230,8 +231,15 @@ public class AiService {
                 if (call.isCanceled() || canceled[0]) return;
                 Reply r = parseReply(response.code(), body, app.getString(R.string.ai_failed));
                 if (r.text == null) Log.w(TAG, path + ": HTTP " + response.code() + " " + errorCode(body));
+                if (response.code() == 403) {
+                    try {
+                        AgeGate.blockIfRestricted(app, user, new JSONObject(body));
+                    } catch (Exception ignored) {
+                        // not JSON: a proxy page
+                    }
+                }
                 if (r.auth) {
-                    if (mayRefresh) refreshThenPost(path, json, currentCall, canceled, callback);
+                    if (mayRefresh) refreshThenPost(path, json, user, token, currentCall, canceled, callback);
                     else callback.onFailure(app.getString(R.string.ai_login_needed));
                 } else if (r.text != null) {
                     callback.onSuccess(r.text);
@@ -242,13 +250,13 @@ public class AiService {
         });
     }
 
-    private void refreshThenPost(String path, JSONObject json, Call[] currentCall, boolean[] canceled,
-                                 TextResponseCallback callback) {
+    private void refreshThenPost(String path, JSONObject json, String user, String refused, Call[] currentCall,
+                                 boolean[] canceled, TextResponseCallback callback) {
         // Volley delivers on the main thread; OkHttp calls back on its own
-        new Handler(Looper.getMainLooper()).post(() -> BadgesApi.refreshToken(app, username(), ok -> {
+        new Handler(Looper.getMainLooper()).post(() -> SessionToken.refresh(app, user, refused, ok -> {
             if (canceled[0]) return;
             if (ok) {
-                post(path, json, false, currentCall, canceled, callback);
+                post(path, json, user, false, currentCall, canceled, callback);
                 return;
             }
             Log.w(TAG, path + ": session refresh failed");

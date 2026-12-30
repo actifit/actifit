@@ -43,14 +43,12 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import io.actifit.fitnesstracker.actifitfitnesstracker.BuildConfig;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
@@ -64,8 +62,6 @@ import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -90,8 +86,6 @@ public class SettingsActivity extends BaseActivity {
     private Context cntxt = this;
 
     private int notifSettingsHeight = 0;
-
-    private String accessToken;
 
     private EditText activeKey, voteWeight, dailyStepGoalInput;
 
@@ -323,56 +317,7 @@ public class SettingsActivity extends BaseActivity {
         if (!username.equals("")) {
             //fetch user global settings - server based
 
-            String pkey = sharedPreferences.getString("actifitPst","");
-
-            //authorize user login based on credentials if user is already verified
-            if (!pkey.equals("")) {
-                String loginAuthUrl = Utils.apiUrl(this)+getString(R.string.login_auth);
-
-
-                JSONObject loginSettings = new JSONObject();
-                try {
-                    loginSettings.put(getString(R.string.username_param), username);
-                    loginSettings.put(getString(R.string.pkey_param), pkey);
-                    loginSettings.put(getString(R.string.bchain_param), "HIVE");//default always HIVE
-                    loginSettings.put(getString(R.string.keeploggedin_param), false);//TODO make dynamic
-                    loginSettings.put(getString(R.string.login_source), getString(R.string.android) + BuildConfig.VERSION_NAME);
-                } catch (JSONException e) {
-                    //Log.e(MainActivity.TAG, e.getMessage());
-                }
-                AgeGate.putBracket(loginSettings);
-
-                //grab auth token for logged in user
-                JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
-                        loginAuthUrl, loginSettings,
-                        new Response.Listener<JSONObject>() {
-
-                            @Override
-                            public void onResponse(JSONObject response) {
-                                //store token for reuse when saving settings
-                                try {
-                                    if (response.has("success")) {
-                                        accessToken = response.getString(getString(R.string.login_token));
-                                    }
-                                } catch (JSONException e) {
-                                    e.printStackTrace();
-                                }
-                            }
-
-                        },
-                        new Response.ErrorListener() {
-                            @Override
-                            public void onErrorResponse(VolleyError error) {
-                                // error
-                                if (AgeGate.blockIfRestricted(SettingsActivity.this, error)) return;
-                                Log.e(MainActivity.TAG, "Login error");
-                            }
-                        });
-
-                queue.add(loginRequest);
-
-            }
-
+            SessionToken.ensure(this, username);
 
             // This holds the url to connect to the API and grab the settings.
             String notTypeUrl = Utils.apiUrl(this)+ getString(R.string.notification_types);
@@ -1008,7 +953,7 @@ public class SettingsActivity extends BaseActivity {
 
 
                 //save settings
-                JsonObjectRequest postRequest = new JsonObjectRequest(Request.Method.GET,
+                SessionRequest postRequest = new SessionRequest(cntxt, queue, username, Request.Method.GET,
                         saveSettingsUrl, null,
                         new Response.Listener<JSONObject>() {
 
@@ -1016,6 +961,10 @@ public class SettingsActivity extends BaseActivity {
                     public void onResponse(JSONObject response) {
 
                         Log.d(MainActivity.TAG, response.toString());
+                        if (SessionToken.isRefused(response)) {
+                            Toast.makeText(getApplicationContext(), getString(R.string.error_saving_settings),Toast.LENGTH_LONG).show();
+                            return;
+                        }
                         overridePendingTransition(0,0);
                         currentActivity.finish();
                         overridePendingTransition(0,0);
@@ -1031,41 +980,7 @@ public class SettingsActivity extends BaseActivity {
                         Log.d( MainActivity.TAG, "save settings error");
                         Toast.makeText(getApplicationContext(), getString(R.string.error_saving_settings),Toast.LENGTH_LONG).show();
                     }
-                }) {
-                    @NonNull
-                    @Override
-                    public Map<String, String> getHeaders() throws AuthFailureError {
-                        final Map<String, String> params = new HashMap<>();
-                        params.put("Content-Type", "application/json");
-                        params.put(getString(R.string.validation_header), getString(R.string.validation_pre_data) + " " + accessToken);
-                        return params;
-                    }
-
-/*
-                    @Override
-                    public byte[] getBody() {
-                        try {
-                            String mRequestBody = userServerSettings.toString();
-                            return mRequestBody == null ? null : mRequestBody.getBytes("utf-8");
-                        } catch (UnsupportedEncodingException uee) {
-                            Log.e(MainActivity.TAG, "Unsupported Encoding while trying to get the bytes ");
-                            return null;
-                        }
-
-                    }
-*/
-                };
-                /*{
-                    @Override
-                    protected Map<String, String> getParams()
-                    {
-                        Map<String, String>  params = new HashMap<String, String>();
-                        params.put("name", "vv");
-                        params.put("domain", "fff");
-
-                        return params;
-                    }
-                };*/
+                });
 
                 queue.add(postRequest);
             }else{

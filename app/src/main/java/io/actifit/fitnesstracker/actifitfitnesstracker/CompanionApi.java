@@ -208,14 +208,14 @@ final class CompanionApi {
     private static void save(Context app, String user, int companion, SaveCallback cb) {
         String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty()) {
-            refreshThenSave(app, user, companion, cb);
+            refreshThenSave(app, user, companion, "", cb);
         } else {
             sendSave(app, user, companion, true, cb);
         }
     }
 
-    private static void refreshThenSave(Context app, String user, int companion, SaveCallback cb) {
-        BadgesApi.refreshToken(app, user, ok -> {
+    private static void refreshThenSave(Context app, String user, int companion, String refused, SaveCallback cb) {
+        SessionToken.refresh(app, user, refused, ok -> {
             if (ok) sendSave(app, user, companion, false, cb);
             else cb.onDone(false);
         });
@@ -223,7 +223,8 @@ final class CompanionApi {
 
     private static void sendSave(Context app, String user, int companion, boolean mayRefresh, SaveCallback cb) {
         final String header = app.getString(R.string.validation_header);
-        final String headerValue = app.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken;
+        final String token = LoginActivity.accessToken;
+        final String headerValue = app.getString(R.string.validation_pre_data) + " " + token;
         final byte[] payload = ("{\"companion\":" + companion + "}").getBytes(StandardCharsets.UTF_8);
         StringRequest req = new StringRequest(Request.Method.POST, Utils.apiUrl(app) + "userCompanion",
                 body -> {
@@ -237,10 +238,13 @@ final class CompanionApi {
                     } catch (Exception ignored) {
                         // not JSON
                     }
-                    if (session && mayRefresh) refreshThenSave(app, user, companion, cb);
+                    if (session && mayRefresh) refreshThenSave(app, user, companion, token, cb);
                     else cb.onDone(false);
                 },
-                err -> cb.onDone(false)) {
+                err -> {
+                    AgeGate.blockIfRestricted(app, user, err);
+                    cb.onDone(false);
+                }) {
             @Override
             public Map<String, String> getHeaders() {
                 Map<String, String> h = new HashMap<>();

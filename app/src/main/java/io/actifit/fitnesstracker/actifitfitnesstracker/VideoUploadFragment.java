@@ -223,7 +223,7 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
             List<String> created = new ArrayList<>();
             boolean failed = false;
             try {
-                JSONObject res = httpJson("GET", Utils.apiUrl(ctx) + "video/myUploads", null, true, TIMEOUT_MS);
+                JSONObject res = sessionJson("GET", "video/myUploads", null);
                 JSONArray rows = res.optJSONArray("uploads");
                 if (rows == null) throw new IOException(res.optString("error", "no uploads list"));
                 for (int i = 0; i < rows.length(); i++) {
@@ -233,7 +233,7 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
                     created.add(row.optString("created", ""));
                     JSONObject status = null;
                     try {
-                        status = httpJson("GET", ThreeSpeakVideo.statusUrl(permlink), null, false, STATUS_TIMEOUT_MS);
+                        status = httpJson("GET", ThreeSpeakVideo.statusUrl(permlink), null, null, STATUS_TIMEOUT_MS);
                     } catch (Exception e) {
                         Log.d(TAG, "status " + permlink + ": " + e.getMessage());
                     }
@@ -457,7 +457,7 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
                 postUploadState();
 
                 JSONObject body = new JSONObject().put("short", false);
-                JSONObject tk = httpJson("POST", Utils.apiUrl(ctx) + "video/uploadToken", body, true, TIMEOUT_MS);
+                JSONObject tk = sessionJson("POST", "video/uploadToken", body);
                 String token = tk.optString("token", "");
                 String permlink = tk.optString("permlink", "");
                 if (token.isEmpty() || permlink.isEmpty()) {
@@ -612,15 +612,29 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
 
     // ---------------------------------------------------------------- http
 
-    /** Small blocking JSON call (run on the io thread). Error bodies are returned too. */
-    private static JSONObject httpJson(String method, String url, JSONObject body, boolean auth, int timeoutMs) throws Exception {
+    /** A bot call with the session token; a refused session is renewed once and the call sent again. */
+    private JSONObject sessionJson(String method, String path, JSONObject body) throws Exception {
+        String url = Utils.apiUrl(ctx) + path;
+        String token = LoginActivity.accessToken;
+        // stored, not MainActivity.username: that is empty when Android restores another screen
+        String user = ctx.getSharedPreferences("actifitSets", Context.MODE_PRIVATE).getString("actifitUser", "");
+        JSONObject reply = httpJson(method, url, body, token, TIMEOUT_MS);
+        if (SessionToken.isRefused(reply) && SessionToken.refreshBlocking(ctx, user, token)) {
+            reply = httpJson(method, url, body, LoginActivity.accessToken, TIMEOUT_MS);
+        }
+        AgeGate.blockIfRestricted(ctx, user, reply);
+        return reply;
+    }
+
+    /** Small blocking JSON call (run on the io thread); token null: no session header. Error bodies are returned too. */
+    private static JSONObject httpJson(String method, String url, JSONObject body, String token, int timeoutMs) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
             c.setRequestMethod(method);
             c.setConnectTimeout(timeoutMs);
             c.setReadTimeout(timeoutMs);
             c.setRequestProperty("Accept", "application/json");
-            if (auth) c.setRequestProperty("x-acti-token", "Bearer " + LoginActivity.accessToken);
+            if (token != null) c.setRequestProperty("x-acti-token", "Bearer " + token);
             if (body != null) {
                 c.setDoOutput(true);
                 c.setRequestProperty("Content-Type", "application/json");
@@ -650,7 +664,7 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
             JSONObject req = new JSONObject().put("jsonrpc", "2.0").put("id", 1)
                     .put("method", "condenser_api.get_content")
                     .put("params", new JSONArray().put(user).put(permlink));
-            return ThreeSpeakVideo.isExistingPost(httpJson("POST", HIVE_RPC, req, false, STATUS_TIMEOUT_MS));
+            return ThreeSpeakVideo.isExistingPost(httpJson("POST", HIVE_RPC, req, null, STATUS_TIMEOUT_MS));
         } catch (Exception e) {
             Log.d(TAG, "get_content " + permlink + ": " + e.getMessage());
             return false;

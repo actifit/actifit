@@ -77,7 +77,8 @@ public class LoginActivity extends BaseActivity {
 
     public String username = "";
     private String pkey = "";
-    public static String accessToken = "";
+    // volatile: also read off the main thread (AI, gadgets, video). Renewed by SessionToken.
+    public static volatile String accessToken = "";
     private RequestQueue queue;
     boolean directionDecided = false;
     /** The user stored when login opened ("" if none): LoginRoute tells auto-login from a new login. */

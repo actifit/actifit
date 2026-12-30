@@ -425,7 +425,6 @@ public class ExerciseSearchActivity extends BaseActivity
         WorkoutApiClient.saveWorkoutPlan(
                 this,
                 currentUserId,
-                currentUserJwt,
                 workoutName,
                 workoutPlan,
                 workoutPlan.getExplanation(), // Use explanation from workoutPlan

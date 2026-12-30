@@ -83,7 +83,6 @@ public class WalletActivity extends BaseActivity {
     private AlertDialog pendingRewardsDialog;
     private JSONObject innerRewards = new JSONObject();
     private String username;
-    private String accessToken;
 
     private JSONArray heTokens;
 
@@ -320,51 +319,7 @@ public class WalletActivity extends BaseActivity {
 
             // fetch user global settings - server based
 
-            String pkey = sharedPreferences.getString("actifitPst", "");
-
-            // authorize user login based on credentials if user is already verified
-            if (!pkey.equals("")) {
-                String loginAuthUrl = Utils.apiUrl(this) + getString(R.string.login_auth);
-
-                JSONObject loginSettings = new JSONObject();
-                try {
-                    loginSettings.put(getString(R.string.username_param), username);
-                    loginSettings.put(getString(R.string.pkey_param), pkey);
-                    loginSettings.put(getString(R.string.bchain_param), "HIVE");// default always HIVE
-                    loginSettings.put(getString(R.string.keeploggedin_param), false);// TODO make dynamic
-                    loginSettings.put(getString(R.string.login_source),
-                            getString(R.string.android) + BuildConfig.VERSION_NAME);
-                } catch (JSONException e) {
-                    // Log.e(MainActivity.TAG, e.getMessage());
-                }
-                AgeGate.putBracket(loginSettings);
-
-                // grab auth token for logged in user
-                JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
-                        loginAuthUrl, loginSettings,
-                        response -> {
-                            // store token for reuse when saving settings
-                            try {
-                                if (response.has("success")) {
-                                    accessToken = response.getString(getString(R.string.login_token));
-                                    LoginActivity.accessToken = accessToken;
-                                }
-                            } catch (JSONException e) {
-                                e.printStackTrace();
-                            }
-                        },
-                        new Response.ErrorListener() {
-                            @Override
-                            public void onErrorResponse(VolleyError error) {
-                                // error
-                                if (AgeGate.blockIfRestricted(WalletActivity.this, error)) return;
-                                Log.e(MainActivity.TAG, "Login error");
-                            }
-                        });
-
-                queue.add(loginRequest);
-
-            }
+            SessionToken.ensure(this, username);
 
             // handles sending AFIT tokens
             sendAFIT = findViewById(R.id.btn_send_afit);

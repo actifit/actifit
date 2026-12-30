@@ -18,8 +18,6 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 
 import org.json.JSONArray;
@@ -177,55 +175,7 @@ public class SocialActivity extends BaseActivity {
 
         //refresh user login
         if (!MainActivity.username.equals("")) {
-            String pkey = sharedPreferences.getString("actifitPst", "");
-
-            //authorize user login based on credentials if user is already verified
-            if (!pkey.equals("")) {
-                String loginAuthUrl = Utils.apiUrl(this)+getString(R.string.login_auth);
-
-
-                JSONObject loginSettings = new JSONObject();
-                try {
-                    loginSettings.put(getString(R.string.username_param), MainActivity.username);
-                    loginSettings.put(getString(R.string.pkey_param), pkey);
-                    loginSettings.put(getString(R.string.bchain_param), "HIVE");//default always HIVE
-                    loginSettings.put(getString(R.string.keeploggedin_param), false);//TODO make dynamic
-                    loginSettings.put(getString(R.string.login_source), getString(R.string.android) + BuildConfig.VERSION_NAME);
-                } catch (JSONException e) {
-                    //Log.e(MainActivity.TAG, e.getMessage());
-                }
-                AgeGate.putBracket(loginSettings);
-
-                //grab auth token for logged in user
-                JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
-                        loginAuthUrl, loginSettings,
-                        new Response.Listener<JSONObject>() {
-
-                            @Override
-                            public void onResponse(JSONObject response) {
-                                //store token for reuse when saving settings
-                                try {
-                                    if (response.has("success")) {
-                                        LoginActivity.accessToken = response.getString(getString(R.string.login_token));
-                                    }
-                                } catch (JSONException e) {
-                                    e.printStackTrace();
-                                }
-                            }
-
-                        },
-                        new Response.ErrorListener() {
-                            @Override
-                            public void onErrorResponse(VolleyError error) {
-                                // error
-                                if (AgeGate.blockIfRestricted(SocialActivity.this, error)) return;
-                                Log.e(TAG, "Login error");
-                            }
-                        });
-
-                queue.add(loginRequest);
-            }
-
+            SessionToken.ensure(this, MainActivity.username);
 
             loadBalance(queue);
 

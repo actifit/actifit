@@ -16,12 +16,10 @@ import android.widget.TextView;
 
 import androidx.fragment.app.DialogFragment;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -29,8 +27,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.HashMap;
-import java.util.Map;
 
 public class SurveyFragment extends DialogFragment {
 
@@ -38,13 +34,12 @@ public class SurveyFragment extends DialogFragment {
     private String surveyTitle;
     private int surveyReward;
     private String surveyOptionsString;
-    private String accessToken;
 
     public SurveyFragment() {
         // Required empty public constructor
     }
 
-    public static SurveyFragment newInstance(Survey_Entry_Class survey, String accessToken) {
+    public static SurveyFragment newInstance(Survey_Entry_Class survey) {
         SurveyFragment fragment = new SurveyFragment();
         Bundle args = new Bundle();
         args.putString("survey_id", survey.getId());
@@ -53,7 +48,6 @@ public class SurveyFragment extends DialogFragment {
         if (survey.getSurvey_options() != null) {
             args.putString("survey_options", survey.getSurvey_options().toString());
         }
-        args.putString("access_token", accessToken);
         fragment.setArguments(args);
         return fragment;
     }
@@ -66,7 +60,6 @@ public class SurveyFragment extends DialogFragment {
             surveyTitle = getArguments().getString("survey_title");
             surveyReward = getArguments().getInt("survey_reward");
             surveyOptionsString = getArguments().getString("survey_options");
-            accessToken = getArguments().getString("access_token");
         }
     }
 
@@ -156,7 +149,8 @@ public class SurveyFragment extends DialogFragment {
                 final String error_notification = getString(R.string.trx_error);
 
                 // Process claim rewards request
-                JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, voteSurveyUrl, null,
+                SessionRequest req = new SessionRequest(requireContext(), queue, MainActivity.username,
+                        Request.Method.GET, voteSurveyUrl, null,
                         new Response.Listener<JSONObject>() {
                             @Override
                             public void onResponse(JSONObject response) {
@@ -194,17 +188,7 @@ public class SurveyFragment extends DialogFragment {
                         loader.setVisibility(View.GONE);
                         Log.e(MainActivity.TAG, "error voting");
                     }
-                }) {
-
-                    @Override
-                    public Map<String, String> getHeaders() throws AuthFailureError {
-                        final Map<String, String> params = new HashMap<>();
-                        params.put("Content-Type", "application/json");
-                        params.put(getString(R.string.validation_header),
-                                getString(R.string.validation_pre_data) + " " + accessToken);
-                        return params;
-                    }
-                };
+                });
 
                 queue.add(req);
             }

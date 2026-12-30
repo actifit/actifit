@@ -31,7 +31,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -60,7 +59,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -615,7 +613,7 @@ public class  Utils {
 
 
             //send out transaction
-            JsonObjectRequest transRequest = new JsonObjectRequest(Request.Method.GET,
+            SessionRequest transRequest = new SessionRequest(ctx, queue, user, Request.Method.GET,
                     bcastUrl, null,
                     response -> activity.runOnUiThread(() -> {
                         /*Log.d(MainActivity.TAG, response.toString());
@@ -642,15 +640,7 @@ public class  Utils {
                     error -> {
                         // error
 
-                    }) {
-                @Override
-                public Map<String, String> getHeaders() throws AuthFailureError {
-                    final Map<String, String> params = new HashMap<>();
-                    params.put("Content-Type", "application/json");
-                    params.put(ctx.getString(R.string.validation_header), ctx.getString(R.string.validation_pre_data) + " " + LoginActivity.accessToken);
-                    return params;
-                }
-            };
+                    });
 
             //to enable waiting for longer time with extra retry
             transRequest.setRetryPolicy(new DefaultRetryPolicy(
