@@ -777,6 +777,11 @@ public class MainActivity extends BaseActivity {
             Log.d(MainActivity.TAG, "sendRegistrationToServer - urlStr:" + urlStr);
             ArrayList<String[]> headers = new ArrayList<>();
             headers.add(new String[] { "Content-Type", "application/json" });
+            String session = LoginActivity.accessToken;
+            if (session != null && !session.isEmpty()) {
+                headers.add(new String[] { getString(R.string.validation_header),
+                        getString(R.string.validation_pre_data) + " " + session });
+            }
             HttpResultHelper httpResult = new HttpResultHelper();
 
             final JSONObject data = new JSONObject();

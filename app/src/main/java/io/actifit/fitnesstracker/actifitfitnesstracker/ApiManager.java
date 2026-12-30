@@ -47,11 +47,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
@@ -190,29 +186,6 @@ public class ApiManager {
             }
         }, error -> Log.e(TAG, "ERROR"));
         queue.add(req);
-    }
-
-    public void sendRegistrationToServer(String commToken) {
-        if (MainActivity.username != null && !MainActivity.username.isEmpty()) {
-            String urlStr = Utils.apiUrl(context) + context.getString(R.string.register_user_token_notifications);
-            ArrayList<String[]> headers = new ArrayList<>();
-            headers.add(new String[]{"Content-Type", "application/json"});
-            HttpResultHelper httpResult = new HttpResultHelper();
-            final JSONObject data = new JSONObject();
-            try {
-                data.put("token", commToken);
-                data.put("user", MainActivity.username);
-                data.put("app", "Android");
-                String inputLine;
-                String result = "";
-                httpResult = httpResult.httpPost(urlStr, null, null, data.toString(), headers, 20000);
-                BufferedReader in = new BufferedReader(new InputStreamReader(httpResult.getResponse()));
-                while ((inputLine = in.readLine()) != null) result += inputLine;
-                Log.d(TAG, ">>>test:" + result);
-            } catch (JSONException | IOException e) {
-                Log.e(TAG, "error sending registration data");
-            }
-        }
     }
 
     public void displayUserBalance(RequestQueue queue, TextView tvBalance, ImageView afitLogo, TextView tokenNoticeWallet) {
