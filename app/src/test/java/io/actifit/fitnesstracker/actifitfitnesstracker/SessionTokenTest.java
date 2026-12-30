@@ -135,9 +135,51 @@ public class SessionTokenTest {
         has("ApiManager.java", "error -> { AgeGate.blockIfRestricted(app, user, error);");
         assertFalse("only through onFail", source("ApiManager.java").contains("token, onOk, onError)"));
         assertFalse("only through onFail", source("ApiManager.java").contains("accessToken, onOk, onError)"));
-        has("AiService.java", "AgeGate.blockIfRestricted(app, username(), new JSONObject(body));");
+        has("AiService.java", "AgeGate.blockIfRestricted(app, user, new JSONObject(body));");
         has("GadgetApi.java", "} AgeGate.blockIfRestricted(ctx, user, reply); Object err");
         has("VideoUploadFragment.java", "} AgeGate.blockIfRestricted(ctx, user, reply); return reply;");
+    }
+
+    /** A late refusal must not sign out the account that signed in since. */
+    @Test
+    public void theAgeRefusalIsOnlyForTheAccountThatSentTheCall() throws Exception {
+        has("AgeGate.java", "return SessionToken.isSignedIn(ctx, user) && blockIfRestricted(ctx, error);");
+        has("AgeGate.java", "if (SessionToken.isSignedIn(app, user)) refuse(app);");
+        has("AgeGate.java", "if (SessionToken.isRefused(reply)) return;");
+        assertEquals("the user is read once, when the call is made", 3,
+                source("AiService.java").split("body, username\\(\\), true,", -1).length - 1);
+        assertFalse(source("AiService.java").contains("(app, username()"));
+    }
+
+    /** Any other value than the token that was sent, and the dead one would be sent again. */
+    @Test
+    public void everyCallerNamesTheTokenThatWasRefused() throws Exception {
+        has("SessionRequest.java", "(refused, cb) -> SessionToken.refresh(app, user, refused, cb),");
+        has("AdRewardApi.java", "refreshThenSend(app, user, path, token, cb);");
+        has("BadgesApi.java", "refreshThenSend(app, user, badge, token, finish);");
+        has("CompanionApi.java", "refreshThenSave(app, user, companion, token, cb);");
+        has("ApiManager.java", "SessionToken.refresh(app, user, token, ok -> {");
+        has("AiService.java", "refreshThenPost(path, json, user, token, currentCall, canceled, callback);");
+        for (String f : new String[]{"AdRewardApi", "BadgesApi", "CompanionApi"}) {
+            has(f + ".java", "SessionToken.refresh(app, user, refused, ok -> {");
+        }
+        has("AiService.java", "SessionToken.refresh(app, user, refused, ok -> {");
+        has("SessionToken.java", "TimeUnit.MILLISECONDS) && result[0];");
+    }
+
+    @Test
+    public void aRefusedWorkoutFeeIsKept() throws Exception {
+        has("GadgetApi.java", "boolean refusedUpFront = kind == GadgetReply.Kind.SESSION"
+                + " || kind == GadgetReply.Kind.GATE");
+        has("GadgetApi.java", "if (!(workout && refusedUpFront)) forget(ctx, key);");
+    }
+
+    @Test
+    public void theScreensStillGetASessionWhenThereIsNone() throws Exception {
+        for (String f : new String[]{"MarketActivity", "SettingsActivity", "SocialActivity", "WalletActivity",
+                "WavesDialogFragment"}) {
+            has(f + ".java", "SessionToken.ensure(");
+        }
     }
 
     @Test
