@@ -763,39 +763,6 @@ public class MainActivity extends BaseActivity {
         }).start();
     }
 
-    /** From storage: right after a cold start the static username can still be empty or old. */
-    private String storedUser() {
-        return getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
-    }
-
-    /**
-     * Opened from a notification or the widget, the dashboard has no session yet: get one first,
-     * like the other signed-in calls, and register either way.
-     */
-    private void registerForPush() {
-        String user = storedUser();
-        String session = LoginActivity.accessToken;
-        if (session != null && !session.isEmpty()) {
-            startRegistration(user);
-        } else {
-            BadgesApi.refreshToken(getApplicationContext(), user, ok -> {
-                // signed out or switched account meanwhile
-                if (user.equals(storedUser())) startRegistration(user);
-            });
-        }
-    }
-
-    private void startRegistration(String user) {
-        new Thread(() -> {
-            try {
-                sendRegistrationToServer(user);
-            } catch (Exception e) {
-                Log.e(TAG, "ERROR");
-                e.printStackTrace();
-            }
-        }).start();
-    }
-
     /**
      * Persist token to third-party servers.
      *
@@ -804,12 +771,16 @@ public class MainActivity extends BaseActivity {
      * maintained by your application.
      *
      */
-    private void sendRegistrationToServer(String user) {
+    private void sendRegistrationToServer() {
+        // from storage: right after a cold start the static username can still be empty or old
+        String user = getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
         if (!user.isEmpty()) {
             String urlStr = Utils.apiUrl(this) + getString(R.string.register_user_token_notifications);
             Log.d(MainActivity.TAG, "sendRegistrationToServer - urlStr:" + urlStr);
             ArrayList<String[]> headers = new ArrayList<>();
             headers.add(new String[] { "Content-Type", "application/json" });
+            // no session yet (opened from a notification or the widget): don't log in just for this,
+            // a new login ends the user's other sessions
             String session = LoginActivity.accessToken;
             if (session != null && !session.isEmpty()) {
                 headers.add(new String[] { getString(R.string.validation_header),
@@ -1026,7 +997,17 @@ public class MainActivity extends BaseActivity {
 
                         // String msg = getString(R.string.msg_, token);
 
-                        registerForPush();
+                        Thread thread = new Thread(() -> {
+                            try {
+                                // send out server notification registration with username and token
+                                sendRegistrationToServer();
+                            } catch (Exception e) {
+                                // Log.e(TAG, Objects.requireNonNull(e.getMessage()));
+                                Log.e(TAG, "ERROR");
+                                e.printStackTrace();
+                            }
+                        });
+                        thread.start();
 
                         // Log.d(TAG, msg);
                         // Toast.makeText(MainActivity.this, token, Toast.LENGTH_SHORT).show();
