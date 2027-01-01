@@ -64,10 +64,10 @@ public final class GadgetReply {
         return Kind.FAILED;
     }
 
-    /** What to do with a workout fee after the server answered its confirm. */
-    public enum Fee {
-        /** Charged, now or by an earlier confirm: generate the workout. */
-        PAID,
+    /** What to do with an AFIT action after the server answered its confirm. */
+    public enum Outcome {
+        /** Done and charged, now or by an earlier confirm. */
+        DONE,
         /** Confirm this same transaction again next time. */
         KEEP,
         /** Not charged, and the server won't take this transaction any more. */
@@ -75,21 +75,25 @@ public final class GadgetReply {
     }
 
     /**
-     * @param mayHaveRun an earlier confirm of this fee may have reached the route (its reply was
-     *                   lost). The server uses a transaction once and then answers any further
+     * @param mayHaveRun an earlier confirm of this action may have reached the route (its reply
+     *                   was lost). The server uses a transaction once and then answers any further
      *                   confirm with a plain failure, which only then means "already charged".
      */
-    public static Fee feeOutcome(Kind kind, String error, boolean mayHaveRun) {
-        if (kind == Kind.OK || alreadyProcessed(error)) return Fee.PAID;
+    public static Outcome outcome(Kind kind, String error, boolean mayHaveRun) {
+        if (kind == Kind.OK || alreadyProcessed(error)) return Outcome.DONE;
         switch (kind) {
-            case FAILED: return mayHaveRun ? Fee.PAID : Fee.FORGET;
-            // refused before the route
+            case FAILED: return mayHaveRun ? Outcome.DONE : Outcome.FORGET;
+            // refused before the route: an earlier confirm may have charged it, so never sign a new one
             case SESSION:
-            case GATE: return Fee.KEEP;
-            // busy is answered after the transaction was used up; an earlier confirm may still be charging it
-            case BUSY: return mayHaveRun ? Fee.KEEP : Fee.FORGET;
-            default: return Fee.FORGET;
+            case GATE: return Outcome.KEEP;
+            // the rest, busy included, is only answered to the confirm that used the transaction up
+            default: return Outcome.FORGET;
         }
+    }
+
+    /** Whether a HIVE payment needs no further confirm: bought, or taken with its refund logged. */
+    public static boolean hiveSettled(Kind kind, boolean refundPending) {
+        return kind == Kind.OK || (refundPending && kind != Kind.GATE);
     }
 
     /** The server's buy check: anything but a clear yes is a no. */

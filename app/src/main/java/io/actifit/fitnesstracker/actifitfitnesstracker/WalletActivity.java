@@ -1194,24 +1194,7 @@ public class WalletActivity extends BaseActivity {
             TextView hiveRewardsTxt = findViewById(R.id.hive_rewards);
             hiveRewardsTxt.setText(hiveRewards);
 
-            JSONObject blurtData = balanceData.optJSONObject("BLURT"); // null without a Blurt account
-            if (blurtData != null && blurtChainInfo != null) {
-                String blurtBalances = blurtData.getString("balance");
-                blurtChainInfo.put("chainName", "blurt");
-                blurtBalance.setText(Html.fromHtml(blurtBalances));
-
-                String bpBalances = MainActivity
-                        .formatValue(vestsToPower(blurtChainInfo, blurtData.getString("vesting_shares"))) + " BP";
-
-                bpBalance.setText(" " + Html.fromHtml(bpBalances));
-
-                String blurtRewards = "";
-                blurtRewards += blurtData.getString("reward_blurt_balance") + " ";
-                blurtRewards += blurtData.getString("reward_vesting_blurt").replace("BLURT", "BP");
-                TextView blurtRewardsTxt = findViewById(R.id.blurt_rewards);
-                blurtRewardsTxt.setText(blurtRewards);
-            }
-
+            showBlurt(balanceData.optJSONObject("BLURT")); // null without a Blurt account
         } catch (Exception e) {
             // hide dialog
             progress.hide();
@@ -1220,6 +1203,29 @@ public class WalletActivity extends BaseActivity {
         queriesFetched += 1;
         if (queriesFetched >= totalQueryCount) {
             BtnCheckBalance.clearAnimation();
+        }
+    }
+
+    /** On its own: trouble here must not replace the HIVE balance already shown. */
+    private void showBlurt(JSONObject blurtData) {
+        if (blurtData == null || blurtChainInfo == null) return;
+        try {
+            String blurtBalances = blurtData.getString("balance");
+            blurtChainInfo.put("chainName", "blurt");
+            blurtBalance.setText(Html.fromHtml(blurtBalances));
+
+            String bpBalances = MainActivity
+                    .formatValue(vestsToPower(blurtChainInfo, blurtData.getString("vesting_shares"))) + " BP";
+
+            bpBalance.setText(" " + Html.fromHtml(bpBalances));
+
+            String blurtRewards = "";
+            blurtRewards += blurtData.getString("reward_blurt_balance") + " ";
+            blurtRewards += blurtData.getString("reward_vesting_blurt").replace("BLURT", "BP");
+            TextView blurtRewardsTxt = findViewById(R.id.blurt_rewards);
+            blurtRewardsTxt.setText(blurtRewards);
+        } catch (Exception e) {
+            blurtBalance.setText(getString(R.string.unable_fetch_balance));
         }
     }
 

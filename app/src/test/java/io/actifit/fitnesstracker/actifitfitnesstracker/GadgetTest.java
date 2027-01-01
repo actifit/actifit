@@ -2,7 +2,9 @@ package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
@@ -167,6 +169,52 @@ public class GadgetTest {
         assertTrue(q.covers(new java.math.BigDecimal("1.0")));
         assertTrue(q.covers(new java.math.BigDecimal("1.005")));
         assertFalse(q.covers(new java.math.BigDecimal("1.0051")));
+        assertFalse("no usable rate", q.covers(java.math.BigDecimal.ZERO));
+    }
+
+    /** The amount really paid: price x rate, 0.5% on top, rounded up to 3 decimals. */
+    @Test
+    public void theHiveAmountIsPricedFromTheServersRate() throws Exception {
+        java.math.BigDecimal price = GadgetApi.HiveQuote.price(new org.json.JSONObject("{\"afitHiveLastPrice\":0.0123}"), 250);
+        assertEquals(0, price.compareTo(new java.math.BigDecimal("3.075")));
+        GadgetApi.HiveQuote q = GadgetApi.HiveQuote.of(price, "base/", 250);
+        assertEquals("3.091 HIVE", q.amount); // 3.090375 rounded up
+        assertEquals("base/", q.apiBase);
+        assertEquals(250, q.priceAfit, 0);
+        assertNull(GadgetApi.HiveQuote.of(java.math.BigDecimal.ZERO, "base/", 250));
+        try {
+            GadgetApi.HiveQuote.price(new org.json.JSONObject("{}"), 250);
+            fail("a missing rate is not a price");
+        } catch (org.json.JSONException expected) {
+            // nothing is quoted or paid
+        }
+        String src = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/io/actifit/"
+                + "fitnesstracker/actifitfitnesstracker/GadgetApi.java")), java.nio.charset.StandardCharsets.UTF_8)
+                .replaceAll("\\s+", " ");
+        assertTrue(src.contains("refusal = buyRefusal(app, base, user, gadgetId); if (refusal == null)"
+                + " q = HiveQuote.of(hivePrice(app, base, priceAfit), base, priceAfit);"));
+    }
+
+    /** The HIVE has moved: only a purchase or a logged refund ends it, anything else is asked again. */
+    @Test
+    public void aHivePaymentIsOnlyForgottenWhenSettled() throws Exception {
+        for (GadgetReply.Kind kind : GadgetReply.Kind.values()) {
+            assertEquals(kind.name(), kind == GadgetReply.Kind.OK, GadgetReply.hiveSettled(kind, false));
+            assertEquals(kind.name(), kind != GadgetReply.Kind.GATE, GadgetReply.hiveSettled(kind, true));
+        }
+        String src = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/io/actifit/"
+                + "fitnesstracker/actifitfitnesstracker/GadgetApi.java")), java.nio.charset.StandardCharsets.UTF_8)
+                .replaceAll("\\s+", " ");
+        int from = src.indexOf("if (paidOnChain) {");
+        String hive = src.substring(from, src.indexOf("switch (GadgetReply.outcome(", from));
+        assertEquals("forgotten in one place", 2, hive.split("forget\\(", -1).length);
+        assertTrue(hive.contains("if (GadgetReply.hiveSettled(kind, reply.optBoolean(\"refund_pending\", false)))"
+                + " { forget(ctx, key);"));
+        assertTrue("the server didn't look: say not to pay again", hive.contains("(resumed || retried)"
+                + " && kind != GadgetReply.Kind.GATE ? R.string.gadget_hive_needs_support"
+                + " : R.string.gadget_hive_unconfirmed, p.signed.txId);"));
+        assertTrue("read again under the lock", src.contains("String record = prefs(app).getString(key, null);"
+                + " if (record == null) return; msg = settle(app, key, Pending.parse(record));"));
     }
 
     /** #246: the sale or price can change while the Pay dialog is open. Settling isn't checked. */
@@ -186,27 +234,25 @@ public class GadgetTest {
         assertEquals("signed in one place only", 2, src.split("signSendConfirm\\(", -1).length - 1);
     }
 
-    /** A fee must neither be charged twice nor lose its workout. */
+    /** An AFIT action must neither be charged twice nor be lost; the same for a workout fee. */
     @Test
-    public void whatHappensToAWorkoutFee() {
+    public void whatHappensToAnAfitAction() {
         for (boolean mayHaveRun : new boolean[]{false, true}) {
-            assertEquals(GadgetReply.Fee.PAID, GadgetReply.feeOutcome(GadgetReply.Kind.OK, "", mayHaveRun));
-            assertEquals(GadgetReply.Fee.PAID,
-                    GadgetReply.feeOutcome(GadgetReply.Kind.FAILED, "trx already exists", mayHaveRun));
-            assertEquals(GadgetReply.Fee.KEEP, GadgetReply.feeOutcome(GadgetReply.Kind.SESSION, "", mayHaveRun));
-            assertEquals(GadgetReply.Fee.KEEP, GadgetReply.feeOutcome(GadgetReply.Kind.GATE, "", mayHaveRun));
-            assertEquals(GadgetReply.Fee.FORGET,
-                    GadgetReply.feeOutcome(GadgetReply.Kind.INSUFFICIENT_AFIT, "", mayHaveRun));
-            assertEquals(GadgetReply.Fee.FORGET, GadgetReply.feeOutcome(GadgetReply.Kind.UNAVAILABLE, "", mayHaveRun));
+            assertEquals(GadgetReply.Outcome.DONE, GadgetReply.outcome(GadgetReply.Kind.OK, "", mayHaveRun));
+            assertEquals(GadgetReply.Outcome.DONE,
+                    GadgetReply.outcome(GadgetReply.Kind.FAILED, "trx already exists", mayHaveRun));
+            assertEquals(GadgetReply.Outcome.KEEP, GadgetReply.outcome(GadgetReply.Kind.SESSION, "", mayHaveRun));
+            assertEquals(GadgetReply.Outcome.KEEP, GadgetReply.outcome(GadgetReply.Kind.GATE, "", mayHaveRun));
+            assertEquals(GadgetReply.Outcome.FORGET,
+                    GadgetReply.outcome(GadgetReply.Kind.INSUFFICIENT_AFIT, "", mayHaveRun));
+            assertEquals(GadgetReply.Outcome.FORGET, GadgetReply.outcome(GadgetReply.Kind.UNAVAILABLE, "", mayHaveRun));
+            assertEquals("used up without a charge", GadgetReply.Outcome.FORGET,
+                    GadgetReply.outcome(GadgetReply.Kind.BUSY, "", mayHaveRun));
         }
-        assertEquals("a lost reply was the charge", GadgetReply.Fee.PAID,
-                GadgetReply.feeOutcome(GadgetReply.Kind.FAILED, "", true));
-        assertEquals("never looked at before", GadgetReply.Fee.FORGET,
-                GadgetReply.feeOutcome(GadgetReply.Kind.FAILED, "", false));
-        assertEquals("may still be charging", GadgetReply.Fee.KEEP,
-                GadgetReply.feeOutcome(GadgetReply.Kind.BUSY, "", true));
-        assertEquals("used up without a charge", GadgetReply.Fee.FORGET,
-                GadgetReply.feeOutcome(GadgetReply.Kind.BUSY, "", false));
+        assertEquals("a lost reply was the charge", GadgetReply.Outcome.DONE,
+                GadgetReply.outcome(GadgetReply.Kind.FAILED, "", true));
+        assertEquals("never looked at before", GadgetReply.Outcome.FORGET,
+                GadgetReply.outcome(GadgetReply.Kind.FAILED, "", false));
         assertEquals("the server's database is down: not looked at", GadgetReply.Kind.GATE, GadgetReply.classify(true,
                 "Service temporarily unavailable, please retry shortly", "", null, ""));
     }

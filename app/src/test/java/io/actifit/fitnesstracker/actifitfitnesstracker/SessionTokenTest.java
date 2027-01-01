@@ -240,10 +240,10 @@ public class SessionTokenTest {
         assertTrue("saved before the call", api.indexOf("p.withAsked(true)") < api.indexOf("CONFIRM_HTTP.newCall("));
         assertEquals("set before the call and put back only after an up-front refusal", 4,
                 api.split("withAsked\\(", -1).length - 1);
-        has("GadgetApi.java", "switch (GadgetReply.feeOutcome(kind, errText, askedBefore || retried)) {"
-                + " case PAID: forgetAsPaid(ctx, key); // the wizard generates the workout return null;"
-                + " case KEEP: prefs(ctx).edit().putString(key, p.withAsked(askedBefore || retried).serialize()).commit();"
-                + " break; default: forget(ctx, key); }");
+        has("GadgetApi.java", "switch (GadgetReply.outcome(kind, errText, askedBefore || retried)) {"
+                + " case DONE: if (workout) { forgetAsPaid(ctx, key); // the wizard generates the workout return null; }");
+        has("GadgetApi.java", "case KEEP: prefs(ctx).edit().putString(key,"
+                + " p.withAsked(askedBefore || retried).serialize()).commit(); break; default: forget(ctx, key); }");
         GadgetApi.Pending p = new GadgetApi.Pending(new HiveBroadcaster.Signed("{}", "tx", 1, "[]", 5000L, 2, 5),
                 "url", 9L, false, false);
         assertFalse(GadgetApi.Pending.parse(p.markSent().serialize()).asked);
@@ -286,6 +286,7 @@ public class SessionTokenTest {
             assertFalse(f, source(f + ".java").contains("MainActivity.username"));
             has(f + ".java", "username = SessionToken.storedUser(this);");
         }
+        has("SessionToken.java", "return prefs(ctx).getString(\"actifitUser\", \"\");");
         has("WorkoutWizardActivity.java", "SessionToken.refresh(this, username, \"\", signedIn -> {"
                 + " if (isFinishing() || isDestroyed()) return; if (signedIn) { payFee(workoutName); return; }");
     }

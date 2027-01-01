@@ -320,6 +320,9 @@ public class WorkoutApiClient {
                     } else {
                         // API returned a non-error response, but indicates failure
                         String errorMessage = (error != null) ? error : message; // Prioritize explicit error message
+                        if (SessionToken.isRefused(response)) {
+                            errorMessage = context.getString(R.string.gadget_session_expired);
+                        }
                         Log.w(TAG, "Workout delete API indicated failure: " + errorMessage);
                         if (callback != null) {
                             callback.onFailure(errorMessage);

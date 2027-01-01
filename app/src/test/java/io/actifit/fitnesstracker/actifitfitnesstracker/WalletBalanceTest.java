@@ -18,7 +18,7 @@ public class WalletBalanceTest {
                 + "actifitfitnesstracker/WalletActivity.java")), StandardCharsets.UTF_8);
         assertFalse(wallet.contains("actifitBalance.setText(getString(R.string.unable_fetch_balance))"));
         // the server answers "BLURT": null for an account that isn't on Blurt
-        assertTrue(wallet.contains("balanceData.optJSONObject(\"BLURT\")"));
+        assertTrue(wallet.contains("showBlurt(balanceData.optJSONObject(\"BLURT\"));"));
         assertFalse(wallet.contains("balanceData.getJSONObject(\"BLURT\")"));
     }
 }

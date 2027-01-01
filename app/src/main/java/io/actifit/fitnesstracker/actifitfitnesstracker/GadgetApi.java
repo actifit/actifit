@@ -58,6 +58,10 @@ public final class GadgetApi {
 
     /** A HIVE price read from one API server; the confirm goes to the same server. */
     public static final class HiveQuote {
+        /** Head-room over the quoted rate, so a price refresh on the server between quote and
+         *  confirm can't make an honest payment fall short. */
+        private static final BigDecimal HIVE_PRICE_BUFFER = new BigDecimal("1.005");
+
         public final String amount;   // "12.346 HIVE"
         final String apiBase;
         final double priceAfit;
@@ -68,9 +72,22 @@ public final class GadgetApi {
             this.priceAfit = priceAfit;
         }
 
+        /** The AFIT price in HIVE at the rate in the server's reply. Throws when the reply has no rate. */
+        static BigDecimal price(JSONObject reply, double priceAfit) throws org.json.JSONException {
+            return BigDecimal.valueOf(priceAfit).multiply(BigDecimal.valueOf(reply.getDouble("afitHiveLastPrice")));
+        }
+
+        /** What to pay for this price (the buffer on top, rounded up), or null without a usable price. */
+        static HiveQuote of(BigDecimal hivePrice, String apiBase, double priceAfit) {
+            if (hivePrice.signum() <= 0) return null;
+            BigDecimal amount = hivePrice.multiply(HIVE_PRICE_BUFFER).setScale(3, RoundingMode.CEILING);
+            return new HiveQuote(amount.toPlainString() + " HIVE", apiBase, priceAfit);
+        }
+
         /** Whether this amount still pays for the gadget at today's rate. */
         boolean covers(BigDecimal hivePrice) {
-            return new BigDecimal(amount.replace(" HIVE", "")).compareTo(hivePrice) >= 0;
+            return hivePrice.signum() > 0
+                    && new BigDecimal(amount.replace(" HIVE", "")).compareTo(hivePrice) >= 0;
         }
     }
 
@@ -84,9 +101,6 @@ public final class GadgetApi {
     /** Per-user flag: a workout fee went through and its workout isn't generated yet. */
     private static final String WORKOUT_PAID = "workoutpaid";
 
-    /** Head-room over the quoted rate, so a price refresh on the server between quote and
-     *  confirm can't make an honest payment fall short. */
-    private static final BigDecimal HIVE_PRICE_BUFFER = new BigDecimal("1.005");
     /** The server accepts a transaction for 7 hours; stop re-confirming a little before. */
     private static final long PENDING_MAX_AGE_MS = 6L * 60 * 60 * 1000;
 
@@ -141,11 +155,7 @@ public final class GadgetApi {
             String refusal = null;
             try {
                 refusal = buyRefusal(app, base, user, gadgetId);
-                if (refusal == null) {
-                    BigDecimal amount = hivePrice(app, base, priceAfit)
-                            .multiply(HIVE_PRICE_BUFFER).setScale(3, RoundingMode.CEILING);
-                    if (amount.signum() > 0) q = new HiveQuote(amount.toPlainString() + " HIVE", base, priceAfit);
-                }
+                if (refusal == null) q = HiveQuote.of(hivePrice(app, base, priceAfit), base, priceAfit);
             } catch (Exception ignored) {
                 // q stays null
             }
@@ -169,8 +179,7 @@ public final class GadgetApi {
     private static BigDecimal hivePrice(Context app, String base, double priceAfit) throws Exception {
         Request req = new Request.Builder().url(base + app.getString(R.string.afit_price_he)).get().build();
         try (Response resp = QUICK_HTTP.newCall(req).execute()) {
-            JSONObject o = new JSONObject(resp.body() == null ? "" : resp.body().string());
-            return BigDecimal.valueOf(priceAfit).multiply(BigDecimal.valueOf(o.getDouble("afitHiveLastPrice")));
+            return HiveQuote.price(new JSONObject(resp.body() == null ? "" : resp.body().string()), priceAfit);
         }
     }
 
@@ -453,48 +462,36 @@ public final class GadgetApi {
         boolean hasError = err != null && err != JSONObject.NULL && !Boolean.FALSE.equals(err);
         String errText = err instanceof String ? (String) err : "";
         Boolean success = reply.has("success") ? reply.optBoolean("success") : null;
-        GadgetReply.Kind kind = GadgetReply.classify(hasError, errText, reply.optString("status", ""), success,
-                reply.optString("code", ""));
+        String code = reply.optString("code", "");
+        GadgetReply.Kind kind = GadgetReply.classify(hasError, errText, reply.optString("status", ""), success, code);
 
-        if (workout) {
-            switch (GadgetReply.feeOutcome(kind, errText, askedBefore || retried)) {
-                case PAID:
-                    forgetAsPaid(ctx, key); // the wizard generates the workout
-                    return null;
-                case KEEP:
-                    prefs(ctx).edit().putString(key, p.withAsked(askedBefore || retried).serialize()).commit();
-                    break;
-                default:
-                    forget(ctx, key);
-            }
-            return refusalText(ctx, key, kind, reply);
-        }
-        if (kind == GadgetReply.Kind.OK) {
-            forget(ctx, key);
-            return null;
-        }
         if (paidOnChain) {
             // The HIVE has moved whatever the server said. Its failure reply can't tell "already
             // bought with this payment" from "failed after taking it", so keep the payment on
             // record (until the server's window closes) and never let the user pay again.
-            if (kind == GadgetReply.Kind.GATE) return gateMessage(ctx, reply);
-            if (reply.optBoolean("refund_pending", false)) {
-                // The server took the payment, refused the buy and logged the refund: this
-                // payment is settled, so stop re-confirming it.
+            if (GadgetReply.hiveSettled(kind, reply.optBoolean("refund_pending", false))) {
                 forget(ctx, key);
-                return errorText(ctx, reply);
+                return kind == GadgetReply.Kind.OK ? null : errorText(ctx, reply);
             }
-            return ctx.getString(resumed || retried ? R.string.gadget_hive_needs_support
-                    : R.string.gadget_hive_unconfirmed, p.signed.txId);
+            if (code.startsWith("KEY_ROTATION")) return gateMessage(ctx, reply); // the user must act first
+            return ctx.getString((resumed || retried) && kind != GadgetReply.Kind.GATE
+                    ? R.string.gadget_hive_needs_support : R.string.gadget_hive_unconfirmed, p.signed.txId);
         }
-        if (GadgetReply.alreadyProcessed(errText) || ((resumed || retried) && kind == GadgetReply.Kind.FAILED)) {
-            // The server has already used this transaction (most likely an earlier attempt of
-            // ours went through). It won't process it again, so stop retrying it.
-            forget(ctx, key);
-            return ctx.getString(R.string.gadget_already_processed, p.signed.txId);
+        switch (GadgetReply.outcome(kind, errText, askedBefore || retried)) {
+            case DONE:
+                if (workout) {
+                    forgetAsPaid(ctx, key); // the wizard generates the workout
+                    return null;
+                }
+                forget(ctx, key);
+                return kind == GadgetReply.Kind.OK ? null
+                        : ctx.getString(R.string.gadget_already_processed, p.signed.txId);
+            case KEEP:
+                prefs(ctx).edit().putString(key, p.withAsked(askedBefore || retried).serialize()).commit();
+                break;
+            default:
+                forget(ctx, key);
         }
-        // AFIT is only charged when the confirm succeeds; none of these charged anything.
-        forget(ctx, key);
         return refusalText(ctx, key, kind, reply);
     }
 
