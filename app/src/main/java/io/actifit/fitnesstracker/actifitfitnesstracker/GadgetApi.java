@@ -58,12 +58,36 @@ public final class GadgetApi {
 
     /** A HIVE price read from one API server; the confirm goes to the same server. */
     public static final class HiveQuote {
+        /** Head-room over the quoted rate, so a price refresh on the server between quote and
+         *  confirm can't make an honest payment fall short. */
+        private static final BigDecimal HIVE_PRICE_BUFFER = new BigDecimal("1.005");
+
         public final String amount;   // "12.346 HIVE"
         final String apiBase;
+        final double priceAfit;
 
-        HiveQuote(String amount, String apiBase) {
+        HiveQuote(String amount, String apiBase, double priceAfit) {
             this.amount = amount;
             this.apiBase = apiBase;
+            this.priceAfit = priceAfit;
+        }
+
+        /** The AFIT price in HIVE at the rate in the server's reply. Throws when the reply has no rate. */
+        static BigDecimal price(JSONObject reply, double priceAfit) throws org.json.JSONException {
+            return BigDecimal.valueOf(priceAfit).multiply(BigDecimal.valueOf(reply.getDouble("afitHiveLastPrice")));
+        }
+
+        /** What to pay for this price (the buffer on top, rounded up), or null without a usable price. */
+        static HiveQuote of(BigDecimal hivePrice, String apiBase, double priceAfit) {
+            if (hivePrice.signum() <= 0) return null;
+            BigDecimal amount = hivePrice.multiply(HIVE_PRICE_BUFFER).setScale(3, RoundingMode.CEILING);
+            return new HiveQuote(amount.toPlainString() + " HIVE", apiBase, priceAfit);
+        }
+
+        /** Whether this amount still pays for the gadget at today's rate. */
+        boolean covers(BigDecimal hivePrice) {
+            return hivePrice.signum() > 0
+                    && new BigDecimal(amount.replace(" HIVE", "")).compareTo(hivePrice) >= 0;
         }
     }
 
@@ -77,9 +101,6 @@ public final class GadgetApi {
     /** Per-user flag: a workout fee went through and its workout isn't generated yet. */
     private static final String WORKOUT_PAID = "workoutpaid";
 
-    /** Head-room over the quoted rate, so a price refresh on the server between quote and
-     *  confirm can't make an honest payment fall short. */
-    private static final BigDecimal HIVE_PRICE_BUFFER = new BigDecimal("1.005");
     /** The server accepts a transaction for 7 hours; stop re-confirming a little before. */
     private static final long PENDING_MAX_AGE_MS = 6L * 60 * 60 * 1000;
 
@@ -133,22 +154,8 @@ public final class GadgetApi {
             HiveQuote q = null;
             String refusal = null;
             try {
-                Request check = new Request.Builder()
-                        .url(base + "productBuyCheck/" + enc(user) + "/" + enc(gadgetId)).get().build();
-                try (Response resp = QUICK_HTTP.newCall(check).execute()) {
-                    JSONObject verdict = new JSONObject(resp.body() == null ? "" : resp.body().string());
-                    if (!verdict.optBoolean("ok", false)) refusal = errorText(app, verdict);
-                }
-                if (refusal == null) {
-                    Request req = new Request.Builder().url(base + app.getString(R.string.afit_price_he)).get().build();
-                    try (Response resp = QUICK_HTTP.newCall(req).execute()) {
-                        JSONObject o = new JSONObject(resp.body() == null ? "" : resp.body().string());
-                        double rate = o.getDouble("afitHiveLastPrice");
-                        BigDecimal amount = BigDecimal.valueOf(priceAfit).multiply(BigDecimal.valueOf(rate))
-                                .multiply(HIVE_PRICE_BUFFER).setScale(3, RoundingMode.CEILING);
-                        if (amount.signum() > 0) q = new HiveQuote(amount.toPlainString() + " HIVE", base);
-                    }
-                }
+                refusal = buyRefusal(app, base, user, gadgetId);
+                if (refusal == null) q = HiveQuote.of(hivePrice(app, base, priceAfit), base, priceAfit);
             } catch (Exception ignored) {
                 // q stays null
             }
@@ -156,6 +163,24 @@ public final class GadgetApi {
             final String why = refusal != null ? refusal : app.getString(R.string.signing_error_network);
             MAIN.post(() -> cb.onQuote(fq, fq == null ? why : null));
         });
+    }
+
+    /** Why the server won't sell this gadget to this user now, or null when it will. Blocking. */
+    private static String buyRefusal(Context app, String base, String user, String gadgetId) throws Exception {
+        Request check = new Request.Builder()
+                .url(base + "productBuyCheck/" + enc(user) + "/" + enc(gadgetId)).get().build();
+        try (Response resp = QUICK_HTTP.newCall(check).execute()) {
+            JSONObject verdict = new JSONObject(resp.body() == null ? "" : resp.body().string());
+            return GadgetReply.mayBuy(verdict) ? null : errorText(app, verdict);
+        }
+    }
+
+    /** The AFIT price in HIVE at the server's current rate. Blocking. */
+    private static BigDecimal hivePrice(Context app, String base, double priceAfit) throws Exception {
+        Request req = new Request.Builder().url(base + app.getString(R.string.afit_price_he)).get().build();
+        try (Response resp = QUICK_HTTP.newCall(req).execute()) {
+            return HiveQuote.price(new JSONObject(resp.body() == null ? "" : resp.body().string()), priceAfit);
+        }
     }
 
     /**
@@ -185,7 +210,9 @@ public final class GadgetApi {
     }
 
     /**
-     * Pays the quoted amount in HIVE (active key), then confirms with the same server.
+     * Pays the quoted amount in HIVE (active key), then confirms with the same server. The
+     * server is asked once more first: while the Pay dialog was open the sale may have ended
+     * or the price gone up, and a payment it refuses needs a manual refund.
      * quote null: only settle an unresolved purchase (see hasUnresolvedPurchase).
      */
     public static void buyWithHive(Context ctx, String user, String gadgetId, HiveQuote quote, Callback cb) {
@@ -195,7 +222,7 @@ public final class GadgetApi {
                 HiveBroadcaster.KeyRole.ACTIVE,
                 quote == null ? null
                         : quote.apiBase + "buyGadgetHiveKeychain/" + enc(user) + "/" + enc(gadgetId) + "/{tx}/HIVE",
-                cb);
+                quote, cb);
     }
 
     /** benefic: the friend receiving the boost, or null. */
@@ -253,7 +280,10 @@ public final class GadgetApi {
             EXECUTOR.execute(() -> {
                 String msg;
                 try {
-                    msg = settle(app, key, Pending.parse(String.valueOf(e.getValue())));
+                    // read again under the lock: another tap may have settled it meanwhile
+                    String record = prefs(app).getString(key, null);
+                    if (record == null) return;
+                    msg = settle(app, key, Pending.parse(record));
                 } finally {
                     IN_FLIGHT.remove(lock);
                 }
@@ -267,6 +297,12 @@ public final class GadgetApi {
 
     private static void start(Context ctx, String action, String user, String gadgetId, HiveTx.Op op,
                               HiveBroadcaster.KeyRole role, String urlTemplate, Callback cb) {
+        start(ctx, action, user, gadgetId, op, role, urlTemplate, null, cb);
+    }
+
+    /** quote: a HIVE purchase to check once more before signing, or null. */
+    private static void start(Context ctx, String action, String user, String gadgetId, HiveTx.Op op,
+                              HiveBroadcaster.KeyRole role, String urlTemplate, HiveQuote quote, Callback cb) {
         final Context app = ctx.getApplicationContext();
         final String lock = user + "|" + gadgetId;
         if (!IN_FLIGHT.add(lock)) {
@@ -294,7 +330,10 @@ public final class GadgetApi {
                 } else if (op == null) {
                     msg = app.getString(R.string.error_performing_operation); // nothing left to settle
                 } else {
-                    msg = signSendConfirm(app, action + "|" + user + "|" + gadgetId, op, role, urlTemplate);
+                    msg = quote == null ? null : refusalBeforePaying(app, quote, user, gadgetId);
+                    if (msg == null) {
+                        msg = signSendConfirm(app, action + "|" + user + "|" + gadgetId, op, role, urlTemplate);
+                    }
                 }
             } catch (Exception e) {
                 msg = app.getString(R.string.error_performing_operation);
@@ -306,6 +345,18 @@ public final class GadgetApi {
         });
     }
 
+    /** {@link #buyRefusal}, where no answer is a refusal too: nothing is paid on a guess. */
+    private static String refusalBeforePaying(Context app, HiveQuote quote, String user, String gadgetId) {
+        try {
+            String refusal = buyRefusal(app, quote.apiBase, user, gadgetId);
+            if (refusal != null) return refusal;
+            return quote.covers(hivePrice(app, quote.apiBase, quote.priceAfit)) ? null
+                    : app.getString(R.string.gadget_price_changed);
+        } catch (Exception e) {
+            return app.getString(R.string.signing_error_network);
+        }
+    }
+
     /** Fresh action. Blocking; returns null on success, else a user-facing message. */
     private static String signSendConfirm(Context app, String key, HiveTx.Op op, HiveBroadcaster.KeyRole role,
                                           String urlTemplate) {
@@ -313,7 +364,7 @@ public final class GadgetApi {
                 // Saved BEFORE sending: if the reply is lost or the app dies, it is settled later.
                 // Its age counts from signing (a reused tx keeps its original age).
                 prefs(app).edit().putString(key, new Pending(signed, urlTemplate,
-                        signed.expiresAtMs - 120_000L, false).serialize()).commit());
+                        signed.expiresAtMs - 120_000L, false, false).serialize()).commit());
         if (!r.ok) {
             if (!r.ambiguous) {
                 forget(app, key); // it never reached the chain: nothing to settle
@@ -371,11 +422,14 @@ public final class GadgetApi {
         JSONObject reply = null;
         boolean retried = false;
         boolean renewed = false;
+        final boolean askedBefore = p.asked;
         final String user = key.split("\\|", 3)[1];
         // One retry, only when no JSON came back at all (dropped connection, a proxy's HTML
         // timeout page). Safe: the server refuses to process the same transaction twice.
         for (int attempt = 0; attempt < 2 && reply == null; attempt++) {
             retried = attempt > 0;
+            // Saved before asking: if the app dies now, the server may still process this one.
+            prefs(ctx).edit().putString(key, p.withAsked(true).serialize()).commit();
             // The session token: the workout route requires it, the gadget routes ignore it.
             String token = LoginActivity.accessToken;
             Request req = new Request.Builder().url(url).get()
@@ -389,6 +443,7 @@ public final class GadgetApi {
             }
             if (!renewed && SessionToken.isRefused(reply)) {
                 renewed = true;
+                prefs(ctx).edit().putString(key, p.withAsked(askedBefore || retried).serialize()).commit();
                 // Refused before the route ran: with a new session this attempt is still the first.
                 if (SessionToken.refreshBlocking(ctx, user, token)) {
                     reply = null;
@@ -407,49 +462,45 @@ public final class GadgetApi {
         boolean hasError = err != null && err != JSONObject.NULL && !Boolean.FALSE.equals(err);
         String errText = err instanceof String ? (String) err : "";
         Boolean success = reply.has("success") ? reply.optBoolean("success") : null;
-        GadgetReply.Kind kind = GadgetReply.classify(hasError, errText, reply.optString("status", ""), success,
-                reply.optString("code", ""));
+        String code = reply.optString("code", "");
+        GadgetReply.Kind kind = GadgetReply.classify(hasError, errText, reply.optString("status", ""), success, code);
 
-        if (kind == GadgetReply.Kind.OK) {
-            if (workout) forgetAsPaid(ctx, key); else forget(ctx, key);
-            return null;
-        }
         if (paidOnChain) {
             // The HIVE has moved whatever the server said. Its failure reply can't tell "already
             // bought with this payment" from "failed after taking it", so keep the payment on
             // record (until the server's window closes) and never let the user pay again.
-            if (kind == GadgetReply.Kind.GATE) return gateMessage(ctx, reply);
-            if (reply.optBoolean("refund_pending", false)) {
-                // The server took the payment, refused the buy and logged the refund: this
-                // payment is settled, so stop re-confirming it.
+            if (GadgetReply.hiveSettled(kind, reply.optBoolean("refund_pending", false))) {
                 forget(ctx, key);
-                return errorText(ctx, reply);
+                return kind == GadgetReply.Kind.OK ? null : errorText(ctx, reply);
             }
-            return ctx.getString(resumed || retried ? R.string.gadget_hive_needs_support
-                    : R.string.gadget_hive_unconfirmed, p.signed.txId);
+            if (code.startsWith("KEY_ROTATION")) return gateMessage(ctx, reply); // the user must act first
+            return ctx.getString((resumed || retried) && kind != GadgetReply.Kind.GATE
+                    ? R.string.gadget_hive_needs_support : R.string.gadget_hive_unconfirmed, p.signed.txId);
         }
-        if (GadgetReply.alreadyProcessed(errText) || ((resumed || retried) && kind == GadgetReply.Kind.FAILED)) {
-            // The server has already used this transaction (most likely an earlier attempt of
-            // ours went through). It won't process it again, so stop retrying it.
-            // For the workout fee that means it was paid: let the wizard generate the workout.
-            if (workout) {
-                forgetAsPaid(ctx, key);
-                return null;
-            }
-            forget(ctx, key);
-            return ctx.getString(R.string.gadget_already_processed, p.signed.txId);
+        switch (GadgetReply.outcome(kind, errText, askedBefore || retried)) {
+            case DONE:
+                if (workout) {
+                    forgetAsPaid(ctx, key); // the wizard generates the workout
+                    return null;
+                }
+                forget(ctx, key);
+                return kind == GadgetReply.Kind.OK ? null
+                        : ctx.getString(R.string.gadget_already_processed, p.signed.txId);
+            case KEEP: // the record stays as saved before the call
+                if (!workout) return ctx.getString(R.string.gadget_confirm_unknown, p.signed.txId);
+                break;
+            default:
+                forget(ctx, key);
         }
-        // AFIT is only charged when the confirm succeeds; none of these charged anything.
-        // A workout fee refused before the server looked at it (session, gate, busy) is kept,
-        // so the next try confirms this same transaction instead of paying again.
-        boolean refusedUpFront = kind == GadgetReply.Kind.SESSION || kind == GadgetReply.Kind.GATE
-                || kind == GadgetReply.Kind.BUSY;
-        if (!(workout && refusedUpFront)) forget(ctx, key);
+        return refusalText(ctx, key, kind, reply);
+    }
+
+    private static String refusalText(Context ctx, String key, GadgetReply.Kind kind, JSONObject reply) {
         switch (kind) {
             case GATE: return gateMessage(ctx, reply);
             case INSUFFICIENT_AFIT: return ctx.getString(R.string.gadget_buy_insufficient_afit);
             case BUSY: return ctx.getString(R.string.gadget_buy_busy);
-            case UNAVAILABLE: return ctx.getString(workout ? R.string.workout_fee_unavailable
+            case UNAVAILABLE: return ctx.getString(isWorkout(key) ? R.string.workout_fee_unavailable
                     : key.startsWith(ACT_ACTIVATE + "|") ? R.string.gadget_activate_unavailable
                     : R.string.gadget_buy_unavailable);
             case SESSION: return ctx.getString(R.string.gadget_session_expired);
@@ -473,8 +524,8 @@ public final class GadgetApi {
     }
 
     private static String gateMessage(Context ctx, JSONObject reply) {
-        String m = reply.optString("message", reply.optString("error", ""));
-        return m.trim().isEmpty() ? ctx.getString(R.string.error_performing_operation) : m;
+        String m = GadgetReply.readable(reply);
+        return m.isEmpty() ? ctx.getString(R.string.error_performing_operation) : m;
     }
 
     private static void forget(Context ctx, String key) {
@@ -559,22 +610,31 @@ public final class GadgetApi {
         return ctx.getSharedPreferences("gadgetPending", Context.MODE_PRIVATE);
     }
 
-    /** A signed action awaiting its confirm. sent: a node has accepted it. */
+    /**
+     * A signed action awaiting its confirm. sent: a node has accepted it. asked: the server may
+     * have processed it (a confirm was sent and not refused up front).
+     */
     static final class Pending {
         final HiveBroadcaster.Signed signed;
         final String urlTemplate;
         final long createdMs;
         final boolean sent;
+        final boolean asked;
 
-        Pending(HiveBroadcaster.Signed signed, String urlTemplate, long createdMs, boolean sent) {
+        Pending(HiveBroadcaster.Signed signed, String urlTemplate, long createdMs, boolean sent, boolean asked) {
             this.signed = signed;
             this.urlTemplate = urlTemplate;
             this.createdMs = createdMs;
             this.sent = sent;
+            this.asked = asked;
         }
 
         Pending markSent() {
-            return new Pending(signed, urlTemplate, createdMs, true);
+            return new Pending(signed, urlTemplate, createdMs, true, asked);
+        }
+
+        Pending withAsked(boolean asked) {
+            return new Pending(signed, urlTemplate, createdMs, sent, asked);
         }
 
         String serialize() {
@@ -582,7 +642,8 @@ public final class GadgetApi {
                 return new JSONObject().put("tx", signed.txId).put("txJson", signed.txJson)
                         .put("ref", signed.refBlockNum).put("ops", signed.opsJson).put("exp", signed.expiresAtMs)
                         .put("blk", signed.startBlock).put("expSec", signed.expirationSec)
-                        .put("url", urlTemplate).put("at", createdMs).put("sent", sent).toString();
+                        .put("url", urlTemplate).put("at", createdMs).put("sent", sent)
+                        .put("asked", asked).toString();
             } catch (Exception e) {
                 return "";
             }
@@ -596,7 +657,9 @@ public final class GadgetApi {
                         o.getInt("ref"), o.getString("ops"), o.getLong("exp"),
                         // older records lack these: the absence proof then answers "can't tell"
                         o.optLong("blk", -1), o.optLong("expSec", o.getLong("exp") / 1000)),
-                        o.getString("url"), o.getLong("at"), o.getBoolean("sent"));
+                        o.getString("url"), o.getLong("at"), o.getBoolean("sent"),
+                        // older records don't say: a sent one may have been processed
+                        o.optBoolean("asked", o.getBoolean("sent")));
             } catch (Exception e) {
                 return null;
             }

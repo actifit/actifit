@@ -200,6 +200,8 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
     TextView mdView;
     private Markwon markwon;
 
+    private static final String STATE_ACCOUNT = "composerAccount";
+
     String accountUsername, accountPostingKey, accountActivityCount, finalPostTitle, finalPostTags,
             finalPostContent;
     int selectedActivityCount;
@@ -256,7 +258,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         String text = steemitPostContent.getText().toString();
         try {
             markwon.setMarkdown(mdView, selVidEntry == null ? text
-                    : ThreeSpeakVideo.withVideoAtTop(text, MainActivity.username, selVidEntry.permlink,
+                    : ThreeSpeakVideo.withVideoAtTop(text, accountUsername, selVidEntry.permlink,
                             selVidEntry.embed_url, selVidEntry.frame_url));
         } catch (Exception e) {
             Log.e(MainActivity.TAG, "preview: " + e.getMessage());
@@ -523,6 +525,23 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                             Toast.LENGTH_SHORT).show();
                 }
             });
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_ACCOUNT, accountUsername);
+    }
+
+    /**
+     * Android puts the fields' text back here. If another account signed in since, that text
+     * belongs to the previous one and would be saved as this one's draft (#239).
+     */
+    @Override
+    protected void onRestoreInstanceState(Bundle state) {
+        if (ComposerDraft.sameAccount(state.getString(STATE_ACCOUNT), accountUsername)) {
+            super.onRestoreInstanceState(state);
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -814,14 +833,15 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         btnVideoPost.setOnClickListener(this);
         findViewById(R.id.attachedChange).setOnClickListener(v -> openVideoSheet());
         findViewById(R.id.attachedRemove).setOnClickListener(v -> clearMainVid());
-        // a saved video from before the 3Speak embed service can't be posted
-        if (selVidEntry != null && (selVidEntry.embed_url == null || selVidEntry.embed_url.isEmpty())) {
+        // can't be posted: a video from before the 3Speak embed service (no player link), or one
+        // another account left in the draft that older versions shared (#234)
+        if (selVidEntry != null && !ThreeSpeakVideo.isOwnedBy(selVidEntry.embed_url, accountUsername)) {
             clearMainVid();
         }
         if (selVidEntry == null) {
             // the card is the one place a video lives: a video left in the text is attached
             UploadedVideoModel inText = ThreeSpeakVideo.videoInText(
-                    steemitPostContent.getText().toString(), MainActivity.username);
+                    steemitPostContent.getText().toString(), accountUsername);
             if (inText != null) {
                 String frame = getSharedPreferences("threespeakThumbs", MODE_PRIVATE)
                         .getString(inText.permlink, null);
@@ -834,11 +854,11 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
             // a draft from builds 82/83 has the video in its text: the card shows it now
             String text = steemitPostContent.getText().toString();
             if (ThreeSpeakVideo.isInContent(text, selVidEntry.embed_url)) {
-                steemitPostContent.setText(ThreeSpeakVideo.stripVideoLinks(text, MainActivity.username,
+                steemitPostContent.setText(ThreeSpeakVideo.stripVideoLinks(text, accountUsername,
                         selVidEntry.permlink, selVidEntry.embed_url));
             }
             // builds 82/83 kept a posted video saved: drop it if its report already exists
-            final String user = MainActivity.username, permlink = selVidEntry.permlink;
+            final String user = accountUsername, permlink = selVidEntry.permlink;
             new Thread(() -> {
                 if (VideoUploadFragment.alreadyPosted(user, permlink)) {
                     runOnUiThread(() -> {
@@ -1550,14 +1570,14 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                     data.put("title", finalPostTitle);
                     // a video already in an earlier report can't go in this one: its permlink
                     // would make this post an edit of that report
-                    if (selVidEntry != null && VideoUploadFragment.alreadyPosted(MainActivity.username, selVidEntry.permlink)) {
+                    if (selVidEntry != null && VideoUploadFragment.alreadyPosted(accountUsername, selVidEntry.permlink)) {
                         selVidEntry = null;
                         getSharedPreferences("actifitSets", MODE_PRIVATE).edit().remove(ComposerDraft.videoKey(accountUsername)).apply();
                         runOnUiThread(PostSteemitActivity.this::showAttachedVideo);
                     }
                     // the attached video plays at the top of the report
                     data.put("content", selVidEntry == null ? postContent
-                            : ThreeSpeakVideo.withVideoAtTop(postContent, MainActivity.username,
+                            : ThreeSpeakVideo.withVideoAtTop(postContent, accountUsername,
                                     selVidEntry.permlink, selVidEntry.embed_url, selVidEntry.frame_url));
                     data.put("tags", finalPostTags);
                     data.put("step_count", accountActivityCount);
@@ -1647,7 +1667,7 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
                         try {
                             // 3Speak embed video: player link in the body, "video" in json_metadata,
                             // 3Speak's beneficiaries, and the 3Speak permlink as the post permlink
-                            JSONObject video = ThreeSpeakVideo.metadata(MainActivity.username,
+                            JSONObject video = ThreeSpeakVideo.metadata(accountUsername,
                                     selVidEntry.permlink, selVidEntry.embed_url,
                                     steemitPostTitle.getText().toString(), selVidEntry.duration,
                                     selVidEntry.thumbnail_url);

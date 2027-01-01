@@ -37,8 +37,6 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.gson.Gson; // NEW: Import Gson
 import java.util.Comparator;
 
-import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username; // Assuming username is globally accessible
-import static io.actifit.fitnesstracker.actifitfitnesstracker.LoginActivity.accessToken; // Assuming accessToken is globally accessible
 
 public class ExerciseSearchActivity extends BaseActivity
         implements ExerciseSearchAdapter.OnExerciseClickListener,
@@ -69,10 +67,13 @@ public class ExerciseSearchActivity extends BaseActivity
 
     private ActivityResultLauncher<Intent> saveWorkoutResultLauncher;
 
+    private String username = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_exercise_search);
+        username = SessionToken.storedUser(this);
 
         isSelectionMode = getIntent().getBooleanExtra(EXTRA_SELECTION_MODE, false);
 
@@ -411,10 +412,9 @@ public class ExerciseSearchActivity extends BaseActivity
     }
 
     private void saveNewWorkoutToApi(String workoutName, WorkoutPlan workoutPlan, AlertDialog dialog) {
-        String currentUserJwt = accessToken;
         String currentUserId = username;
 
-        if (currentUserJwt == null || currentUserJwt.isEmpty() || currentUserId == null || currentUserId.isEmpty()) {
+        if (currentUserId == null || currentUserId.isEmpty()) {
             Toast.makeText(this, "Authentication error. Please log in.", Toast.LENGTH_LONG).show();
             dialog.dismiss();
             return;

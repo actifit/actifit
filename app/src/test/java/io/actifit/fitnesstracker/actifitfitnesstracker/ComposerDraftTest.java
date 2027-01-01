@@ -23,6 +23,27 @@ public class ComposerDraftTest {
         assertEquals("same account, other spelling", ComposerDraft.textKey("alice"), ComposerDraft.textKey(" @Alice"));
     }
 
+    /** Older versions shared one draft, so the hand-over can bring another account's video. */
+    @Test
+    public void anotherAccountsVideoIsNotOurs() {
+        String alices = ThreeSpeakVideo.embedUrl("alice", "abc123");
+        assertTrue(ThreeSpeakVideo.isOwnedBy(alices, "@Alice"));
+        assertFalse(ThreeSpeakVideo.isOwnedBy(alices, "bob"));
+        assertFalse("not just a shared start", ThreeSpeakVideo.isOwnedBy(alices, "ali"));
+        assertFalse(ThreeSpeakVideo.isOwnedBy(alices, ""));
+        assertFalse("no player link", ThreeSpeakVideo.isOwnedBy(null, "alice"));
+        assertFalse(ThreeSpeakVideo.isOwnedBy("", "alice"));
+    }
+
+    @Test
+    public void savedFieldsComeBackOnlyForTheSameAccount() {
+        assertTrue(ComposerDraft.sameAccount("alice", "@Alice"));
+        assertFalse(ComposerDraft.sameAccount("alice", "bob"));
+        assertFalse(ComposerDraft.sameAccount("alice", ""));
+        assertFalse(ComposerDraft.sameAccount(null, "alice"));
+        assertTrue("signed out both times", ComposerDraft.sameAccount("", ""));
+    }
+
     @Test
     public void aLegacyDraftGoesToTheAccountOpeningTheComposer() {
         FakePrefs p = new FakePrefs();
@@ -77,6 +98,15 @@ public class ComposerDraftTest {
         int adopt = composer.indexOf("ComposerDraft.adoptLegacy(");
         int read = composer.indexOf("ComposerDraft.textKey(");
         assertTrue("the composer hands over a legacy draft before it reads one", adopt >= 0 && adopt < read);
+        int account = composer.indexOf("accountUsername = sharedPreferences.getString(\"actifitUser\"");
+        assertTrue("and after it knows the account", account >= 0 && account < adopt);
+        assertFalse("the composer's own account, not the dashboard's", composer.contains("MainActivity.username"));
+        String flat = composer.replaceAll("\\s+", " ");
+        assertTrue(flat.contains("if (ComposerDraft.sameAccount(state.getString(STATE_ACCOUNT), accountUsername)) {"
+                + " super.onRestoreInstanceState(state); } }"));
+        assertTrue(flat.contains("outState.putString(STATE_ACCOUNT, accountUsername);"));
+        assertTrue(flat.contains("if (selVidEntry != null && !ThreeSpeakVideo.isOwnedBy(selVidEntry.embed_url,"
+                + " accountUsername)) { clearMainVid(); }"));
         // every save, load and clear uses the signed-in account's key: a wrong key at the
         // clear after posting would leave the posted text in the composer
         assertEquals("draft text: save, load, clear after posting", 3,

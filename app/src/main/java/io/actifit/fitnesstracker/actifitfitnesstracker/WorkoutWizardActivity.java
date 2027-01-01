@@ -1,6 +1,5 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
-import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username;
 
 import android.content.Context;
 import android.content.Intent;
@@ -85,10 +84,13 @@ public class WorkoutWizardActivity extends BaseActivity
         }
     };
 
+    private String username = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_workout_wizard);
+        username = SessionToken.storedUser(this);
 
         // Back closes the workout details panel first; the callback is only enabled while the
         // panel is open, so otherwise the system handles Back (with its predictive animation)
@@ -242,14 +244,20 @@ public class WorkoutWizardActivity extends BaseActivity
 
     /** Signs the fee on the device; the backend charges the AFIT once it finds it on chain. */
     private void performAfitsDeduction(String workoutName) {
-        // a token with no signed-in user is a late refresh from before sign-out (#222)
-        if (LoginActivity.accessToken == null || LoginActivity.accessToken.isEmpty()
-                || username == null || username.isEmpty()) {
-            // The fee route needs the session: don't sign a payment it would refuse.
+        // The fee route needs the session: get one first, don't sign a payment it would refuse.
+        // No signed-in user is refused too, whatever token is left (#222).
+        SessionToken.refresh(this, username, "", signedIn -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (signedIn) {
+                payFee(workoutName);
+                return;
+            }
             Toast.makeText(this, R.string.gadget_session_expired, Toast.LENGTH_LONG).show();
             hideLoading();
-            return;
-        }
+        });
+    }
+
+    private void payFee(String workoutName) {
         GadgetApi.payWorkout(this, username, (ok, msg) -> {
             if (ok) setPaidState(true); // saved even if the screen is gone: the next Generate won't charge again
             if (isFinishing() || isDestroyed()) return;
@@ -338,15 +346,9 @@ public class WorkoutWizardActivity extends BaseActivity
     }
 
     private void fetchAndDisplayUserWorkouts(boolean refreshDisplay) {
-        String currentUserJwt = LoginActivity.accessToken;
         // The API endpoint uses `userId` which maps to `username` in your context
         String currentUserId = username;
 
-        if (currentUserJwt == null || currentUserJwt.isEmpty()) {
-            Log.w(TAG, getString(R.string.log_cannot_fetch_workouts_jwt_missing));
-            showNoWorkoutsMessage(getString(R.string.error_authentication_token_missing));
-            return;
-        }
         if (currentUserId == null || currentUserId.isEmpty()) { // Also check for userId
             Log.w(TAG, "Cannot fetch workouts: User ID (username) is missing.");
             showNoWorkoutsMessage("User ID missing. Please log in.");
@@ -468,13 +470,8 @@ public class WorkoutWizardActivity extends BaseActivity
 
     // MODIFICATION 6: Method to perform the actual delete API call
     private void performDeleteWorkout(final WorkoutPlan workoutToDelete) {
-        String currentUserJwt = LoginActivity.accessToken;
         String currentUserId = username; // Assuming username is the userId
 
-        if (currentUserJwt == null || currentUserJwt.isEmpty()) {
-            Toast.makeText(this, "Authentication error. Cannot delete workout.", Toast.LENGTH_LONG).show();
-            return;
-        }
         if (currentUserId == null || currentUserId.isEmpty()) {
             Toast.makeText(this, "User ID missing. Cannot delete workout.", Toast.LENGTH_LONG).show();
             return;

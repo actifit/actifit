@@ -23,8 +23,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username;
-import static io.actifit.fitnesstracker.actifitfitnesstracker.LoginActivity.accessToken;
 
 
 public class EditWorkoutActivity extends BaseActivity
@@ -49,10 +47,13 @@ public class EditWorkoutActivity extends BaseActivity
     // ActivityResultLauncher for adding exercises from ExerciseSearchActivity
     private ActivityResultLauncher<Intent> addExercisesLauncher;
 
+    private String username = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_workout);
+        username = SessionToken.storedUser(this);
 
         // Initialize ActivityResultLauncher for adding exercises
         addExercisesLauncher = registerForActivityResult(
@@ -196,10 +197,9 @@ public class EditWorkoutActivity extends BaseActivity
                 currentExercises
         );
 
-        String currentUserJwt = accessToken;
         String currentUserId = username;
 
-        if (currentUserJwt == null || currentUserJwt.isEmpty() || currentUserId == null || currentUserId.isEmpty()) {
+        if (currentUserId == null || currentUserId.isEmpty()) {
             Toast.makeText(this, "Authentication error. Please log in.", Toast.LENGTH_LONG).show();
             return;
         }

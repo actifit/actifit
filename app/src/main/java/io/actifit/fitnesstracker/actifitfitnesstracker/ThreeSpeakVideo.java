@@ -100,6 +100,13 @@ public final class ThreeSpeakVideo {
         return v;
     }
 
+    /** Whether the player link names this account as the video's owner. */
+    public static boolean isOwnedBy(String embedUrl, String user) {
+        if (embedUrl == null || embedUrl.isEmpty()) return false;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[?&]v=([^/&]+)/").matcher(embedUrl);
+        return !m.find() || m.group(1).equals(CompanionApi.normalize(user)); // another link form: can't tell
+    }
+
     /** The report that used this video: the post takes the video's permlink. */
     public static String postUrl(String owner, String permlink) {
         return "https://actifit.io/@" + owner + "/" + permlink;

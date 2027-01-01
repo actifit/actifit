@@ -1011,6 +1011,7 @@
     <string name="gadget_confirm_unknown">Your transaction reached the chain (%1$s) but its result isn\'t confirmed yet. Tap the same button again later to re-check it; it won\'t be signed twice.</string>
     <string name="gadget_action_in_progress">This is still being processed. Please wait.</string>
     <string name="gadget_already_processed">This transaction (%1$s) was already processed. Refresh your gadgets to see the result.</string>
+    <string name="gadget_price_changed">The HIVE price has gone up since you opened this. Nothing was paid: tap Buy again to see the new price.</string>
     <string name="gadget_hive_unconfirmed">Your HIVE payment is on chain (%1$s) but the purchase isn\'t confirmed yet. Don\'t pay again: the app will re-check it when you reopen the market, or tap Buy again to retry the confirmation.</string>
     <string name="gadget_hive_needs_support">Your HIVE payment (%1$s) is on chain but the server didn\'t confirm the purchase. If the gadget now shows as bought, you\'re all set. Otherwise don\'t pay again: contact Actifit support with this transaction id.</string>
     <string name="gadget_hive_expired">An earlier HIVE payment (%1$s) could not be confirmed in time. If you don\'t own that gadget, contact Actifit support with this transaction id.</string>

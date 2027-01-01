@@ -910,7 +910,7 @@ public class WalletActivity extends BaseActivity {
                     }, error -> {
                         // hide dialog
                         progress.hide();
-                        actifitBalance.setText(getString(R.string.unable_fetch_balance));
+                        hiveBalance.setText(getString(R.string.unable_fetch_balance)); // AFIT has its own request
                         queriesFetched += 1;
                         if (queriesFetched >= totalQueryCount) {
                             BtnCheckBalance.clearAnimation();
@@ -936,7 +936,7 @@ public class WalletActivity extends BaseActivity {
                     }, error -> {
                         // hide dialog
                         progress.hide();
-                        actifitBalance.setText(getString(R.string.unable_fetch_balance));
+                        hiveBalance.setText(getString(R.string.unable_fetch_balance)); // AFIT has its own request
                         queriesFetched += 1;
                         if (queriesFetched >= totalQueryCount) {
                             BtnCheckBalance.clearAnimation();
@@ -1194,32 +1194,38 @@ public class WalletActivity extends BaseActivity {
             TextView hiveRewardsTxt = findViewById(R.id.hive_rewards);
             hiveRewardsTxt.setText(hiveRewards);
 
-            if (balanceData.has("BLURT") && blurtChainInfo != null) {
-                JSONObject blurtData = balanceData.getJSONObject("BLURT");
-                String blurtBalances = blurtData.getString("balance");
-                blurtChainInfo.put("chainName", "blurt");
-                blurtBalance.setText(Html.fromHtml(blurtBalances));
-
-                String bpBalances = MainActivity
-                        .formatValue(vestsToPower(blurtChainInfo, blurtData.getString("vesting_shares"))) + " BP";
-
-                bpBalance.setText(" " + Html.fromHtml(bpBalances));
-
-                String blurtRewards = "";
-                blurtRewards += blurtData.getString("reward_blurt_balance") + " ";
-                blurtRewards += blurtData.getString("reward_vesting_blurt").replace("BLURT", "BP");
-                TextView blurtRewardsTxt = findViewById(R.id.blurt_rewards);
-                blurtRewardsTxt.setText(blurtRewards);
-            }
-
+            showBlurt(balanceData.optJSONObject("BLURT")); // null without a Blurt account
         } catch (Exception e) {
             // hide dialog
             progress.hide();
-            actifitBalance.setText(getString(R.string.unable_fetch_balance));
+            hiveBalance.setText(getString(R.string.unable_fetch_balance)); // AFIT has its own request
         }
         queriesFetched += 1;
         if (queriesFetched >= totalQueryCount) {
             BtnCheckBalance.clearAnimation();
+        }
+    }
+
+    /** On its own: trouble here must not replace the HIVE balance already shown. */
+    private void showBlurt(JSONObject blurtData) {
+        if (blurtData == null || blurtChainInfo == null) return;
+        try {
+            String blurtBalances = blurtData.getString("balance");
+            blurtChainInfo.put("chainName", "blurt");
+            blurtBalance.setText(Html.fromHtml(blurtBalances));
+
+            String bpBalances = MainActivity
+                    .formatValue(vestsToPower(blurtChainInfo, blurtData.getString("vesting_shares"))) + " BP";
+
+            bpBalance.setText(" " + Html.fromHtml(bpBalances));
+
+            String blurtRewards = "";
+            blurtRewards += blurtData.getString("reward_blurt_balance") + " ";
+            blurtRewards += blurtData.getString("reward_vesting_blurt").replace("BLURT", "BP");
+            TextView blurtRewardsTxt = findViewById(R.id.blurt_rewards);
+            blurtRewardsTxt.setText(blurtRewards);
+        } catch (Exception e) {
+            blurtBalance.setText(getString(R.string.unable_fetch_balance));
         }
     }
 
