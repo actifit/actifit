@@ -825,6 +825,16 @@
     <string name="friends_request_sent">تم إرسال طلب الصداقة</string>
     <string name="friends_action_failed">حدث خطأ ما، يرجى المحاولة مرة أخرى</string>
     <string name="friends_error_login">يرجى تسجيل الدخول لإدارة الأصدقاء</string>
+    <string name="gadget_session_expired">انتهت صلاحية جلستك. سجّل الخروج ثم الدخول مجددًا وأعد المحاولة.</string>
+    <string name="signing_error_no_posting_key">مفتاح النشر غير محفوظ على هذا الهاتف. سجّل الخروج ثم الدخول مجددًا لإضافته.</string>
+    <string name="signing_error_no_active_key">يتطلب هذا مفتاحك النشط. أضفه من الإعدادات أولًا.</string>
+    <string name="signing_error_bad_key">المفتاح المحفوظ على هذا الهاتف ليس مفتاح Hive خاصًا صالحًا. حدّثه من الإعدادات.</string>
+    <string name="signing_error_network">تعذّر الاتصال بشبكة Hive. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="signing_error_wrong_posting_key">تغيّر مفتاح النشر لحسابك. سجّل الخروج ثم الدخول بالمفتاح الجديد.</string>
+    <string name="signing_error_wrong_active_key">المفتاح النشط المحفوظ في الإعدادات لا يطابق حسابك. حدّثه وحاول مرة أخرى.</string>
+    <string name="signing_error_rc">نفدت أرصدة الموارد (RC) في حسابك حاليًا. حاول لاحقًا.</string>
+    <string name="signing_error_funds">لا يوجد في حسابك ما يكفي من HIVE لهذا.</string>
+    <string name="signing_error_generic">رفضت شبكة Hive هذه المعاملة. يرجى المحاولة مرة أخرى.</string>
     <string name="footer_arena">الساحة</string>
     <string name="more_menu_leaderboard">لوحة الصدارة اليومية</string>
     <string name="arena_subtitle">تحديات لياقة ودوريات ومواسم — اربح مكافآت على بقائك نشيطًا.</string>

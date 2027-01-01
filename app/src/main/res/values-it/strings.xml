@@ -815,6 +815,16 @@
     <string name="friends_request_sent">Richiesta di amicizia inviata</string>
     <string name="friends_action_failed">Qualcosa è andato storto, riprova</string>
     <string name="friends_error_login">Accedi per gestire i tuoi amici</string>
+    <string name="gadget_session_expired">La tua sessione è scaduta. Esci, accedi di nuovo e riprova.</string>
+    <string name="signing_error_no_posting_key">La tua chiave di pubblicazione non è salvata su questo telefono. Esci e accedi di nuovo per aggiungerla.</string>
+    <string name="signing_error_no_active_key">Serve la tua chiave attiva. Aggiungila prima nelle Impostazioni.</string>
+    <string name="signing_error_bad_key">La chiave salvata su questo telefono non è una chiave privata Hive valida. Aggiornala nelle Impostazioni.</string>
+    <string name="signing_error_network">Impossibile raggiungere la rete Hive. Controlla la connessione e riprova.</string>
+    <string name="signing_error_wrong_posting_key">La chiave di pubblicazione del tuo account è cambiata. Esci e accedi di nuovo con la nuova chiave.</string>
+    <string name="signing_error_wrong_active_key">La chiave attiva salvata nelle Impostazioni non corrisponde al tuo account. Aggiornala e riprova.</string>
+    <string name="signing_error_rc">Il tuo account ha esaurito i Resource Credits. Riprova più tardi.</string>
+    <string name="signing_error_funds">Il tuo account non ha abbastanza HIVE per questa operazione.</string>
+    <string name="signing_error_generic">La rete Hive ha rifiutato questa transazione. Riprova.</string>
     <string name="footer_arena">Arena</string>
     <string name="more_menu_leaderboard">Classifica giornaliera</string>
     <string name="arena_subtitle">Sfide fitness, leghe e stagioni: guadagna ricompense restando attivo.</string>

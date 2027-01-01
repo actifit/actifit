@@ -800,6 +800,16 @@
     <string name="friends_request_sent">Запит на дружбу надіслано</string>
     <string name="friends_action_failed">Щось пішло не так, спробуйте ще раз</string>
     <string name="friends_error_login">Увійдіть, щоб керувати друзями</string>
+    <string name="gadget_session_expired">Термін дії сеансу закінчився. Вийдіть, увійдіть знову та повторіть спробу.</string>
+    <string name="signing_error_no_posting_key">Ваш ключ публікації не збережено на цьому телефоні. Вийдіть та увійдіть знову, щоб додати його.</string>
+    <string name="signing_error_no_active_key">Для цього потрібен ваш активний ключ. Спершу додайте його в налаштуваннях.</string>
+    <string name="signing_error_bad_key">Ключ, збережений на цьому телефоні, не є дійсним приватним ключем Hive. Оновіть його в налаштуваннях.</string>
+    <string name="signing_error_network">Не вдалося зв\'язатися з мережею Hive. Перевірте з\'єднання та спробуйте ще раз.</string>
+    <string name="signing_error_wrong_posting_key">Ключ публікації вашого облікового запису змінився. Вийдіть та увійдіть знову з новим ключем.</string>
+    <string name="signing_error_wrong_active_key">Активний ключ, збережений у налаштуваннях, не відповідає вашому обліковому запису. Оновіть його та спробуйте ще раз.</string>
+    <string name="signing_error_rc">У вашому обліковому записі зараз закінчилися ресурсні кредити (RC). Спробуйте пізніше.</string>
+    <string name="signing_error_funds">У вашому обліковому записі недостатньо HIVE для цього.</string>
+    <string name="signing_error_generic">Мережа Hive відхилила цю транзакцію. Спробуйте ще раз.</string>
     <string name="footer_arena">Арена</string>
     <string name="more_menu_leaderboard">Щоденний рейтинг</string>
     <string name="arena_subtitle">Фітнес-челенджі, ліги та сезони — отримуйте нагороди за активність.</string>

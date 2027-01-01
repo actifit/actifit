@@ -23,7 +23,7 @@ import java.net.URLEncoder;
 public class FriendsApi {
 
     public interface Callback {
-        /** On failure {@code message} is translated text to show; on success it is null. */
+        /** On failure {@code message} is one of the app's own texts to show; on success it is null. */
         void onDone(boolean success, String message);
     }
 
@@ -76,8 +76,9 @@ public class FriendsApi {
                 response -> {
                     boolean ok = "success".equals(response.optString("status"));
                     // The server's own text is English only, so it is never shown.
-                    finish(act, cb, ok, ok ? null : ctx.getString(SessionToken.isRefused(response)
-                            ? R.string.gadget_session_expired : R.string.friends_action_failed));
+                    if (ok) finish(act, cb, true, null);
+                    else confirmFailed(ctx, act, me, cb, SessionToken.isRefused(response)
+                            ? R.string.gadget_session_expired : R.string.friends_action_failed);
                 },
                 error -> {
                     // The op is already on chain, so only ever retry this confirm call — with
@@ -85,12 +86,17 @@ public class FriendsApi {
                     if (attemptsLeft > 1 && !AgeGate.isRestricted(error)) {
                         confirm(ctx, act, queue, me, url, cb, attemptsLeft - 1);
                     } else {
-                        finish(act, cb, false, ctx.getString(R.string.friends_action_failed));
+                        confirmFailed(ctx, act, me, cb, R.string.friends_action_failed);
                     }
                 });
         req.setRetryPolicy(new DefaultRetryPolicy(CONFIRM_TIMEOUT_MS, 0, 1f));
         req.setShouldCache(false);
         queue.add(req);
+    }
+
+    /** Silent once the age refusal has signed the user out: its own screen is opening. */
+    private static void confirmFailed(Context ctx, Activity act, String me, Callback cb, int text) {
+        if (SessionToken.isSignedIn(ctx, me)) finish(act, cb, false, ctx.getString(text));
     }
 
     private static String enc(String s) {

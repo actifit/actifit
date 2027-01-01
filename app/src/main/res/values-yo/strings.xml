@@ -792,6 +792,16 @@
     <string name="friends_request_sent">Ibere ọrẹ ti a firanṣẹ</string>
     <string name="friends_action_failed">Nǹkan ò lọ dáadáa. Gbìyànjú lẹ́ẹ̀kan si.</string>
     <string name="friends_error_login">Jọ̀wọ́ wọlé láti ṣakoso àwọn ọ̀rẹ́</string>
+    <string name="gadget_session_expired">Àkókò ìwọlé rẹ ti parí. Jáde kúrò, tún wọlé, kí o sì gbìyànjú lẹ́ẹ̀kan si.</string>
+    <string name="signing_error_no_posting_key">Bọtini Ifipamọ rẹ kò sí lórí fóònù yìí. Jáde kúrò kí o sì tún wọlé láti fi kún un.</string>
+    <string name="signing_error_no_active_key">Èyí nílò Bọtini Nṣiṣe rẹ. Kọ́kọ́ fi kún un nínú Awọn eto.</string>
+    <string name="signing_error_bad_key">Bọtini tó wà lórí fóònù yìí kì í ṣe bọtini aládàáni Hive tó tọ́. Ṣe àtúnṣe rẹ̀ nínú Awọn eto.</string>
+    <string name="signing_error_network">A kò lè dé orí nẹ́tíwọ̀ọ̀ki Hive. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì gbìyànjú lẹ́ẹ̀kan si.</string>
+    <string name="signing_error_wrong_posting_key">Bọtini Ifipamọ àkáǹtì rẹ ti yí padà. Jáde kúrò kí o sì fi bọtini tuntun wọlé.</string>
+    <string name="signing_error_wrong_active_key">Bọtini Nṣiṣe tó wà nínú Awọn eto kò bá àkáǹtì rẹ mu. Ṣe àtúnṣe rẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan si.</string>
+    <string name="signing_error_rc">Resource Credits (RC) àkáǹtì rẹ ti tán báyìí. Gbìyànjú nígbà mìíràn.</string>
+    <string name="signing_error_funds">Kò sí HIVE tó pọ̀ tó nínú àkáǹtì rẹ fún èyí.</string>
+    <string name="signing_error_generic">Nẹ́tíwọ̀ọ̀ki Hive kọ ìdúnàádúrà yìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan si.</string>
     <string name="arena_title">Arena</string>
     <string name="footer_arena">Arena</string>
     <string name="more_menu_leaderboard">Ojoojumọ Leaderboard</string>

@@ -818,6 +818,16 @@
     <string name="friends_request_sent">Freundschaftsanfrage gesendet</string>
     <string name="friends_action_failed">Etwas ist schiefgelaufen, bitte versuche es erneut</string>
     <string name="friends_error_login">Bitte melde dich an, um Freunde zu verwalten</string>
+    <string name="gadget_session_expired">Deine Sitzung ist abgelaufen. Melde dich ab und wieder an und versuche es erneut.</string>
+    <string name="signing_error_no_posting_key">Dein Posting-Schlüssel ist auf diesem Handy nicht gespeichert. Melde dich ab und wieder an, um ihn hinzuzufügen.</string>
+    <string name="signing_error_no_active_key">Dafür wird dein aktiver Schlüssel benötigt. Füge ihn zuerst in den Einstellungen hinzu.</string>
+    <string name="signing_error_bad_key">Der auf diesem Handy gespeicherte Schlüssel ist kein gültiger privater Hive-Schlüssel. Ändere ihn in den Einstellungen.</string>
+    <string name="signing_error_network">Das Hive-Netzwerk ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="signing_error_wrong_posting_key">Der Posting-Schlüssel deines Kontos hat sich geändert. Melde dich ab und mit dem neuen Schlüssel wieder an.</string>
+    <string name="signing_error_wrong_active_key">Der in den Einstellungen gespeicherte aktive Schlüssel passt nicht zu deinem Konto. Ändere ihn und versuche es erneut.</string>
+    <string name="signing_error_rc">Dein Konto hat gerade keine Resource Credits mehr. Versuche es später erneut.</string>
+    <string name="signing_error_funds">Dein Konto hat dafür nicht genug HIVE.</string>
+    <string name="signing_error_generic">Das Hive-Netzwerk hat diese Transaktion abgelehnt. Bitte versuche es erneut.</string>
     <string name="footer_arena">Arena</string>
     <string name="more_menu_leaderboard">Tagesrangliste</string>
     <string name="arena_subtitle">Fitness-Challenges, Ligen und Saisons – verdiene Belohnungen fürs Aktivsein.</string>

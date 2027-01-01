@@ -814,6 +814,16 @@
     <string name="friends_request_sent">Arkadaşlık isteği gönderildi</string>
     <string name="friends_action_failed">Bir şeyler ters gitti, lütfen tekrar dene</string>
     <string name="friends_error_login">Arkadaşlarını yönetmek için lütfen giriş yap</string>
+    <string name="gadget_session_expired">Oturumunun süresi doldu. Çıkış yapıp yeniden giriş yap ve tekrar dene.</string>
+    <string name="signing_error_no_posting_key">Gönderim anahtarın bu telefonda kayıtlı değil. Eklemek için çıkış yapıp yeniden giriş yap.</string>
+    <string name="signing_error_no_active_key">Bunun için aktif anahtarın gerekiyor. Önce Ayarlar bölümünden ekle.</string>
+    <string name="signing_error_bad_key">Bu telefonda kayıtlı anahtar geçerli bir Hive özel anahtarı değil. Ayarlar bölümünden güncelle.</string>
+    <string name="signing_error_network">Hive ağına ulaşılamadı. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="signing_error_wrong_posting_key">Hesabının gönderim anahtarı değişti. Çıkış yapıp yeni anahtarla yeniden giriş yap.</string>
+    <string name="signing_error_wrong_active_key">Ayarlar bölümünde kayıtlı aktif anahtar hesabınla eşleşmiyor. Güncelleyip tekrar dene.</string>
+    <string name="signing_error_rc">Hesabının kaynak kredisi (RC) şu anda tükendi. Daha sonra tekrar dene.</string>
+    <string name="signing_error_funds">Hesabında bunun için yeterli HIVE yok.</string>
+    <string name="signing_error_generic">Hive ağı bu işlemi reddetti. Lütfen tekrar dene.</string>
     <string name="footer_arena">Arena</string>
     <string name="more_menu_leaderboard">Günlük Sıralama</string>
     <string name="arena_subtitle">Fitness meydan okumaları, ligler ve sezonlar — aktif kaldıkça ödül kazan.</string>

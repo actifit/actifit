@@ -815,6 +815,16 @@
     <string name="friends_request_sent">Pedido de amizade enviado</string>
     <string name="friends_action_failed">Algo correu mal, tente novamente</string>
     <string name="friends_error_login">Inicie sessão para gerir os seus amigos</string>
+    <string name="gadget_session_expired">A sua sessão expirou. Termine a sessão, inicie-a novamente e tente de novo.</string>
+    <string name="signing_error_no_posting_key">A sua chave de postagem não está guardada neste telemóvel. Termine a sessão e inicie-a novamente para a adicionar.</string>
+    <string name="signing_error_no_active_key">Isto requer a sua chave ativa. Adicione-a primeiro em Configurações.</string>
+    <string name="signing_error_bad_key">A chave guardada neste telemóvel não é uma chave privada Hive válida. Atualize-a em Configurações.</string>
+    <string name="signing_error_network">Não foi possível contactar a rede Hive. Verifique a ligação e tente novamente.</string>
+    <string name="signing_error_wrong_posting_key">A chave de postagem da sua conta mudou. Termine a sessão e inicie-a novamente com a nova chave.</string>
+    <string name="signing_error_wrong_active_key">A chave ativa guardada em Configurações não corresponde à sua conta. Atualize-a e tente novamente.</string>
+    <string name="signing_error_rc">A sua conta está sem créditos de recursos (RC) neste momento. Tente mais tarde.</string>
+    <string name="signing_error_funds">A sua conta não tem HIVE suficiente para isto.</string>
+    <string name="signing_error_generic">A rede Hive rejeitou esta transação. Tente novamente.</string>
     <string name="footer_arena">Arena</string>
     <string name="more_menu_leaderboard">Classificação diária</string>
     <string name="arena_subtitle">Desafios de fitness, ligas e temporadas: ganhe recompensas por se manter ativo.</string>
