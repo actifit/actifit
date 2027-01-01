@@ -68,9 +68,9 @@ public final class GadgetReply {
     public enum Outcome {
         /** Done and charged, now or by an earlier confirm. */
         DONE,
-        /** Confirm this same transaction again next time. */
+        /** An earlier confirm may have charged it: confirm this same transaction again next time. */
         KEEP,
-        /** Not charged, and the server won't take this transaction any more. */
+        /** Not charged, and nothing will charge it later. */
         FORGET
     }
 
@@ -83,9 +83,10 @@ public final class GadgetReply {
         if (kind == Kind.OK || alreadyProcessed(error)) return Outcome.DONE;
         switch (kind) {
             case FAILED: return mayHaveRun ? Outcome.DONE : Outcome.FORGET;
-            // refused before the route: an earlier confirm may have charged it, so never sign a new one
+            // Refused before the route. Without an earlier confirm nobody will charge this transaction,
+            // and keeping it could complete an action the user has given up or changed since.
             case SESSION:
-            case GATE: return Outcome.KEEP;
+            case GATE: return mayHaveRun ? Outcome.KEEP : Outcome.FORGET;
             // the rest, busy included, is only answered to the confirm that used the transaction up
             default: return Outcome.FORGET;
         }

@@ -486,8 +486,8 @@ public final class GadgetApi {
                 forget(ctx, key);
                 return kind == GadgetReply.Kind.OK ? null
                         : ctx.getString(R.string.gadget_already_processed, p.signed.txId);
-            case KEEP:
-                prefs(ctx).edit().putString(key, p.withAsked(askedBefore || retried).serialize()).commit();
+            case KEEP: // the record stays as saved before the call
+                if (!workout) return ctx.getString(R.string.gadget_confirm_unknown, p.signed.txId);
                 break;
             default:
                 forget(ctx, key);

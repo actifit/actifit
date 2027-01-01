@@ -209,7 +209,7 @@ public class GadgetTest {
         String hive = src.substring(from, src.indexOf("switch (GadgetReply.outcome(", from));
         assertEquals("forgotten in one place", 2, hive.split("forget\\(", -1).length);
         assertTrue(hive.contains("if (GadgetReply.hiveSettled(kind, reply.optBoolean(\"refund_pending\", false)))"
-                + " { forget(ctx, key);"));
+                + " { forget(ctx, key); return kind == GadgetReply.Kind.OK ? null : errorText(ctx, reply); }"));
         assertTrue("the server didn't look: say not to pay again", hive.contains("(resumed || retried)"
                 + " && kind != GadgetReply.Kind.GATE ? R.string.gadget_hive_needs_support"
                 + " : R.string.gadget_hive_unconfirmed, p.signed.txId);"));
@@ -241,8 +241,9 @@ public class GadgetTest {
             assertEquals(GadgetReply.Outcome.DONE, GadgetReply.outcome(GadgetReply.Kind.OK, "", mayHaveRun));
             assertEquals(GadgetReply.Outcome.DONE,
                     GadgetReply.outcome(GadgetReply.Kind.FAILED, "trx already exists", mayHaveRun));
-            assertEquals(GadgetReply.Outcome.KEEP, GadgetReply.outcome(GadgetReply.Kind.SESSION, "", mayHaveRun));
-            assertEquals(GadgetReply.Outcome.KEEP, GadgetReply.outcome(GadgetReply.Kind.GATE, "", mayHaveRun));
+            GadgetReply.Outcome notLookedAt = mayHaveRun ? GadgetReply.Outcome.KEEP : GadgetReply.Outcome.FORGET;
+            assertEquals(notLookedAt, GadgetReply.outcome(GadgetReply.Kind.SESSION, "", mayHaveRun));
+            assertEquals(notLookedAt, GadgetReply.outcome(GadgetReply.Kind.GATE, "", mayHaveRun));
             assertEquals(GadgetReply.Outcome.FORGET,
                     GadgetReply.outcome(GadgetReply.Kind.INSUFFICIENT_AFIT, "", mayHaveRun));
             assertEquals(GadgetReply.Outcome.FORGET, GadgetReply.outcome(GadgetReply.Kind.UNAVAILABLE, "", mayHaveRun));

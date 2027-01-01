@@ -238,12 +238,14 @@ public class SessionTokenTest {
                 + " prefs(ctx).edit().putString(key, p.withAsked(true).serialize()).commit();"));
         String api = source("GadgetApi.java");
         assertTrue("saved before the call", api.indexOf("p.withAsked(true)") < api.indexOf("CONFIRM_HTTP.newCall("));
-        assertEquals("set before the call and put back only after an up-front refusal", 4,
+        assertEquals("set before the call and put back only for a session renewal", 3,
                 api.split("withAsked\\(", -1).length - 1);
         has("GadgetApi.java", "switch (GadgetReply.outcome(kind, errText, askedBefore || retried)) {"
-                + " case DONE: if (workout) { forgetAsPaid(ctx, key); // the wizard generates the workout return null; }");
-        has("GadgetApi.java", "case KEEP: prefs(ctx).edit().putString(key,"
-                + " p.withAsked(askedBefore || retried).serialize()).commit(); break; default: forget(ctx, key); }");
+                + " case DONE: if (workout) { forgetAsPaid(ctx, key); // the wizard generates the workout return null; }"
+                + " forget(ctx, key); return kind == GadgetReply.Kind.OK ? null"
+                + " : ctx.getString(R.string.gadget_already_processed, p.signed.txId); case KEEP:");
+        has("GadgetApi.java", "case KEEP: // the record stays as saved before the call if (!workout) return"
+                + " ctx.getString(R.string.gadget_confirm_unknown, p.signed.txId); break; default: forget(ctx, key); }");
         GadgetApi.Pending p = new GadgetApi.Pending(new HiveBroadcaster.Signed("{}", "tx", 1, "[]", 5000L, 2, 5),
                 "url", 9L, false, false);
         assertFalse(GadgetApi.Pending.parse(p.markSent().serialize()).asked);
