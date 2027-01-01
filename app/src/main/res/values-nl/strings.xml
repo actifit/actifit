@@ -792,6 +792,16 @@
     <string name="friends_request_sent">Vriendschapsverzoek verstuurd</string>
     <string name="friends_action_failed">Er ging iets mis, probeer het opnieuw</string>
     <string name="friends_error_login">Log in om je vrienden te beheren</string>
+    <string name="gadget_session_expired">Je sessie is verlopen. Log uit, log weer in en probeer het opnieuw.</string>
+    <string name="signing_error_no_posting_key">Je posting-sleutel is niet op deze telefoon opgeslagen. Log uit en weer in om hem toe te voegen.</string>
+    <string name="signing_error_no_active_key">Hiervoor is je actieve sleutel nodig. Voeg die eerst toe bij Instellingen.</string>
+    <string name="signing_error_bad_key">De sleutel op deze telefoon is geen geldige privésleutel van Hive. Wijzig hem bij Instellingen.</string>
+    <string name="signing_error_network">Het Hive-netwerk is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="signing_error_wrong_posting_key">De posting-sleutel van je account is gewijzigd. Log uit en log weer in met de nieuwe sleutel.</string>
+    <string name="signing_error_wrong_active_key">De actieve sleutel bij Instellingen hoort niet bij je account. Wijzig hem en probeer het opnieuw.</string>
+    <string name="signing_error_rc">Je account heeft op dit moment geen Resource Credits meer. Probeer het later opnieuw.</string>
+    <string name="signing_error_funds">Je account heeft hiervoor niet genoeg HIVE.</string>
+    <string name="signing_error_generic">Het Hive-netwerk heeft deze transactie geweigerd. Probeer het opnieuw.</string>
     <string name="arena_title">De Arena</string>
     <string name="footer_arena">Arena</string>
     <string name="more_menu_leaderboard">Dagranglijst</string>

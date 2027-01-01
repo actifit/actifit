@@ -817,6 +817,16 @@
     <string name="friends_request_sent">Solicitud de amistad enviada</string>
     <string name="friends_action_failed">Algo salió mal, inténtalo de nuevo</string>
     <string name="friends_error_login">Inicia sesión para gestionar tus amigos</string>
+    <string name="gadget_session_expired">Tu sesión ha caducado. Cierra sesión, vuelve a iniciarla e inténtalo de nuevo.</string>
+    <string name="signing_error_no_posting_key">Tu clave de publicación no está guardada en este teléfono. Cierra sesión y vuelve a iniciarla para añadirla.</string>
+    <string name="signing_error_no_active_key">Esto necesita tu clave activa. Añádela primero en Configuración.</string>
+    <string name="signing_error_bad_key">La clave guardada en este teléfono no es una clave privada de Hive válida. Actualízala en Configuración.</string>
+    <string name="signing_error_network">No se pudo conectar con la red Hive. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="signing_error_wrong_posting_key">La clave de publicación de tu cuenta ha cambiado. Cierra sesión y vuelve a iniciarla con la nueva clave.</string>
+    <string name="signing_error_wrong_active_key">La clave activa guardada en Configuración no coincide con tu cuenta. Actualízala e inténtalo de nuevo.</string>
+    <string name="signing_error_rc">Tu cuenta se ha quedado sin créditos de recursos (RC). Inténtalo más tarde.</string>
+    <string name="signing_error_funds">Tu cuenta no tiene suficiente HIVE para esto.</string>
+    <string name="signing_error_generic">La red Hive rechazó esta transacción. Inténtalo de nuevo.</string>
     <string name="footer_arena">Arena</string>
     <string name="more_menu_leaderboard">Clasificación diaria</string>
     <string name="arena_subtitle">Retos de fitness, ligas y temporadas: gana recompensas por mantenerte activo.</string>

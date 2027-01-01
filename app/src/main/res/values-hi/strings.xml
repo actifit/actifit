@@ -815,6 +815,16 @@
     <string name="friends_request_sent">मित्रता अनुरोध भेजा गया</string>
     <string name="friends_action_failed">कुछ गलत हो गया, कृपया फिर से कोशिश करें</string>
     <string name="friends_error_login">दोस्तों को प्रबंधित करने के लिए कृपया लॉग इन करें</string>
+    <string name="gadget_session_expired">आपका सत्र समाप्त हो गया है। लॉगआउट करके फिर से लॉग इन करें, फिर दोबारा कोशिश करें।</string>
+    <string name="signing_error_no_posting_key">आपकी पोस्टिंग कुंजी इस फ़ोन पर सहेजी नहीं है। इसे जोड़ने के लिए लॉगआउट करके फिर से लॉग इन करें।</string>
+    <string name="signing_error_no_active_key">इसके लिए आपकी सक्रिय कुंजी चाहिए। पहले इसे सेटिंग्स में जोड़ें।</string>
+    <string name="signing_error_bad_key">इस फ़ोन पर सहेजी गई कुंजी मान्य Hive निजी कुंजी नहीं है। इसे सेटिंग्स में अपडेट करें।</string>
+    <string name="signing_error_network">Hive नेटवर्क से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="signing_error_wrong_posting_key">आपके खाते की पोस्टिंग कुंजी बदल गई है। लॉगआउट करके नई कुंजी से फिर लॉग इन करें।</string>
+    <string name="signing_error_wrong_active_key">सेटिंग्स में सहेजी गई सक्रिय कुंजी आपके खाते से मेल नहीं खाती। इसे अपडेट करके फिर से कोशिश करें।</string>
+    <string name="signing_error_rc">आपके खाते के रिसोर्स क्रेडिट (RC) अभी समाप्त हो गए हैं। बाद में फिर से कोशिश करें।</string>
+    <string name="signing_error_funds">इसके लिए आपके खाते में पर्याप्त HIVE नहीं है।</string>
+    <string name="signing_error_generic">Hive नेटवर्क ने यह लेनदेन अस्वीकार कर दिया। कृपया फिर से कोशिश करें।</string>
     <string name="footer_arena">एरीना</string>
     <string name="more_menu_leaderboard">दैनिक लीडरबोर्ड</string>
     <string name="arena_subtitle">फ़िटनेस चुनौतियाँ, लीग और सीज़न — सक्रिय रहने पर इनाम कमाएँ।</string>

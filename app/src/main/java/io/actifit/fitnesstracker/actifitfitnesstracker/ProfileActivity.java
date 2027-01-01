@@ -1069,8 +1069,8 @@ public class ProfileActivity extends BaseActivity {
         friendBtn.setEnabled(true);
         final FriendsApi.Callback cb = (success, message) -> {
             android.widget.Toast.makeText(this,
-                    getString(success ? R.string.friends_action_done : R.string.friends_action_failed),
-                    android.widget.Toast.LENGTH_SHORT).show();
+                    success ? getString(R.string.friends_action_done) : message,
+                    android.widget.Toast.LENGTH_LONG).show();
             refreshFriendState(friendBtn, me);
         };
         // Mirror the list rows' per-state colour: green to accept, muted grey for

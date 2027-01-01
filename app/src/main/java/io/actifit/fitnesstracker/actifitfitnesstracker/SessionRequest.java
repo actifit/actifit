@@ -63,6 +63,7 @@ final class SessionRequest extends JsonObjectRequest {
                             onOk, getErrorListener(), false);
                     again.setRetryPolicy(getRetryPolicy());
                     again.setTag(getTag());
+                    again.setShouldCache(shouldCache());
                     queue.add(again);
                 });
     }

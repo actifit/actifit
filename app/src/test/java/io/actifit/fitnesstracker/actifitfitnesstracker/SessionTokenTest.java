@@ -183,6 +183,48 @@ public class SessionTokenTest {
     }
 
     @Test
+    public void friendActionsCarryTheSession() throws Exception {
+        has("FriendsApi.java", "SessionToken.ensure(ctx, me);");
+        has("FriendsApi.java", "new SessionRequest(ctx, queue, me, Request.Method.GET, url, null,");
+        has("FriendsApi.java", "String url = Utils.apiUrl(ctx) + endpoint");
+        assertFalse(source("FriendsApi.java").contains("new JsonObjectRequest("));
+    }
+
+    @Test
+    public void aFailedFriendActionSaysWhy() throws Exception {
+        has("FriendsApi.java", "else confirmFailed(ctx, act, me, cb, SessionToken.isRefused(response)"
+                + " ? R.string.gadget_session_expired : R.string.friends_action_failed);");
+        has("FriendsApi.java", "if (SessionToken.isSignedIn(ctx, me)) finish(act, cb, false, ctx.getString(text));");
+        has("FriendsApi.java", "} else { confirmFailed(ctx, act, me, cb, R.string.friends_action_failed); }");
+        has("FriendsApi.java", "finish(act, cb, false, result.error);");
+        has("FriendsActivity.java", "if (!success) Toast.makeText(this, message, Toast.LENGTH_LONG).show();");
+        has("ProfileActivity.java", "success ? getString(R.string.friends_action_done) : message,");
+    }
+
+    @Test
+    public void theReasonsAreTranslated() throws Exception {
+        for (String lang : new String[]{"ar", "de", "es", "hi", "it", "ko", "nl", "pt", "tr", "uk", "yo", "zh-rCN"}) {
+            String xml = new String(Files.readAllBytes(new File("src/main/res/values-" + lang + "/strings.xml").toPath()),
+                    StandardCharsets.UTF_8);
+            for (String name : new String[]{"gadget_session_expired", "signing_error_no_posting_key",
+                    "signing_error_bad_key", "signing_error_network", "signing_error_wrong_posting_key",
+                    "signing_error_rc", "signing_error_funds", "signing_error_generic",
+                    "signing_error_no_active_key", "signing_error_wrong_active_key"}) {
+                assertTrue(lang + " lost " + name, xml.contains("name=\"" + name + "\">"));
+            }
+        }
+    }
+
+    /** The operation is already on chain: one more confirm at most, and none after the age refusal. */
+    @Test
+    public void aFriendConfirmIsRepeatedOnlyOnce() throws Exception {
+        has("FriendsApi.java", "ActifitQueue.scoped(ctx), me, url, cb, 2);");
+        has("FriendsApi.java", "if (attemptsLeft > 1 && !AgeGate.isRestricted(error)) {"
+                + " confirm(ctx, act, queue, me, url, cb, attemptsLeft - 1);");
+        has("SessionRequest.java", "again.setShouldCache(shouldCache());");
+    }
+
+    @Test
     public void aCallIsRenewedAndSentAgainOnlyOnce() throws Exception {
         has("SessionRequest.java", "getMethod(), getUrl(), body, onOk, getErrorListener(), false);");
         has("SessionRequest.java", "SessionToken.answer(response, token, mayRenew,");

@@ -792,6 +792,16 @@
     <string name="friends_request_sent">친구 요청을 보냈습니다</string>
     <string name="friends_action_failed">문제가 발생했습니다. 다시 시도해 주세요</string>
     <string name="friends_error_login">친구를 관리하려면 로그인하세요</string>
+    <string name="gadget_session_expired">세션이 만료되었습니다. 로그아웃한 후 다시 로그인하여 시도해 주세요.</string>
+    <string name="signing_error_no_posting_key">게시 키가 이 휴대폰에 저장되어 있지 않습니다. 로그아웃한 후 다시 로그인하여 추가해 주세요.</string>
+    <string name="signing_error_no_active_key">활성 키가 필요합니다. 먼저 설정에서 추가해 주세요.</string>
+    <string name="signing_error_bad_key">이 휴대폰에 저장된 키는 유효한 Hive 개인 키가 아닙니다. 설정에서 변경해 주세요.</string>
+    <string name="signing_error_network">Hive 네트워크에 연결할 수 없습니다. 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="signing_error_wrong_posting_key">계정의 게시 키가 변경되었습니다. 로그아웃한 후 새 키로 다시 로그인해 주세요.</string>
+    <string name="signing_error_wrong_active_key">설정에 저장된 활성 키가 계정과 일치하지 않습니다. 변경한 후 다시 시도해 주세요.</string>
+    <string name="signing_error_rc">현재 계정의 자원 크레딧(RC)이 부족합니다. 나중에 다시 시도해 주세요.</string>
+    <string name="signing_error_funds">계정에 HIVE가 부족합니다.</string>
+    <string name="signing_error_generic">Hive 네트워크가 이 거래를 거부했습니다. 다시 시도해 주세요.</string>
     <string name="arena_title">아레나</string>
     <string name="footer_arena">아레나</string>
     <string name="more_menu_leaderboard">일일 순위표</string>
