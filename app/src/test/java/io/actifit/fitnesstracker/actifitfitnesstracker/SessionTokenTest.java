@@ -208,7 +208,8 @@ public class SessionTokenTest {
                     StandardCharsets.UTF_8);
             for (String name : new String[]{"gadget_session_expired", "signing_error_no_posting_key",
                     "signing_error_bad_key", "signing_error_network", "signing_error_wrong_posting_key",
-                    "signing_error_rc", "signing_error_funds", "signing_error_generic"}) {
+                    "signing_error_rc", "signing_error_funds", "signing_error_generic",
+                    "signing_error_no_active_key", "signing_error_wrong_active_key"}) {
                 assertTrue(lang + " lost " + name, xml.contains("name=\"" + name + "\">"));
             }
         }

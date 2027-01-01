@@ -822,7 +822,7 @@
     <string name="signing_error_network">Impossibile raggiungere la rete Hive. Controlla la connessione e riprova.</string>
     <string name="signing_error_wrong_posting_key">La chiave di pubblicazione del tuo account è cambiata. Esci e accedi di nuovo con la nuova chiave.</string>
     <string name="signing_error_wrong_active_key">La chiave attiva salvata nelle Impostazioni non corrisponde al tuo account. Aggiornala e riprova.</string>
-    <string name="signing_error_rc">Il tuo account ha esaurito i Resource Credits. Riprova più tardi.</string>
+    <string name="signing_error_rc">Il tuo account ha esaurito i Crediti di Risorsa (RC). Riprova più tardi.</string>
     <string name="signing_error_funds">Il tuo account non ha abbastanza HIVE per questa operazione.</string>
     <string name="signing_error_generic">La rete Hive ha rifiutato questa transazione. Riprova.</string>
     <string name="footer_arena">Arena</string>

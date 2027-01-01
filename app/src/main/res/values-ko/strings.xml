@@ -799,7 +799,7 @@
     <string name="signing_error_network">Hive 네트워크에 연결할 수 없습니다. 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="signing_error_wrong_posting_key">계정의 게시 키가 변경되었습니다. 로그아웃한 후 새 키로 다시 로그인해 주세요.</string>
     <string name="signing_error_wrong_active_key">설정에 저장된 활성 키가 계정과 일치하지 않습니다. 변경한 후 다시 시도해 주세요.</string>
-    <string name="signing_error_rc">현재 계정의 리소스 크레딧(RC)이 부족합니다. 나중에 다시 시도해 주세요.</string>
+    <string name="signing_error_rc">현재 계정의 자원 크레딧(RC)이 부족합니다. 나중에 다시 시도해 주세요.</string>
     <string name="signing_error_funds">계정에 HIVE가 부족합니다.</string>
     <string name="signing_error_generic">Hive 네트워크가 이 거래를 거부했습니다. 다시 시도해 주세요.</string>
     <string name="arena_title">아레나</string>
