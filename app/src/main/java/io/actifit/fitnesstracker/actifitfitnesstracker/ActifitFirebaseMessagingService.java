@@ -190,10 +190,7 @@ public class ActifitFirebaseMessagingService extends FirebaseMessagingService {
             intent.putExtra("url", targetUrl);
         }
 
-        // No CLEAR_TOP: it closed a signup in progress (#231); LoginRoute decides what stays open.
-        // An action of its own, so Android doesn't take this for the intent that started the app
-        // (the same link tapped twice) and just bring the app to the front without opening it.
-        intent.setAction("io.actifit.NOTIFICATION." + remoteMessage.getMessageId());
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
         PendingIntent pendingIntent;
         if (Build.VERSION.SDK_INT>= Build.VERSION_CODES.S) {

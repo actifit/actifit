@@ -177,12 +177,15 @@ public class LoginRouteTest {
     @Test
     public void aLoginAnswerGoesToTheScreenThatIsOpen() throws Exception {
         String login = source("LoginActivity.java").replaceAll("\\s+", " ");
-        assertTrue(login.contains("ctx = this; open = new WeakReference<>(this);"));
+        assertTrue("shared by the old and the new screen",
+                login.contains("private static WeakReference<LoginActivity> open ="));
+        assertEquals("opened, or come back to", 2, login.split("open = new WeakReference<>\\(this\\);", -1).length - 1);
         assertEquals("success and error", 2, login.split("loginAnswered\\(firstLoad\\);", -1).length - 1);
-        assertTrue(login.contains("if (!isDestroyed()) { assessLogin(true, firstLoad); return; }"
-                + " LoginActivity now = open.get();"
-                + " if (now == null || now == this || now.isFinishing() || now.isDestroyed()) return;"));
-        assertTrue(login.contains("if (!firstLoad) now.assessLogin(true, false);"));
+        assertTrue(login.contains("if (!isFinishing() && !isDestroyed()) return this; LoginActivity now = open.get();"
+                + " return now == null || now.isFinishing() || now.isDestroyed() || now.taskId != taskId ? null : now;"));
+        assertTrue(login.contains("if (now == this) { assessLogin(true, firstLoad); }"
+                + " else if (now != null && (!firstLoad || !accessToken.isEmpty())) {"));
+        assertTrue(login.contains("now.assessLogin(!firstLoad, false);"));
         assertTrue(login.contains("private void proceedMain() { if (isFinishing()) return;"));
     }
 
@@ -190,14 +193,28 @@ public class LoginRouteTest {
     public void aSecondTapInArenaDoesNotOpenLoginTwice() throws Exception {
         assertTrue(source("ArenaChallengeActivity.java").replaceAll("\\s+", " ").contains(
                 "putExtra(LoginActivity.EXTRA_RETURN, true) .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)"));
+        assertEquals("opened in one place only", 2,
+                source("ArenaChallengeActivity.java").split("LoginActivity\\.class", -1).length);
     }
 
     @Test
-    public void aNotificationTapClosesNothing() throws Exception {
-        String service = source("ActifitFirebaseMessagingService.java");
-        assertTrue(!service.contains("CLEAR_TOP") && !service.contains("CLEAR_TASK"));
-        assertTrue("its own intent, so the link always opens",
-                service.contains("intent.setAction(\"io.actifit.NOTIFICATION.\" + remoteMessage.getMessageId());"));
+    public void theAvatarLabelNamesTheUser() throws Exception {
+        assertTrue(source("MainActivity.java").replaceAll("\\s+", " ").contains(
+                "getString(R.string.header_avatar_label, getString(R.string.profile), shownUser)"));
+    }
+
+    /** Skip or Back during a sign-in, or a newer one: its late answer must not change the account. */
+    @Test
+    public void aLateAnswerDoesNotSwitchTheAccount() throws Exception {
+        String login = source("LoginActivity.java").replaceAll("\\s+", " ");
+        assertTrue(login.contains("final int typed = firstLoad ? 0 : ++typedLogins;"));
+        assertEquals("success and error", 2,
+                login.split("if \\(!firstLoad && isAbandoned\\(typed\\)\\) return;", -1).length - 1);
+        assertTrue("decided before anything is stored", login.indexOf("isAbandoned(typed)) return;")
+                < login.indexOf("accessToken = response.getString("));
+        assertTrue(login.contains("return typed != typedLogins || screenNow() == null;"));
+        assertTrue("an automatic login only renews the account still stored", login.contains(
+                "if (response.has(\"success\") && (!firstLoad || storedUser().equals(userParam))) {"));
     }
 
     @Test

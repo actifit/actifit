@@ -90,6 +90,10 @@ public class LoginActivity extends BaseActivity {
      * its way; the reply then belongs to the new one, or that stays open below the dashboard (#233).
      */
     private static WeakReference<LoginActivity> open = new WeakReference<>(null);
+    /** Counts the sign-ins typed in: only the latest one's answer is used. */
+    private static int typedLogins = 0;
+    /** Kept: a destroyed activity can't be asked for it any more. */
+    private int taskId;
 
     EditText userEntry;
     EditText keyEntry;
@@ -118,6 +122,7 @@ public class LoginActivity extends BaseActivity {
 
         ctx = this;
         open = new WeakReference<>(this);
+        taskId = getTaskId();
 
         qrLauncher = registerForActivityResult(new ScanContract(), result -> {
             if (result.getContents() != null && keyEntry != null) {
@@ -294,6 +299,7 @@ public class LoginActivity extends BaseActivity {
     @Override
     public void onResume() {
         super.onResume();
+        open = new WeakReference<>(this); // also when the user comes back to this one
         if (userEntry != null) {
             userEntry.requestFocus();
         }
@@ -320,6 +326,7 @@ public class LoginActivity extends BaseActivity {
                 // Log.e(MainActivity.TAG, e.getMessage());
             }
             AgeGate.putBracket(loginSettings);
+            final int typed = firstLoad ? 0 : ++typedLogins;
 
             // grab auth token for logged in user
             JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
@@ -331,9 +338,12 @@ public class LoginActivity extends BaseActivity {
                             finish();
                             return;
                         }
+                        if (!firstLoad && isAbandoned(typed)) return;
                         // store token for reuse when saving settings
                         try {
-                            if (response.has("success")) {
+                            // an automatic login answered after another account signed in, or a
+                            // sign-out, must not bring its account back
+                            if (response.has("success") && (!firstLoad || storedUser().equals(userParam))) {
                                 accessToken = response.getString(getString(R.string.login_token));
 
                                 // also store username and posting key
@@ -364,6 +374,7 @@ public class LoginActivity extends BaseActivity {
                             finish();
                             return;
                         }
+                        if (!firstLoad && isAbandoned(typed)) return;
                         // error
                         Log.e(MainActivity.TAG, "Login error");
                         loginAnswered(firstLoad);
@@ -380,16 +391,26 @@ public class LoginActivity extends BaseActivity {
         }
     }
 
-    /** Goes on from the login screen that is open now; nowhere if the user has left it. */
-    private void loginAnswered(boolean firstLoad) {
-        if (!isDestroyed()) {
-            assessLogin(true, firstLoad);
-            return;
-        }
+    /** The login screen that answers to this one's requests: itself, its recreated copy, or null if the user left. */
+    private LoginActivity screenNow() {
+        if (!isFinishing() && !isDestroyed()) return this;
         LoginActivity now = open.get();
-        if (now == null || now == this || now.isFinishing() || now.isDestroyed()) return;
-        // first load: the new screen sent its own automatic login, and answers to that one
-        if (!firstLoad) now.assessLogin(true, false);
+        return now == null || now.isFinishing() || now.isDestroyed() || now.taskId != taskId ? null : now;
+    }
+
+    /** A sign-in the user has replaced with a newer one, or left with Skip or Back: it must not sign in behind their back. */
+    private boolean isAbandoned(int typed) {
+        return typed != typedLogins || screenNow() == null;
+    }
+
+    private void loginAnswered(boolean firstLoad) {
+        LoginActivity now = screenNow();
+        if (now == this) {
+            assessLogin(true, firstLoad);
+        } else if (now != null && (!firstLoad || !accessToken.isEmpty())) {
+            // a failed automatic login says nothing here: the new screen sends its own
+            now.assessLogin(!firstLoad, false);
+        }
     }
 
     private void proceedMain() {
