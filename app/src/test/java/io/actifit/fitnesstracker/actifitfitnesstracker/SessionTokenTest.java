@@ -191,6 +191,24 @@ public class SessionTokenTest {
     }
 
     @Test
+    public void aFailedFriendActionSaysWhy() throws Exception {
+        has("FriendsApi.java", "ok ? null : ctx.getString(SessionToken.isRefused(response)"
+                + " ? R.string.gadget_session_expired : R.string.friends_action_failed));");
+        has("FriendsApi.java", "finish(act, cb, false, result.error);");
+        has("FriendsActivity.java", "if (!success) Toast.makeText(this, message, Toast.LENGTH_LONG).show();");
+        has("ProfileActivity.java", "success ? getString(R.string.friends_action_done) : message,");
+    }
+
+    /** The operation is already on chain: one more confirm at most, and none after the age refusal. */
+    @Test
+    public void aFriendConfirmIsRepeatedOnlyOnce() throws Exception {
+        has("FriendsApi.java", "ActifitQueue.scoped(ctx), me, url, cb, 2);");
+        has("FriendsApi.java", "if (attemptsLeft > 1 && !AgeGate.isRestricted(error)) {"
+                + " confirm(ctx, act, queue, me, url, cb, attemptsLeft - 1);");
+        has("SessionRequest.java", "again.setShouldCache(shouldCache());");
+    }
+
+    @Test
     public void aCallIsRenewedAndSentAgainOnlyOnce() throws Exception {
         has("SessionRequest.java", "getMethod(), getUrl(), body, onOk, getErrorListener(), false);");
         has("SessionRequest.java", "SessionToken.answer(response, token, mayRenew,");

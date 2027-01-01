@@ -364,11 +364,9 @@ public class FriendsActivity extends BaseActivity {
 
     private void doAction(FriendModel m) {
         FriendsApi.Callback cb = (success, message) -> {
-            int msgRes;
-            if (!success) msgRes = R.string.friends_action_failed;
-            else if (m.type == FriendModel.Type.SUGGESTED) msgRes = R.string.friends_request_sent;
-            else msgRes = R.string.friends_action_done;
-            Toast.makeText(this, msgRes, Toast.LENGTH_SHORT).show();
+            if (!success) Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            else Toast.makeText(this, m.type == FriendModel.Type.SUGGESTED
+                    ? R.string.friends_request_sent : R.string.friends_action_done, Toast.LENGTH_SHORT).show();
             if (success && m.type == FriendModel.Type.SUGGESTED) {
                 // Instant feedback: drop the just-added account from the suggestions list.
                 removeFromSuggested(m.username);

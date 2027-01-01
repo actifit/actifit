@@ -23,6 +23,7 @@ import java.net.URLEncoder;
 public class FriendsApi {
 
     public interface Callback {
+        /** On failure {@code message} is translated text to show; on success it is null. */
         void onDone(boolean success, String message);
     }
 
@@ -74,16 +75,17 @@ public class FriendsApi {
         SessionRequest req = new SessionRequest(ctx, queue, me, Request.Method.GET, url, null,
                 response -> {
                     boolean ok = "success".equals(response.optString("status"));
-                    finish(act, cb, ok, SessionToken.isRefused(response)
-                            ? ctx.getString(R.string.gadget_session_expired) : response.optString("message", null));
+                    // The server's own text is English only, so it is never shown.
+                    finish(act, cb, ok, ok ? null : ctx.getString(SessionToken.isRefused(response)
+                            ? R.string.gadget_session_expired : R.string.friends_action_failed));
                 },
                 error -> {
                     // The op is already on chain, so only ever retry this confirm call — with
                     // the SAME transaction id (the server refuses an id it has processed).
-                    if (attemptsLeft > 1) {
+                    if (attemptsLeft > 1 && !AgeGate.isRestricted(error)) {
                         confirm(ctx, act, queue, me, url, cb, attemptsLeft - 1);
                     } else {
-                        finish(act, cb, false, null);
+                        finish(act, cb, false, ctx.getString(R.string.friends_action_failed));
                     }
                 });
         req.setRetryPolicy(new DefaultRetryPolicy(CONFIRM_TIMEOUT_MS, 0, 1f));
