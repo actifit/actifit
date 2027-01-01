@@ -24,6 +24,15 @@ public class ComposerDraftTest {
     }
 
     @Test
+    public void savedFieldsComeBackOnlyForTheSameAccount() {
+        assertTrue(ComposerDraft.sameAccount("alice", "@Alice"));
+        assertFalse(ComposerDraft.sameAccount("alice", "bob"));
+        assertFalse(ComposerDraft.sameAccount("alice", ""));
+        assertFalse(ComposerDraft.sameAccount(null, "alice"));
+        assertTrue("signed out both times", ComposerDraft.sameAccount("", ""));
+    }
+
+    @Test
     public void aLegacyDraftGoesToTheAccountOpeningTheComposer() {
         FakePrefs p = new FakePrefs();
         p.edit().putString(ComposerDraft.LEGACY_TEXT, "my run").putString(ComposerDraft.LEGACY_VIDEO, "{\"v\":1}").apply();
@@ -77,6 +86,13 @@ public class ComposerDraftTest {
         int adopt = composer.indexOf("ComposerDraft.adoptLegacy(");
         int read = composer.indexOf("ComposerDraft.textKey(");
         assertTrue("the composer hands over a legacy draft before it reads one", adopt >= 0 && adopt < read);
+        int account = composer.indexOf("accountUsername = sharedPreferences.getString(\"actifitUser\"");
+        assertTrue("and after it knows the account", account >= 0 && account < adopt);
+        assertFalse("the composer's own account, not the dashboard's", composer.contains("MainActivity.username"));
+        String flat = composer.replaceAll("\\s+", " ");
+        assertTrue(flat.contains("if (ComposerDraft.sameAccount(state.getString(STATE_ACCOUNT), accountUsername)) {"
+                + " super.onRestoreInstanceState(state); } }"));
+        assertTrue(flat.contains("outState.putString(STATE_ACCOUNT, accountUsername);"));
         // every save, load and clear uses the signed-in account's key: a wrong key at the
         // clear after posting would leave the posted text in the composer
         assertEquals("draft text: save, load, clear after posting", 3,

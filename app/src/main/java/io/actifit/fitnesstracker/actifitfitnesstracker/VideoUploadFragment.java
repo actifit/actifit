@@ -462,7 +462,7 @@ public class VideoUploadFragment extends BottomSheetDialogFragment {
                 String permlink = tk.optString("permlink", "");
                 if (token.isEmpty() || permlink.isEmpty()) {
                     // our errors come as {error}, an expired login as {success:false, message}
-                    String serverMsg = tk.optString("error", tk.optString("message", ""));
+                    String serverMsg = GadgetReply.readable(tk);
                     error = serverMsg.isEmpty() ? msgUnavailable : serverMsg;
                 } else {
                     // the frame is taken now, while the picked file is still readable

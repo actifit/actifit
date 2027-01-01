@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
@@ -20,6 +21,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 /**
  * Renews {@link LoginActivity#accessToken} from the stored posting key. An account has one
@@ -35,13 +37,26 @@ final class SessionToken {
         void onDone(boolean ok);
     }
 
-    /** Sends the login; answers once with the new token, or "" when it failed. */
+    /**
+     * Sends the login; answers once with the new token, "" when it failed, or null when the
+     * server turned it down (wrong key, too many logins).
+     */
     interface Login {
         void send(Consumer<String> reply);
     }
 
     /** Callers waiting for the login in progress, by account. */
     private static final Map<String, List<Callback>> IN_FLIGHT = new HashMap<>();
+
+    /**
+     * After a login the server turned down, the same one isn't sent again for a while: each try
+     * counts towards the login limit, which would then block the user's own login too.
+     */
+    static final long PAUSE_MS = 60_000;
+    static LongSupplier clock = SystemClock::elapsedRealtime;
+    private static String pausedUser = "";
+    private static String pausedToken = "";
+    private static long pausedAt;
 
     private SessionToken() {}
 
@@ -81,12 +96,21 @@ final class SessionToken {
             cb.onDone(true);
             return;
         }
+        // a token set since (the user logged in) ends the pause
+        if (who.equals(pausedUser) && before.equals(pausedToken) && clock.getAsLong() - pausedAt < PAUSE_MS) {
+            cb.onDone(false);
+            return;
+        }
         waiting = new ArrayList<>();
         waiting.add(cb);
         IN_FLIGHT.put(who, waiting);
-        login.send(token -> {
+        login.send(reply -> {
+            String token = reply == null ? "" : reply;
             List<Callback> all = IN_FLIGHT.remove(who);
             boolean sameUser = isStored(prefs, who);
+            pausedUser = reply == null ? who : "";
+            pausedToken = before;
+            pausedAt = clock.getAsLong();
             // changed meanwhile: signed out, or a login on the login screen already set a newer one
             if (sameUser && !token.isEmpty() && before.equals(LoginActivity.accessToken)) {
                 LoginActivity.accessToken = token;
@@ -153,7 +177,11 @@ final class SessionToken {
     }
 
     static boolean isSignedIn(Context ctx, String user) {
-        return isStored(prefs(ctx), CompanionApi.normalize(user));
+        return isSignedIn(prefs(ctx), user);
+    }
+
+    static boolean isSignedIn(SharedPreferences prefs, String user) {
+        return isStored(prefs, CompanionApi.normalize(user));
     }
 
     private static SharedPreferences prefs(Context ctx) {
@@ -162,6 +190,11 @@ final class SessionToken {
 
     private static boolean isStored(SharedPreferences prefs, String who) {
         return !who.isEmpty() && who.equals(CompanionApi.normalize(prefs.getString("actifitUser", "")));
+    }
+
+    /** A 4xx is the server's answer to this login; no reply or a 5xx says nothing about it. */
+    static boolean turnedDown(int status) {
+        return status >= 400 && status < 500;
     }
 
     private static void login(Context app, String user, Consumer<String> reply) {
@@ -189,7 +222,8 @@ final class SessionToken {
                         ? response.optString(app.getString(R.string.login_token), "") : ""),
                 error -> {
                     AgeGate.blockIfRestricted(app, user, error);
-                    reply.accept("");
+                    reply.accept(turnedDown(error.networkResponse == null ? 0 : error.networkResponse.statusCode)
+                            ? null : "");
                 });
         req.setRetryPolicy(new DefaultRetryPolicy(LOGIN_TIMEOUT_MS, 0, 1f));
         req.setShouldCache(false);

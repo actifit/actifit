@@ -24,15 +24,18 @@ public class SessionTokenTest {
     private final List<Consumer<String>> logins = new ArrayList<>();
     private final List<String> results = new ArrayList<>();
 
+    private long now = 1_000_000;
+
     @Before
     public void signIn() {
+        SessionToken.clock = () -> now;
         store("alice");
         LoginActivity.accessToken = "";
     }
 
     @After
     public void reset() {
-        for (Consumer<String> l : new ArrayList<>(logins)) l.accept("");
+        for (Consumer<String> l : new ArrayList<>(logins)) l.accept("");   // also ends any pause
         LoginActivity.accessToken = "";
     }
 
@@ -83,6 +86,60 @@ public class SessionTokenTest {
     }
 
     @Test
+    public void aLoginTheServerTurnedDownIsNotRepeatedForAMinute() {
+        LoginActivity.accessToken = "t1";
+        refresh("alice", "t1", "a");
+        answer(0, null);
+        assertEquals("t1", LoginActivity.accessToken);
+        now += SessionToken.PAUSE_MS - 1;
+        refresh("alice", "t1", "b");
+        assertEquals("paused", 1, logins.size());
+        assertEquals(Arrays.asList("a:false", "b:false"), results);
+        now += 1;
+        refresh("alice", "t1", "c");
+        assertEquals(2, logins.size());
+    }
+
+    @Test
+    public void thePauseEndsWithANewTokenOrAnotherAccount() {
+        refresh("alice", "", "a");
+        answer(0, null);
+        refresh("alice", "", "b");
+        assertEquals(1, logins.size());
+        LoginActivity.accessToken = "fromLoginScreen";
+        refresh("alice", "fromLoginScreen", "c");
+        assertEquals("the user logged in since", 2, logins.size());
+        answer(1, null);
+        LoginActivity.accessToken = "";
+        store("bob");
+        refresh("bob", "", "d");
+        assertEquals("another account", 3, logins.size());
+    }
+
+    @Test
+    public void onlyTheServersOwnNoPausesLogins() throws Exception {
+        assertTrue(SessionToken.turnedDown(403));
+        assertTrue(SessionToken.turnedDown(429));
+        assertFalse("no reply", SessionToken.turnedDown(0));
+        assertFalse(SessionToken.turnedDown(500));
+        assertFalse(SessionToken.turnedDown(503));
+        has("SessionToken.java", "reply.accept(turnedDown(error.networkResponse == null ? 0"
+                + " : error.networkResponse.statusCode) ? null : \"\");");
+    }
+
+    @Test
+    public void signedInMeansTheStoredAccount() throws Exception {
+        assertTrue(SessionToken.isSignedIn(prefs, "alice"));
+        assertTrue(SessionToken.isSignedIn(prefs, " @Alice"));
+        assertFalse(SessionToken.isSignedIn(prefs, "bob"));
+        assertFalse(SessionToken.isSignedIn(prefs, ""));
+        prefs.edit().remove("actifitUser").apply();
+        assertFalse("signed out", SessionToken.isSignedIn(prefs, "alice"));
+        assertFalse("signed out", SessionToken.isSignedIn(prefs, ""));
+        has("SessionToken.java", "return isSignedIn(prefs(ctx), user);");
+    }
+
+    @Test
     public void noTokenIsNeverAnAlreadyReplacedOne() {
         refresh("alice", "t1", "a");
         assertEquals("nothing to use: log in", 1, logins.size());
@@ -122,7 +179,7 @@ public class SessionTokenTest {
     @Test
     public void theLoginKeepsTheAgeCheckAndAlwaysAnswers() throws Exception {
         has("SessionToken.java", "} AgeGate.putBracket(body); JsonObjectRequest");
-        has("SessionToken.java", "error -> { AgeGate.blockIfRestricted(app, user, error); reply.accept(\"\"); }");
+        has("SessionToken.java", "error -> { AgeGate.blockIfRestricted(app, user, error); reply.accept(");
     }
 
     /** The screens no longer log in on open, so every session call must notice the refusal. */
@@ -146,6 +203,7 @@ public class SessionTokenTest {
         has("AgeGate.java", "return SessionToken.isSignedIn(ctx, user) && blockIfRestricted(ctx, error);");
         has("AgeGate.java", "if (SessionToken.isSignedIn(app, user)) refuse(app);");
         has("AgeGate.java", "if (SessionToken.isRefused(reply)) return;");
+        has("AgeGate.java", "if (!blockIfRestricted(app, user, error)) Log.w(");
         assertEquals("the user is read once, when the call is made", 3,
                 source("AiService.java").split("body, username\\(\\), true,", -1).length - 1);
         assertFalse(source("AiService.java").contains("(app, username()"));
@@ -171,7 +229,58 @@ public class SessionTokenTest {
     public void aRefusedWorkoutFeeIsKept() throws Exception {
         has("GadgetApi.java", "boolean refusedUpFront = kind == GadgetReply.Kind.SESSION"
                 + " || kind == GadgetReply.Kind.GATE");
-        has("GadgetApi.java", "if (!(workout && refusedUpFront)) forget(ctx, key);");
+        has("GadgetApi.java", "if (!(workout && refusedUpFront)) forget(ctx, key);"
+                + " else prefs(ctx).edit().putString(key, p.withAsked(askedBefore || retried).serialize()).commit();");
+    }
+
+    /** Saved as asked before the call: a fee counts as paid only if the server may have taken it. */
+    @Test
+    public void aWorkoutFeeTheServerNeverLookedAtIsNotPaid() throws Exception {
+        has("GadgetApi.java", "final boolean askedBefore = p.asked;"
+                + " prefs(ctx).edit().putString(key, p.withAsked(true).serialize()).commit();");
+        has("GadgetApi.java", "boolean mayBeProcessed = retried || (workout ? askedBefore : resumed);");
+        has("GadgetApi.java", "(mayBeProcessed && kind == GadgetReply.Kind.FAILED)");
+        GadgetApi.Pending p = new GadgetApi.Pending(new HiveBroadcaster.Signed("{}", "tx", 1, "[]", 5000L, 2, 5),
+                "url", 9L, false, false);
+        assertFalse(GadgetApi.Pending.parse(p.markSent().serialize()).asked);
+        assertTrue(GadgetApi.Pending.parse(p.markSent().withAsked(true).serialize()).asked);
+        assertTrue(GadgetApi.Pending.parse(p.withAsked(true).markSent().serialize()).asked);
+        // records from before this field: a sent one may have been processed
+        JSONObject old = new JSONObject(p.markSent().serialize());
+        old.remove("asked");
+        assertTrue(GadgetApi.Pending.parse(old.toString()).asked);
+        assertFalse(GadgetApi.Pending.parse(old.put("sent", false).toString()).asked);
+    }
+
+    /** The session belongs to Actifit's server: only these files may send it, and only there. */
+    @Test
+    public void theSessionOnlyGoesToOurOwnServer() throws Exception {
+        File dir = new File("src/main/java/io/actifit/fitnesstracker/actifitfitnesstracker");
+        List<String> senders = new ArrayList<>();
+        File[] files = dir.listFiles((d, n) -> n.endsWith(".java"));
+        Arrays.sort(files);
+        for (File f : files) {
+            String code = DialogConsistencyTest.stripComments(new String(
+                    Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)).replaceAll("\\s+", " ");
+            assertFalse(f.getName(), code.matches(".*\"Authorization\"[^;]*accessToken.*"));
+            if (code.contains("R.string.validation_header") || code.contains("\"x-acti-token\"")) {
+                senders.add(f.getName());
+            }
+        }
+        // a new sender: check that its address comes from Utils.apiUrl, then add it
+        assertEquals(Arrays.asList("AdRewardApi.java", "AgeGate.java", "AiService.java", "ApiManager.java",
+                "BadgesApi.java", "CompanionApi.java", "GadgetApi.java", "MainActivity.java",
+                "SessionRequest.java", "VideoUploadFragment.java"), senders);
+    }
+
+    /** The calls renew the session themselves, so having no token must not stop these screens. */
+    @Test
+    public void theWorkoutScreensDontNeedATokenUpFront() throws Exception {
+        for (String f : new String[]{"WorkoutWizardActivity", "EditWorkoutActivity", "ExerciseSearchActivity"}) {
+            assertFalse(f, source(f + ".java").contains("accessToken"));
+        }
+        has("WorkoutWizardActivity.java", "SessionToken.refresh(this, username, \"\", signedIn -> {"
+                + " if (isFinishing() || isDestroyed()) return; if (signedIn) { payFee(workoutName); return; }");
     }
 
     @Test

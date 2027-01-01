@@ -393,6 +393,7 @@ final class AgeGate {
         final int versionCode = BuildConfig.VERSION_CODE;
         final String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty() || !shouldReport(app, bracket, versionCode)) return;
+        final String user = app.getSharedPreferences("actifitSets", Context.MODE_PRIVATE).getString("actifitUser", "");
         JSONObject body = new JSONObject();
         try {
             body.put(FIELD, bracket);
@@ -407,7 +408,7 @@ final class AgeGate {
                             .putString(P_REPORTED_KIND, kindOf(bracket)).apply();
                 },
                 error -> {
-                    if (!blockIfRestricted(app, error)) Log.w(TAG, "age signal not reported");
+                    if (!blockIfRestricted(app, user, error)) Log.w(TAG, "age signal not reported");
                 }) {
             @Override
             public Map<String, String> getHeaders() {

@@ -24,7 +24,6 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username;
-import static io.actifit.fitnesstracker.actifitfitnesstracker.LoginActivity.accessToken;
 
 
 public class EditWorkoutActivity extends BaseActivity
@@ -196,10 +195,9 @@ public class EditWorkoutActivity extends BaseActivity
                 currentExercises
         );
 
-        String currentUserJwt = accessToken;
         String currentUserId = username;
 
-        if (currentUserJwt == null || currentUserJwt.isEmpty() || currentUserId == null || currentUserId.isEmpty()) {
+        if (currentUserId == null || currentUserId.isEmpty()) {
             Toast.makeText(this, "Authentication error. Please log in.", Toast.LENGTH_LONG).show();
             return;
         }

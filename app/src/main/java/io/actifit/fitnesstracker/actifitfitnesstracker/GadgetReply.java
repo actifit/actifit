@@ -69,6 +69,20 @@ public final class GadgetReply {
         return e instanceof String ? ((String) e).trim() : "";
     }
 
+    /** Words joined by underscores, as in age_restricted or KEY_ROTATION_HOLD. */
+    private static final Pattern RAW_CODE = Pattern.compile("[A-Za-z0-9]+(_[A-Za-z0-9]+)+");
+
+    /** What a refusal tells the user: its message, else its error, but never a bare code; "" if neither. */
+    public static String readable(org.json.JSONObject reply) {
+        if (reply == null) return "";
+        for (String field : new String[]{"message", "error"}) {
+            Object v = reply.opt(field);
+            String text = v instanceof String ? ((String) v).trim() : "";
+            if (!text.isEmpty() && !RAW_CODE.matcher(text).matches()) return text;
+        }
+        return "";
+    }
+
     private static final Pattern ALREADY = Pattern.compile("trx already exists|Transaction already verified",
             Pattern.CASE_INSENSITIVE);
 

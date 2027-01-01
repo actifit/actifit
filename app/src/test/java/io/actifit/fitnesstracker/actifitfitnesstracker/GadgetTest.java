@@ -1,6 +1,7 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -129,6 +130,35 @@ public class GadgetTest {
                 "{\"error\":\" A gadget you were given cannot be gifted on \",\"reason\":\"invalid\"}")));
         assertEquals("Product not found", GadgetReply.errorText(new org.json.JSONObject(
                 "{\"ok\":false,\"reason\":\"not_found\",\"error\":\"Product not found\"}")));
+    }
+
+    @Test
+    public void aBareCodeIsNeverShown() throws Exception {
+        assertEquals("", readable("{\"error\":\"age_restricted\"}"));
+        assertEquals("", readable("{\"error\":\"account_suspended\"}"));
+        assertEquals("", readable("{\"message\":\"KEY_ROTATION_HOLD\"}"));
+        assertEquals("Rotate your key", readable("{\"message\":\" Rotate your key \",\"error\":\"x_y\"}"));
+        assertEquals("Please try again shortly", readable("{\"message\":\"\",\"error\":\"Please try again shortly\"}"));
+        assertEquals("", readable("{\"error\":true}"));
+        assertEquals("", GadgetReply.readable(null));
+    }
+
+    private static String readable(String json) throws Exception {
+        return GadgetReply.readable(new org.json.JSONObject(json));
+    }
+
+    /** #246: a sale can end while the Pay dialog is open. Settling an earlier payment isn't checked. */
+    @Test
+    public void hiveIsOnlyPaidAfterASecondBuyCheck() throws Exception {
+        String src = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/io/actifit/"
+                + "fitnesstracker/actifitfitnesstracker/GadgetApi.java")), java.nio.charset.StandardCharsets.UTF_8)
+                .replaceAll("\\s+", " ");
+        assertTrue(src.contains("quote == null ? null : quote.apiBase, cb);"));
+        assertTrue(src.contains("} else { msg = checkBase == null ? null : refusalBeforePaying(app, checkBase, user,"
+                + " gadgetId); if (msg == null) { msg = signSendConfirm("));
+        assertTrue("no answer: don't pay", src.contains("return buyRefusal(app, base, user, gadgetId);"
+                + " } catch (Exception e) { return app.getString(R.string.signing_error_network); }"));
+        assertEquals("signed in one place only", 2, src.split("signSendConfirm\\(", -1).length - 1);
     }
 
     @Test

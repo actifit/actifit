@@ -22,6 +22,11 @@ final class ComposerDraft {
         return LEGACY_VIDEO + "@" + CompanionApi.normalize(user);
     }
 
+    /** Whether the fields Android saved for {@code saved} may be put back for {@code user}. */
+    static boolean sameAccount(String saved, String user) {
+        return saved != null && CompanionApi.normalize(saved).equals(CompanionApi.normalize(user));
+    }
+
     /**
      * Hands a pre-#234 draft to the account opening the composer, which is almost always the one
      * that wrote it (one account per phone), unless that account already has its own draft.
