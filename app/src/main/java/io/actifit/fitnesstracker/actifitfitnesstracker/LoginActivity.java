@@ -56,11 +56,13 @@ import androidx.annotation.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.lang.ref.WeakReference;
+
 public class LoginActivity extends BaseActivity {
 
     /** Set by dashboard and sign-out callers: after login, start the dashboard in a fresh task. */
     public static final String EXTRA_FRESH_TASK = "fresh_task";
-    /** Set by screens that want the user back after login or Skip (Arena): login just finishes. */
+    /** Set by screens that want the user back after login or Skip (Arena): Skip goes back to them, a new login opens the dashboard. */
     public static final String EXTRA_RETURN = "return_to_caller";
 
     /**
@@ -83,6 +85,16 @@ public class LoginActivity extends BaseActivity {
     boolean directionDecided = false;
     /** The user stored when login opened ("" if none): LoginRoute tells auto-login from a new login. */
     private String userAtOpen = "";
+    /**
+     * The login screen now open. Rotating it recreates the activity while a sign-in is still on
+     * its way; the reply then belongs to the new one, or that stays open below the dashboard (#233).
+     */
+    private static WeakReference<LoginActivity> open = new WeakReference<>(null);
+    private static int typedLogins = 0;
+    /** The typed sign-in whose answer is awaited, 0 if none. Closing login (Skip, Back) gives it up. */
+    private static int awaited = 0;
+    /** Kept: a destroyed activity can't be asked for it any more. */
+    private int taskId;
 
     EditText userEntry;
     EditText keyEntry;
@@ -110,6 +122,8 @@ public class LoginActivity extends BaseActivity {
         // androidx.core.splashscreen.R.
 
         ctx = this;
+        open = new WeakReference<>(this);
+        taskId = getTaskId();
 
         qrLauncher = registerForActivityResult(new ScanContract(), result -> {
             if (result.getContents() != null && keyEntry != null) {
@@ -286,6 +300,7 @@ public class LoginActivity extends BaseActivity {
     @Override
     public void onResume() {
         super.onResume();
+        open = new WeakReference<>(this); // also when the user comes back to this one
         if (userEntry != null) {
             userEntry.requestFocus();
         }
@@ -312,6 +327,8 @@ public class LoginActivity extends BaseActivity {
                 // Log.e(MainActivity.TAG, e.getMessage());
             }
             AgeGate.putBracket(loginSettings);
+            final int typed = firstLoad ? 0 : ++typedLogins;
+            if (!firstLoad) awaited = typed;
 
             // grab auth token for logged in user
             JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
@@ -323,9 +340,13 @@ public class LoginActivity extends BaseActivity {
                             finish();
                             return;
                         }
+                        if (!firstLoad && !isAwaited(typed)) return;
                         // store token for reuse when saving settings
                         try {
-                            if (response.has("success")) {
+                            // an automatic login must not bring its account back after another one
+                            // signed in or a sign-out, nor get ahead of the account just typed
+                            if (response.has("success")
+                                    && (!firstLoad || (awaited == 0 && isStored(userParam, pstKeyParam)))) {
                                 accessToken = response.getString(getString(R.string.login_token));
 
                                 // also store username and posting key
@@ -344,21 +365,24 @@ public class LoginActivity extends BaseActivity {
                         } catch (JSONException e) {
                             e.printStackTrace();
                         }
-                        assessLogin(true, firstLoad);
+                        loginAnswered(firstLoad);
                     },
                     error -> {
-                        if (AgeGate.blockIfRestricted(this, error)) {
-                            finish();
-                            return;
-                        }
                         if (AgeGate.isBlocked(this)) {
                             AgeGate.showBlocked(this);
                             finish();
                             return;
                         }
+                        if (!firstLoad && !isAwaited(typed)) return;
+                        // a late refusal must not sign out another account
+                        if (firstLoad ? AgeGate.blockIfRestricted(this, userParam, error)
+                                : AgeGate.blockIfRestricted(this, error)) {
+                            finish();
+                            return;
+                        }
                         // error
                         Log.e(MainActivity.TAG, "Login error");
-                        assessLogin(true, firstLoad);
+                        loginAnswered(firstLoad);
                     });
 
             // to enable waiting for longer time with extra retry
@@ -372,13 +396,45 @@ public class LoginActivity extends BaseActivity {
         }
     }
 
+    /** The login screen that answers to this one's requests: itself, its recreated copy, or null if the user left. */
+    private LoginActivity screenNow() {
+        if (!isFinishing() && !isDestroyed()) return this;
+        LoginActivity now = open.get();
+        return now == null || now.isFinishing() || now.isDestroyed() || now.taskId != taskId ? null : now;
+    }
+
+    /** False for a typed sign-in the user has replaced with a newer one or given up; true only once. */
+    private static boolean isAwaited(int typed) {
+        if (typed != awaited) return false;
+        awaited = 0;
+        return true;
+    }
+
+    /** Skip, Back or done. Not called when Android closes or recreates login itself (rotation, a notification tap). */
+    @Override
+    public void finish() {
+        awaited = 0;
+        super.finish();
+    }
+
+    private void loginAnswered(boolean firstLoad) {
+        LoginActivity now = screenNow();
+        if (now == this) {
+            assessLogin(awaited == 0, firstLoad); // no "incorrect" message while the typed one is on its way
+        } else if (now != null && (!firstLoad || !accessToken.isEmpty())) {
+            // a failed automatic login says nothing here: the new screen sends its own
+            now.assessLogin(!firstLoad, false);
+        }
+    }
+
     private void proceedMain() {
+        if (isFinishing()) return; // a second answer must not open a second dashboard
         // has login
         Intent mainIntent = new Intent(this, MainActivity.class);
         String url = getIntent().getStringExtra("url");
         if (url != null) mainIntent.putExtra("url", url);
-        // callers set EXTRA_FRESH_TASK (dashboard, sign-out) or EXTRA_RETURN (Arena) so login
-        // never stacks a second dashboard; see LoginRoute for every case
+        // EXTRA_FRESH_TASK (dashboard, sign-out) and EXTRA_RETURN (Arena) say who opened login;
+        // LoginRoute decides where each case goes
         LoginRoute.Next next = LoginRoute.afterLogin(
                 LoginRoute.caller(getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false),
                         getIntent().getBooleanExtra(EXTRA_RETURN, false)),
@@ -403,6 +459,11 @@ public class LoginActivity extends BaseActivity {
 
     private String storedUser() {
         return getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
+    }
+
+    private boolean isStored(String user, String key) {
+        return storedUser().equals(user)
+                && getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitPst", "").equals(key);
     }
 
     private boolean hasStoredUser() {

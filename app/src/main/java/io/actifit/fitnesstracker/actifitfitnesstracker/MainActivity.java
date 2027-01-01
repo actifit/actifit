@@ -2168,15 +2168,10 @@ public class MainActivity extends BaseActivity {
 
     /** Opens a notification's target ("url" extra) once, from onCreate. */
     private void openNotificationTarget(Intent intent) {
-        // redirect user to url of notification
-        // script to receive notifications in background mode
         if (intent.getExtras() != null) {
-            // Call your NotificationActivity here..
             if (intent.getExtras().get("url") != null) {
                 String targetUrl = intent.getExtras().get("url").toString();
-                // Consume it: a recreated MainActivity (rotation, dark-mode switch) must not open
-                // the notification's target again. After process death the system restores the
-                // original intent, so the target can open once more there.
+                // consumed; a recreated MainActivity doesn't get here at all (see onCreate)
                 intent.removeExtra("url");
                 // Arena notifications link to a challenge: open the native screen.
                 String arenaId = ArenaLogic.challengeIdFromUrl(targetUrl);
@@ -2192,11 +2187,6 @@ public class MainActivity extends BaseActivity {
                     startActivity(ProfileActivity.badgesIntent(this));
                     return;
                 }
-                /*
-                 * Intent intent = new Intent(this, MainActivity.class);
-                 * intent.setData(Uri.parse(targetUrl));
-                 * startActivity(intent);
-                 */
                 CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
 
                 builder.setToolbarColor(getResources().getColor(R.color.actifitRed));
@@ -2211,8 +2201,6 @@ public class MainActivity extends BaseActivity {
                 CustomTabsIntent customTabsIntent = builder.build();
 
                 customTabsIntent.launchUrl(this, Uri.parse(targetUrl));
-
-                // return;
             }
         }
     }
@@ -3743,7 +3731,8 @@ public class MainActivity extends BaseActivity {
                     final String userImgUrl = getString(R.string.hive_image_host_url).replace("USERNAME", encodedUsername);
                     final String shownUser = username;
                     // "Profile, @user": says where the tap goes, unlike the name next to it
-                    findViewById(R.id.header_avatar).setContentDescription(getString(R.string.profile) + ", @" + shownUser);
+                    findViewById(R.id.header_avatar).setContentDescription(
+                            getString(R.string.header_avatar_label, getString(R.string.profile), shownUser));
                     Handler uiHandler = new Handler(Looper.getMainLooper());
                     uiHandler.post(() -> {
                         if (isFinishing() || isDestroyed()) return;

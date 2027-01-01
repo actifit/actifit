@@ -422,11 +422,17 @@ public class ArenaChallengeActivity extends BaseActivity {
         }
     }
 
+    /** Skip comes back here (onResume re-reads the user); a new login opens the dashboard. */
+    private void openLogin() {
+        // SINGLE_TOP: a second quick tap finds login already on top and doesn't open another
+        startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_RETURN, true)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    }
+
     private void onActionClicked() {
         if (challenge == null || acting) return;
         if (me == null || me.isEmpty()) {
-            // Skip comes back here (onResume re-reads the user); a new login opens the dashboard
-            startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_RETURN, true));
+            openLogin();
             return;
         }
         if (challenge.isRoutine() && ArenaCardAdapter.isJoined(this, me, challenge)) {
@@ -1065,8 +1071,7 @@ public class ArenaChallengeActivity extends BaseActivity {
         if (challenge == null) { pendingCheckin = true; return; }   // run once the challenge loads
         if (acting || recording) return;
         if (me == null || me.isEmpty()) {
-            // Skip comes back here (onResume re-reads the user); a new login opens the dashboard
-            startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_RETURN, true));
+            openLogin();
             return;
         }
         long nowMs = System.currentTimeMillis();

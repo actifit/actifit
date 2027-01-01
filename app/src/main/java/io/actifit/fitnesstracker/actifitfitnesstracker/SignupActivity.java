@@ -1533,7 +1533,7 @@ public class SignupActivity extends BaseActivity {
                         masterPasswordDisplay.setText("");
                         Intent intent = new Intent(this, LoginActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        // keep the caller's route (dashboard: replace, don't stack; Arena: come back)
+                        // keep who opened signup (dashboard, Arena) and a notification's link: see LoginRoute
                         LoginActivity.withRoute(intent, getIntent());
                         startActivity(intent);
                         finish();

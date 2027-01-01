@@ -271,6 +271,8 @@
     <string name="notification_link">Link</string>
     <string name="language">Language</string>
     <string name="actifit_logo_desc">Actifit Logo</string>
+    <!-- Read aloud for the dashboard avatar, e.g. "Profile, @alice": 1 is the word "Profile", 2 the user name -->
+    <string name="header_avatar_label" tools:ignore="MissingTranslation">%1$s, @%2$s</string>
     <string name="profile">Profile</string>
     <string name="post">Post</string>
     <string name="wallet" tools:ignore="MissingTranslation">Wallet</string>

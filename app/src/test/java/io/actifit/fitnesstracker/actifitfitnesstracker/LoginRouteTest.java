@@ -162,6 +162,70 @@ public class LoginRouteTest {
         assertTrue("withRoute must carry the notification url through signup", login.contains("next.putExtra(\"url\", url)"));
     }
 
+    /** Without this line a new sign-in from Arena would look like the same account (#235). */
+    @Test
+    public void theAccountAtOpenIsNotedBeforeAnyLogin() throws Exception {
+        String login = source("LoginActivity.java").replaceAll("\\s+", " ");
+        int noted = login.indexOf("username = sharedPreferences.getString(\"actifitUser\", \"\");"
+                + " pkey = sharedPreferences.getString(\"actifitPst\", \"\"); userAtOpen = username;");
+        int firstLogin = login.indexOf("queryAPI(username, pkey, true)");
+        assertTrue("noted when login opens", noted >= 0 && noted < firstLogin);
+        assertEquals("and never changed after", 2, login.split("userAtOpen = ", -1).length - 1);
+    }
+
+    /** Rotating during a sign-in: the reply goes to the new screen, and only one dashboard opens (#233). */
+    @Test
+    public void aLoginAnswerGoesToTheScreenThatIsOpen() throws Exception {
+        String login = source("LoginActivity.java").replaceAll("\\s+", " ");
+        assertTrue("shared by the old and the new screen",
+                login.contains("private static WeakReference<LoginActivity> open ="));
+        assertEquals("opened, or come back to", 2, login.split("open = new WeakReference<>\\(this\\);", -1).length - 1);
+        assertEquals("success and error", 2, login.split("loginAnswered\\(firstLoad\\);", -1).length - 1);
+        assertTrue(login.contains("if (!isFinishing() && !isDestroyed()) return this; LoginActivity now = open.get();"
+                + " return now == null || now.isFinishing() || now.isDestroyed() || now.taskId != taskId ? null : now;"));
+        assertTrue(login.contains("if (now == this) { assessLogin(awaited == 0, firstLoad); }"
+                + " else if (now != null && (!firstLoad || !accessToken.isEmpty())) {"));
+        assertTrue(login.contains("now.assessLogin(!firstLoad, false);"));
+        assertTrue(login.contains("private void proceedMain() { if (isFinishing()) return;"));
+    }
+
+    @Test
+    public void aSecondTapInArenaDoesNotOpenLoginTwice() throws Exception {
+        assertTrue(source("ArenaChallengeActivity.java").replaceAll("\\s+", " ").contains(
+                "putExtra(LoginActivity.EXTRA_RETURN, true) .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)"));
+        assertEquals("opened in one place only", 2,
+                source("ArenaChallengeActivity.java").split("LoginActivity\\.class", -1).length);
+    }
+
+    @Test
+    public void theAvatarLabelNamesTheUser() throws Exception {
+        assertTrue(source("MainActivity.java").replaceAll("\\s+", " ").contains(
+                "getString(R.string.header_avatar_label, getString(R.string.profile), shownUser)"));
+    }
+
+    /** Skip or Back during a sign-in, or a newer one: its late answer must not change the account. */
+    @Test
+    public void aLateAnswerDoesNotSwitchTheAccount() throws Exception {
+        String login = source("LoginActivity.java").replaceAll("\\s+", " ");
+        assertTrue(login.contains("final int typed = firstLoad ? 0 : ++typedLogins; if (!firstLoad) awaited = typed;"));
+        assertTrue(login.contains("private static int typedLogins = 0; private static int awaited = 0;"));
+        assertTrue(login.contains("taskId = getTaskId();"));
+        assertTrue(login.contains("return storedUser().equals(user) && getSharedPreferences(\"actifitSets\","
+                + " MODE_PRIVATE).getString(\"actifitPst\", \"\").equals(key);"));
+        assertEquals("success and error", 2,
+                login.split("if \\(!firstLoad && !isAwaited\\(typed\\)\\) return;", -1).length - 1);
+        assertTrue("decided before anything is stored", login.indexOf("!isAwaited(typed)) return;")
+                < login.indexOf("accessToken = response.getString("));
+        assertTrue(login.contains("if (typed != awaited) return false; awaited = 0; return true;"));
+        assertTrue("Skip and Back give it up", login.contains("public void finish() { awaited = 0; super.finish(); }"));
+        assertTrue("an automatic login only renews the account still stored, and never beats a typed one",
+                login.contains("if (response.has(\"success\")"
+                        + " && (!firstLoad || (awaited == 0 && isStored(userParam, pstKeyParam)))) {"));
+        assertTrue("a late age refusal doesn't sign out another account", login.contains(
+                "if (!firstLoad && !isAwaited(typed)) return; if (firstLoad ?"
+                        + " AgeGate.blockIfRestricted(this, userParam, error) : AgeGate.blockIfRestricted(this, error)) {"));
+    }
+
     @Test
     public void recreatedDashboardDoesNotReopenTheLaunchUrl() throws Exception {
         assertTrue("after process death the system restores the original intent, whose url was opened",
