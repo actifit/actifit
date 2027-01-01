@@ -162,6 +162,44 @@ public class LoginRouteTest {
         assertTrue("withRoute must carry the notification url through signup", login.contains("next.putExtra(\"url\", url)"));
     }
 
+    /** Without this line a new sign-in from Arena would look like the same account (#235). */
+    @Test
+    public void theAccountAtOpenIsNotedBeforeAnyLogin() throws Exception {
+        String login = source("LoginActivity.java").replaceAll("\\s+", " ");
+        int noted = login.indexOf("username = sharedPreferences.getString(\"actifitUser\", \"\");"
+                + " pkey = sharedPreferences.getString(\"actifitPst\", \"\"); userAtOpen = username;");
+        int firstLogin = login.indexOf("queryAPI(username, pkey, true)");
+        assertTrue("noted when login opens", noted >= 0 && noted < firstLogin);
+        assertEquals("and never changed after", 2, login.split("userAtOpen = ", -1).length - 1);
+    }
+
+    /** Rotating during a sign-in: the reply goes to the new screen, and only one dashboard opens (#233). */
+    @Test
+    public void aLoginAnswerGoesToTheScreenThatIsOpen() throws Exception {
+        String login = source("LoginActivity.java").replaceAll("\\s+", " ");
+        assertTrue(login.contains("ctx = this; open = new WeakReference<>(this);"));
+        assertEquals("success and error", 2, login.split("loginAnswered\\(firstLoad\\);", -1).length - 1);
+        assertTrue(login.contains("if (!isDestroyed()) { assessLogin(true, firstLoad); return; }"
+                + " LoginActivity now = open.get();"
+                + " if (now == null || now == this || now.isFinishing() || now.isDestroyed()) return;"));
+        assertTrue(login.contains("if (!firstLoad) now.assessLogin(true, false);"));
+        assertTrue(login.contains("private void proceedMain() { if (isFinishing()) return;"));
+    }
+
+    @Test
+    public void aSecondTapInArenaDoesNotOpenLoginTwice() throws Exception {
+        assertTrue(source("ArenaChallengeActivity.java").replaceAll("\\s+", " ").contains(
+                "putExtra(LoginActivity.EXTRA_RETURN, true) .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)"));
+    }
+
+    @Test
+    public void aNotificationTapClosesNothing() throws Exception {
+        String service = source("ActifitFirebaseMessagingService.java");
+        assertTrue(!service.contains("CLEAR_TOP") && !service.contains("CLEAR_TASK"));
+        assertTrue("its own intent, so the link always opens",
+                service.contains("intent.setAction(\"io.actifit.NOTIFICATION.\" + remoteMessage.getMessageId());"));
+    }
+
     @Test
     public void recreatedDashboardDoesNotReopenTheLaunchUrl() throws Exception {
         assertTrue("after process death the system restores the original intent, whose url was opened",

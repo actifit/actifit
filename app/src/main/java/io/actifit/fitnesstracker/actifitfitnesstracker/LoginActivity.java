@@ -56,11 +56,13 @@ import androidx.annotation.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.lang.ref.WeakReference;
+
 public class LoginActivity extends BaseActivity {
 
     /** Set by dashboard and sign-out callers: after login, start the dashboard in a fresh task. */
     public static final String EXTRA_FRESH_TASK = "fresh_task";
-    /** Set by screens that want the user back after login or Skip (Arena): login just finishes. */
+    /** Set by screens that want the user back after login or Skip (Arena): Skip goes back to them, a new login opens the dashboard. */
     public static final String EXTRA_RETURN = "return_to_caller";
 
     /**
@@ -83,6 +85,11 @@ public class LoginActivity extends BaseActivity {
     boolean directionDecided = false;
     /** The user stored when login opened ("" if none): LoginRoute tells auto-login from a new login. */
     private String userAtOpen = "";
+    /**
+     * The login screen now open. Rotating it recreates the activity while a sign-in is still on
+     * its way; the reply then belongs to the new one, or that stays open below the dashboard (#233).
+     */
+    private static WeakReference<LoginActivity> open = new WeakReference<>(null);
 
     EditText userEntry;
     EditText keyEntry;
@@ -110,6 +117,7 @@ public class LoginActivity extends BaseActivity {
         // androidx.core.splashscreen.R.
 
         ctx = this;
+        open = new WeakReference<>(this);
 
         qrLauncher = registerForActivityResult(new ScanContract(), result -> {
             if (result.getContents() != null && keyEntry != null) {
@@ -344,7 +352,7 @@ public class LoginActivity extends BaseActivity {
                         } catch (JSONException e) {
                             e.printStackTrace();
                         }
-                        assessLogin(true, firstLoad);
+                        loginAnswered(firstLoad);
                     },
                     error -> {
                         if (AgeGate.blockIfRestricted(this, error)) {
@@ -358,7 +366,7 @@ public class LoginActivity extends BaseActivity {
                         }
                         // error
                         Log.e(MainActivity.TAG, "Login error");
-                        assessLogin(true, firstLoad);
+                        loginAnswered(firstLoad);
                     });
 
             // to enable waiting for longer time with extra retry
@@ -372,13 +380,26 @@ public class LoginActivity extends BaseActivity {
         }
     }
 
+    /** Goes on from the login screen that is open now; nowhere if the user has left it. */
+    private void loginAnswered(boolean firstLoad) {
+        if (!isDestroyed()) {
+            assessLogin(true, firstLoad);
+            return;
+        }
+        LoginActivity now = open.get();
+        if (now == null || now == this || now.isFinishing() || now.isDestroyed()) return;
+        // first load: the new screen sent its own automatic login, and answers to that one
+        if (!firstLoad) now.assessLogin(true, false);
+    }
+
     private void proceedMain() {
+        if (isFinishing()) return; // a second answer must not open a second dashboard
         // has login
         Intent mainIntent = new Intent(this, MainActivity.class);
         String url = getIntent().getStringExtra("url");
         if (url != null) mainIntent.putExtra("url", url);
-        // callers set EXTRA_FRESH_TASK (dashboard, sign-out) or EXTRA_RETURN (Arena) so login
-        // never stacks a second dashboard; see LoginRoute for every case
+        // EXTRA_FRESH_TASK (dashboard, sign-out) and EXTRA_RETURN (Arena) say who opened login;
+        // LoginRoute decides where each case goes
         LoginRoute.Next next = LoginRoute.afterLogin(
                 LoginRoute.caller(getIntent().getBooleanExtra(EXTRA_FRESH_TASK, false),
                         getIntent().getBooleanExtra(EXTRA_RETURN, false)),
