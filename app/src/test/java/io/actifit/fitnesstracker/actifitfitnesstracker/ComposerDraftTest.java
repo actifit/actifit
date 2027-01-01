@@ -23,6 +23,18 @@ public class ComposerDraftTest {
         assertEquals("same account, other spelling", ComposerDraft.textKey("alice"), ComposerDraft.textKey(" @Alice"));
     }
 
+    /** Older versions shared one draft, so the hand-over can bring another account's video. */
+    @Test
+    public void anotherAccountsVideoIsNotOurs() {
+        String alices = ThreeSpeakVideo.embedUrl("alice", "abc123");
+        assertTrue(ThreeSpeakVideo.isOwnedBy(alices, "@Alice"));
+        assertFalse(ThreeSpeakVideo.isOwnedBy(alices, "bob"));
+        assertFalse("not just a shared start", ThreeSpeakVideo.isOwnedBy(alices, "ali"));
+        assertFalse(ThreeSpeakVideo.isOwnedBy(alices, ""));
+        assertFalse("no player link", ThreeSpeakVideo.isOwnedBy(null, "alice"));
+        assertFalse(ThreeSpeakVideo.isOwnedBy("", "alice"));
+    }
+
     @Test
     public void savedFieldsComeBackOnlyForTheSameAccount() {
         assertTrue(ComposerDraft.sameAccount("alice", "@Alice"));
@@ -93,6 +105,8 @@ public class ComposerDraftTest {
         assertTrue(flat.contains("if (ComposerDraft.sameAccount(state.getString(STATE_ACCOUNT), accountUsername)) {"
                 + " super.onRestoreInstanceState(state); } }"));
         assertTrue(flat.contains("outState.putString(STATE_ACCOUNT, accountUsername);"));
+        assertTrue(flat.contains("if (selVidEntry != null && !ThreeSpeakVideo.isOwnedBy(selVidEntry.embed_url,"
+                + " accountUsername)) { clearMainVid(); }"));
         // every save, load and clear uses the signed-in account's key: a wrong key at the
         // clear after posting would leave the posted text in the composer
         assertEquals("draft text: save, load, clear after posting", 3,

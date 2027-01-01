@@ -37,7 +37,6 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.gson.Gson; // NEW: Import Gson
 import java.util.Comparator;
 
-import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username; // Assuming username is globally accessible
 
 public class ExerciseSearchActivity extends BaseActivity
         implements ExerciseSearchAdapter.OnExerciseClickListener,
@@ -68,10 +67,13 @@ public class ExerciseSearchActivity extends BaseActivity
 
     private ActivityResultLauncher<Intent> saveWorkoutResultLauncher;
 
+    private String username = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_exercise_search);
+        username = SessionToken.storedUser(this);
 
         isSelectionMode = getIntent().getBooleanExtra(EXTRA_SELECTION_MODE, false);
 

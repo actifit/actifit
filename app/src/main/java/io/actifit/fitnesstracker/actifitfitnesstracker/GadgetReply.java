@@ -30,7 +30,8 @@ public final class GadgetReply {
             Arrays.asList("KEY_ROTATION_REQUIRED", "KEY_ROTATION_HOLD", "KEY_ROTATION_RECOMMENDED", "TRY_AGAIN");
     /** The bot's checks before any session route: a failed lookup, or an account on hold. */
     private static final List<String> NOT_REACHED =
-            Arrays.asList("Please try again shortly", "account_suspended", AgeGate.RESTRICTED);
+            Arrays.asList("Please try again shortly", "account_suspended", AgeGate.RESTRICTED,
+                    "Service temporarily unavailable, please retry shortly");
     private static final Pattern INSUFFICIENT = Pattern.compile("not have enough AFIT funds", Pattern.CASE_INSENSITIVE);
     private static final Pattern BUSY = Pattern.compile("AFIT transaction for this account is being processed",
             Pattern.CASE_INSENSITIVE);
@@ -61,6 +62,39 @@ public final class GadgetReply {
         if (UNAVAILABLE.matcher(e).find()) return Kind.UNAVAILABLE;
         if (Boolean.FALSE.equals(success) && !hasError && !"error".equals(status)) return Kind.SESSION;
         return Kind.FAILED;
+    }
+
+    /** What to do with a workout fee after the server answered its confirm. */
+    public enum Fee {
+        /** Charged, now or by an earlier confirm: generate the workout. */
+        PAID,
+        /** Confirm this same transaction again next time. */
+        KEEP,
+        /** Not charged, and the server won't take this transaction any more. */
+        FORGET
+    }
+
+    /**
+     * @param mayHaveRun an earlier confirm of this fee may have reached the route (its reply was
+     *                   lost). The server uses a transaction once and then answers any further
+     *                   confirm with a plain failure, which only then means "already charged".
+     */
+    public static Fee feeOutcome(Kind kind, String error, boolean mayHaveRun) {
+        if (kind == Kind.OK || alreadyProcessed(error)) return Fee.PAID;
+        switch (kind) {
+            case FAILED: return mayHaveRun ? Fee.PAID : Fee.FORGET;
+            // refused before the route
+            case SESSION:
+            case GATE: return Fee.KEEP;
+            // busy is answered after the transaction was used up; an earlier confirm may still be charging it
+            case BUSY: return mayHaveRun ? Fee.KEEP : Fee.FORGET;
+            default: return Fee.FORGET;
+        }
+    }
+
+    /** The server's buy check: anything but a clear yes is a no. */
+    public static boolean mayBuy(org.json.JSONObject verdict) {
+        return verdict != null && verdict.optBoolean("ok", false);
     }
 
     /** The "error" text of a refusal (trimmed), or "" when there is none. */

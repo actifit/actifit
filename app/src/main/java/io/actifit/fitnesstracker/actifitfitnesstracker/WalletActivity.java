@@ -910,7 +910,7 @@ public class WalletActivity extends BaseActivity {
                     }, error -> {
                         // hide dialog
                         progress.hide();
-                        actifitBalance.setText(getString(R.string.unable_fetch_balance));
+                        hiveBalance.setText(getString(R.string.unable_fetch_balance)); // AFIT has its own request
                         queriesFetched += 1;
                         if (queriesFetched >= totalQueryCount) {
                             BtnCheckBalance.clearAnimation();
@@ -936,7 +936,7 @@ public class WalletActivity extends BaseActivity {
                     }, error -> {
                         // hide dialog
                         progress.hide();
-                        actifitBalance.setText(getString(R.string.unable_fetch_balance));
+                        hiveBalance.setText(getString(R.string.unable_fetch_balance)); // AFIT has its own request
                         queriesFetched += 1;
                         if (queriesFetched >= totalQueryCount) {
                             BtnCheckBalance.clearAnimation();
@@ -1194,8 +1194,8 @@ public class WalletActivity extends BaseActivity {
             TextView hiveRewardsTxt = findViewById(R.id.hive_rewards);
             hiveRewardsTxt.setText(hiveRewards);
 
-            if (balanceData.has("BLURT") && blurtChainInfo != null) {
-                JSONObject blurtData = balanceData.getJSONObject("BLURT");
+            JSONObject blurtData = balanceData.optJSONObject("BLURT"); // null without a Blurt account
+            if (blurtData != null && blurtChainInfo != null) {
                 String blurtBalances = blurtData.getString("balance");
                 blurtChainInfo.put("chainName", "blurt");
                 blurtBalance.setText(Html.fromHtml(blurtBalances));
@@ -1215,7 +1215,7 @@ public class WalletActivity extends BaseActivity {
         } catch (Exception e) {
             // hide dialog
             progress.hide();
-            actifitBalance.setText(getString(R.string.unable_fetch_balance));
+            hiveBalance.setText(getString(R.string.unable_fetch_balance)); // AFIT has its own request
         }
         queriesFetched += 1;
         if (queriesFetched >= totalQueryCount) {

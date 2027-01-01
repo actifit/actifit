@@ -393,7 +393,7 @@ final class AgeGate {
         final int versionCode = BuildConfig.VERSION_CODE;
         final String token = LoginActivity.accessToken;
         if (token == null || token.isEmpty() || !shouldReport(app, bracket, versionCode)) return;
-        final String user = app.getSharedPreferences("actifitSets", Context.MODE_PRIVATE).getString("actifitUser", "");
+        final String user = SessionToken.storedUser(app);
         JSONObject body = new JSONObject();
         try {
             body.put(FIELD, bracket);

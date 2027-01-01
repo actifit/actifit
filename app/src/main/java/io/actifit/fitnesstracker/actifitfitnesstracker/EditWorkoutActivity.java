@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username;
 
 
 public class EditWorkoutActivity extends BaseActivity
@@ -48,10 +47,13 @@ public class EditWorkoutActivity extends BaseActivity
     // ActivityResultLauncher for adding exercises from ExerciseSearchActivity
     private ActivityResultLauncher<Intent> addExercisesLauncher;
 
+    private String username = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_workout);
+        username = SessionToken.storedUser(this);
 
         // Initialize ActivityResultLauncher for adding exercises
         addExercisesLauncher = registerForActivityResult(

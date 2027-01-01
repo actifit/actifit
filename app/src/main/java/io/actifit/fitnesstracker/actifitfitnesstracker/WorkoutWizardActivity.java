@@ -1,6 +1,5 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
-import static io.actifit.fitnesstracker.actifitfitnesstracker.MainActivity.username;
 
 import android.content.Context;
 import android.content.Intent;
@@ -85,10 +84,13 @@ public class WorkoutWizardActivity extends BaseActivity
         }
     };
 
+    private String username = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_workout_wizard);
+        username = SessionToken.storedUser(this);
 
         // Back closes the workout details panel first; the callback is only enabled while the
         // panel is open, so otherwise the system handles Back (with its predictive animation)

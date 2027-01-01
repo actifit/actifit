@@ -833,8 +833,9 @@ public class PostSteemitActivity extends BaseActivity implements View.OnClickLis
         btnVideoPost.setOnClickListener(this);
         findViewById(R.id.attachedChange).setOnClickListener(v -> openVideoSheet());
         findViewById(R.id.attachedRemove).setOnClickListener(v -> clearMainVid());
-        // a saved video from before the 3Speak embed service can't be posted
-        if (selVidEntry != null && (selVidEntry.embed_url == null || selVidEntry.embed_url.isEmpty())) {
+        // can't be posted: a video from before the 3Speak embed service (no player link), or one
+        // another account left in the draft that older versions shared (#234)
+        if (selVidEntry != null && !ThreeSpeakVideo.isOwnedBy(selVidEntry.embed_url, accountUsername)) {
             clearMainVid();
         }
         if (selVidEntry == null) {

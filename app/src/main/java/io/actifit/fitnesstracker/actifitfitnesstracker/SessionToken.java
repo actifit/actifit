@@ -176,6 +176,11 @@ final class SessionToken {
         });
     }
 
+    /** The signed-in account, or "". MainActivity.username is empty when Android restores another screen. */
+    static String storedUser(Context ctx) {
+        return prefs(ctx).getString("actifitUser", "");
+    }
+
     static boolean isSignedIn(Context ctx, String user) {
         return isSignedIn(prefs(ctx), user);
     }
@@ -192,7 +197,7 @@ final class SessionToken {
         return !who.isEmpty() && who.equals(CompanionApi.normalize(prefs.getString("actifitUser", "")));
     }
 
-    /** A 4xx is the server's answer to this login; no reply or a 5xx says nothing about it. */
+    /** A 4xx is the server's answer, which a repeat won't change soon; no reply or a 5xx may pass. */
     static boolean turnedDown(int status) {
         return status >= 400 && status < 500;
     }

@@ -117,6 +117,9 @@ public class WorkoutApiClient {
                         if (response.has("error")) {
                             errorMessage = response.optString("error", errorMessage);
                         }
+                        if (SessionToken.isRefused(response)) {
+                            errorMessage = context.getString(R.string.gadget_session_expired);
+                        }
                         Log.w(TAG, "Workout save API indicated failure: " + errorMessage);
                         if (callback != null) {
                             callback.onFailure(errorMessage);
@@ -234,6 +237,9 @@ public class WorkoutApiClient {
                         String errorMessage = response.optString("message", "Unknown fetch error");
                         if (response.has("error")) {
                             errorMessage = response.optString("error", errorMessage);
+                        }
+                        if (SessionToken.isRefused(response)) {
+                            errorMessage = context.getString(R.string.gadget_session_expired);
                         }
                         Log.w(TAG, "Fetch workouts API indicated failure: " + errorMessage);
                         if (callback != null) {
@@ -400,6 +406,9 @@ public class WorkoutApiClient {
                         String errorMessage = response.optString("message", "Unknown update error");
                         if (response.has("error")) {
                             errorMessage = response.optString("error", errorMessage);
+                        }
+                        if (SessionToken.isRefused(response)) {
+                            errorMessage = context.getString(R.string.gadget_session_expired);
                         }
                         Log.w(TAG, "Workout update API indicated failure: " + errorMessage);
                         if (callback != null) {

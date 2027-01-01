@@ -1,6 +1,7 @@
 package io.actifit.fitnesstracker.actifitfitnesstracker;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -147,18 +148,77 @@ public class GadgetTest {
         return GadgetReply.readable(new org.json.JSONObject(json));
     }
 
-    /** #246: a sale can end while the Pay dialog is open. Settling an earlier payment isn't checked. */
     @Test
-    public void hiveIsOnlyPaidAfterASecondBuyCheck() throws Exception {
+    public void onlyAClearYesMayBeBought() throws Exception {
+        assertTrue(mayBuy("{\"ok\":true}"));
+        assertFalse(mayBuy("{\"ok\":false,\"reason\":\"ended\",\"error\":\"The sale has ended\"}"));
+        assertFalse(mayBuy("{}"));
+        assertFalse(mayBuy("{\"ok\":\"no\"}"));
+        assertFalse(GadgetReply.mayBuy(null));
+    }
+
+    private static boolean mayBuy(String json) throws Exception {
+        return GadgetReply.mayBuy(new org.json.JSONObject(json));
+    }
+
+    @Test
+    public void aQuoteIsOnlyPaidWhileItCoversThePrice() {
+        GadgetApi.HiveQuote q = new GadgetApi.HiveQuote("1.005 HIVE", "", 100);
+        assertTrue(q.covers(new java.math.BigDecimal("1.0")));
+        assertTrue(q.covers(new java.math.BigDecimal("1.005")));
+        assertFalse(q.covers(new java.math.BigDecimal("1.0051")));
+    }
+
+    /** #246: the sale or price can change while the Pay dialog is open. Settling isn't checked. */
+    @Test
+    public void hiveIsOnlyPaidAfterASecondCheck() throws Exception {
         String src = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/io/actifit/"
                 + "fitnesstracker/actifitfitnesstracker/GadgetApi.java")), java.nio.charset.StandardCharsets.UTF_8)
                 .replaceAll("\\s+", " ");
-        assertTrue(src.contains("quote == null ? null : quote.apiBase, cb);"));
-        assertTrue(src.contains("} else { msg = checkBase == null ? null : refusalBeforePaying(app, checkBase, user,"
+        assertTrue(src.contains("/{tx}/HIVE\", quote, cb);"));
+        assertTrue(src.contains("} else { msg = quote == null ? null : refusalBeforePaying(app, quote, user,"
                 + " gadgetId); if (msg == null) { msg = signSendConfirm("));
-        assertTrue("no answer: don't pay", src.contains("return buyRefusal(app, base, user, gadgetId);"
+        assertTrue(src.contains("return GadgetReply.mayBuy(verdict) ? null : errorText(app, verdict);"));
+        assertTrue("no answer: don't pay", src.contains("if (refusal != null) return refusal; return"
+                + " quote.covers(hivePrice(app, quote.apiBase, quote.priceAfit)) ? null"
+                + " : app.getString(R.string.gadget_price_changed);"
                 + " } catch (Exception e) { return app.getString(R.string.signing_error_network); }"));
         assertEquals("signed in one place only", 2, src.split("signSendConfirm\\(", -1).length - 1);
+    }
+
+    /** A fee must neither be charged twice nor lose its workout. */
+    @Test
+    public void whatHappensToAWorkoutFee() {
+        for (boolean mayHaveRun : new boolean[]{false, true}) {
+            assertEquals(GadgetReply.Fee.PAID, GadgetReply.feeOutcome(GadgetReply.Kind.OK, "", mayHaveRun));
+            assertEquals(GadgetReply.Fee.PAID,
+                    GadgetReply.feeOutcome(GadgetReply.Kind.FAILED, "trx already exists", mayHaveRun));
+            assertEquals(GadgetReply.Fee.KEEP, GadgetReply.feeOutcome(GadgetReply.Kind.SESSION, "", mayHaveRun));
+            assertEquals(GadgetReply.Fee.KEEP, GadgetReply.feeOutcome(GadgetReply.Kind.GATE, "", mayHaveRun));
+            assertEquals(GadgetReply.Fee.FORGET,
+                    GadgetReply.feeOutcome(GadgetReply.Kind.INSUFFICIENT_AFIT, "", mayHaveRun));
+            assertEquals(GadgetReply.Fee.FORGET, GadgetReply.feeOutcome(GadgetReply.Kind.UNAVAILABLE, "", mayHaveRun));
+        }
+        assertEquals("a lost reply was the charge", GadgetReply.Fee.PAID,
+                GadgetReply.feeOutcome(GadgetReply.Kind.FAILED, "", true));
+        assertEquals("never looked at before", GadgetReply.Fee.FORGET,
+                GadgetReply.feeOutcome(GadgetReply.Kind.FAILED, "", false));
+        assertEquals("may still be charging", GadgetReply.Fee.KEEP,
+                GadgetReply.feeOutcome(GadgetReply.Kind.BUSY, "", true));
+        assertEquals("used up without a charge", GadgetReply.Fee.FORGET,
+                GadgetReply.feeOutcome(GadgetReply.Kind.BUSY, "", false));
+        assertEquals("the server's database is down: not looked at", GadgetReply.Kind.GATE, GadgetReply.classify(true,
+                "Service temporarily unavailable, please retry shortly", "", null, ""));
+    }
+
+    @Test
+    public void refusalsAreShownThroughReadable() throws Exception {
+        for (String[] c : new String[][]{{"GadgetApi", "String m = GadgetReply.readable(reply);"},
+                {"VideoUploadFragment", "String serverMsg = GadgetReply.readable(tk);"}}) {
+            assertTrue(c[0], new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/io/"
+                    + "actifit/fitnesstracker/actifitfitnesstracker/" + c[0] + ".java")),
+                    java.nio.charset.StandardCharsets.UTF_8).contains(c[1]));
+        }
     }
 
     @Test
