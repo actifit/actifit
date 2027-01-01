@@ -183,6 +183,14 @@ public class SessionTokenTest {
     }
 
     @Test
+    public void friendActionsCarryTheSession() throws Exception {
+        has("FriendsApi.java", "SessionToken.ensure(ctx, me);");
+        has("FriendsApi.java", "new SessionRequest(ctx, queue, me, Request.Method.GET, url, null,");
+        has("FriendsApi.java", "String url = Utils.apiUrl(ctx) + endpoint");
+        assertFalse(source("FriendsApi.java").contains("new JsonObjectRequest("));
+    }
+
+    @Test
     public void aCallIsRenewedAndSentAgainOnlyOnce() throws Exception {
         has("SessionRequest.java", "getMethod(), getUrl(), body, onOk, getErrorListener(), false);");
         has("SessionRequest.java", "SessionToken.answer(response, token, mayRenew,");

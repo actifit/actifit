@@ -6,7 +6,6 @@ import android.content.Context;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.JsonObjectRequest;
 
 import java.net.URLEncoder;
 
@@ -18,7 +17,8 @@ import java.net.URLEncoder;
  *      and broadcast it straight to Hive ({@link HiveBroadcaster}). The backend no longer
  *      signs for the app.
  *   2. Call the friend endpoint's *HiveKeychain variant with the transaction id and the
- *      exact signed operation; the backend finds it on the chain and checks it matches.
+ *      exact signed operation; the backend finds it on the chain and checks it matches. The
+ *      call carries the login session, like the app's other calls.
  */
 public class FriendsApi {
 
@@ -56,6 +56,7 @@ public class FriendsApi {
             finish(act, cb, false, ctx.getString(R.string.friends_error_login));
             return;
         }
+        SessionToken.ensure(ctx, me); // ready by the time the operation is on chain
         HiveTx.Op op = HiveTx.CustomJson.posting(me, "actifit", friendJson(txName, target));
         HiveBroadcaster.broadcast(ctx, HiveBroadcaster.ops(op), HiveBroadcaster.KeyRole.POSTING, result -> {
             if (!result.ok) {
@@ -64,21 +65,23 @@ public class FriendsApi {
             }
             String url = Utils.apiUrl(ctx) + endpoint + "/" + enc(me) + "/" + enc(target) + "/"
                     + result.refBlockNum + "/" + enc(result.txId) + "/HIVE?bchain=HIVE&operation=" + enc(result.operationsJson);
-            confirm(ctx, act, ActifitQueue.scoped(ctx), url, cb, 2);
+            confirm(ctx, act, ActifitQueue.scoped(ctx), me, url, cb, 2);
         });
     }
 
-    private static void confirm(Context ctx, Activity act, RequestQueue queue, String url, Callback cb, int attemptsLeft) {
-        JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, url, null,
+    private static void confirm(Context ctx, Activity act, RequestQueue queue, String me, String url, Callback cb,
+                                int attemptsLeft) {
+        SessionRequest req = new SessionRequest(ctx, queue, me, Request.Method.GET, url, null,
                 response -> {
                     boolean ok = "success".equals(response.optString("status"));
-                    finish(act, cb, ok, response.optString("message", null));
+                    finish(act, cb, ok, SessionToken.isRefused(response)
+                            ? ctx.getString(R.string.gadget_session_expired) : response.optString("message", null));
                 },
                 error -> {
                     // The op is already on chain, so only ever retry this confirm call — with
                     // the SAME transaction id (the server refuses an id it has processed).
                     if (attemptsLeft > 1) {
-                        confirm(ctx, act, queue, url, cb, attemptsLeft - 1);
+                        confirm(ctx, act, queue, me, url, cb, attemptsLeft - 1);
                     } else {
                         finish(act, cb, false, null);
                     }
