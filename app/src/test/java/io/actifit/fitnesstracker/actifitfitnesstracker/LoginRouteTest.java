@@ -183,7 +183,7 @@ public class LoginRouteTest {
         assertEquals("success and error", 2, login.split("loginAnswered\\(firstLoad\\);", -1).length - 1);
         assertTrue(login.contains("if (!isFinishing() && !isDestroyed()) return this; LoginActivity now = open.get();"
                 + " return now == null || now.isFinishing() || now.isDestroyed() || now.taskId != taskId ? null : now;"));
-        assertTrue(login.contains("if (now == this) { assessLogin(true, firstLoad); }"
+        assertTrue(login.contains("if (now == this) { assessLogin(awaited == 0, firstLoad); }"
                 + " else if (now != null && (!firstLoad || !accessToken.isEmpty())) {"));
         assertTrue(login.contains("now.assessLogin(!firstLoad, false);"));
         assertTrue(login.contains("private void proceedMain() { if (isFinishing()) return;"));
@@ -207,14 +207,23 @@ public class LoginRouteTest {
     @Test
     public void aLateAnswerDoesNotSwitchTheAccount() throws Exception {
         String login = source("LoginActivity.java").replaceAll("\\s+", " ");
-        assertTrue(login.contains("final int typed = firstLoad ? 0 : ++typedLogins;"));
+        assertTrue(login.contains("final int typed = firstLoad ? 0 : ++typedLogins; if (!firstLoad) awaited = typed;"));
+        assertTrue(login.contains("private static int typedLogins = 0; private static int awaited = 0;"));
+        assertTrue(login.contains("taskId = getTaskId();"));
+        assertTrue(login.contains("return storedUser().equals(user) && getSharedPreferences(\"actifitSets\","
+                + " MODE_PRIVATE).getString(\"actifitPst\", \"\").equals(key);"));
         assertEquals("success and error", 2,
-                login.split("if \\(!firstLoad && isAbandoned\\(typed\\)\\) return;", -1).length - 1);
-        assertTrue("decided before anything is stored", login.indexOf("isAbandoned(typed)) return;")
+                login.split("if \\(!firstLoad && !isAwaited\\(typed\\)\\) return;", -1).length - 1);
+        assertTrue("decided before anything is stored", login.indexOf("!isAwaited(typed)) return;")
                 < login.indexOf("accessToken = response.getString("));
-        assertTrue(login.contains("return typed != typedLogins || screenNow() == null;"));
-        assertTrue("an automatic login only renews the account still stored", login.contains(
-                "if (response.has(\"success\") && (!firstLoad || storedUser().equals(userParam))) {"));
+        assertTrue(login.contains("if (typed != awaited) return false; awaited = 0; return true;"));
+        assertTrue("Skip and Back give it up", login.contains("public void finish() { awaited = 0; super.finish(); }"));
+        assertTrue("an automatic login only renews the account still stored, and never beats a typed one",
+                login.contains("if (response.has(\"success\")"
+                        + " && (!firstLoad || (awaited == 0 && isStored(userParam, pstKeyParam)))) {"));
+        assertTrue("a late age refusal doesn't sign out another account", login.contains(
+                "if (!firstLoad && !isAwaited(typed)) return; if (firstLoad ?"
+                        + " AgeGate.blockIfRestricted(this, userParam, error) : AgeGate.blockIfRestricted(this, error)) {"));
     }
 
     @Test

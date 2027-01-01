@@ -90,8 +90,9 @@ public class LoginActivity extends BaseActivity {
      * its way; the reply then belongs to the new one, or that stays open below the dashboard (#233).
      */
     private static WeakReference<LoginActivity> open = new WeakReference<>(null);
-    /** Counts the sign-ins typed in: only the latest one's answer is used. */
     private static int typedLogins = 0;
+    /** The typed sign-in whose answer is awaited, 0 if none. Closing login (Skip, Back) gives it up. */
+    private static int awaited = 0;
     /** Kept: a destroyed activity can't be asked for it any more. */
     private int taskId;
 
@@ -327,6 +328,7 @@ public class LoginActivity extends BaseActivity {
             }
             AgeGate.putBracket(loginSettings);
             final int typed = firstLoad ? 0 : ++typedLogins;
+            if (!firstLoad) awaited = typed;
 
             // grab auth token for logged in user
             JsonObjectRequest loginRequest = new JsonObjectRequest(Request.Method.POST,
@@ -338,12 +340,13 @@ public class LoginActivity extends BaseActivity {
                             finish();
                             return;
                         }
-                        if (!firstLoad && isAbandoned(typed)) return;
+                        if (!firstLoad && !isAwaited(typed)) return;
                         // store token for reuse when saving settings
                         try {
-                            // an automatic login answered after another account signed in, or a
-                            // sign-out, must not bring its account back
-                            if (response.has("success") && (!firstLoad || storedUser().equals(userParam))) {
+                            // an automatic login must not bring its account back after another one
+                            // signed in or a sign-out, nor get ahead of the account just typed
+                            if (response.has("success")
+                                    && (!firstLoad || (awaited == 0 && isStored(userParam, pstKeyParam)))) {
                                 accessToken = response.getString(getString(R.string.login_token));
 
                                 // also store username and posting key
@@ -365,16 +368,18 @@ public class LoginActivity extends BaseActivity {
                         loginAnswered(firstLoad);
                     },
                     error -> {
-                        if (AgeGate.blockIfRestricted(this, error)) {
-                            finish();
-                            return;
-                        }
                         if (AgeGate.isBlocked(this)) {
                             AgeGate.showBlocked(this);
                             finish();
                             return;
                         }
-                        if (!firstLoad && isAbandoned(typed)) return;
+                        if (!firstLoad && !isAwaited(typed)) return;
+                        // a late refusal must not sign out another account
+                        if (firstLoad ? AgeGate.blockIfRestricted(this, userParam, error)
+                                : AgeGate.blockIfRestricted(this, error)) {
+                            finish();
+                            return;
+                        }
                         // error
                         Log.e(MainActivity.TAG, "Login error");
                         loginAnswered(firstLoad);
@@ -398,15 +403,24 @@ public class LoginActivity extends BaseActivity {
         return now == null || now.isFinishing() || now.isDestroyed() || now.taskId != taskId ? null : now;
     }
 
-    /** A sign-in the user has replaced with a newer one, or left with Skip or Back: it must not sign in behind their back. */
-    private boolean isAbandoned(int typed) {
-        return typed != typedLogins || screenNow() == null;
+    /** False for a typed sign-in the user has replaced with a newer one or given up; true only once. */
+    private static boolean isAwaited(int typed) {
+        if (typed != awaited) return false;
+        awaited = 0;
+        return true;
+    }
+
+    /** Skip, Back or done. Not called when Android closes or recreates login itself (rotation, a notification tap). */
+    @Override
+    public void finish() {
+        awaited = 0;
+        super.finish();
     }
 
     private void loginAnswered(boolean firstLoad) {
         LoginActivity now = screenNow();
         if (now == this) {
-            assessLogin(true, firstLoad);
+            assessLogin(awaited == 0, firstLoad); // no "incorrect" message while the typed one is on its way
         } else if (now != null && (!firstLoad || !accessToken.isEmpty())) {
             // a failed automatic login says nothing here: the new screen sends its own
             now.assessLogin(!firstLoad, false);
@@ -445,6 +459,11 @@ public class LoginActivity extends BaseActivity {
 
     private String storedUser() {
         return getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitUser", "");
+    }
+
+    private boolean isStored(String user, String key) {
+        return storedUser().equals(user)
+                && getSharedPreferences("actifitSets", MODE_PRIVATE).getString("actifitPst", "").equals(key);
     }
 
     private boolean hasStoredUser() {
